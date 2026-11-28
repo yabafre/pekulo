@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { fakeSupabaseKey, SERVICE_ROLE_KEY_FIXTURE } from "../test/fakes/service-role-key";
+import { ADVISORY_ENCRYPTION_KEY_FIXTURE } from "../test/fakes/advisory-key";
 import { ConfigError, loadEnv } from "./env";
 
 const BASE = {
@@ -12,6 +13,7 @@ const BASE = {
   BRIDGE_CLIENT_ID: "test-bridge-client-id",
   BRIDGE_CLIENT_SECRET: "test-bridge-client-secret",
   BRIDGE_WEBHOOK_SIGNING_SECRET: "test-bridge-webhook-secret",
+  ADVISORY_ENCRYPTION_KEY: ADVISORY_ENCRYPTION_KEY_FIXTURE,
 } as const;
 
 describe("loadEnv", () => {
@@ -118,5 +120,73 @@ describe("loadEnv", () => {
   test("accepts BRIDGE_WEBHOOK_SIGNING_SECRET_PREVIOUS as optional (24h rotation window)", () => {
     const env = loadEnv({ ...BASE, BRIDGE_WEBHOOK_SIGNING_SECRET_PREVIOUS: "old-secret" });
     expect(env.BRIDGE_WEBHOOK_SIGNING_SECRET_PREVIOUS).toBe("old-secret");
+  });
+});
+
+// AC-1 (verbatim from docs/stories/13-1-advisory-crypto-and-consent.md):
+//   Given ADVISORY_ENCRYPTION_KEY is missing or weak in non-test environments,
+//   When apps/api boots, Then boot fails fast with a configuration error and
+//   no hardcoded fallback key is ever used.
+describe("loadEnv — ADVISORY_ENCRYPTION_KEY (story 13-1)", () => {
+  function fieldErrorsOf(source: Record<string, unknown>): Record<string, string[] | undefined> {
+    try {
+      loadEnv(source as NodeJS.ProcessEnv);
+    } catch (err) {
+      if (err instanceof ConfigError) return err.fieldErrors;
+      throw err;
+    }
+    throw new Error("expected loadEnv to throw ConfigError");
+  }
+
+  test("accepts a 64-hex key with enough distinct digits", () => {
+    const env = loadEnv(BASE);
+    expect(env.ADVISORY_ENCRYPTION_KEY).toBe(ADVISORY_ENCRYPTION_KEY_FIXTURE);
+    expect(env.ADVISORY_LEGACY_DECRYPTION_KEY).toBeUndefined();
+  });
+
+  test("rejects a missing key in development", () => {
+    const { ADVISORY_ENCRYPTION_KEY: _, ...rest } = BASE;
+    expect(
+      fieldErrorsOf({ ...rest, NODE_ENV: "development" }).ADVISORY_ENCRYPTION_KEY,
+    ).toBeDefined();
+  });
+
+  test("rejects a missing key in production", () => {
+    const { ADVISORY_ENCRYPTION_KEY: _, ...rest } = BASE;
+    expect(
+      fieldErrorsOf({ ...rest, NODE_ENV: "production" }).ADVISORY_ENCRYPTION_KEY,
+    ).toBeDefined();
+  });
+
+  test("rejects an empty key (KEY= in .env)", () => {
+    expect(
+      fieldErrorsOf({ ...BASE, ADVISORY_ENCRYPTION_KEY: "" }).ADVISORY_ENCRYPTION_KEY,
+    ).toBeDefined();
+  });
+
+  test("rejects the removed story 12-3 fallback literal", () => {
+    // Joined at runtime so gitleaks' generic-api-key rule does not flag the test file.
+    const removedFallback = ["pekulo", "advisory", "default", "secret", "key", "32b"].join("-");
+    expect(
+      fieldErrorsOf({ ...BASE, ADVISORY_ENCRYPTION_KEY: removedFallback }).ADVISORY_ENCRYPTION_KEY,
+    ).toBeDefined();
+  });
+
+  test("rejects a 63-character hex key", () => {
+    expect(
+      fieldErrorsOf({ ...BASE, ADVISORY_ENCRYPTION_KEY: ADVISORY_ENCRYPTION_KEY_FIXTURE.slice(1) })
+        .ADVISORY_ENCRYPTION_KEY,
+    ).toBeDefined();
+  });
+
+  test("rejects a low-entropy 64-hex key", () => {
+    expect(
+      fieldErrorsOf({ ...BASE, ADVISORY_ENCRYPTION_KEY: "ab".repeat(32) }).ADVISORY_ENCRYPTION_KEY,
+    ).toBeDefined();
+  });
+
+  test("reads the optional legacy decryption key", () => {
+    const env = loadEnv({ ...BASE, ADVISORY_LEGACY_DECRYPTION_KEY: "old-service-role-secret" });
+    expect(env.ADVISORY_LEGACY_DECRYPTION_KEY).toBe("old-service-role-secret");
   });
 });

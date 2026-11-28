@@ -1,5 +1,6 @@
 // apps/api/src/platform/observability/otel-sdk.test.ts
 import { SERVICE_ROLE_KEY_FIXTURE } from "../../test/fakes/service-role-key";
+import { ADVISORY_ENCRYPTION_KEY_FIXTURE } from "../../test/fakes/advisory-key";
 // Tests for story 0-7 SDK init module.
 //
 // Coverage:
@@ -47,6 +48,7 @@ function makeEnv(overrides: Partial<Env> = {}): Env {
     BRIDGE_CLIENT_ID: "test-bridge-client-id",
     BRIDGE_CLIENT_SECRET: "test-bridge-client-secret",
     BRIDGE_WEBHOOK_SIGNING_SECRET: "test-bridge-webhook-secret",
+    ADVISORY_ENCRYPTION_KEY: ADVISORY_ENCRYPTION_KEY_FIXTURE,
     BRIDGE_WEBHOOK_SIGNING_SECRET_PREVIOUS: undefined,
     BRIDGE_API_BASE: "https://api.bridgeapi.io",
     BRIDGE_API_VERSION: "2025-01-15",
@@ -134,6 +136,7 @@ describe("loadEnv with malformed OTEL_EXPORTER_OTLP_ENDPOINT (AC-4)", () => {
     BRIDGE_CLIENT_ID: "test-bridge-client-id",
     BRIDGE_CLIENT_SECRET: "test-bridge-client-secret",
     BRIDGE_WEBHOOK_SIGNING_SECRET: "test-bridge-webhook-secret",
+    ADVISORY_ENCRYPTION_KEY: ADVISORY_ENCRYPTION_KEY_FIXTURE,
   };
 
   test("rejects a non-URL string with ConfigError naming the offending field", () => {

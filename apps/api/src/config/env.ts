@@ -1,4 +1,5 @@
 import { z } from "@pekulo/zod";
+import { ADVISORY_KEY_HEX_PATTERN, isStrongAdvisoryKeyHex } from "./advisory-encryption-key";
 
 // Treat `KEY=` in .env as absent — brownfield reads process.env directly and
 // `""` is falsy. Without this, optional URL / non-empty schemas reject the
@@ -136,6 +137,28 @@ const envSchema = z.object({
   // Parsed into a Set at boot by config/advisory-owner-ids.ts; an invalid
   // UUID fails boot rather than silently dropping an owner.
   ADVISORY_OWNER_USER_IDS: optionalString(z.string()),
+  // Story 13-1 (ADR-0019 Step 1, NFR-14). Dedicated AES-256-GCM key for
+  // advisory_sessions.encrypted_payload. REQUIRED in every environment:
+  // there is no fallback key anywhere (the story 12-3 literal and the
+  // SUPABASE_SERVICE_ROLE_KEY reuse are gone). Exactly 64 hex characters
+  // (32 random bytes — `openssl rand -hex 32`), at least 8 distinct hex
+  // digits. Dokploy env only — never apps/web, never a committed file.
+  ADVISORY_ENCRYPTION_KEY: z
+    // Zod 4 (`@pekulo/zod` pins 4.3.6): the custom message key is `error`, not `required_error`.
+    .string({ error: "ADVISORY_ENCRYPTION_KEY is required (`openssl rand -hex 32`)" })
+    .trim()
+    .regex(
+      ADVISORY_KEY_HEX_PATTERN,
+      "ADVISORY_ENCRYPTION_KEY must be exactly 64 hex characters (`openssl rand -hex 32`)",
+    )
+    .refine(isStrongAdvisoryKeyHex, {
+      message: "ADVISORY_ENCRYPTION_KEY is too weak: use 32 random bytes (`openssl rand -hex 32`)",
+    }),
+  // Story 13-1 — READ-ONLY migration key: the secret that encrypted the
+  // pre-13-1 rows (the old SUPABASE_SERVICE_ROLE_KEY value). It only decrypts
+  // legacy `iv:tag:ct` payloads and never encrypts. Remove it once
+  // `db:advisory-reencrypt --apply` reports 0 legacy rows.
+  ADVISORY_LEGACY_DECRYPTION_KEY: optionalString(z.string().min(1)),
 });
 
 export type Env = z.infer<typeof envSchema>;
