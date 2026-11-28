@@ -10,18 +10,23 @@
 import { Elysia } from "elysia";
 import { requireUserContext, type JwtVerifier } from "../../platform/security";
 import type { ExtendedPrismaClient } from "../../database";
-import { streamUserDataExport } from "./settings.export";
+import { streamUserDataExport, type AdvisoryPayloadDecryptor } from "./settings.export";
 
 export function registerSettingsExportRoutes(deps: {
   client: ExtendedPrismaClient;
   jwtVerifier: JwtVerifier;
+  advisoryDecryptor: AdvisoryPayloadDecryptor;
 }) {
   return new Elysia({ name: "settings-export" }).get("/v1/export", async ({ request }) => {
     // Throws UNAUTHORIZED before a single row is read.
     const { userId, email } = await requireUserContext(request.headers, deps.jwtVerifier);
 
     const encoder = new TextEncoder();
-    const generator = streamUserDataExport(deps.client, { userId, email });
+    const generator = streamUserDataExport(
+      deps.client,
+      { userId, email },
+      { advisoryDecryptor: deps.advisoryDecryptor },
+    );
     // Correlates the stdout line below with the transfer, since the app-level
     // .onError can no longer see anything once the 200 is on the wire.
     const requestId = crypto.randomUUID();

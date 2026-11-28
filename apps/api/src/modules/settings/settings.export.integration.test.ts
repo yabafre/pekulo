@@ -81,6 +81,7 @@ beforeAll(async () => {
           issuer: ISSUER,
           audience: AUDIENCE,
         }),
+        advisoryDecryptor: { decrypt: () => "{}" },
       }),
     );
   const port = PORT_BASE + Math.floor(Math.random() * 200);
@@ -169,6 +170,7 @@ describe("GET /v1/export — failure mid-stream (story 11-1)", () => {
     const routes = registerSettingsExportRoutes({
       client: explodingClient,
       jwtVerifier: createJwtVerifier({ secret: SECRET, issuer: ISSUER, audience: AUDIENCE }),
+      advisoryDecryptor: { decrypt: () => "{}" },
     });
 
     const lines: string[] = [];

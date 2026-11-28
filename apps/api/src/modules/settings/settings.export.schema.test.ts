@@ -34,7 +34,11 @@ function clientWith(rowsPerNode: (model: string) => unknown[]): ExtendedPrismaCl
 
 async function documentFrom(client: ExtendedPrismaClient, email: string | null = null) {
   const chunks: string[] = [];
-  for await (const chunk of streamUserDataExport(client, { userId: USER_A, email })) {
+  for await (const chunk of streamUserDataExport(
+    client,
+    { userId: USER_A, email },
+    { advisoryDecryptor: { decrypt: () => "{}" } },
+  )) {
     chunks.push(chunk);
   }
   return JSON.parse(chunks.join("")) as Record<string, unknown>;

@@ -50,13 +50,56 @@ export const bankConnectionExportSelect = {
   updatedAt: true,
 } as const;
 
+/** Story 13-1 — decrypts advisory_sessions.encrypted_payload (the advisory
+ *  encryptor satisfies this structurally; settings never imports advisory). */
+export interface AdvisoryPayloadDecryptor {
+  decrypt(ciphertextPayload: string): string;
+}
+
+export interface ExportContext {
+  readonly advisoryDecryptor: AdvisoryPayloadDecryptor;
+}
+
 export interface ExportNode {
   /** Top-level key in the exported document. snake_case, matches the table name. */
   readonly key: string;
   /** Prisma model name — must match a DMMF model (asserted by the guard test). */
   readonly model: string;
   /** Every row this user owns. Always carries an explicit where: { userId }. */
-  read(client: ExtendedPrismaClient, userId: string): Promise<unknown[]>;
+  read(client: ExtendedPrismaClient, userId: string, ctx: ExportContext): Promise<unknown[]>;
+}
+
+/**
+ * Story 13-1 AC-4 (FR-49, GDPR Art. 20). Replaces the ciphertext column with
+ * the decrypted session JSON. A row that cannot be decrypted is still
+ * exported (sessionData: null, decryptionFailed: true) so one bad row never
+ * truncates a portability export; the failure is logged without user id or
+ * payload. `encryptedPayload` is never emitted.
+ */
+export function toExportedAdvisorySession(
+  row: Record<string, unknown>,
+  decryptor: AdvisoryPayloadDecryptor,
+): Record<string, unknown> {
+  const { encryptedPayload, ...rest } = row;
+  try {
+    if (typeof encryptedPayload !== "string") {
+      throw new TypeError("encryptedPayload is not a string");
+    }
+    return {
+      ...rest,
+      sessionData: JSON.parse(decryptor.decrypt(encryptedPayload)) as unknown,
+      decryptionFailed: false,
+    };
+  } catch (err) {
+    console.error(
+      JSON.stringify({
+        event: "export.advisory_decrypt_failed",
+        rowId: typeof rest.id === "string" ? rest.id : null,
+        reasonClass: err instanceof Error ? err.constructor.name : typeof err,
+      }),
+    );
+    return { ...rest, sessionData: null, decryptionFailed: true };
+  }
 }
 
 // Ordering is intentionally NOT specified: a portability dump has no natural
@@ -178,7 +221,12 @@ export const EXPORT_NODES: readonly ExportNode[] = [
   {
     key: "advisory_sessions",
     model: "AdvisorySession",
-    read: (client, userId) => client.advisorySession.findMany({ where: { userId } }),
+    read: async (client, userId, ctx) => {
+      const rows = (await client.advisorySession.findMany({ where: { userId } })) ?? [];
+      return rows.map((row: Record<string, unknown>) =>
+        toExportedAdvisorySession(row, ctx.advisoryDecryptor),
+      );
+    },
   },
 ];
 
@@ -212,6 +260,7 @@ export interface ExportIdentityInput {
 export async function* streamUserDataExport(
   client: ExtendedPrismaClient,
   identity: ExportIdentityInput,
+  ctx: ExportContext,
   now: Date = new Date(),
 ): AsyncGenerator<string> {
   yield (
@@ -233,7 +282,7 @@ export async function* streamUserDataExport(
     // and defeat the entire streaming design — suppressed rather than left as
     // standing noise in the lint output.
     // oxlint-disable-next-line eslint/no-await-in-loop
-    const rows = (await node.read(client, identity.userId)) ?? [];
+    const rows = (await node.read(client, identity.userId, ctx)) ?? [];
     yield (
       `,${JSON.stringify(node.key)}:` +
         `{"schema_version":${JSON.stringify(EXPORT_NODE_SCHEMA_VERSION)},` +
