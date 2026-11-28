@@ -23,7 +23,8 @@
     "prisma:check": "prisma format --check && prisma validate",
     "db:rls-audit": "bun run scripts/rls-audit.ts",
     "db:rls-migration-audit": "bun run scripts/rls-migration-audit.ts",
-    "db:restore-drill-check": "bun run scripts/restore-drill-check.ts"
+    "db:restore-drill-check": "bun run scripts/restore-drill-check.ts",
+    "db:advisory-reencrypt": "bun run scripts/advisory-reencrypt.ts"
   },
   "dependencies": {
     "@elysiajs/openapi": "^1.4.15",
