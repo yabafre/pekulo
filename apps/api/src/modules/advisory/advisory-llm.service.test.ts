@@ -109,6 +109,7 @@ describe("createAdvisoryLlmService (story 12-3)", () => {
   it("generates analysis, records audit pair, validates grounding, and persists session", async () => {
     let recordedPairs: any[] = [];
     const mockLlmService: any = {
+      getThirdPartyOptIn: async () => true,
       recordLlmCallPair: async (_userId: string, events: any) => {
         recordedPairs.push(events);
       },
@@ -178,6 +179,7 @@ describe("createAdvisoryLlmService (story 12-3)", () => {
   it("records failure audit pair and throws PekuloError on LLM provider failure", async () => {
     let recordedPairs: any[] = [];
     const mockLlmService: any = {
+      getThirdPartyOptIn: async () => true,
       recordLlmCallPair: async (_userId: string, events: any) => {
         recordedPairs.push(events);
       },
@@ -248,6 +250,7 @@ describe("createAdvisoryLlmService (story 12-3)", () => {
         }),
       } as any,
       llmService: {
+        getThirdPartyOptIn: async () => true,
         recordLlmCallPair: async () => {},
       } as any,
       llmProvider: {
@@ -267,5 +270,110 @@ describe("createAdvisoryLlmService (story 12-3)", () => {
     // With forceRefresh: true, provider is called
     await service.generateAnalysis("11111111-1111-4111-8111-111111111111", true);
     expect(providerCalled).toBe(true);
+  });
+
+  // AC-3 (verbatim from docs/stories/13-1-advisory-crypto-and-consent.md):
+  //   Given an allowlisted user who has not opted in to third-party LLM processing,
+  //   When they call advisory.generateAnalysis, Then the request is rejected
+  //   before any external LLM call is made.
+  it("rejects a non-opted-in user with LLM_OPT_IN_REQUIRED before any read, audit or provider call", async () => {
+    let providerCalled = false;
+    let snapshotRead = false;
+    let cacheRead = false;
+    let audited = false;
+
+    const service = createAdvisoryLlmService({
+      analysisService: {
+        getSnapshot: async () => {
+          snapshotRead = true;
+          return fixtureSnapshot;
+        },
+      } as any,
+      sessionRepository: {
+        findLatestByUserId: async () => {
+          cacheRead = true;
+          return null;
+        },
+        createSession: async () => {
+          throw new Error("must not persist");
+        },
+        listByUserId: async () => [],
+      } as any,
+      llmService: {
+        getThirdPartyOptIn: async () => false,
+        recordLlmCallPair: async () => {
+          audited = true;
+        },
+      } as any,
+      llmProvider: {
+        route: "third_party",
+        complete: async () => {
+          providerCalled = true;
+          return { raw: mockValidCompletion, latencyMs: 1 };
+        },
+      } as any,
+      postureConfig: { baseUrl: "https://api.mistral.ai/v1/chat/completions" },
+    });
+
+    let caught: unknown;
+    try {
+      await service.generateAnalysis("11111111-1111-4111-8111-111111111111", true);
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught).toBeInstanceOf(PekuloError);
+    expect((caught as PekuloError).code).toBe("LLM_OPT_IN_REQUIRED");
+    expect(providerCalled).toBe(false);
+    expect(snapshotRead).toBe(false);
+    expect(cacheRead).toBe(false);
+    expect(audited).toBe(false);
+  });
+
+  // AC-2 (verbatim from docs/stories/13-1-advisory-crypto-and-consent.md):
+  //   Given an advisory provider URL pointing to a non-EU or unverified host,
+  //   When assertAdvisoryProviderPosture runs, Then it throws BAD_REQUEST.
+  it("builds without crashing on a non-EU provider but refuses every generation with BAD_REQUEST", async () => {
+    let providerCalled = false;
+    const warnings: string[] = [];
+    const realWarn = console.warn;
+    console.warn = (...args: unknown[]) => void warnings.push(args.map(String).join(" "));
+    let service: ReturnType<typeof createAdvisoryLlmService>;
+    try {
+      service = createAdvisoryLlmService({
+        analysisService: { getSnapshot: async () => fixtureSnapshot } as any,
+        sessionRepository: {
+          findLatestByUserId: async () => null,
+          createSession: async () => {
+            throw new Error("must not persist");
+          },
+          listByUserId: async () => [],
+        } as any,
+        llmService: {
+          getThirdPartyOptIn: async () => true,
+          recordLlmCallPair: async () => {},
+        } as any,
+        llmProvider: {
+          route: "third_party",
+          complete: async () => {
+            providerCalled = true;
+            return { raw: mockValidCompletion, latencyMs: 1 };
+          },
+        } as any,
+        postureConfig: { baseUrl: "https://openrouter.ai/api/v1/chat/completions" },
+      });
+    } finally {
+      console.warn = realWarn;
+    }
+    expect(warnings.some((line) => line.includes("advisory.posture_invalid"))).toBe(true);
+
+    let caught: unknown;
+    try {
+      await service.generateAnalysis("11111111-1111-4111-8111-111111111111", true);
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught).toBeInstanceOf(PekuloError);
+    expect((caught as PekuloError).code).toBe("BAD_REQUEST");
+    expect(providerCalled).toBe(false);
   });
 });

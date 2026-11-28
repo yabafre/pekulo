@@ -31,10 +31,34 @@ export function createAdvisoryLlmService(deps: {
   llmProvider: LlmProvider;
   postureConfig: AdvisoryPostureConfig;
 }): AdvisoryLlmService {
-  const posture = assertAdvisoryProviderPosture(deps.postureConfig);
+  // Story 13-1 AC-2: the posture is asserted on EVERY generateAnalysis call
+  // (fail-closed per call). At construction it is only probed and logged —
+  // THIRD_PARTY_LLM_BASE_URL is shared with the categorisation route, and
+  // crashing boot on an advisory-only rule would take the whole API down.
+  try {
+    assertAdvisoryProviderPosture(deps.postureConfig);
+  } catch (err) {
+    console.warn(
+      JSON.stringify({
+        event: "advisory.posture_invalid",
+        reason: err instanceof Error ? err.message : String(err),
+      }),
+    );
+  }
 
   return {
     async generateAnalysis(userId: string, forceRefresh = false): Promise<AdvisorySession> {
+      // Story 13-1 AC-3 (NFR-13): explicit third-party opt-in, read server-side,
+      // BEFORE anything else — no cache read, no snapshot, no audit row, no
+      // provider call for a user who has not opted in.
+      const optedIn = await deps.llmService.getThirdPartyOptIn(userId);
+      if (!optedIn) {
+        throw new PekuloError(
+          "LLM_OPT_IN_REQUIRED",
+          "advisory analysis requires explicit third-party LLM opt-in (NFR-13)",
+        );
+      }
+
       if (!forceRefresh) {
         const latest = await deps.sessionRepository.findLatestByUserId(userId);
         if (latest) {
@@ -45,6 +69,8 @@ export function createAdvisoryLlmService(deps: {
           }
         }
       }
+
+      const posture = assertAdvisoryProviderPosture(deps.postureConfig);
 
       const snapshot = await deps.analysisService.getSnapshot(userId);
       const prompt = buildAdvisoryPrompt(snapshot);
