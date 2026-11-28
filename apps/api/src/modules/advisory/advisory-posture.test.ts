@@ -1,18 +1,26 @@
 // apps/api/src/modules/advisory/advisory-posture.test.ts
-// Tests for advisory provider EU-posture assertor (story 12-3, AC-4).
-
+// Tests for the advisory provider EU-posture assertor (story 12-3 AC-4, story 13-1 AC-2).
 import { describe, expect, it } from "bun:test";
 import { assertAdvisoryProviderPosture } from "./advisory-posture";
 import { PekuloError } from "../../common/errors";
 
-// AC-4 (verbatim from story 12-3:20):
-//   Given the configured LLM provider, When the advisory surface initialises,
-//   Then its configuration asserts that the provider is hosted in the EU region
-//   and adheres to a zero-data-retention / no-training policy (e.g. Mistral EU by default).
-describe("assertAdvisoryProviderPosture (story 12-3)", () => {
-  it("approves default Mistral EU endpoint", () => {
-    const result = assertAdvisoryProviderPosture({});
-    expect(result).toEqual({
+function expectBadRequest(fn: () => unknown): void {
+  try {
+    fn();
+  } catch (err) {
+    expect(err).toBeInstanceOf(PekuloError);
+    expect((err as PekuloError).code).toBe("BAD_REQUEST");
+    return;
+  }
+  throw new Error("expected assertAdvisoryProviderPosture to throw BAD_REQUEST");
+}
+
+// AC-2 (verbatim from docs/stories/13-1-advisory-crypto-and-consent.md):
+//   Given an advisory provider URL pointing to a non-EU or unverified host,
+//   When assertAdvisoryProviderPosture runs, Then it throws BAD_REQUEST.
+describe("assertAdvisoryProviderPosture (stories 12-3, 13-1)", () => {
+  it("approves the default Mistral EU endpoint", () => {
+    expect(assertAdvisoryProviderPosture({})).toEqual({
       route: "third_party",
       providerName: "mistral",
       region: "EU",
@@ -20,28 +28,76 @@ describe("assertAdvisoryProviderPosture (story 12-3)", () => {
     });
   });
 
-  it("approves explicit Mistral EU endpoint", () => {
-    const result = assertAdvisoryProviderPosture({
-      baseUrl: "https://api.mistral.ai/v1/chat/completions",
-    });
-    expect(result.region).toBe("EU");
-    expect(result.noTrain).toBe(true);
-    expect(result.providerName).toBe("mistral");
-  });
-
-  it("approves localhost endpoint for offline development", () => {
-    const result = assertAdvisoryProviderPosture({
-      baseUrl: "http://localhost:11434/v1/chat/completions",
-    });
-    expect(result.region).toBe("EU");
-    expect(result.providerName).toBe("local");
-  });
-
-  it("rejects non-EU / non-compliant endpoint with BAD_REQUEST PekuloError", () => {
-    expect(() =>
+  it("approves an explicit https Mistral endpoint and a Mistral subdomain", () => {
+    expect(
+      assertAdvisoryProviderPosture({ baseUrl: "https://api.mistral.ai/v1/chat/completions" })
+        .providerName,
+    ).toBe("mistral");
+    expect(
       assertAdvisoryProviderPosture({
-        baseUrl: "https://api.openai.com/v1/chat/completions",
+        baseUrl: "https://codestral.mistral.ai/v1/chat/completions",
+      }).providerName,
+    ).toBe("mistral");
+  });
+
+  it("approves localhost and 127.0.0.1 in development and test only", () => {
+    expect(
+      assertAdvisoryProviderPosture({
+        baseUrl: "http://localhost:11434/v1/chat/completions",
+        nodeEnv: "development",
+      }).providerName,
+    ).toBe("local");
+    expect(
+      assertAdvisoryProviderPosture({
+        baseUrl: "http://127.0.0.1:11434/v1/chat/completions",
+        nodeEnv: "test",
+      }).providerName,
+    ).toBe("local");
+  });
+
+  it("rejects openrouter.ai (story 12-3 bypass removed)", () => {
+    expectBadRequest(() =>
+      assertAdvisoryProviderPosture({ baseUrl: "https://openrouter.ai/api/v1/chat/completions" }),
+    );
+  });
+
+  it("rejects an eu-* lookalike host (story 12-3 startsWith bypass removed)", () => {
+    expectBadRequest(() =>
+      assertAdvisoryProviderPosture({ baseUrl: "https://eu-evil.example/v1/chat/completions" }),
+    );
+  });
+
+  it("rejects a host that merely contains mistral.ai", () => {
+    expectBadRequest(() =>
+      assertAdvisoryProviderPosture({ baseUrl: "https://api.mistral.ai.evil.example/v1" }),
+    );
+  });
+
+  it("rejects plain http to Mistral", () => {
+    expectBadRequest(() =>
+      assertAdvisoryProviderPosture({ baseUrl: "http://api.mistral.ai/v1/chat/completions" }),
+    );
+  });
+
+  it("rejects a non-EU provider", () => {
+    expectBadRequest(() =>
+      assertAdvisoryProviderPosture({ baseUrl: "https://api.openai.com/v1/chat/completions" }),
+    );
+  });
+
+  it("rejects localhost in production and when nodeEnv is unknown", () => {
+    expectBadRequest(() =>
+      assertAdvisoryProviderPosture({
+        baseUrl: "http://localhost:11434/v1/chat/completions",
+        nodeEnv: "production",
       }),
-    ).toThrow(PekuloError);
+    );
+    expectBadRequest(() =>
+      assertAdvisoryProviderPosture({ baseUrl: "http://localhost:11434/v1/chat/completions" }),
+    );
+  });
+
+  it("rejects an unparseable URL", () => {
+    expectBadRequest(() => assertAdvisoryProviderPosture({ baseUrl: "not a url" }));
   });
 });

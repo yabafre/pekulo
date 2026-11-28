@@ -1,46 +1,59 @@
 // apps/api/src/modules/advisory/advisory-posture.ts
-// Provider posture assertor enforcing EU-region and zero data retention invariants (story 12-3, AC-4, ADR-0016 §3).
-
+// Provider posture assertor enforcing EU-region and no-train invariants
+// (story 12-3 AC-4, ADR-0016 §3; tightened to a strict allowlist in story 13-1 AC-2).
+//
+// Allowlist (story 13-1): https on api.mistral.ai / *.mistral.ai (Mistral La
+// Plateforme, EU-hosted, no training on API data). localhost / 127.0.0.1 only
+// in development or test. Everything else — OpenRouter, any "eu-*" lookalike
+// host, plain http, an unparseable URL — is refused. Adding a provider means
+// verifying its EU residency + no-train terms first, then extending this list.
 import { PekuloError } from "../../common/errors";
+
+export const DEFAULT_ADVISORY_PROVIDER_URL = "https://api.mistral.ai/v1/chat/completions";
 
 export interface AdvisoryPostureConfig {
   baseUrl?: string;
   model?: string;
+  /** env.NODE_ENV — local endpoints are allowed only in development / test. */
+  nodeEnv?: "development" | "production" | "test";
 }
 
-// AC-4 (verbatim from story 12-3:20):
-//   Given the configured LLM provider, When the advisory surface initialises,
-//   Then its configuration asserts that the provider is hosted in the EU region
-//   and adheres to a zero-data-retention / no-training policy (e.g. Mistral EU by default).
-export function assertAdvisoryProviderPosture(config: AdvisoryPostureConfig): {
+export interface AdvisoryPosture {
   route: "third_party";
-  providerName: string;
+  providerName: "mistral" | "local";
   region: "EU";
   noTrain: true;
-} {
-  const baseUrl = config.baseUrl ?? "https://api.mistral.ai/v1/chat/completions";
-  let hostname = "";
+}
+
+function reject(baseUrl: string): never {
+  throw new PekuloError(
+    "BAD_REQUEST",
+    `Advisory provider posture check failed: endpoint ${baseUrl} is not a verified EU no-train provider (ADR-0016 §3)`,
+  );
+}
+
+export function assertAdvisoryProviderPosture(config: AdvisoryPostureConfig): AdvisoryPosture {
+  const baseUrl = config.baseUrl ?? DEFAULT_ADVISORY_PROVIDER_URL;
+  let url: URL;
   try {
-    hostname = new URL(baseUrl).hostname.toLowerCase();
+    url = new URL(baseUrl);
   } catch {
-    hostname = baseUrl.toLowerCase();
+    return reject(baseUrl);
+  }
+  const hostname = url.hostname.toLowerCase();
+
+  const isMistral =
+    url.protocol === "https:" &&
+    (hostname === "api.mistral.ai" || hostname.endsWith(".mistral.ai"));
+  if (isMistral) {
+    return { route: "third_party", providerName: "mistral", region: "EU", noTrain: true };
   }
 
-  const isMistral = hostname === "api.mistral.ai" || hostname.endsWith(".mistral.ai");
-  const isEuOpenRouter = hostname === "openrouter.ai" || hostname.startsWith("eu-");
-  const isLocalhost = hostname === "localhost" || hostname === "127.0.0.1";
-
-  if (!isMistral && !isEuOpenRouter && !isLocalhost) {
-    throw new PekuloError(
-      "BAD_REQUEST",
-      `Advisory provider posture check failed: endpoint ${baseUrl} does not meet EU-region & no-train policy (ADR-0016 §3)`,
-    );
+  const isLocalHost = hostname === "localhost" || hostname === "127.0.0.1";
+  const isLocalEnv = config.nodeEnv === "development" || config.nodeEnv === "test";
+  if (isLocalHost && isLocalEnv) {
+    return { route: "third_party", providerName: "local", region: "EU", noTrain: true };
   }
 
-  return {
-    route: "third_party",
-    providerName: isMistral ? "mistral" : isLocalhost ? "local" : "openrouter-eu",
-    region: "EU",
-    noTrain: true,
-  };
+  return reject(baseUrl);
 }
