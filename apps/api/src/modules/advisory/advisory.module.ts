@@ -12,7 +12,7 @@ import {
 import { createAdvisoryRepository } from "./advisory.repository";
 import { createAdvisoryService, type AdvisoryAccessService } from "./advisory.service";
 import { createAdvisoryRouter } from "./advisory.routes";
-import { createAdvisoryEncryptor } from "./advisory-encryption";
+import type { AdvisoryEncryptor } from "./advisory-encryption";
 import {
   createAdvisorySessionRepository,
   type AdvisorySessionRepository,
@@ -34,7 +34,9 @@ export function createAdvisoryModule(
     ownerUserIds: ReadonlySet<string>;
     llmService?: LlmService;
     llmProvider?: LlmProvider;
-    advisorySecretKey?: string;
+    /** Story 13-1 — REQUIRED. Built once at the composition root from
+     *  ADVISORY_ENCRYPTION_KEY; there is no fallback key. */
+    encryptor: AdvisoryEncryptor;
     postureConfig?: AdvisoryPostureConfig;
     sessionRepository?: AdvisorySessionRepository;
     llm?: AdvisoryLlmService;
@@ -47,9 +49,7 @@ export function createAdvisoryModule(
   });
   const analysis = createAdvisoryAnalysisService(deps);
 
-  const encryptor = createAdvisoryEncryptor(
-    deps.advisorySecretKey ?? "pekulo-advisory-default-secret-key-32b",
-  );
+  const encryptor = deps.encryptor;
   const sessionRepository =
     deps.sessionRepository ??
     createAdvisorySessionRepository({ client: deps.prismaService.client, encryptor });
