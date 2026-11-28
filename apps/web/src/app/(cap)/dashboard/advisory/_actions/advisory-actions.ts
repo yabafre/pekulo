@@ -11,6 +11,7 @@
 //   Then the active provider, model, EU-region posture, and no-train guarantee are surfaced for transparency.
 
 import { defineAction } from "@zapaction/core";
+import { ORPCError } from "@orpc/client";
 import { z } from "@pekulo/zod";
 import {
   advisorySessionSchema,
@@ -45,16 +46,33 @@ export const getLatestAdvisorySession = defineAction<void, AdvisorySession | nul
   },
 });
 
+// Story 13-1 AC-3 — envelope SA: the LLM_OPT_IN_REQUIRED code must cross the
+// Next.js Server Action boundary intact (a thrown error loses its code in
+// production builds). `output:` is intentionally OMITTED — zapaction would
+// otherwise parse the `{ ok: false }` branch against advisorySessionSchema
+// and reject it (lesson 2026-05-20). FORBIDDEN / UNAUTHORIZED still throw
+// (story 12-4 AC-2 relies on that).
+export type GenerateAdvisoryAnalysisResult =
+  | { ok: true; session: AdvisorySession }
+  | { ok: false; code: "LLM_OPT_IN_REQUIRED"; message: string };
+
 export const generateAdvisoryAnalysis = defineAction<
   GenerateAnalysisInput,
-  AdvisorySession,
+  GenerateAdvisoryAnalysisResult,
   ActionContext
 >({
   name: "generateAdvisoryAnalysis",
   input: generateAnalysisInputSchema,
-  output: advisorySessionSchema,
   handler: async ({ input }) => {
     await ensureRequestContext();
-    return advisoryClient.generateAnalysis(input);
+    try {
+      const session = await advisoryClient.generateAnalysis(input);
+      return { ok: true, session };
+    } catch (err) {
+      if (err instanceof ORPCError && err.code === "LLM_OPT_IN_REQUIRED") {
+        return { ok: false, code: "LLM_OPT_IN_REQUIRED", message: err.message };
+      }
+      throw err;
+    }
   },
 });

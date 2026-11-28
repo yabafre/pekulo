@@ -710,6 +710,8 @@
       "loadTitle": "Analysis unavailable",
       "loadDescription": "Could not load your wealth analysis.",
       "generate": "Analysis generation failed",
+      "optInRequiredTitle": "Consent required",
+      "optInRequiredDescription": "Enable third-party AI processing in Settings to generate an analysis.",
       "retry": "Retry",
       "emptyStrengths": "No strengths reported.",
       "emptyRisks": "No risks reported."

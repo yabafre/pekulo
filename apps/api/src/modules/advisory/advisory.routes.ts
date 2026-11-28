@@ -109,6 +109,9 @@ export function createAdvisoryRouter(deps: {
         if (isPekuloError(err) && err.code === "BAD_REQUEST") {
           throw errors.BAD_REQUEST({ message: err.message });
         }
+        if (isPekuloError(err) && err.code === "LLM_OPT_IN_REQUIRED") {
+          throw errors.LLM_OPT_IN_REQUIRED({ message: err.message });
+        }
         throw err;
       }
     }),

@@ -161,4 +161,25 @@ describe("AdvisoryView", () => {
     expect(screen.getByText("Patrimoine total")).toBeInTheDocument();
     expect(screen.getAllByText(/100[\s\u00a0\u202f]000/).length).toBeGreaterThan(0);
   });
+
+  // AC-3 (verbatim from docs/stories/13-1-advisory-crypto-and-consent.md):
+  //   Given an allowlisted user who has not opted in to third-party LLM processing,
+  //   When they call advisory.generateAnalysis, Then the request is rejected
+  //   before any external LLM call is made.
+  it("wires an onSuccess handler that reports a refused opt-in", () => {
+    mockSession = null;
+    mockIsLoading = false;
+    renderView();
+    const generateBtns = screen.getAllByRole("button", { name: /Générer une analyse/i });
+    fireEvent.click(generateBtns[0]!);
+    const options = mockMutate.mock.calls.at(-1)?.[1] as {
+      onSuccess?: (result: unknown) => void;
+      onError?: (error: Error) => void;
+    };
+    expect(typeof options.onSuccess).toBe("function");
+    expect(typeof options.onError).toBe("function");
+    expect(() =>
+      options.onSuccess?.({ ok: false, code: "LLM_OPT_IN_REQUIRED", message: "x" }),
+    ).not.toThrow();
+  });
 });

@@ -710,6 +710,8 @@
       "loadTitle": "Analyse indisponible",
       "loadDescription": "Impossible de charger votre analyse patrimoniale.",
       "generate": "Échec de la génération de l'analyse",
+      "optInRequiredTitle": "Consentement requis",
+      "optInRequiredDescription": "Activez le traitement par une IA tierce dans Paramètres pour générer une analyse.",
       "retry": "Réessayer",
       "emptyStrengths": "Aucun point fort signalé.",
       "emptyRisks": "Aucun risque signalé."
