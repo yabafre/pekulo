@@ -5,7 +5,7 @@ stepsCompleted: [1, 2, 3, 4, 5]
 # Story: 13-1-advisory-crypto-and-consent — Fix advisory encryption key, EU provider posture, opt-in consent, and GDPR export decryption
 
 **Epic:** Epic 13 — Pre-sale security, GDPR & financial accuracy hardening
-**Status:** ready-for-dev
+**Status:** review
 **Source:** ticket
 **Ticket:** #171
 **Ticket URL:** https://github.com/yabafre/pekulo/issues/171
@@ -34,7 +34,7 @@ stepsCompleted: [1, 2, 3, 4, 5]
 
 Every task is TDD: write the test block first, run it RED, write the implementation, run it GREEN, commit. All commands run from the repository root.
 
-- [ ] **T1 — Fail-closed `ADVISORY_ENCRYPTION_KEY` at boot** [AC: AC-1]
+- [x] **T1 — Fail-closed `ADVISORY_ENCRYPTION_KEY` at boot** [AC: AC-1]
 
   **1a. Create** `apps/api/src/config/advisory-encryption-key.ts`:
 
@@ -206,7 +206,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   Expected: `0 fail`, exit 0 (the 8 new `story 13-1` tests pass).
   Commit: `git add apps/api/src/config/advisory-encryption-key.ts apps/api/src/test/fakes/advisory-key.ts apps/api/src/config/env.ts apps/api/src/config/env.test.ts apps/api/src/platform/observability/otel-sdk.test.ts .env.example && git commit -m "fix(#171): require a dedicated fail-closed ADVISORY_ENCRYPTION_KEY at boot"`
 
-- [ ] **T2 — Versioned advisory ciphertext with legacy dual-read** [AC: AC-1]
+- [x] **T2 — Versioned advisory ciphertext with legacy dual-read** [AC: AC-1]
 
   **Replace the whole file** `apps/api/src/modules/advisory/advisory-encryption.ts`:
 
@@ -455,7 +455,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   Expected: `11 pass`, `0 fail`, exit 0.
   Commit: `git add apps/api/src/modules/advisory/advisory-encryption.ts apps/api/src/modules/advisory/advisory-encryption.test.ts && git commit -m "fix(#171): versioned v1 advisory ciphertext with read-only legacy dual-read"`
 
-- [ ] **T3 — Session repository test on the new encryptor signature** [AC: AC-1]
+- [x] **T3 — Session repository test on the new encryptor signature** [AC: AC-1]
 
   In `apps/api/src/modules/advisory/advisory-session.repository.test.ts`:
   - Add `import { ADVISORY_ENCRYPTION_KEY_FIXTURE } from "../../test/fakes/advisory-key";` under the existing `createAdvisoryEncryptor` import.
@@ -478,7 +478,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   Expected: `0 fail`, exit 0.
   Commit: `git add apps/api/src/modules/advisory/advisory-session.repository.test.ts && git commit -m "test(#171): build the session repository encryptor from the dedicated key fixture"`
 
-- [ ] **T4 — Strict EU-only provider posture** [AC: AC-2]
+- [x] **T4 — Strict EU-only provider posture** [AC: AC-2]
 
   **Replace the whole file** `apps/api/src/modules/advisory/advisory-posture.ts`:
 
@@ -654,7 +654,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   Expected: `10 pass`, `0 fail`, exit 0.
   Commit: `git add apps/api/src/modules/advisory/advisory-posture.ts apps/api/src/modules/advisory/advisory-posture.test.ts && git commit -m "fix(#171): restrict advisory providers to a strict EU no-train allowlist"`
 
-- [ ] **T5 — Opt-in gate + per-call posture in the advisory LLM service** [AC: AC-2, AC-3]
+- [x] **T5 — Opt-in gate + per-call posture in the advisory LLM service** [AC: AC-2, AC-3]
 
   **Modify** `apps/api/src/modules/advisory/advisory-llm.service.ts`:
 
@@ -824,7 +824,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   Expected: `5 pass`, `0 fail`, exit 0.
   Commit: `git add apps/api/src/modules/advisory/advisory-llm.service.ts apps/api/src/modules/advisory/advisory-llm.service.test.ts && git commit -m "fix(#171): require third-party opt-in and per-call EU posture before advisory LLM calls"`
 
-- [ ] **T6 — Remove the fallback key from the module and wire one encryptor at the composition root** [AC: AC-1, AC-2]
+- [x] **T6 — Remove the fallback key from the module and wire one encryptor at the composition root** [AC: AC-1, AC-2]
 
   **Modify** `apps/api/src/modules/advisory/advisory.module.ts`:
   - Replace `import { createAdvisoryEncryptor } from "./advisory-encryption";` with:
@@ -900,7 +900,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   Expected: test `0 fail`; the grep prints **nothing** and exits 1.
   Commit (after T7 typechecks): `git add apps/api/src/modules/advisory/advisory.module.ts apps/api/src/modules/advisory/advisory.module.test.ts apps/api/src/bootstrap/runtime-dependencies.ts && git commit -m "fix(#171): drop the hardcoded advisory key and the service-role key reuse"`
 
-- [ ] **T7 — Decrypt `advisory_sessions` in the GDPR export** [AC: AC-4]
+- [x] **T7 — Decrypt `advisory_sessions` in the GDPR export** [AC: AC-4]
 
   **Modify** `apps/api/src/modules/settings/settings.export.ts`:
 
@@ -1112,7 +1112,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   Expected: `0 fail`; `tsc --noEmit` exits 0 (this also validates T6's wiring).
   Commit: `git add apps/api/src/modules/settings/settings.export.ts apps/api/src/modules/settings/settings.export-routes.ts apps/api/src/modules/settings/settings.module.ts apps/api/src/modules/settings/settings.export.test.ts apps/api/src/modules/settings/settings.export.schema.test.ts apps/api/src/modules/settings/settings.export.integration.test.ts && git commit -m "fix(#171): export decrypted advisory_sessions in the GDPR export (FR-49)"` — then run the pending T6 commit.
 
-- [ ] **T8 — One-shot legacy re-encryption script** [AC: AC-1]
+- [x] **T8 — One-shot legacy re-encryption script** [AC: AC-1]
 
   **Create** `apps/api/scripts/advisory-reencrypt.ts`:
 
@@ -1222,7 +1222,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   Expected: one line `[advisory-reencrypt] total=<n> legacy=<m> apply=false`, exit 0 (exit 1 only if legacy rows exist without `ADVISORY_LEGACY_DECRYPTION_KEY`, with the explicit error line). The script's logic is covered by T2's `reencrypt` / `isLegacy` tests; this run proves the wiring.
   Commit: `git add apps/api/scripts/advisory-reencrypt.ts apps/api/package.json && git commit -m "feat(#171): add db:advisory-reencrypt to migrate legacy advisory payloads to v1"`
 
-- [ ] **T9 — Web: localised opt-in message on the advisory page** [AC: AC-3, AC-5]
+- [x] **T9 — Web: localised opt-in message on the advisory page** [AC: AC-3, AC-5]
 
   **9a. Contract** — `packages/contracts/src/advisory/advisory.contract.ts`:
   - After the `unauthorizedError` constant, add:
@@ -1360,7 +1360,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   Expected: vitest `Tests  … passed`, 0 failed; both typechecks exit 0.
   Commit: `git add packages/contracts/src/advisory/advisory.contract.ts "apps/web/src/app/(cap)/dashboard/advisory/_actions/advisory-actions.ts" "apps/web/src/app/(cap)/dashboard/advisory/_actions/advisory-actions.test.ts" "apps/web/src/app/(cap)/dashboard/advisory/_components/advisory-view.tsx" "apps/web/src/app/(cap)/dashboard/advisory/_components/advisory-view.test.tsx" apps/web/messages/fr.json apps/web/messages/en.json && git commit -m "feat(#171): surface a localised opt-in message when advisory generation is refused"`
 
-- [ ] **T10 — Doc-sync: security posture and export schema** [AC: AC-1, AC-4]
+- [x] **T10 — Doc-sync: security posture and export schema** [AC: AC-1, AC-4]
 
   **Modify** `docs/security.md` — in `## Encryption at rest (NFR-14, DR-11)`, add after the `- **Bridge tokens:** …` bullet:
 
@@ -1379,7 +1379,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   Expected: schema test `0 fail`; gitleaks `no leaks found`.
   Commit: `git add docs/security.md docs/exports/schema-v1.json && git commit -m "docs(#171): document the dedicated advisory key, EU posture and decrypted export"`
 
-- [ ] **T11 — Full verification + live visual pass** [AC: AC-5]
+- [x] **T11 — Full verification + live visual pass** [AC: AC-5]
 
   Run, in order, from the repo root:
   1. `bun --filter='@pekulo/api' run test` → `0 fail`.
@@ -1662,16 +1662,69 @@ const advisoryErrors = {
 
 ### Summary
 
-Filled by aped-dev at completion.
+Implemented all 11 tasks (T1–T11) of story 13-1 in disciplined TDD increments: fail-closed `ADVISORY_ENCRYPTION_KEY` boot validation, versioned `v1:<keyId>:` AES-256-GCM encryption with temporary read-only legacy dual-read and `db:advisory-reencrypt` migration script, strict EU-only Mistral allowlist verified per `generateAnalysis` call, server-side NFR-13 third-party LLM opt-in check (`403 LLM_OPT_IN_REQUIRED`) surfaced as a localised « Consentement requis » toast on `/dashboard/advisory`, decrypted `advisory_sessions` in `GET /v1/export` (FR-49), and full security/schema doc-sync. Verified end-to-end with full unit/integration/typecheck/lint suites and a live browser pass over the `https://pekulo-dev.trafijs.com` tunnel.
 
 ### Files changed
 
-Filled by aped-dev at completion.
+- `.env.example`
+- `apps/api/package.json`
+- `apps/api/scripts/advisory-reencrypt.ts`
+- `apps/api/src/bootstrap/runtime-dependencies.ts`
+- `apps/api/src/config/advisory-encryption-key.ts`
+- `apps/api/src/config/env.test.ts`
+- `apps/api/src/config/env.ts`
+- `apps/api/src/modules/advisory/advisory-encryption.test.ts`
+- `apps/api/src/modules/advisory/advisory-encryption.ts`
+- `apps/api/src/modules/advisory/advisory-llm.service.test.ts`
+- `apps/api/src/modules/advisory/advisory-llm.service.ts`
+- `apps/api/src/modules/advisory/advisory-posture.test.ts`
+- `apps/api/src/modules/advisory/advisory-posture.ts`
+- `apps/api/src/modules/advisory/advisory-session.repository.test.ts`
+- `apps/api/src/modules/advisory/advisory.module.test.ts`
+- `apps/api/src/modules/advisory/advisory.module.ts`
+- `apps/api/src/modules/advisory/advisory.routes.test.ts`
+- `apps/api/src/modules/advisory/advisory.routes.ts`
+- `apps/api/src/modules/settings/settings.export-routes.ts`
+- `apps/api/src/modules/settings/settings.export.integration.test.ts`
+- `apps/api/src/modules/settings/settings.export.schema.test.ts`
+- `apps/api/src/modules/settings/settings.export.test.ts`
+- `apps/api/src/modules/settings/settings.export.ts`
+- `apps/api/src/modules/settings/settings.module.ts`
+- `apps/api/src/platform/observability/otel-sdk.test.ts`
+- `apps/api/src/test/fakes/advisory-key.ts`
+- `apps/web/messages/en.json`
+- `apps/web/messages/fr.json`
+- `apps/web/src/app/(cap)/dashboard/advisory/_actions/advisory-actions.test.ts`
+- `apps/web/src/app/(cap)/dashboard/advisory/_actions/advisory-actions.ts`
+- `apps/web/src/app/(cap)/dashboard/advisory/_components/advisory-view.test.tsx`
+- `apps/web/src/app/(cap)/dashboard/advisory/_components/advisory-view.tsx`
+- `docs/exports/schema-v1.json`
+- `docs/security.md`
+- `docs/state.yaml`
+- `docs/stories/13-1-advisory-crypto-and-consent.md`
+- `packages/contracts/src/advisory/advisory.contract.ts`
 
 ### Deviations
 
-Filled by aped-dev at completion.
+- **oRPC error mapping in `apps/api/src/modules/advisory/advisory.routes.ts` (T9):** The story added `LLM_OPT_IN_REQUIRED` to `advisoryContractV1.generateAnalysis.errors` and caught `ORPCError` with code `LLM_OPT_IN_REQUIRED` in the web Server Action, but `advisory.routes.ts#generateAnalysis` only mapped `FORBIDDEN` and `BAD_REQUEST` (causing oRPC to collapse an unmapped `PekuloError("LLM_OPT_IN_REQUIRED")` into HTTP 500 before reaching the client). Added explicit `errors.LLM_OPT_IN_REQUIRED({ message: err.message })` mapping in `advisory.routes.ts` plus a TDD unit test in `advisory.routes.test.ts`.
+- **Null-safe `findMany` guard in `apps/api/src/modules/settings/settings.export.ts` (T7):** Guarded `(await client.advisorySession.findMany({ where: { userId } })) ?? []` before `.map(...)` so the existing `emptyClient` test (whose fake `findMany` resolves `undefined`) continues to emit `"rows":[]` cleanly.
+- **T7 committed immediately before T6:** Committed `settings.export*` (T7, `14109463`) before `runtime-dependencies.ts` / `advisory.module.ts` (T6, `f1ff0fd0`) so every commit on the branch compiles cleanly (`runtime-dependencies.ts` passes `advisoryDecryptor` into `createSettingsModule`).
+- **React Grab MCP unavailable:** `mcp__react-grab-mcp__get_element_context` was not configured in this session; visual verification was executed live via the built-in browser over `https://pekulo-dev.trafijs.com` (opt-in OFF → « Consentement requis » toast verified visibly with zero new `llm_call_log` rows; `GET /v1/export` verified to omit `encryptedPayload` and emit `sessionData`/`decryptionFailed`; `db:advisory-reencrypt` dry-run with `ADVISORY_LEGACY_DECRYPTION_KEY` verified `total=1 legacy=1 decryptable=1 undecryptable=0`). Note: in dev mode at 1280×800, the bottom floating dev/nav overlays slightly clip the edges of the bottom-right toast viewport (pre-existing toast viewport positioning, not introduced by 13-1).
 
 ### Test output
 
-Filled by aped-dev at completion.
+- `bun --filter='@pekulo/api' run test` → `1150 pass, 0 fail` (135 files, 3179 expect() calls, exit 0)
+- `bun --filter='@pekulo/api' run typecheck` → `tsc --noEmit` exit 0
+- `bun --filter='@pekulo/web' run test` → `Test Files 127 passed (127), Tests 451 passed (451)` (exit 0); fresh Step 7 targeted re-run `bun --filter='@pekulo/web' run test -- advisory` → `Test Files 8 passed (8), Tests 29 passed (29)` (exit 0)
+- `bun --filter='@pekulo/web' run typecheck` → `tsc --noEmit` exit 0
+- `bun --filter='@pekulo/contracts' run typecheck` → `tsc --noEmit` exit 0
+- `bun run lint` → `Found 3 warnings and 0 errors. Finished in 1.1s on 1324 files` (exit 0)
+- `grep -rn 'pekulo-advisory-default-secret-key-32b\|advisorySecretKey\|openrouter-eu\|startsWith("eu-")' apps/api/src` → 0 matches (exit 1)
+- `bunx gitleaks detect --no-git --source docs/security.md --redact` → `no leaks found` (exit 0)
+- `db:advisory-reencrypt` dry-run against local/dev DB:
+  - without `ADVISORY_LEGACY_DECRYPTION_KEY` → `[advisory-reencrypt] total=1 legacy=1 apply=false` + explicit missing-key error (exit 1)
+  - with `ADVISORY_LEGACY_DECRYPTION_KEY=$SUPABASE_SERVICE_ROLE_KEY` → `[advisory-reencrypt] total=1 legacy=1 apply=false` + `[advisory-reencrypt] decryptable=1 undecryptable=0` (exit 0)
+- Live browser pass on `https://pekulo-dev.trafijs.com/dashboard/advisory`:
+  - Opt-in toggled OFF in `/dashboard/parametres`, click « Générer une analyse » → danger toast « Consentement requis » (« Activez le traitement par une IA tierce dans Paramètres pour générer une analyse. ») displayed; `llm_call_log` count unchanged (`4688` → `4688`).
+  - `GET /v1/export` → `2,056,004` bytes JSON; `advisory_sessions.rows[0]` keys `["id","userId","snapshotVersion","model","provider","createdAt","updatedAt","sessionData","decryptionFailed"]`, no `encryptedPayload`, `sessionData: null, decryptionFailed: true` on unmigrated legacy row.
+  - Opt-in toggle restored to ON and persisted.
