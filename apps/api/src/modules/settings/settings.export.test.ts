@@ -267,7 +267,13 @@ describe("advisory_sessions export decryption (story 13-1)", () => {
     expect(row).not.toHaveProperty("encryptedPayload");
     const logLine = lines.find((line) => line.includes("export.advisory_decrypt_failed"));
     expect(logLine).toBeDefined();
+    expect(JSON.parse(logLine!)).toEqual({
+      event: "export.advisory_decrypt_failed",
+      rowId: "advisorySession-1",
+      reasonClass: "Error",
+    });
     expect(logLine).not.toContain(USER_A);
+    expect(logLine).not.toContain("decrypted overview");
   });
 
   it("decrypts a real v1 payload end-to-end", async () => {

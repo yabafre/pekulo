@@ -37,7 +37,7 @@
         "rows": { "type": "array", "items": { "type": "object" } }
       },
       "additionalProperties": false,
-      "description": "One node per user-scoped table. `rows` holds every row the exporting user owns; an empty array means the user owns none. Money columns inside a row are decimal strings. The advisory_sessions node never carries encrypted_payload: each row carries sessionData (the decrypted session JSON, or null) and decryptionFailed (true when the row could not be decrypted at export time)."
+      "description": "One node per user-scoped table. `rows` holds every row the exporting user owns; an empty array means the user owns none. Money columns inside a row are decimal strings. The advisory_sessions node never carries encryptedPayload: each row carries sessionData (the decrypted session JSON, or null) and decryptionFailed (true when the row could not be decrypted at export time)."
     }
   },
   "additionalProperties": false

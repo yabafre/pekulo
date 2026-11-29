@@ -21,12 +21,21 @@ import { extractRequestId } from "../../common/errors";
 import { registerSettingsExportRoutes } from "./settings.export-routes";
 import { EXPORT_NODES } from "./settings.export";
 import type { ExtendedPrismaClient } from "../../database";
+import { createAdvisoryEncryptor } from "../advisory/advisory-encryption";
+import { ADVISORY_ENCRYPTION_KEY_FIXTURE } from "../../test/fakes/advisory-key";
 
 const SECRET = "integration-secret-at-least-32-chars-long-aaaa";
 const ISSUER = "https://integration.supabase.co/auth/v1";
 const AUDIENCE = "authenticated";
 const USER_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const USER_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const advisoryEncryptor = createAdvisoryEncryptor({ keyHex: ADVISORY_ENCRYPTION_KEY_FIXTURE });
+const SEALED_ADVISORY_A = advisoryEncryptor.encrypt(
+  JSON.stringify({ analysis: { overview: "overview-of-A" } }),
+);
+const SEALED_ADVISORY_B = advisoryEncryptor.encrypt(
+  JSON.stringify({ analysis: { overview: "overview-of-B" } }),
+);
 // PORT_BASE picked clear of the sibling suites (hypothesis 13900, accounts
 // 14160, holdings 14500, compass 14700, milestones 14900, settings 15100).
 const PORT_BASE = 15300;
@@ -50,9 +59,13 @@ function twoTenantClient(): ExtendedPrismaClient {
   const delegate = (owner: string) => ({
     findMany: async ({ where }: { where: { userId: string } }) => {
       queriesRan += 1;
+      const advisoryExtrasA =
+        owner === "advisorySession" ? { encryptedPayload: SEALED_ADVISORY_A } : {};
+      const advisoryExtrasB =
+        owner === "advisorySession" ? { encryptedPayload: SEALED_ADVISORY_B } : {};
       return [
-        { id: `${owner}-a`, userId: USER_A, marker: "row-of-A" },
-        { id: `${owner}-b`, userId: USER_B, marker: "row-of-B" },
+        { id: `${owner}-a`, userId: USER_A, marker: "row-of-A", ...advisoryExtrasA },
+        { id: `${owner}-b`, userId: USER_B, marker: "row-of-B", ...advisoryExtrasB },
       ].filter((row) => row.userId === where.userId);
     },
   });
@@ -81,7 +94,7 @@ beforeAll(async () => {
           issuer: ISSUER,
           audience: AUDIENCE,
         }),
-        advisoryDecryptor: { decrypt: () => "{}" },
+        advisoryDecryptor: advisoryEncryptor,
       }),
     );
   const port = PORT_BASE + Math.floor(Math.random() * 200);
@@ -142,6 +155,80 @@ describe("GET /v1/export (story 11-1)", () => {
     expect(raw).not.toContain("row-of-A");
     expect(raw).toContain("row-of-B");
   });
+
+  test("story 13-1 AC-4 — decrypts real v1 advisory_sessions over HTTP and omits ciphertext", async () => {
+    const res = await fetch(`${baseUrl}/v1/export`, {
+      headers: { authorization: `Bearer ${await signFor(USER_A)}` },
+    });
+    expect(res.status).toBe(200);
+    const raw = await res.text();
+    expect(raw).not.toContain("encryptedPayload");
+    expect(raw).not.toContain(SEALED_ADVISORY_A);
+
+    const document = JSON.parse(raw) as {
+      advisory_sessions: { rows: Record<string, unknown>[] };
+    };
+    const [row] = document.advisory_sessions.rows;
+    expect(row).toBeDefined();
+    expect(row!.sessionData).toEqual({ analysis: { overview: "overview-of-A" } });
+    expect(row!.decryptionFailed).toBe(false);
+    expect(row).not.toHaveProperty("encryptedPayload");
+  });
+
+  test("story 13-1 AC-4 — completes HTTP 200 export when an advisory row cannot be decrypted", async () => {
+    const corruptClient = new Proxy(
+      {},
+      {
+        get: (_target, model: string) => ({
+          findMany: async () =>
+            model === "advisorySession"
+              ? [
+                  {
+                    id: "advs_corrupt",
+                    userId: USER_A,
+                    encryptedPayload: "v1:deadbeef:bad:bad:bad",
+                  },
+                ]
+              : [],
+        }),
+      },
+    ) as unknown as ExtendedPrismaClient;
+
+    const routes = registerSettingsExportRoutes({
+      client: corruptClient,
+      jwtVerifier: createJwtVerifier({ secret: SECRET, issuer: ISSUER, audience: AUDIENCE }),
+      advisoryDecryptor: advisoryEncryptor,
+    });
+
+    const lines: string[] = [];
+    const realError = console.error;
+    console.error = (...args: unknown[]) => void lines.push(args.map(String).join(" "));
+    let res: Response;
+    try {
+      res = await routes.handle(
+        new Request("http://localhost/v1/export", {
+          headers: { authorization: `Bearer ${await signFor(USER_A)}` },
+        }),
+      );
+      expect(res.status).toBe(200);
+      const doc = (await res.json()) as {
+        advisory_sessions: { rows: Record<string, unknown>[] };
+      };
+      expect(doc.advisory_sessions.rows).toEqual([
+        { id: "advs_corrupt", userId: USER_A, sessionData: null, decryptionFailed: true },
+      ]);
+    } finally {
+      console.error = realError;
+    }
+
+    const logLine = lines.find((line) => line.includes("export.advisory_decrypt_failed"));
+    expect(logLine).toBeDefined();
+    expect(JSON.parse(logLine!)).toEqual({
+      event: "export.advisory_decrypt_failed",
+      rowId: "advs_corrupt",
+      reasonClass: "Error",
+    });
+  });
 });
 
 // A mid-stream Prisma failure cannot become a 5xx: status 200 and the headers
@@ -161,7 +248,13 @@ describe("GET /v1/export — failure mid-stream (story 11-1)", () => {
             if (model.toLowerCase() === FAILING_NODE.model.toLowerCase()) {
               throw new Error("db exploded");
             }
-            return [{ id: `${model}-1`, userId: USER_A }];
+            return [
+              {
+                id: `${model}-1`,
+                userId: USER_A,
+                ...(model === "advisorySession" ? { encryptedPayload: SEALED_ADVISORY_A } : {}),
+              },
+            ];
           },
         }),
       },
@@ -170,7 +263,7 @@ describe("GET /v1/export — failure mid-stream (story 11-1)", () => {
     const routes = registerSettingsExportRoutes({
       client: explodingClient,
       jwtVerifier: createJwtVerifier({ secret: SECRET, issuer: ISSUER, audience: AUDIENCE }),
-      advisoryDecryptor: { decrypt: () => "{}" },
+      advisoryDecryptor: advisoryEncryptor,
     });
 
     const lines: string[] = [];
