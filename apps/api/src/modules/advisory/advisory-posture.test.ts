@@ -97,7 +97,56 @@ describe("assertAdvisoryProviderPosture (stories 12-3, 13-1)", () => {
     );
   });
 
-  it("rejects an unparseable URL", () => {
-    expectBadRequest(() => assertAdvisoryProviderPosture({ baseUrl: "not a url" }));
+  it("rejects an unparseable URL without echoing raw input", () => {
+    try {
+      assertAdvisoryProviderPosture({ baseUrl: "not-a-url-secret-token" });
+      throw new Error("expected assertAdvisoryProviderPosture to throw BAD_REQUEST");
+    } catch (err) {
+      expect(err).toBeInstanceOf(PekuloError);
+      expect((err as PekuloError).code).toBe("BAD_REQUEST");
+      expect((err as PekuloError).message).not.toContain("secret-token");
+    }
+  });
+
+  it("rejects leading-dot mistral.ai and non-443 ports", () => {
+    expectBadRequest(() =>
+      assertAdvisoryProviderPosture({ baseUrl: "https://.mistral.ai/v1/chat/completions" }),
+    );
+    expectBadRequest(() =>
+      assertAdvisoryProviderPosture({ baseUrl: "https://api.mistral.ai:8443/v1/chat/completions" }),
+    );
+  });
+
+  it("rejects non-HTTP protocols on localhost even in development and test", () => {
+    expectBadRequest(() =>
+      assertAdvisoryProviderPosture({
+        baseUrl: "ftp://localhost:11434/v1",
+        nodeEnv: "development",
+      }),
+    );
+    expectBadRequest(() =>
+      assertAdvisoryProviderPosture({
+        baseUrl: "javascript://localhost/foo",
+        nodeEnv: "test",
+      }),
+    );
+  });
+
+  it("rejects URL userinfo and strips credentials/query from the error message", () => {
+    for (const url of [
+      "https://alice:topsecret@api.mistral.ai/v1/chat/completions",
+      "https://alice:topsecret@evil.example/v1?api_key=leakme",
+    ]) {
+      try {
+        assertAdvisoryProviderPosture({ baseUrl: url });
+        throw new Error("expected assertAdvisoryProviderPosture to throw BAD_REQUEST");
+      } catch (err) {
+        expect(err).toBeInstanceOf(PekuloError);
+        expect((err as PekuloError).code).toBe("BAD_REQUEST");
+        expect((err as PekuloError).message).not.toContain("alice");
+        expect((err as PekuloError).message).not.toContain("topsecret");
+        expect((err as PekuloError).message).not.toContain("leakme");
+      }
+    }
   });
 });

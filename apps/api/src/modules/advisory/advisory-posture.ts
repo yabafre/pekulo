@@ -9,7 +9,8 @@
 // verifying its EU residency + no-train terms first, then extending this list.
 import { PekuloError } from "../../common/errors";
 
-export const DEFAULT_ADVISORY_PROVIDER_URL = "https://api.mistral.ai/v1/chat/completions";
+const DEFAULT_ADVISORY_PROVIDER_URL = "https://api.mistral.ai/v1/chat/completions";
+const MISTRAL_HOST_PATTERN = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.mistral\.ai$/;
 
 export interface AdvisoryPostureConfig {
   baseUrl?: string;
@@ -25,10 +26,15 @@ export interface AdvisoryPosture {
   noTrain: true;
 }
 
-function reject(baseUrl: string): never {
+function sanitizeEndpoint(url: URL | null): string {
+  if (!url) return "<unparseable URL>";
+  return `${url.protocol}//${url.host}${url.pathname}`;
+}
+
+function reject(url: URL | null): never {
   throw new PekuloError(
     "BAD_REQUEST",
-    `Advisory provider posture check failed: endpoint ${baseUrl} is not a verified EU no-train provider (ADR-0016 §3)`,
+    `Advisory provider posture check failed: endpoint ${sanitizeEndpoint(url)} is not a verified EU no-train provider (ADR-0016 §3)`,
   );
 }
 
@@ -38,22 +44,29 @@ export function assertAdvisoryProviderPosture(config: AdvisoryPostureConfig): Ad
   try {
     url = new URL(baseUrl);
   } catch {
-    return reject(baseUrl);
+    return reject(null);
   }
+
+  if (url.username !== "" || url.password !== "") {
+    return reject(url);
+  }
+
   const hostname = url.hostname.toLowerCase();
 
   const isMistral =
     url.protocol === "https:" &&
-    (hostname === "api.mistral.ai" || hostname.endsWith(".mistral.ai"));
+    (url.port === "" || url.port === "443") &&
+    MISTRAL_HOST_PATTERN.test(hostname);
   if (isMistral) {
     return { route: "third_party", providerName: "mistral", region: "EU", noTrain: true };
   }
 
+  const isHttpProtocol = url.protocol === "http:" || url.protocol === "https:";
   const isLocalHost = hostname === "localhost" || hostname === "127.0.0.1";
   const isLocalEnv = config.nodeEnv === "development" || config.nodeEnv === "test";
-  if (isLocalHost && isLocalEnv) {
+  if (isHttpProtocol && isLocalHost && isLocalEnv) {
     return { route: "third_party", providerName: "local", region: "EU", noTrain: true };
   }
 
-  return reject(baseUrl);
+  return reject(url);
 }
