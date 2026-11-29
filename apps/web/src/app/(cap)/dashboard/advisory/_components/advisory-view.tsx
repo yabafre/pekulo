@@ -67,7 +67,11 @@ export function AdvisoryView({ initialStatus }: AdvisoryViewProps) {
       {
         onSuccess: (result) => {
           if (!result.ok) {
-            toast.danger(t("errors.optInRequiredTitle"), t("errors.optInRequiredDescription"));
+            toast.danger(
+              t("errors.optInRequiredTitle"),
+              t("errors.optInRequiredDescription"),
+              6000,
+            );
           }
         },
         onError: (error) => toast.danger(t("errors.generate"), error.message),

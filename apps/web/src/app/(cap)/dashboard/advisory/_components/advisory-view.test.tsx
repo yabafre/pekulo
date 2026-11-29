@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { screen, fireEvent } from "@testing-library/react";
+import { act, screen, fireEvent } from "@testing-library/react";
+import { PekuloToastViewport } from "@pekulo/ui";
 import { renderWithTamagui } from "../../../../../../test/setup";
 
 // AC-1 (verbatim from story 12-4-advisory-private-page:17):
@@ -105,7 +106,12 @@ function makeSession() {
 }
 
 function renderView() {
-  return renderWithTamagui(<AdvisoryView initialStatus={{ access: "active", owner: true }} />);
+  return renderWithTamagui(
+    <>
+      <AdvisoryView initialStatus={{ access: "active", owner: true }} />
+      <PekuloToastViewport />
+    </>,
+  );
 }
 
 describe("AdvisoryView", () => {
@@ -166,7 +172,7 @@ describe("AdvisoryView", () => {
   //   Given an allowlisted user who has not opted in to third-party LLM processing,
   //   When they call advisory.generateAnalysis, Then the request is rejected
   //   before any external LLM call is made.
-  it("wires an onSuccess handler that reports a refused opt-in", () => {
+  it("renders the localised consent toast when opt-in is refused and stays silent on ok:true", () => {
     mockSession = null;
     mockIsLoading = false;
     renderView();
@@ -178,8 +184,20 @@ describe("AdvisoryView", () => {
     };
     expect(typeof options.onSuccess).toBe("function");
     expect(typeof options.onError).toBe("function");
-    expect(() =>
-      options.onSuccess?.({ ok: false, code: "LLM_OPT_IN_REQUIRED", message: "x" }),
-    ).not.toThrow();
+
+    act(() => {
+      options.onSuccess?.({ ok: true, session: makeSession() });
+    });
+    expect(screen.queryByText("Consentement requis")).not.toBeInTheDocument();
+
+    act(() => {
+      options.onSuccess?.({ ok: false, code: "LLM_OPT_IN_REQUIRED", message: "x" });
+    });
+    expect(screen.getByText("Consentement requis")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Activez le traitement par une IA tierce dans Paramètres pour générer une analyse.",
+      ),
+    ).toBeInTheDocument();
   });
 });

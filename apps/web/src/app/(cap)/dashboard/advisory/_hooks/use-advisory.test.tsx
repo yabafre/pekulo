@@ -10,10 +10,14 @@ import type { ReactNode } from "react";
 //   Given the rendered advisory page, When analysis and recommendations are shown,
 //   Then the active provider, model, EU-region posture, and no-train guarantee are surfaced for transparency.
 
+const mockGenerateAdvisoryAnalysis = vi
+  .fn()
+  .mockResolvedValue({ ok: true, session: { id: "advs_test" } });
+
 vi.mock("../_actions/advisory-actions", () => ({
   getAdvisoryStatus: vi.fn().mockResolvedValue({ access: "active", owner: true }),
   getLatestAdvisorySession: vi.fn().mockResolvedValue(null),
-  generateAdvisoryAnalysis: vi.fn().mockResolvedValue({ id: "advs_test" }),
+  generateAdvisoryAnalysis: (...args: unknown[]) => mockGenerateAdvisoryAnalysis(...args),
 }));
 
 import {
@@ -46,10 +50,25 @@ describe("use-advisory hooks", () => {
     expect(result.current.data).toBeNull();
   });
 
-  it("useGenerateAdvisoryAnalysis provides mutate method", () => {
+  it("useGenerateAdvisoryAnalysis resolves ok:true and ok:false envelopes", async () => {
     const { result } = renderHook(() => useGenerateAdvisoryAnalysis(), {
       wrapper: createWrapper(),
     });
     expect(typeof result.current.mutate).toBe("function");
+
+    const okResult = await result.current.mutateAsync({ forceRefresh: true });
+    expect(okResult).toEqual({ ok: true, session: { id: "advs_test" } });
+
+    mockGenerateAdvisoryAnalysis.mockResolvedValueOnce({
+      ok: false,
+      code: "LLM_OPT_IN_REQUIRED",
+      message: "opt-in required",
+    });
+    const refusedResult = await result.current.mutateAsync({ forceRefresh: true });
+    expect(refusedResult).toEqual({
+      ok: false,
+      code: "LLM_OPT_IN_REQUIRED",
+      message: "opt-in required",
+    });
   });
 });
