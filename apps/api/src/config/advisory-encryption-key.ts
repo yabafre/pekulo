@@ -6,7 +6,7 @@ export const ADVISORY_KEY_HEX_PATTERN = /^[0-9a-fA-F]{64}$/;
 
 // A random 32-byte key shows ~16 distinct hex digits; fewer than 8 means a
 // hand-typed or patterned value ("0000…", "abab…"), never a random one.
-export const ADVISORY_KEY_MIN_DISTINCT_HEX_DIGITS = 8;
+const ADVISORY_KEY_MIN_DISTINCT_HEX_DIGITS = 8;
 
 export function isStrongAdvisoryKeyHex(value: string): boolean {
   if (!ADVISORY_KEY_HEX_PATTERN.test(value)) return false;

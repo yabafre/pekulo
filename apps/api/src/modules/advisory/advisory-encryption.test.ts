@@ -108,7 +108,7 @@ describe("createAdvisoryEncryptor (stories 12-3, 13-1)", () => {
     expect(sealed.startsWith("v1:")).toBe(true);
   });
 
-  it("reencrypt turns a legacy payload into v1 and leaves v1 alone", () => {
+  it("reencrypt turns a legacy payload into v1 and leaves current v1 alone", () => {
     const dual = createAdvisoryEncryptor({
       keyHex: ADVISORY_ENCRYPTION_KEY_FIXTURE,
       legacySecret: LEGACY_SECRET,
@@ -118,5 +118,32 @@ describe("createAdvisoryEncryptor (stories 12-3, 13-1)", () => {
     expect(upgraded!.startsWith("v1:")).toBe(true);
     expect(dual.decrypt(upgraded!)).toBe('{"b":2}');
     expect(dual.reencrypt(dual.encrypt("already v1"))).toBeNull();
+  });
+
+  it("treats empty or whitespace legacySecret as unset", () => {
+    for (const blank of ["", "   "]) {
+      const noLegacy = createAdvisoryEncryptor({
+        keyHex: ADVISORY_ENCRYPTION_KEY_FIXTURE,
+        legacySecret: blank,
+      });
+      expect(() => noLegacy.decrypt(legacySeal("", "empty-key-payload"))).toThrow(
+        "ADVISORY_LEGACY_DECRYPTION_KEY is not set",
+      );
+    }
+  });
+
+  it("rejects payloads with a non-12-byte GCM IV", () => {
+    const badIv = crypto.randomBytes(16).toString("base64");
+    const tag = crypto.randomBytes(16).toString("base64");
+    const ct = Buffer.from("cipher").toString("base64");
+    expect(() => encryptor.decrypt(`v1:${encryptor.keyId}:${badIv}:${tag}:${ct}`)).toThrow(
+      "Invalid ciphertext payload format",
+    );
+  });
+
+  it("reencrypt throws on malformed payloads or v1 sealed with another key id", () => {
+    const other = createAdvisoryEncryptor({ keyHex: OTHER_ADVISORY_ENCRYPTION_KEY_FIXTURE });
+    expect(() => encryptor.reencrypt("corrupted")).toThrow("Invalid ciphertext payload format");
+    expect(() => encryptor.reencrypt(other.encrypt("other-key"))).toThrow("unknown key id");
   });
 });

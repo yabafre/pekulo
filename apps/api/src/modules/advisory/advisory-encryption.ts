@@ -16,7 +16,7 @@ const ALGORITHM = "aes-256-gcm";
 const IV_LENGTH = 12; // 96 bits standard for GCM
 const TAG_LENGTH = 16; // 128 bits authentication tag
 
-export const ADVISORY_CIPHERTEXT_VERSION = "v1";
+const ADVISORY_CIPHERTEXT_VERSION = "v1";
 
 export interface AdvisoryEncryptor {
   /** Id of the active key (8 hex chars) — written into every v1 payload. */
@@ -25,11 +25,11 @@ export interface AdvisoryEncryptor {
   decrypt(ciphertextPayload: string): string;
   /** True for a pre-13-1 `iv:tag:ct` payload. */
   isLegacy(ciphertextPayload: string): boolean;
-  /** Legacy payload → freshly sealed v1 payload; v1 payload → null (nothing to do). */
+  /** Legacy payload → freshly sealed v1 payload; current v1 payload → null; invalid/unknown keyId → throws. */
   reencrypt(ciphertextPayload: string): string | null;
 }
 
-export interface AdvisoryEncryptorOptions {
+interface AdvisoryEncryptorOptions {
   /** ADVISORY_ENCRYPTION_KEY — exactly 64 hex characters. */
   keyHex: string;
   /** ADVISORY_LEGACY_DECRYPTION_KEY — the old secret, read-only. */
@@ -49,10 +49,15 @@ function seal(key: Buffer, plaintext: string): string {
 }
 
 function open(key: Buffer, ivB64: string, tagB64: string, encryptedB64: string): string {
-  const decipher = crypto.createDecipheriv(ALGORITHM, key, Buffer.from(ivB64, "base64"), {
+  const iv = Buffer.from(ivB64, "base64");
+  const tag = Buffer.from(tagB64, "base64");
+  if (iv.length !== IV_LENGTH || tag.length !== TAG_LENGTH) {
+    throw new Error("Invalid ciphertext payload format");
+  }
+  const decipher = crypto.createDecipheriv(ALGORITHM, key, iv, {
     authTagLength: TAG_LENGTH,
   });
-  decipher.setAuthTag(Buffer.from(tagB64, "base64"));
+  decipher.setAuthTag(tag);
   const decrypted = Buffer.concat([
     decipher.update(Buffer.from(encryptedB64, "base64")),
     decipher.final(),
@@ -71,9 +76,10 @@ export function createAdvisoryEncryptor(options: AdvisoryEncryptorOptions): Advi
   }
   const key = Buffer.from(options.keyHex, "hex");
   const keyId = advisoryKeyId(options.keyHex);
+  const trimmedLegacy = options.legacySecret?.trim();
   const legacyKey =
-    options.legacySecret !== undefined
-      ? crypto.createHash("sha256").update(options.legacySecret).digest()
+    trimmedLegacy && trimmedLegacy.length > 0
+      ? crypto.createHash("sha256").update(trimmedLegacy).digest()
       : undefined;
 
   function isLegacy(ciphertextPayload: string): boolean {
@@ -109,8 +115,17 @@ export function createAdvisoryEncryptor(options: AdvisoryEncryptorOptions): Advi
     decrypt,
     isLegacy,
     reencrypt(ciphertextPayload: string): string | null {
-      if (!isLegacy(ciphertextPayload)) return null;
-      return `${ADVISORY_CIPHERTEXT_VERSION}:${keyId}:${seal(key, decrypt(ciphertextPayload))}`;
+      const parts = ciphertextPayload.split(":");
+      if (parts.length === 5 && parts[0] === ADVISORY_CIPHERTEXT_VERSION) {
+        if (parts[1] !== keyId) {
+          throw new Error(`Advisory payload sealed with unknown key id ${parts[1]}`);
+        }
+        return null;
+      }
+      if (parts.length === 3) {
+        return `${ADVISORY_CIPHERTEXT_VERSION}:${keyId}:${seal(key, decrypt(ciphertextPayload))}`;
+      }
+      throw new Error("Invalid ciphertext payload format");
     },
   };
 }

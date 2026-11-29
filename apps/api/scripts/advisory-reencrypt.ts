@@ -9,13 +9,14 @@
 // Usage (from the repo root):
 //   bun --filter='@pekulo/api' run db:advisory-reencrypt            # DRY RUN (default)
 //   bun --filter='@pekulo/api' run db:advisory-reencrypt --apply    # rewrite rows
-// When the dry run reports `legacy=0`, remove ADVISORY_LEGACY_DECRYPTION_KEY.
+// When the dry run reports `legacy=0 invalid=0`, remove ADVISORY_LEGACY_DECRYPTION_KEY.
 import { Client } from "pg";
 import { config as dotenvConfig } from "dotenv";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadEnv } from "../src/config/env";
+import { ConfigError, loadEnv } from "../src/config/env";
 import { createAdvisoryEncryptor } from "../src/modules/advisory/advisory-encryption";
+import { runAdvisoryReencrypt } from "./advisory-reencrypt-lib";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, "..", "..", "..");
@@ -35,62 +36,31 @@ async function main(): Promise<number> {
     legacySecret: env.ADVISORY_LEGACY_DECRYPTION_KEY,
   });
   const client = new Client({ connectionString: env.DATABASE_URL });
-  await client.connect();
   try {
-    // Cross-user by design (ops migration); raw SQL selects only id + payload.
-    const { rows } = await client.query<{ id: string; encrypted_payload: string }>(
-      `SELECT id, encrypted_payload FROM advisory_sessions ORDER BY created_at`,
-    );
-    const legacy = rows.filter((row) => encryptor.isLegacy(row.encrypted_payload));
-    console.log(`[advisory-reencrypt] total=${rows.length} legacy=${legacy.length} apply=${APPLY}`);
-    if (legacy.length === 0) return 0;
-    if (!env.ADVISORY_LEGACY_DECRYPTION_KEY) {
-      console.error(
-        "[advisory-reencrypt] legacy rows found but ADVISORY_LEGACY_DECRYPTION_KEY is not set",
-      );
-      return 1;
-    }
-
-    let failed = 0;
-    const upgrades: { id: string; payload: string }[] = [];
-    for (const row of legacy) {
-      try {
-        const upgraded = encryptor.reencrypt(row.encrypted_payload);
-        if (upgraded) upgrades.push({ id: row.id, payload: upgraded });
-      } catch {
-        failed += 1;
-      }
-    }
-    console.log(`[advisory-reencrypt] decryptable=${upgrades.length} undecryptable=${failed}`);
-    if (!APPLY) return failed === 0 ? 0 : 1;
-
-    await client.query("BEGIN");
-    try {
-      for (const upgrade of upgrades) {
-        // oxlint-disable-next-line no-await-in-loop -- serial inside one transaction, bounded by row count
-        await client.query(`UPDATE advisory_sessions SET encrypted_payload = $1 WHERE id = $2`, [
-          upgrade.payload,
-          upgrade.id,
-        ]);
-      }
-      await client.query("COMMIT");
-    } catch (err) {
-      await client.query("ROLLBACK");
-      throw err;
-    }
-    console.log(`[advisory-reencrypt] rewrote=${upgrades.length}`);
-    return failed === 0 ? 0 : 1;
+    await client.connect();
+    const summary = await runAdvisoryReencrypt({
+      client,
+      encryptor,
+      hasLegacyKey: Boolean(env.ADVISORY_LEGACY_DECRYPTION_KEY),
+      apply: APPLY,
+    });
+    return summary.exitCode;
   } finally {
-    await client.end();
+    await client.end().catch(() => {});
   }
 }
 
 main().then(
   (code) => process.exit(code),
   (err: unknown) => {
-    console.error(
-      `[advisory-reencrypt] failed: ${err instanceof Error ? err.constructor.name : typeof err}`,
-    );
+    if (err instanceof ConfigError) {
+      const fields = Object.keys(err.fieldErrors).join(",");
+      console.error(`[advisory-reencrypt] failed: ConfigError (${fields || "invalid env"})`);
+    } else {
+      console.error(
+        `[advisory-reencrypt] failed: ${err instanceof Error ? err.constructor.name : typeof err}`,
+      );
+    }
     process.exit(1);
   },
 );
