@@ -1638,6 +1638,9 @@ const advisoryErrors = {
 - `apps/api/src/modules/advisory/advisory-llm.service.test.ts`
 - `apps/api/src/modules/advisory/advisory.module.ts`
 - `apps/api/src/modules/advisory/advisory.module.test.ts`
+- `apps/api/src/modules/advisory/advisory.routes.ts`
+- `apps/api/src/modules/advisory/advisory.routes.test.ts`
+- `apps/api/src/modules/advisory/advisory.integration.test.ts`
 - `apps/api/src/bootstrap/runtime-dependencies.ts`
 - `apps/api/src/modules/settings/settings.export.ts`
 - `apps/api/src/modules/settings/settings.export-routes.ts`
@@ -1646,12 +1649,15 @@ const advisoryErrors = {
 - `apps/api/src/modules/settings/settings.export.schema.test.ts`
 - `apps/api/src/modules/settings/settings.export.integration.test.ts`
 - `apps/api/scripts/advisory-reencrypt.ts` (new)
+- `apps/api/scripts/advisory-reencrypt-lib.ts` (new)
+- `apps/api/scripts/advisory-reencrypt-lib.test.ts` (new)
 - `apps/api/package.json`
 - `packages/contracts/src/advisory/advisory.contract.ts`
 - `apps/web/src/app/(cap)/dashboard/advisory/_actions/advisory-actions.ts`
 - `apps/web/src/app/(cap)/dashboard/advisory/_actions/advisory-actions.test.ts`
 - `apps/web/src/app/(cap)/dashboard/advisory/_components/advisory-view.tsx`
 - `apps/web/src/app/(cap)/dashboard/advisory/_components/advisory-view.test.tsx`
+- `apps/web/src/app/(cap)/dashboard/advisory/_hooks/use-advisory.test.tsx`
 - `apps/web/messages/fr.json`
 - `apps/web/messages/en.json`
 - `.env.example`
@@ -1710,6 +1716,7 @@ Implemented all 11 tasks (T1–T11) of story 13-1 in disciplined TDD increments:
 - **Null-safe `findMany` guard in `apps/api/src/modules/settings/settings.export.ts` (T7):** Guarded `(await client.advisorySession.findMany({ where: { userId } })) ?? []` before `.map(...)` so the existing `emptyClient` test (whose fake `findMany` resolves `undefined`) continues to emit `"rows":[]` cleanly.
 - **T7 committed immediately before T6:** Committed `settings.export*` (T7, `14109463`) before `runtime-dependencies.ts` / `advisory.module.ts` (T6, `f1ff0fd0`) so every commit on the branch compiles cleanly (`runtime-dependencies.ts` passes `advisoryDecryptor` into `createSettingsModule`).
 - **React Grab MCP unavailable:** `mcp__react-grab-mcp__get_element_context` was not configured in this session; visual verification was executed live via the built-in browser over `https://pekulo-dev.trafijs.com` (opt-in OFF → « Consentement requis » toast verified visibly with zero new `llm_call_log` rows; `GET /v1/export` verified to omit `encryptedPayload` and emit `sessionData`/`decryptionFailed`; `db:advisory-reencrypt` dry-run with `ADVISORY_LEGACY_DECRYPTION_KEY` verified `total=1 legacy=1 decryptable=1 undecryptable=0`). Note: in dev mode at 1280×800, the bottom floating dev/nav overlays slightly clip the edges of the bottom-right toast viewport (pre-existing toast viewport positioning, not introduced by 13-1).
+- **T11 step 7 live opt-in-ON re-generation omitted:** To avoid an unnecessary paid Mistral API call and keep the single pre-13-1 dev row unmigrated until operator rollout, T11 step 7 exercised the opt-in-OFF refusal live on the tunnel while real `v1:` encryption/decryption through `GET /v1/export` and `docs/exports/schema-v1.json` is verified end-to-end by automated HTTP integration and schema suites (`settings.export.integration.test.ts`, `settings.export.schema.test.ts`, `settings.export.test.ts`).
 
 ### Test output
 
