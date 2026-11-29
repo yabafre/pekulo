@@ -317,7 +317,7 @@ describe("createAdvisoryLlmService (story 12-3)", () => {
 
     let caught: unknown;
     try {
-      await service.generateAnalysis("11111111-1111-4111-8111-111111111111", true);
+      await service.generateAnalysis("11111111-1111-4111-8111-111111111111", false);
     } catch (err) {
       caught = err;
     }
@@ -327,6 +327,13 @@ describe("createAdvisoryLlmService (story 12-3)", () => {
     expect(snapshotRead).toBe(false);
     expect(cacheRead).toBe(false);
     expect(audited).toBe(false);
+
+    // Reading past sessions stays allowed when third-party opt-in is off (AC-3).
+    expect(await service.getLatestSession("11111111-1111-4111-8111-111111111111")).toBeNull();
+    expect(await service.listSessions("11111111-1111-4111-8111-111111111111")).toEqual({
+      sessions: [],
+      totalCount: 0,
+    });
   });
 
   // AC-2 (verbatim from docs/stories/13-1-advisory-crypto-and-consent.md):
@@ -334,6 +341,7 @@ describe("createAdvisoryLlmService (story 12-3)", () => {
   //   When assertAdvisoryProviderPosture runs, Then it throws BAD_REQUEST.
   it("builds without crashing on a non-EU provider but refuses every generation with BAD_REQUEST", async () => {
     let providerCalled = false;
+    let cacheRead = false;
     const warnings: string[] = [];
     const realWarn = console.warn;
     console.warn = (...args: unknown[]) => void warnings.push(args.map(String).join(" "));
@@ -342,7 +350,13 @@ describe("createAdvisoryLlmService (story 12-3)", () => {
       service = createAdvisoryLlmService({
         analysisService: { getSnapshot: async () => fixtureSnapshot } as any,
         sessionRepository: {
-          findLatestByUserId: async () => null,
+          findLatestByUserId: async () => {
+            cacheRead = true;
+            return {
+              id: "advs_cached",
+              createdAt: new Date().toISOString(),
+            };
+          },
           createSession: async () => {
             throw new Error("must not persist");
           },
@@ -366,14 +380,18 @@ describe("createAdvisoryLlmService (story 12-3)", () => {
     }
     expect(warnings.some((line) => line.includes("advisory.posture_invalid"))).toBe(true);
 
-    let caught: unknown;
-    try {
-      await service.generateAnalysis("11111111-1111-4111-8111-111111111111", true);
-    } catch (err) {
-      caught = err;
+    // Must fail closed even when forceRefresh=false and a fresh cached session exists.
+    for (const forceRefresh of [false, true]) {
+      let caught: unknown;
+      try {
+        await service.generateAnalysis("11111111-1111-4111-8111-111111111111", forceRefresh);
+      } catch (err) {
+        caught = err;
+      }
+      expect(caught).toBeInstanceOf(PekuloError);
+      expect((caught as PekuloError).code).toBe("BAD_REQUEST");
     }
-    expect(caught).toBeInstanceOf(PekuloError);
-    expect((caught as PekuloError).code).toBe("BAD_REQUEST");
+    expect(cacheRead).toBe(false);
     expect(providerCalled).toBe(false);
   });
 });

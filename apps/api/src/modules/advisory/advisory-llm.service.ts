@@ -59,6 +59,8 @@ export function createAdvisoryLlmService(deps: {
         );
       }
 
+      const posture = assertAdvisoryProviderPosture(deps.postureConfig);
+
       if (!forceRefresh) {
         const latest = await deps.sessionRepository.findLatestByUserId(userId);
         if (latest) {
@@ -69,8 +71,6 @@ export function createAdvisoryLlmService(deps: {
           }
         }
       }
-
-      const posture = assertAdvisoryProviderPosture(deps.postureConfig);
 
       const snapshot = await deps.analysisService.getSnapshot(userId);
       const prompt = buildAdvisoryPrompt(snapshot);
