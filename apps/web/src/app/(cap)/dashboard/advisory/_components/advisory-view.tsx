@@ -10,7 +10,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import type { AdvisoryStatus } from "@pekulo/validators";
 import { PekuloButton, PekuloEmptyState, PekuloSkeleton, Section, useToast } from "@pekulo/ui";
-import { Sparkles, CheckCircle2, AlertTriangle, PieChart } from "lucide-react";
+import { AlertTriangle, CheckCircle2, FileText } from "lucide-react";
 import {
   useAdvisoryLatestSession,
   useAdvisoryStatus,
@@ -88,7 +88,6 @@ export function AdvisoryView({ initialStatus }: AdvisoryViewProps) {
 
   return (
     <div className={`${styles.container} font_body`}>
-      {/* Top Header Bar */}
       <header className={styles.header}>
         <div className={styles.headerText}>
           <h1 className={styles.pageTitle}>{t("title")}</h1>
@@ -103,15 +102,12 @@ export function AdvisoryView({ initialStatus }: AdvisoryViewProps) {
           loadingLabel={t("actions.generating")}
           className="font_body"
         >
-          <Sparkles size={15} color="var(--colorOnAccent)" aria-hidden />
-          <span>{session ? t("actions.refresh") : t("actions.generate")}</span>
+          {session ? t("actions.refresh") : t("actions.generate")}
         </PekuloButton>
       </header>
 
-      {/* Regulatory Notice Banner */}
       <AdvisoryDisclaimer />
 
-      {/* Provider Posture Meta Line */}
       {session && (
         <AdvisoryProviderBadge
           provider={session.provider}
@@ -152,7 +148,7 @@ export function AdvisoryView({ initialStatus }: AdvisoryViewProps) {
         ) : (
           <Section ariaLabel={t("emptyState.title")}>
             <PekuloEmptyState
-              icon={Sparkles}
+              icon={FileText}
               title={t("emptyState.title")}
               message={t("emptyState.description")}
               ctaLabel={generateMutation.isPending ? undefined : t("actions.generate")}
@@ -162,7 +158,6 @@ export function AdvisoryView({ initialStatus }: AdvisoryViewProps) {
         )
       ) : (
         <div className={styles.container}>
-          {/* Synthèse générale + Métriques financières */}
           <Section ariaLabel={t("sections.overview")} title={t("sections.overview")}>
             {wealth && (
               <div className={styles.statsRow}>
@@ -212,10 +207,9 @@ export function AdvisoryView({ initialStatus }: AdvisoryViewProps) {
               </div>
             )}
 
-            <p className={styles.overviewText}>{session.sessionData.analysis.overview}</p>
+            <p className={styles.bodyText}>{session.sessionData.analysis.overview}</p>
           </Section>
 
-          {/* Diagnostic : Forces & Risques */}
           <div className={styles.grid2Col}>
             <Section ariaLabel={t("sections.strengths")} title={t("sections.strengths")}>
               <div className={styles.diagnosticList}>
@@ -226,7 +220,7 @@ export function AdvisoryView({ initialStatus }: AdvisoryViewProps) {
                     ({ item, key }) => (
                       <div key={key} className={styles.diagnosticItem}>
                         <CheckCircle2
-                          size={16}
+                          size={14}
                           color="var(--perfGain)"
                           className={styles.diagnosticIcon}
                           aria-hidden
@@ -248,7 +242,7 @@ export function AdvisoryView({ initialStatus }: AdvisoryViewProps) {
                     ({ item, key }) => (
                       <div key={key} className={styles.diagnosticItem}>
                         <AlertTriangle
-                          size={16}
+                          size={14}
                           color="var(--warning)"
                           className={styles.diagnosticIcon}
                           aria-hidden
@@ -262,24 +256,14 @@ export function AdvisoryView({ initialStatus }: AdvisoryViewProps) {
             </Section>
           </div>
 
-          {/* Stratégie d'allocation */}
           <Section
             ariaLabel={t("sections.allocationAdvice")}
             title={t("sections.allocationAdvice")}
           >
-            <div className={styles.allocationBox}>
-              <PieChart size={18} className={styles.allocationIcon} aria-hidden />
-              <p className={styles.allocationText}>
-                {session.sessionData.analysis.allocationAdvice}
-              </p>
-            </div>
+            <p className={styles.bodyText}>{session.sessionData.analysis.allocationAdvice}</p>
           </Section>
 
-          {/* Recommandations d'arbitrage */}
-          <Section
-            ariaLabel={t("sections.recommendations")}
-            title={`${t("sections.recommendations")} (${session.sessionData.analysis.recommendations.length})`}
-          >
+          <Section ariaLabel={t("sections.recommendations")} title={t("sections.recommendations")}>
             <div className={styles.recommendationsList}>
               {withStableKeys(session.sessionData.analysis.recommendations, (rec) => rec.id).map(
                 ({ item, key }) => (

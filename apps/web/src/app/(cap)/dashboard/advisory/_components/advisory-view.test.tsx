@@ -126,18 +126,20 @@ describe("AdvisoryView", () => {
     mockSession = null;
     mockIsLoading = false;
     renderView();
-    expect(screen.getByRole("region", { name: "Avertissement réglementaire" })).toBeInTheDocument();
     expect(
-      screen.getByText(/ne constitue en aucun cas un conseil en investissement réglementé/i),
+      screen.getByRole("region", { name: "Outil privé, pas un conseil réglementé" }),
     ).toBeInTheDocument();
+    expect(screen.getByText(/pas un conseil en investissement réglementé/i)).toBeInTheDocument();
   });
 
   it("renders empty state when no session exists and triggers generate", () => {
     mockSession = null;
     mockIsLoading = false;
     renderView();
-    expect(screen.getByText("Aucune analyse disponible")).toBeInTheDocument();
+    expect(screen.getByText("Pas encore d'analyse")).toBeInTheDocument();
     const generateBtns = screen.getAllByRole("button", { name: /Générer une analyse/i });
+    // Unslop: the primary action is plain text — no Sparkles.
+    for (const btn of generateBtns) expect(btn.querySelector("svg")).toBeNull();
     fireEvent.click(generateBtns[0]!);
     expect(mockMutate).toHaveBeenCalledWith({ forceRefresh: true }, expect.any(Object));
   });
@@ -163,8 +165,11 @@ describe("AdvisoryView", () => {
     expect(screen.getByText("Acheter ETF Obligations")).toBeInTheDocument();
     expect(screen.getByText(/AGGH/)).toBeInTheDocument();
     expect(screen.getAllByText(/anthropic \/ claude-3-5-sonnet/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Aucun entraînement/i)).toBeInTheDocument();
+    expect(screen.getByText(/aucun entraînement/i)).toBeInTheDocument();
     expect(screen.getByText("Patrimoine total")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Analyse patrimoniale" }),
+    ).toBeInTheDocument();
     expect(screen.getAllByText(/100[\s\u00a0\u202f]000/).length).toBeGreaterThan(0);
   });
 
@@ -196,7 +201,7 @@ describe("AdvisoryView", () => {
     expect(screen.getByText("Consentement requis")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Activez le traitement par une IA tierce dans Paramètres pour générer une analyse.",
+        "Active le traitement par une IA tierce dans Paramètres pour générer une analyse.",
       ),
     ).toBeInTheDocument();
   });

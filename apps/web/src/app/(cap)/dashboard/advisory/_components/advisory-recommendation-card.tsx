@@ -9,7 +9,6 @@
 
 import { useTranslations } from "next-intl";
 import type { AdvisoryRecommendation } from "@pekulo/validators";
-import { ArrowRight, Tag } from "lucide-react";
 import styles from "./advisory.module.css";
 
 export interface AdvisoryRecommendationCardProps {
@@ -33,45 +32,40 @@ export function AdvisoryRecommendationCard({ recommendation }: AdvisoryRecommend
   const isHighPriority = recommendation.priority === "high";
 
   return (
-    <div className={styles.recommendationCard}>
+    <article className={styles.recommendationCard}>
       <div className={styles.cardHeaderRow}>
-        <div className={styles.cardTitleCluster}>
-          <span className={`${styles.actionBadge} ${badgeClass}`}>
-            {t(`action.${recommendation.action}`)}
-          </span>
-          <h3 className={styles.cardTitle}>{recommendation.title}</h3>
-        </div>
+        <span className={`${styles.actionBadge} ${badgeClass}`}>
+          {t(`action.${recommendation.action}`)}
+        </span>
+        <h3 className={styles.cardTitle}>{recommendation.title}</h3>
+      </div>
 
-        <span className={`${styles.priorityBadge} ${isHighPriority ? styles.priorityHigh : ""}`}>
+      <p className={styles.cardMeta}>
+        <span>{t("target", { target: recommendation.target })}</span>
+        <span className={isHighPriority ? styles.priorityHigh : undefined}>
           {t(`priority.${recommendation.priority}`)}
         </span>
-      </div>
-
-      <div className={styles.targetRow}>
-        <Tag size={13} color="var(--colorTertiary)" aria-hidden />
-        <span>{t("target", { target: recommendation.target })}</span>
-      </div>
+      </p>
 
       <p className={styles.rationaleText}>{recommendation.rationale}</p>
 
       {recommendation.instrumentRecommendation && (
         <div className={styles.instrumentBox}>
-          <div className={styles.instrumentHeader}>
-            <ArrowRight size={13} color="var(--colorSecondary)" aria-hidden />
+          <p className={styles.instrumentHeader}>
             <span className={styles.instrumentSymbol}>
               {recommendation.instrumentRecommendation.symbol}
             </span>
             {recommendation.instrumentRecommendation.isin && (
               <span className={styles.instrumentIsin}>
-                ({recommendation.instrumentRecommendation.isin})
+                {recommendation.instrumentRecommendation.isin}
               </span>
             )}
-          </div>
+          </p>
           <p className={styles.instrumentRationale}>
             {recommendation.instrumentRecommendation.rationale}
           </p>
         </div>
       )}
-    </div>
+    </article>
   );
 }
