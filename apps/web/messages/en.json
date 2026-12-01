@@ -674,7 +674,7 @@
   },
   "advisory": {
     "title": "Wealth analysis",
-    "subtitle": "A diagnostic of your wealth and arbitrage ideas, for private use",
+    "generatedOn": "Analysis of {date}",
     "disclaimer": {
       "title": "Private tool, not regulated advice",
       "body": "For personal use only. These analyses are not regulated investment advice (CIF, MiFID II) nor a solicitation to buy or sell financial instruments."
@@ -697,13 +697,8 @@
     },
     "stats": {
       "totalWealth": "Total wealth",
-      "compassPercent": "{percent}% of target",
-      "compassTarget": "Target",
-      "compassGap": "{gap} to go",
       "unrealizedPnl": "Unrealized gains",
-      "financialPortfolio": "Financial portfolio",
-      "investable": "Investable",
-      "cashAndInvestments": "Cash and investments"
+      "investable": "Investable"
     },
     "errors": {
       "loadTitle": "Analysis unavailable",
@@ -730,9 +725,7 @@
         "medium": "Medium priority",
         "low": "Low priority"
       },
-      "target": "Target: {target}",
-      "instrument": "Proposed instrument",
-      "rationale": "Rationale"
+      "target": "Target: {target}"
     },
     "providerBadge": {
       "posture": "EU hosted · zero retention · no training on your data",

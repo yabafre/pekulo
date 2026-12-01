@@ -13,45 +13,37 @@ import styles from "./advisory.module.css";
 
 export interface AdvisoryRecommendationCardProps {
   recommendation: AdvisoryRecommendation;
+  /** Position in the priority-sorted list, shown as 01, 02… */
+  index?: number;
 }
 
-export function AdvisoryRecommendationCard({ recommendation }: AdvisoryRecommendationCardProps) {
+export function AdvisoryRecommendationCard({
+  recommendation,
+  index,
+}: AdvisoryRecommendationCardProps) {
   const t = useTranslations("advisory.recommendations");
-
-  const badgeClass =
-    recommendation.action === "buy" || recommendation.action === "allocate"
-      ? styles.badgeBuy
-      : recommendation.action === "sell"
-        ? styles.badgeSell
-        : recommendation.action === "trim" || recommendation.action === "reduce"
-          ? styles.badgeTrim
-          : recommendation.action === "rebalance"
-            ? styles.badgeRebalance
-            : styles.badgeHold;
 
   const isHighPriority = recommendation.priority === "high";
 
   return (
-    <article className={styles.recommendationCard}>
-      <div className={styles.cardHeaderRow}>
-        <span className={`${styles.actionBadge} ${badgeClass}`}>
-          {t(`action.${recommendation.action}`)}
+    <article className={styles.move}>
+      {index !== undefined && (
+        <span className={styles.moveNumber} aria-hidden>
+          {String(index + 1).padStart(2, "0")}
         </span>
-        <h3 className={styles.cardTitle}>{recommendation.title}</h3>
-      </div>
-
-      <p className={styles.cardMeta}>
-        <span>{t("target", { target: recommendation.target })}</span>
-        <span className={isHighPriority ? styles.priorityHigh : undefined}>
-          {t(`priority.${recommendation.priority}`)}
-        </span>
-      </p>
-
-      <p className={styles.rationaleText}>{recommendation.rationale}</p>
-
-      {recommendation.instrumentRecommendation && (
-        <div className={styles.instrumentBox}>
-          <p className={styles.instrumentHeader}>
+      )}
+      <div className={styles.moveBody}>
+        <p className={styles.moveAction}>{t(`action.${recommendation.action}`)}</p>
+        <h3 className={styles.moveTitle}>{recommendation.title}</h3>
+        <p className={styles.moveMeta}>
+          <span>{t("target", { target: recommendation.target })}</span>
+          <span className={isHighPriority ? styles.priorityHigh : undefined}>
+            {t(`priority.${recommendation.priority}`)}
+          </span>
+        </p>
+        <p className={styles.bodyText}>{recommendation.rationale}</p>
+        {recommendation.instrumentRecommendation && (
+          <p className={styles.instrument}>
             <span className={styles.instrumentSymbol}>
               {recommendation.instrumentRecommendation.symbol}
             </span>
@@ -60,12 +52,12 @@ export function AdvisoryRecommendationCard({ recommendation }: AdvisoryRecommend
                 {recommendation.instrumentRecommendation.isin}
               </span>
             )}
+            <span className={styles.instrumentRationale}>
+              {recommendation.instrumentRecommendation.rationale}
+            </span>
           </p>
-          <p className={styles.instrumentRationale}>
-            {recommendation.instrumentRecommendation.rationale}
-          </p>
-        </div>
-      )}
+        )}
+      </div>
     </article>
   );
 }

@@ -173,6 +173,57 @@ describe("AdvisoryView", () => {
     expect(screen.getAllByText(/100[\s\u00a0\u202f]000/).length).toBeGreaterThan(0);
   });
 
+  it("lays the analysis out as one memo column: no stat tiles, no section cards", () => {
+    mockSession = makeSession();
+    mockIsLoading = false;
+    const { container } = renderView();
+
+    // Figures are one quiet line, the Cap target lives on the Cap page.
+    expect(screen.queryByText("Objectif Cap")).not.toBeInTheDocument();
+    expect(screen.getByText("Patrimoine total")).toBeInTheDocument();
+    // Plain document sections with real h2 headings, not DS Section cards
+    // (whose titles are styled text, not headings).
+    const h2 = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(h2).toEqual(
+      expect.arrayContaining([
+        "Synthèse",
+        "Arbitrages proposés",
+        "Points forts",
+        "Risques",
+        "Allocation",
+      ]),
+    );
+    expect(container.querySelectorAll("section > h2").length).toBe(5);
+    // Full legal text and AI posture sit in the footer.
+    const footer = screen.getByRole("contentinfo");
+    expect(footer).toHaveTextContent(/pas un conseil en investissement réglementé/i);
+    expect(footer).toHaveTextContent(/aucun entraînement/i);
+  });
+
+  it("leads with the suggested moves, numbered and sorted by priority", () => {
+    const session = makeSession();
+    const base = session.sessionData.analysis.recommendations[0]!;
+    session.sessionData.analysis.recommendations = [
+      { ...base, id: "rec_low", title: "Conserver Apple", priority: "low" },
+      { ...base, id: "rec_high", title: "Renforcer le cash", priority: "high" },
+      { ...base, id: "rec_mid", title: "Alléger la crypto", priority: "medium" },
+    ];
+    mockSession = session;
+    mockIsLoading = false;
+    renderView();
+
+    const titles = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+    expect(titles).toEqual(["Renforcer le cash", "Alléger la crypto", "Conserver Apple"]);
+    expect(screen.getByText("01")).toBeInTheDocument();
+    expect(screen.getByText("03")).toBeInTheDocument();
+
+    const moves = screen.getByRole("heading", { level: 2, name: "Arbitrages proposés" });
+    const strengths = screen.getByRole("heading", { level: 2, name: "Points forts" });
+    expect(
+      moves.compareDocumentPosition(strengths) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   // AC-3 (verbatim from docs/stories/13-1-advisory-crypto-and-consent.md):
   //   Given an allowlisted user who has not opted in to third-party LLM processing,
   //   When they call advisory.generateAnalysis, Then the request is rejected

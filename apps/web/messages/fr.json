@@ -674,7 +674,7 @@
   },
   "advisory": {
     "title": "Analyse patrimoniale",
-    "subtitle": "Diagnostic de ton patrimoine et pistes d'arbitrage, pour un usage privé",
+    "generatedOn": "Analyse du {date}",
     "disclaimer": {
       "title": "Outil privé, pas un conseil réglementé",
       "body": "Réservé à un usage personnel. Ces analyses ne sont pas un conseil en investissement réglementé (CIF, MIF II) ni une incitation à acheter ou vendre des instruments financiers."
@@ -697,13 +697,8 @@
     },
     "stats": {
       "totalWealth": "Patrimoine total",
-      "compassPercent": "{percent} % du Cap",
-      "compassTarget": "Objectif Cap",
-      "compassGap": "Encore {gap}",
       "unrealizedPnl": "Plus-values latentes",
-      "financialPortfolio": "Portefeuille financier",
-      "investable": "Investissable",
-      "cashAndInvestments": "Liquidités et placements"
+      "investable": "Investissable"
     },
     "errors": {
       "loadTitle": "Analyse indisponible",
@@ -730,9 +725,7 @@
         "medium": "Priorité moyenne",
         "low": "Priorité basse"
       },
-      "target": "Cible : {target}",
-      "instrument": "Instrument proposé",
-      "rationale": "Justification"
+      "target": "Cible : {target}"
     },
     "providerBadge": {
       "posture": "Hébergé dans l'UE · zéro rétention · aucun entraînement sur tes données",

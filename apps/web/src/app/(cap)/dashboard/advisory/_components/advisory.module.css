@@ -1,14 +1,45 @@
 /* apps/web/src/app/(cap)/dashboard/advisory/_components/advisory.module.css
  *
- * Shape lock: tiles + cards 12px, inner boxes 8px, action label 6px.
- * Spacing on the 4px grid. Weights 400 / 500 / 600 only, sentence case.
+ * A dated private memo, not a dashboard: one reading column, grouped by
+ * spacing and hairlines, no section cards. Pekulo's monochrome world (Cap
+ * page) — white type on the ground, tabular figures, semantic colours only
+ * where they carry meaning. 4px grid; weights 400 / 500 / 600.
  */
 
-.container {
+.memo {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 40px;
   width: 100%;
+  max-width: 640px;
+  padding-bottom: 32px;
+}
+
+/* Wide screens: the memo keeps its reading measure; figures, AI posture and
+   legal note move into a sticky margin column instead of leaving half the
+   screen empty. */
+@media (min-width: 1200px) {
+  .memo {
+    display: grid;
+    grid-template-columns: minmax(0, 640px) 240px;
+    column-gap: 80px;
+    row-gap: 40px;
+    max-width: 960px;
+  }
+
+  .memo > * {
+    grid-column: 1;
+  }
+
+  .memo > .rail {
+    grid-column: 2;
+    grid-row: 1 / span 12;
+    align-self: start;
+    position: sticky;
+    top: 24px;
+    border-top: none;
+    padding-top: 8px;
+  }
 }
 
 .header {
@@ -17,39 +48,53 @@
   align-items: flex-end;
   gap: 16px;
   flex-wrap: wrap;
+  margin-bottom: -24px;
 }
 
 .headerText {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  flex: 1;
-  min-width: 260px;
+  min-width: 0;
 }
 
 .pageTitle {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 600;
   color: var(--color);
   margin: 0;
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
-.pageSubtitle {
-  font-size: 14px;
-  color: var(--colorSecondary);
+.dateLine {
+  font-size: 13px;
+  color: var(--colorTertiary);
   margin: 0;
-  line-height: 1.4;
 }
 
-/* Disclaimer — plain notice, no icon, no badge */
+/* One-line notice under the title (AC-1) */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--colorSecondary);
+}
+
+.notice::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--warning);
+  flex-shrink: 0;
+}
+
+/* Standalone full notice (component default, not used on the page) */
 .disclaimer {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 12px 16px;
-  border-radius: 12px;
-  background-color: var(--backgroundMuted);
 }
 
 .disclaimerTitle {
@@ -66,241 +111,226 @@
   margin: 0;
 }
 
-/* Provider meta — one quiet line of text */
-.providerMeta {
-  display: flex;
-  align-items: center;
-  gap: 4px 8px;
-  flex-wrap: wrap;
-  font-size: 12px;
-  color: var(--colorTertiary);
-  margin: -12px 0 0;
-}
-
-/* Separator travels with the next item, so a wrap never strands a lone dot. */
-.providerMeta > span + span::before,
-.cardMeta > span + span::before {
-  content: "·";
-  margin-right: 8px;
-}
-
-/* Key figures */
-.statsRow {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-@media (min-width: 768px) {
-  .statsRow {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.statTile {
+/* Blocks */
+.block {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 12px 16px;
-  border-radius: 12px;
-  background-color: var(--backgroundElevated);
+  gap: 12px;
 }
 
-.statLabel {
-  font-size: 12px;
-  color: var(--colorTertiary);
+/* Section labels stay quiet so the moves and the prose lead. */
+.blockTitle {
+  font-size: 13px;
   font-weight: 500;
-}
-
-.statValue {
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--color);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-}
-
-.statSub {
-  font-size: 12px;
   color: var(--colorTertiary);
-  font-variant-numeric: tabular-nums;
+  margin: 0;
 }
 
 .bodyText {
-  font-size: 14px;
+  font-size: 15px;
   color: var(--colorSecondary);
-  line-height: 1.6;
+  line-height: 1.65;
   margin: 0;
-  max-width: 72ch;
 }
 
-/* Strengths / risks */
-.grid2Col {
-  display: grid;
-  grid-template-columns: 1fr;
+/* Key figures — label / value rows, no tiles */
+.figures {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.figures > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
   gap: 16px;
 }
 
-@media (min-width: 1024px) {
-  .grid2Col {
-    grid-template-columns: 1fr 1fr;
-  }
+.figures dt {
+  font-size: 13px;
+  color: var(--colorTertiary);
 }
 
-/* Stretch both cards to the tallest one without threading a className through
-   the DS Section primitive (lesson 2026-05-26). */
-.grid2Col > section {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-.diagnosticList {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.diagnosticItem {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.diagnosticIcon {
-  flex-shrink: 0;
-  margin-top: 4px;
-}
-
-.diagnosticItemText {
-  font-size: 14px;
-  color: var(--colorSecondary);
-  line-height: 1.5;
-  flex: 1;
+.figures dd {
   margin: 0;
-}
-
-/* Suggested moves */
-.recommendationsList {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.recommendationCard {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px;
-  border-radius: 12px;
-  background-color: var(--backgroundElevated);
-}
-
-.cardHeaderRow {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.actionBadge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  flex-shrink: 0;
-}
-
-.badgeBuy {
-  background-color: var(--perfGainSoft);
-  color: var(--perfGain);
-}
-
-.badgeSell {
-  background-color: var(--perfLossSoft);
-  color: var(--perfLoss);
-}
-
-.badgeTrim {
-  background-color: color-mix(in srgb, var(--warning) 12%, transparent);
-  color: var(--warning);
-}
-
-.badgeRebalance {
-  background-color: color-mix(in srgb, var(--dataBlue) 12%, transparent);
-  color: var(--dataBlue);
-}
-
-.badgeHold {
-  background-color: var(--backgroundMuted);
-  color: var(--colorSecondary);
-}
-
-.cardTitle {
   font-size: 15px;
+  font-weight: 500;
+  color: var(--color);
+  font-variant-numeric: tabular-nums;
+}
+
+.gain {
+  color: var(--perfGain) !important;
+}
+
+.loss {
+  color: var(--perfLoss) !important;
+}
+
+/* Suggested moves — numbered rows separated by hairlines */
+.moves {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid color-mix(in srgb, var(--color) 10%, transparent);
+}
+
+.moves > li {
+  border-bottom: 1px solid color-mix(in srgb, var(--color) 10%, transparent);
+}
+
+.move {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 0 12px;
+  padding: 20px 0;
+}
+
+.moveNumber {
+  font-size: 13px;
+  color: var(--colorTertiary);
+  font-variant-numeric: tabular-nums;
+  line-height: 24px;
+}
+
+.moveBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.moveAction {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--colorSecondary);
+  margin: 0;
+  line-height: 24px;
+}
+
+.moveTitle {
+  font-size: 17px;
   font-weight: 600;
   color: var(--color);
   margin: 0;
   line-height: 1.3;
 }
 
-.cardMeta {
+.moveMeta {
   display: flex;
-  align-items: center;
-  gap: 4px 8px;
   flex-wrap: wrap;
-  font-size: 12px;
+  gap: 4px 8px;
+  font-size: 13px;
   color: var(--colorTertiary);
-  margin: 0;
+  margin: 0 0 4px;
 }
 
 .priorityHigh {
   color: var(--warning);
-  font-weight: 500;
 }
 
-.rationaleText {
-  font-size: 14px;
-  color: var(--colorSecondary);
-  line-height: 1.55;
-  margin: 0;
-}
-
-.instrumentBox {
+.instrument {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px;
-  border-radius: 8px;
-  background-color: var(--backgroundMuted);
-}
-
-.instrumentHeader {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
   flex-wrap: wrap;
-  margin: 0;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 8px 0 0;
+  padding-left: 12px;
+  border-left: 1px solid color-mix(in srgb, var(--color) 16%, transparent);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--colorSecondary);
 }
 
 .instrumentSymbol {
-  font-size: 13px;
   font-weight: 600;
   color: var(--color);
 }
 
 .instrumentIsin {
-  font-size: 12px;
   color: var(--colorTertiary);
   font-variant-numeric: tabular-nums;
 }
 
 .instrumentRationale {
-  font-size: 13px;
+  flex-basis: 100%;
+}
+
+/* Strengths / risks — short stacked lists */
+.notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.note {
+  position: relative;
+  padding-left: 16px;
+  font-size: 15px;
   color: var(--colorSecondary);
+  line-height: 1.55;
+}
+
+.note::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.7em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--colorTertiary);
+}
+
+/* Separators travel with the next item, so a wrap never strands a lone dot. */
+.moveMeta > span + span::before {
+  content: "·";
+  margin-right: 8px;
+  color: var(--colorTertiary);
+}
+
+/* Footer / margin rail — figures, AI posture, full legal notice */
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--color) 10%, transparent);
+}
+
+.providerMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: var(--colorTertiary);
+  margin: 0;
+}
+
+.footnote {
+  font-size: 13px;
+  color: var(--colorTertiary);
   line-height: 1.5;
   margin: 0;
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

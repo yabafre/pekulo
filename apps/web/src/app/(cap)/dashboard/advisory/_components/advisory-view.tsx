@@ -8,9 +8,9 @@
 //   Then the active provider, model, EU-region posture, and no-train guarantee are surfaced for transparency.
 
 import { useFormatter, useTranslations } from "next-intl";
-import type { AdvisoryStatus } from "@pekulo/validators";
 import { PekuloButton, PekuloEmptyState, PekuloSkeleton, Section, useToast } from "@pekulo/ui";
-import { AlertTriangle, CheckCircle2, FileText } from "lucide-react";
+import type { AdvisoryRecommendation, AdvisoryStatus } from "@pekulo/validators";
+import { AlertTriangle, FileText } from "lucide-react";
 import {
   useAdvisoryLatestSession,
   useAdvisoryStatus,
@@ -39,6 +39,17 @@ function withStableKeys<T>(items: readonly T[], keyOf: (item: T) => string) {
     seen.set(base, occurrence + 1);
     return { item, key: `${base}-${occurrence}` };
   });
+}
+
+const PRIORITY_RANK: Record<AdvisoryRecommendation["priority"], number> = {
+  high: 0,
+  medium: 1,
+  low: 2,
+};
+
+// Stable sort: the LLM's own order is kept inside a priority level.
+function byPriority(recs: readonly AdvisoryRecommendation[]) {
+  return [...recs].sort((a, b) => PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority]);
 }
 
 export function AdvisoryView({ initialStatus }: AdvisoryViewProps) {
@@ -84,18 +95,30 @@ export function AdvisoryView({ initialStatus }: AdvisoryViewProps) {
   if (status && status.access !== "active") return null;
 
   const wealth = session?.sessionData?.snapshot?.wealth;
-  const compass = session?.sessionData?.snapshot?.compass;
+  const analysis = session?.sessionData.analysis;
+  const generatedAt = session?.sessionData.generatedAt;
 
   return (
-    <div className={`${styles.container} font_body`}>
+    <article className={`${styles.memo} font_body`}>
       <header className={styles.header}>
         <div className={styles.headerText}>
           <h1 className={styles.pageTitle}>{t("title")}</h1>
-          <p className={styles.pageSubtitle}>{t("subtitle")}</p>
+          {generatedAt && (
+            <p className={styles.dateLine}>
+              {t("generatedOn", {
+                date: format.dateTime(new Date(generatedAt), {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                  timeZone: "Europe/Paris",
+                }),
+              })}
+            </p>
+          )}
         </div>
 
         <PekuloButton
-          variant="default"
+          variant={session ? "outline" : "default"}
           size="default"
           onClick={handleGenerate}
           loading={generateMutation.isPending}
@@ -106,33 +129,17 @@ export function AdvisoryView({ initialStatus }: AdvisoryViewProps) {
         </PekuloButton>
       </header>
 
-      <AdvisoryDisclaimer />
-
-      {session && (
-        <AdvisoryProviderBadge
-          provider={session.provider}
-          model={session.model}
-          generatedAt={session.sessionData.generatedAt}
-        />
-      )}
+      <AdvisoryDisclaimer compact />
 
       {isLoading ? (
-        <div className={styles.container} role="status" aria-live="polite">
-          <Section ariaLabel={t("actions.generating")}>
-            <PekuloSkeleton width="40%" height={12} />
-            <div style={{ height: 12 }} />
-            <PekuloSkeleton block height={80} />
-          </Section>
-          <div className={styles.grid2Col}>
-            <Section ariaLabel={t("sections.strengths")}>
-              <PekuloSkeleton lines={3} height={20} />
-            </Section>
-            <Section ariaLabel={t("sections.risks")}>
-              <PekuloSkeleton lines={3} height={20} />
-            </Section>
-          </div>
+        <div className={styles.skeleton} role="status" aria-live="polite">
+          <span className={styles.srOnly}>{t("actions.generating")}</span>
+          <PekuloSkeleton width="30%" height={16} />
+          <PekuloSkeleton lines={3} height={14} />
+          <PekuloSkeleton width="30%" height={16} />
+          <PekuloSkeleton lines={4} height={14} />
         </div>
-      ) : !session ? (
+      ) : !session || !analysis ? (
         isError ? (
           <Section ariaLabel={t("errors.loadTitle")}>
             <PekuloEmptyState
@@ -157,123 +164,94 @@ export function AdvisoryView({ initialStatus }: AdvisoryViewProps) {
           </Section>
         )
       ) : (
-        <div className={styles.container}>
-          <Section ariaLabel={t("sections.overview")} title={t("sections.overview")}>
-            {wealth && (
-              <div className={styles.statsRow}>
-                <div className={styles.statTile}>
-                  <span className={styles.statLabel}>{t("stats.totalWealth")}</span>
-                  <span className={styles.statValue}>{eur0(wealth.totalEur)}</span>
-                  {compass && (
-                    <span className={styles.statSub}>
-                      {t("stats.compassPercent", {
-                        percent: format.number(compass.percent, {
-                          minimumFractionDigits: 1,
-                          maximumFractionDigits: 1,
-                        }),
-                      })}
-                    </span>
-                  )}
-                </div>
+        <>
+          <section className={styles.block} aria-labelledby="advisory-overview">
+            <h2 id="advisory-overview" className={styles.blockTitle}>
+              {t("sections.overview")}
+            </h2>
+            <p className={styles.bodyText}>{analysis.overview}</p>
+          </section>
 
-                {compass && (
-                  <div className={styles.statTile}>
-                    <span className={styles.statLabel}>{t("stats.compassTarget")}</span>
-                    <span className={styles.statValue}>{eur0(compass.targetEur)}</span>
-                    <span className={styles.statSub}>
-                      {t("stats.compassGap", { gap: eur0(compass.gapEur) })}
-                    </span>
-                  </div>
-                )}
-
-                <div className={styles.statTile}>
-                  <span className={styles.statLabel}>{t("stats.unrealizedPnl")}</span>
-                  <span
-                    className={styles.statValue}
-                    style={{
-                      color: wealth.unrealizedPnlEur >= 0 ? "var(--perfGain)" : "var(--perfLoss)",
-                    }}
-                  >
-                    {signed(wealth.unrealizedPnlEur)}
-                  </span>
-                  <span className={styles.statSub}>{t("stats.financialPortfolio")}</span>
-                </div>
-
-                <div className={styles.statTile}>
-                  <span className={styles.statLabel}>{t("stats.investable")}</span>
-                  <span className={styles.statValue}>{eur0(wealth.investableEur)}</span>
-                  <span className={styles.statSub}>{t("stats.cashAndInvestments")}</span>
-                </div>
-              </div>
-            )}
-
-            <p className={styles.bodyText}>{session.sessionData.analysis.overview}</p>
-          </Section>
-
-          <div className={styles.grid2Col}>
-            <Section ariaLabel={t("sections.strengths")} title={t("sections.strengths")}>
-              <div className={styles.diagnosticList}>
-                {session.sessionData.analysis.strengths.length === 0 ? (
-                  <p className={styles.diagnosticItemText}>{t("errors.emptyStrengths")}</p>
-                ) : (
-                  withStableKeys(session.sessionData.analysis.strengths, sanitizeItem).map(
-                    ({ item, key }) => (
-                      <div key={key} className={styles.diagnosticItem}>
-                        <CheckCircle2
-                          size={14}
-                          color="var(--perfGain)"
-                          className={styles.diagnosticIcon}
-                          aria-hidden
-                        />
-                        <p className={styles.diagnosticItemText}>{sanitizeItem(item)}</p>
-                      </div>
-                    ),
-                  )
-                )}
-              </div>
-            </Section>
-
-            <Section ariaLabel={t("sections.risks")} title={t("sections.risks")}>
-              <div className={styles.diagnosticList}>
-                {session.sessionData.analysis.risks.length === 0 ? (
-                  <p className={styles.diagnosticItemText}>{t("errors.emptyRisks")}</p>
-                ) : (
-                  withStableKeys(session.sessionData.analysis.risks, sanitizeItem).map(
-                    ({ item, key }) => (
-                      <div key={key} className={styles.diagnosticItem}>
-                        <AlertTriangle
-                          size={14}
-                          color="var(--warning)"
-                          className={styles.diagnosticIcon}
-                          aria-hidden
-                        />
-                        <p className={styles.diagnosticItemText}>{sanitizeItem(item)}</p>
-                      </div>
-                    ),
-                  )
-                )}
-              </div>
-            </Section>
-          </div>
-
-          <Section
-            ariaLabel={t("sections.allocationAdvice")}
-            title={t("sections.allocationAdvice")}
-          >
-            <p className={styles.bodyText}>{session.sessionData.analysis.allocationAdvice}</p>
-          </Section>
-
-          <Section ariaLabel={t("sections.recommendations")} title={t("sections.recommendations")}>
-            <div className={styles.recommendationsList}>
-              {withStableKeys(session.sessionData.analysis.recommendations, (rec) => rec.id).map(
-                ({ item, key }) => (
-                  <AdvisoryRecommendationCard key={key} recommendation={item} />
+          <section className={styles.block} aria-labelledby="advisory-moves">
+            <h2 id="advisory-moves" className={styles.blockTitle}>
+              {t("sections.recommendations")}
+            </h2>
+            <ol className={styles.moves}>
+              {withStableKeys(byPriority(analysis.recommendations), (rec) => rec.id).map(
+                ({ item, key }, index) => (
+                  <li key={key}>
+                    <AdvisoryRecommendationCard recommendation={item} index={index} />
+                  </li>
                 ),
               )}
-            </div>
-          </Section>
-        </div>
+            </ol>
+          </section>
+
+          <section className={styles.block} aria-labelledby="advisory-strengths">
+            <h2 id="advisory-strengths" className={styles.blockTitle}>
+              {t("sections.strengths")}
+            </h2>
+            {analysis.strengths.length === 0 ? (
+              <p className={styles.bodyText}>{t("errors.emptyStrengths")}</p>
+            ) : (
+              <ul className={styles.notes}>
+                {withStableKeys(analysis.strengths, sanitizeItem).map(({ item, key }) => (
+                  <li key={key} className={styles.note}>
+                    <span>{sanitizeItem(item)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className={styles.block} aria-labelledby="advisory-risks">
+            <h2 id="advisory-risks" className={styles.blockTitle}>
+              {t("sections.risks")}
+            </h2>
+            {analysis.risks.length === 0 ? (
+              <p className={styles.bodyText}>{t("errors.emptyRisks")}</p>
+            ) : (
+              <ul className={styles.notes}>
+                {withStableKeys(analysis.risks, sanitizeItem).map(({ item, key }) => (
+                  <li key={key} className={styles.note}>
+                    <span>{sanitizeItem(item)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className={styles.block} aria-labelledby="advisory-allocation">
+            <h2 id="advisory-allocation" className={styles.blockTitle}>
+              {t("sections.allocationAdvice")}
+            </h2>
+            <p className={styles.bodyText}>{analysis.allocationAdvice}</p>
+          </section>
+        </>
       )}
-    </div>
+
+      <footer className={styles.rail}>
+        {wealth && (
+          <dl className={styles.figures}>
+            <div>
+              <dt>{t("stats.totalWealth")}</dt>
+              <dd>{eur0(wealth.totalEur)}</dd>
+            </div>
+            <div>
+              <dt>{t("stats.investable")}</dt>
+              <dd>{eur0(wealth.investableEur)}</dd>
+            </div>
+            <div>
+              <dt>{t("stats.unrealizedPnl")}</dt>
+              <dd className={wealth.unrealizedPnlEur >= 0 ? styles.gain : styles.loss}>
+                {signed(wealth.unrealizedPnlEur)}
+              </dd>
+            </div>
+          </dl>
+        )}
+        {session && <AdvisoryProviderBadge provider={session.provider} model={session.model} />}
+        <p className={styles.footnote}>{t("disclaimer.body")}</p>
+      </footer>
+    </article>
   );
 }

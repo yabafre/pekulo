@@ -7,8 +7,21 @@
 import { useTranslations } from "next-intl";
 import styles from "./advisory.module.css";
 
-export function AdvisoryDisclaimer() {
+export interface AdvisoryDisclaimerProps {
+  /** One-line notice under the page title; the full text then lives in the page footer. */
+  compact?: boolean;
+}
+
+export function AdvisoryDisclaimer({ compact = false }: AdvisoryDisclaimerProps) {
   const t = useTranslations("advisory");
+
+  if (compact) {
+    return (
+      <aside role="region" aria-label={t("disclaimer.title")} className={styles.notice}>
+        {t("disclaimer.title")}
+      </aside>
+    );
+  }
 
   return (
     <aside role="region" aria-label={t("disclaimer.title")} className={styles.disclaimer}>
