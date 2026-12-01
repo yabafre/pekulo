@@ -137,6 +137,10 @@ jobs:
         # the one the tests launch (v1248) -> "browserType.launch: Executable doesn't exist".
         working-directory: apps/web
         run: bunx playwright install --with-deps chromium
+      - name: Generate throwaway advisory encryption key
+        # @pekulo/api refuses to boot without a strong 32-byte hex key. Minted
+        # per run so no key-shaped literal lives in the repo.
+        run: echo "ADVISORY_ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - name: Start disposable Postgres + GoTrue stack
         run: |
           docker compose -f apps/web/e2e/stack/docker-compose.yml up -d --wait
