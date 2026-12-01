@@ -160,4 +160,4 @@ fetchPriceQuote({ ticker, currency, kind })
 
 ## License
 
-Private. All rights reserved.
+Proprietary. All rights reserved — see [LICENSE](LICENSE).
