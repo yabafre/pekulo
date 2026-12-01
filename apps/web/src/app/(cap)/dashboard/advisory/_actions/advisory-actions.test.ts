@@ -134,8 +134,21 @@ describe("advisory-actions", () => {
     mockGenerateAnalysis.mockResolvedValueOnce(fakeSession);
 
     const res = await generateAdvisoryAnalysis({ forceRefresh: true });
-    expect(res).toEqual(fakeSession);
+    expect(res).toEqual({ ok: true, session: fakeSession });
     expect(mockGenerateAnalysis).toHaveBeenCalledWith({ forceRefresh: true });
+  });
+
+  // AC-3 (verbatim from docs/stories/13-1-advisory-crypto-and-consent.md):
+  //   Given an allowlisted user who has not opted in to third-party LLM processing,
+  //   When they call advisory.generateAnalysis, Then the request is rejected
+  //   before any external LLM call is made.
+  it("generateAdvisoryAnalysis returns an LLM_OPT_IN_REQUIRED envelope instead of throwing", async () => {
+    mockGenerateAnalysis.mockRejectedValueOnce(
+      new ORPCError("LLM_OPT_IN_REQUIRED", { message: "opt-in required" }),
+    );
+
+    const res = await generateAdvisoryAnalysis({ forceRefresh: true });
+    expect(res).toEqual({ ok: false, code: "LLM_OPT_IN_REQUIRED", message: "opt-in required" });
   });
 
   // AC-2: the oRPC client is the enforcement point; the wrappers must not

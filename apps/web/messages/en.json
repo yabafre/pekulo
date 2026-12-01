@@ -673,46 +673,42 @@
     "mensuelCloture": "Loading close-out"
   },
   "advisory": {
-    "title": "AI Wealth Advisory — Private Area",
-    "subtitle": "Strictly confidential wealth analysis and arbitrage recommendations",
+    "title": "Wealth analysis",
+    "generatedOn": "Analysis of {date}",
     "disclaimer": {
-      "badge": "Private internal tool",
-      "title": "Regulatory notice",
-      "body": "This tool is strictly restricted to private and internal use within an authorized circle. It does not constitute regulated investment advice (CIF / MiFID II) or an offer/solicitation to trade financial instruments."
+      "title": "Private tool, not regulated advice",
+      "body": "For personal use only. These analyses are not regulated investment advice (CIF, MiFID II) nor a solicitation to buy or sell financial instruments."
     },
     "actions": {
       "generate": "Generate analysis",
-      "generating": "Generating analysis…",
-      "refresh": "Refresh analysis"
+      "generating": "Analysing…",
+      "refresh": "Run again"
     },
     "emptyState": {
-      "title": "No analysis available",
-      "description": "Run your first private wealth analysis to generate a comprehensive diagnostic and arbitrage recommendations."
+      "title": "No analysis yet",
+      "description": "Run an analysis to get a diagnostic of your wealth and arbitrage ideas."
     },
     "sections": {
-      "overview": "General overview",
-      "strengths": "Wealth strengths",
-      "risks": "Risks & Points of attention",
-      "allocationAdvice": "Allocation strategy",
-      "recommendations": "Arbitrage recommendations"
+      "overview": "Summary",
+      "strengths": "Strengths",
+      "risks": "Risks",
+      "allocationAdvice": "Allocation",
+      "recommendations": "Suggested moves"
     },
     "stats": {
       "totalWealth": "Total wealth",
-      "compassPercent": "{percent}% of target",
-      "compassTarget": "Target",
-      "compassGap": "Gap: {gap}",
       "unrealizedPnl": "Unrealized gains",
-      "financialPortfolio": "Financial portfolio",
-      "investable": "Investable",
-      "cashAndInvestments": "Cash + investments"
+      "investable": "Investable"
     },
     "errors": {
       "loadTitle": "Analysis unavailable",
-      "loadDescription": "Could not load your wealth analysis.",
-      "generate": "Analysis generation failed",
+      "loadDescription": "Couldn't load the analysis. Try again in a moment.",
+      "generate": "Generation failed",
+      "optInRequiredTitle": "Consent required",
+      "optInRequiredDescription": "Enable third-party AI processing in Settings to generate an analysis.",
       "retry": "Retry",
-      "emptyStrengths": "No strengths reported.",
-      "emptyRisks": "No risks reported."
+      "emptyStrengths": "No strengths noted",
+      "emptyRisks": "No risks noted"
     },
     "recommendations": {
       "action": {
@@ -725,19 +721,17 @@
         "reduce": "Reduce"
       },
       "priority": {
-        "high": "High Priority",
-        "medium": "Medium Priority",
-        "low": "Low Priority"
+        "high": "High priority",
+        "medium": "Medium priority",
+        "low": "Low priority"
       },
-      "target": "Target: {target}",
-      "instrument": "Proposed instrument:",
-      "rationale": "Rationale:"
+      "target": "Target: {target}"
     },
     "providerBadge": {
-      "posture": "EU hosted · Zero Data Retention · No training posture",
+      "posture": "EU hosted · zero retention · no training on your data",
       "model": "Model: {model}",
       "provider": "Provider: {provider}",
-      "generatedAt": "Generated on {date}"
+      "generatedAt": "Generated {date}"
     }
   }
 }

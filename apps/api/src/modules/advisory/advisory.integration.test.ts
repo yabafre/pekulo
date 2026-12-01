@@ -16,7 +16,7 @@ import { Elysia } from "elysia";
 import { SignJWT } from "jose";
 import type { AdvisorySnapshot } from "@pekulo/types";
 import type { AdvisoryAccessEntry } from "@pekulo/validators";
-import { extractRequestId } from "../../common/errors";
+import { extractRequestId, PekuloError } from "../../common/errors";
 import { mapErrorToOrpcResponse } from "../../platform/http/error-mapper";
 import { mountOrpc, type PekuloRpcRouter } from "../../platform/http/orpc-mount";
 import { createJwtVerifier } from "../../platform/security";
@@ -99,8 +99,14 @@ const analysis: AdvisoryAnalysisService = {
 };
 
 let llmCalls = 0;
+let nextLlmError: PekuloError | null = null;
 const llm: AdvisoryLlmService = {
   async generateAnalysis(userId) {
+    if (nextLlmError) {
+      const err = nextLlmError;
+      nextLlmError = null;
+      throw err;
+    }
     llmCalls += 1;
     return {
       id: "advs_integ_1",
@@ -375,5 +381,28 @@ describe("advisory LLM procedures /rpc/v1/advisory HTTP boundary (story 12-3)", 
 
     const unknownList = await call("listSessions", {}, await signFor(USER_UNKNOWN));
     expect(unknownList.status).toBe(403);
+  });
+
+  test("story 13-1 AC-3 — generateAnalysis maps LLM_OPT_IN_REQUIRED to HTTP 403 over oRPC", async () => {
+    repository.rows.set(USER_MEMBER, entry(USER_MEMBER, "active"));
+    nextLlmError = new PekuloError(
+      "LLM_OPT_IN_REQUIRED",
+      "advisory analysis requires explicit third-party LLM opt-in (NFR-13)",
+    );
+
+    const res = await call("generateAnalysis", { forceRefresh: true }, await signFor(USER_MEMBER));
+    expect(res.status).toBe(403);
+    const body = (await res.json()) as { json: { code: string; message: string } };
+    expect(body.json.code).toBe("LLM_OPT_IN_REQUIRED");
+  });
+
+  test("story 13-1 AC-2 — generateAnalysis maps posture BAD_REQUEST to HTTP 400 over oRPC", async () => {
+    repository.rows.set(USER_MEMBER, entry(USER_MEMBER, "active"));
+    nextLlmError = new PekuloError("BAD_REQUEST", "Advisory provider posture check failed");
+
+    const res = await call("generateAnalysis", { forceRefresh: false }, await signFor(USER_MEMBER));
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { json: { code: string } };
+    expect(body.json.code).toBe("BAD_REQUEST");
   });
 });

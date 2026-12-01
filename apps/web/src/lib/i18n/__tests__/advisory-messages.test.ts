@@ -13,13 +13,11 @@ describe("advisory localization messages", () => {
     expect(fr).toHaveProperty("advisory");
     const adv = (fr as Record<string, any>).advisory;
     expect(adv.title).toBeDefined();
-    expect(adv.disclaimer.title).toBe("Avertissement réglementaire");
-    expect(adv.disclaimer.body).toContain(
-      "ne constitue en aucun cas un conseil en investissement réglementé",
-    );
+    expect(adv.disclaimer.title).toBe("Outil privé, pas un conseil réglementé");
+    expect(adv.disclaimer.body).toContain("pas un conseil en investissement réglementé");
     expect(adv.actions.generate).toBeDefined();
-    expect(adv.providerBadge.posture).toContain("Hébergement UE");
-    expect(adv.providerBadge.posture).toContain("Aucun entraînement");
+    expect(adv.providerBadge.posture).toContain("Hébergé dans l'UE");
+    expect(adv.providerBadge.posture).toContain("aucun entraînement");
     expect(adv.stats.totalWealth).toBe("Patrimoine total");
     expect(adv.recommendations.action.buy).toBe("Achat");
   });
@@ -28,11 +26,11 @@ describe("advisory localization messages", () => {
     expect(en).toHaveProperty("advisory");
     const adv = (en as Record<string, any>).advisory;
     expect(adv.title).toBeDefined();
-    expect(adv.disclaimer.title).toBe("Regulatory notice");
-    expect(adv.disclaimer.body).toContain("does not constitute regulated investment advice");
+    expect(adv.disclaimer.title).toBe("Private tool, not regulated advice");
+    expect(adv.disclaimer.body).toContain("not regulated investment advice");
     expect(adv.actions.generate).toBeDefined();
     expect(adv.providerBadge.posture).toContain("EU hosted");
-    expect(adv.providerBadge.posture).toContain("No training");
+    expect(adv.providerBadge.posture).toContain("no training");
     expect(adv.stats.totalWealth).toBe("Total wealth");
     expect(adv.recommendations.action.buy).toBe("Buy");
   });

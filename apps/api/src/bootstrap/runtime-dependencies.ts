@@ -26,6 +26,7 @@ import { createDashboardModule } from "../modules/dashboard/dashboard.module";
 import { createSettingsModule } from "../modules/settings/settings.module";
 import { createTransactionsModule } from "../modules/transactions/transactions.module";
 import { parseAdvisoryOwnerUserIds } from "../config/advisory-owner-ids";
+import { createAdvisoryEncryptor } from "../modules/advisory/advisory-encryption";
 import { createAdvisoryModule } from "../modules/advisory/advisory.module";
 import {
   createSuggestionBackfillScheduler,
@@ -282,6 +283,15 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
       hypothesisModule.service.getProjection(userId, currentWealthEur),
   });
 
+  // Story 13-1 (ADR-0019 Step 1) — ONE advisory encryptor, built from the
+  // dedicated fail-closed key, shared by the advisory module (writes/reads
+  // sessions) and the settings export (decrypts advisory_sessions for GDPR
+  // Art. 20). SUPABASE_SERVICE_ROLE_KEY is never an encryption key.
+  const advisoryEncryptor = createAdvisoryEncryptor({
+    keyHex: input.env.ADVISORY_ENCRYPTION_KEY,
+    legacySecret: input.env.ADVISORY_LEGACY_DECRYPTION_KEY,
+  });
+
   // Story 8-2 (FR-51/FR-52) — per-user theme/lang preferences.
   // Story 11-2 (FR-50) — the same module owns GDPR account deletion, so it
   // needs two ports built outside it: erasure at the bank provider (the
@@ -290,6 +300,7 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
   const settingsModule = createSettingsModule({
     prismaService,
     jwtVerifier,
+    advisoryDecryptor: advisoryEncryptor,
     providerErasure: {
       eraseUser: (userId) => bankAggregatorModule.service.eraseUserAtProvider(userId),
     },
@@ -315,10 +326,11 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
     ownerUserIds: parseAdvisoryOwnerUserIds(input.env.ADVISORY_OWNER_USER_IDS),
     llmService: llmModule.service,
     llmProvider: advisoryThirdPartyClient,
-    advisorySecretKey: input.env.SUPABASE_SERVICE_ROLE_KEY,
+    encryptor: advisoryEncryptor,
     postureConfig: {
       baseUrl: input.env.THIRD_PARTY_LLM_BASE_URL,
       model: input.env.THIRD_PARTY_LLM_MODEL,
+      nodeEnv: input.env.NODE_ENV,
     },
     listAccounts: (userId) => accountsModule.service.list(userId),
     listHoldings: (userId) => holdingsModule.service.list(userId, { includeClosed: false }),

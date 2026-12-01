@@ -29,6 +29,12 @@ const unauthorizedError = {
   status: 401 as const,
   message: "authentication required",
 };
+// Story 13-1 AC-3 (NFR-13) — generateAnalysis refuses users without the
+// third-party LLM opt-in. Declared so the typed code survives the oRPC client.
+const llmOptInRequiredError = {
+  status: 403 as const,
+  message: "advisory analysis requires explicit third-party LLM opt-in",
+};
 
 const advisoryErrors = {
   FORBIDDEN: forbiddenError,
@@ -52,7 +58,7 @@ export const advisoryContractV1 = {
   generateAnalysis: oc
     .input(generateAnalysisInputSchema)
     .output(advisorySessionSchema)
-    .errors(advisoryErrors),
+    .errors({ ...advisoryErrors, LLM_OPT_IN_REQUIRED: llmOptInRequiredError }),
   getLatestSession: oc.output(advisorySessionSchema.nullable()).errors(advisoryErrors),
   listSessions: oc.output(advisorySessionListSchema).errors(advisoryErrors),
 } as const;

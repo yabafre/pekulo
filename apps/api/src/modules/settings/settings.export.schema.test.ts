@@ -18,9 +18,15 @@ import addFormats from "ajv-formats";
 import { Prisma } from "@generated/prisma/client";
 import type { ExtendedPrismaClient } from "../../database";
 import { EXPORT_NODES, streamUserDataExport } from "./settings.export";
+import { createAdvisoryEncryptor } from "../advisory/advisory-encryption";
+import { ADVISORY_ENCRYPTION_KEY_FIXTURE } from "../../test/fakes/advisory-key";
 
 const SCHEMA_PATH = `${import.meta.dir}/../../../../../docs/exports/schema-v1.json`;
 const USER_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const advisoryEncryptor = createAdvisoryEncryptor({ keyHex: ADVISORY_ENCRYPTION_KEY_FIXTURE });
+const SEALED_SESSION = advisoryEncryptor.encrypt(
+  JSON.stringify({ analysis: { overview: "schema test overview" } }),
+);
 
 const ajv = addFormats(new Ajv2020({ strict: true, allErrors: true }));
 const validate = ajv.compile(JSON.parse(readFileSync(SCHEMA_PATH, "utf8")));
@@ -34,7 +40,11 @@ function clientWith(rowsPerNode: (model: string) => unknown[]): ExtendedPrismaCl
 
 async function documentFrom(client: ExtendedPrismaClient, email: string | null = null) {
   const chunks: string[] = [];
-  for await (const chunk of streamUserDataExport(client, { userId: USER_A, email })) {
+  for await (const chunk of streamUserDataExport(
+    client,
+    { userId: USER_A, email },
+    { advisoryDecryptor: advisoryEncryptor },
+  )) {
     chunks.push(chunk);
   }
   return JSON.parse(chunks.join("")) as Record<string, unknown>;
@@ -53,11 +63,16 @@ describe("published export schema (story 11-1, AC-1)", () => {
           userId: USER_A,
           amount: new Prisma.Decimal("1234.56"),
           createdAt: new Date("2026-08-29T10:00:00.000Z"),
+          ...(model === "advisorySession" ? { encryptedPayload: SEALED_SESSION } : {}),
         },
       ]),
       "a@pekulo.local",
     );
     expect(validate(document), errors()).toBe(true);
+    const [advisoryRow] = (document.advisory_sessions as { rows: Record<string, unknown>[] }).rows;
+    expect(advisoryRow!.sessionData).toEqual({ analysis: { overview: "schema test overview" } });
+    expect(advisoryRow!.decryptionFailed).toBe(false);
+    expect(advisoryRow).not.toHaveProperty("encryptedPayload");
   });
 
   it("accepts a brand-new user who owns no row in any of the 21 tables", async () => {
@@ -80,7 +95,13 @@ describe("published export schema (story 11-1, AC-1)", () => {
 
   async function baseline(): Promise<Record<string, unknown>> {
     return documentFrom(
-      clientWith(() => [{ id: "x", userId: USER_A }]),
+      clientWith((model) => [
+        {
+          id: "x",
+          userId: USER_A,
+          ...(model === "advisorySession" ? { encryptedPayload: SEALED_SESSION } : {}),
+        },
+      ]),
       "a@pekulo.local",
     );
   }

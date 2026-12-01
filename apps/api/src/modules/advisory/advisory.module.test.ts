@@ -11,6 +11,8 @@
 
 import { describe, expect, test } from "bun:test";
 import type { PrismaService } from "../../database";
+import { createAdvisoryEncryptor } from "./advisory-encryption";
+import { ADVISORY_ENCRYPTION_KEY_FIXTURE } from "../../test/fakes/advisory-key";
 import { createAdvisoryModule } from "./advisory.module";
 
 describe("createAdvisoryModule", () => {
@@ -25,6 +27,7 @@ describe("createAdvisoryModule", () => {
     const mod = createAdvisoryModule({
       prismaService,
       ownerUserIds: new Set(["owner-1"]),
+      encryptor: createAdvisoryEncryptor({ keyHex: ADVISORY_ENCRYPTION_KEY_FIXTURE }),
       listAccounts: async () => [],
       listHoldings: async () => [],
       resolveQuote: async () => {

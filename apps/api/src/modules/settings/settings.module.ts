@@ -25,6 +25,7 @@ import {
 } from "./settings.service";
 import { createSettingsRouter } from "./settings.routes";
 import { registerSettingsExportRoutes } from "./settings.export-routes";
+import type { AdvisoryPayloadDecryptor } from "./settings.export";
 import { deleteUserData } from "./settings.deletion";
 
 export interface SettingsModule {
@@ -36,6 +37,7 @@ export interface SettingsModule {
 export function createSettingsModule(deps: {
   prismaService: PrismaService;
   jwtVerifier: JwtVerifier;
+  advisoryDecryptor: AdvisoryPayloadDecryptor;
   providerErasure: ProviderErasurePort;
   authAdmin: IdentityErasurePort;
 }): SettingsModule {
@@ -50,6 +52,7 @@ export function createSettingsModule(deps: {
   const exportRoutes = registerSettingsExportRoutes({
     client: deps.prismaService.client,
     jwtVerifier: deps.jwtVerifier,
+    advisoryDecryptor: deps.advisoryDecryptor,
   });
   return { service, router, exportRoutes };
 }

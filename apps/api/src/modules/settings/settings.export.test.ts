@@ -19,11 +19,21 @@
 import { describe, expect, it } from "bun:test";
 import { Prisma } from "@generated/prisma/client";
 import type { ExtendedPrismaClient } from "../../database";
-import { EXPORT_NODES, bankConnectionExportSelect, streamUserDataExport } from "./settings.export";
+import {
+  EXPORT_NODES,
+  bankConnectionExportSelect,
+  streamUserDataExport,
+  toExportedAdvisorySession,
+} from "./settings.export";
 import { userDataExportSchema } from "@pekulo/validators";
 
 const USER_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const GENERATED_AT = new Date("2026-08-29T10:00:00.000Z");
+
+// Story 13-1 — identity "decryption": the fake rows carry plaintext JSON in
+// encryptedPayload, so the export path is exercised without real crypto.
+const IDENTITY_DECRYPTOR = { decrypt: (payload: string) => payload };
+const EXPORT_CTX = { advisoryDecryptor: IDENTITY_DECRYPTOR };
 
 // Answers `client.<anyModel>.findMany(...)` for every delegate the node map
 // reaches for, so the generator can run without a database.
@@ -60,6 +70,9 @@ function rawRow(model: string, userId: string): Record<string, unknown> {
     }
     row.accessTokenSecretId = "vault-access-ref";
     row.refreshTokenSecretId = "vault-refresh-ref";
+  }
+  if (model === "advisorySession") {
+    row.encryptedPayload = JSON.stringify({ analysis: { overview: "decrypted overview" } });
   }
   return row;
 }
@@ -98,7 +111,12 @@ async function collect(gen: AsyncGenerator<string>): Promise<string[]> {
 
 async function exportDocument(): Promise<{ chunks: string[]; raw: string }> {
   const chunks = await collect(
-    streamUserDataExport(fakeClient(), { userId: USER_A, email: "a@pekulo.local" }, GENERATED_AT),
+    streamUserDataExport(
+      fakeClient(),
+      { userId: USER_A, email: "a@pekulo.local" },
+      EXPORT_CTX,
+      GENERATED_AT,
+    ),
   );
   return { chunks, raw: chunks.join("") };
 }
@@ -185,7 +203,12 @@ describe("streamUserDataExport (story 11-1)", () => {
     ) as unknown as ExtendedPrismaClient;
     const raw = (
       await collect(
-        streamUserDataExport(emptyClient, { userId: USER_A, email: null }, GENERATED_AT),
+        streamUserDataExport(
+          emptyClient,
+          { userId: USER_A, email: null },
+          EXPORT_CTX,
+          GENERATED_AT,
+        ),
       )
     ).join("");
     expect(raw).not.toContain("undefined");
@@ -194,5 +217,75 @@ describe("streamUserDataExport (story 11-1)", () => {
       expect(parsed[node.key]!.rows, `node ${node.key}`).toEqual([]);
     }
     expect((parsed as unknown as { identity: { email: null } }).identity.email).toBeNull();
+  });
+});
+
+// AC-4 (verbatim from docs/stories/13-1-advisory-crypto-and-consent.md):
+//   Given an allowlisted user with persisted advisory sessions, When they
+//   download GET /v1/export, Then advisory_sessions entries contain
+//   decrypted JSON rather than raw ciphertext.
+describe("advisory_sessions export decryption (story 13-1)", () => {
+  it("emits decrypted sessionData and never the encryptedPayload column", async () => {
+    const { raw } = await exportDocument();
+    const doc = JSON.parse(raw) as Record<string, { rows: Record<string, unknown>[] }>;
+    const [row] = doc.advisory_sessions!.rows;
+    expect(row).toBeDefined();
+    expect(row!.sessionData).toEqual({ analysis: { overview: "decrypted overview" } });
+    expect(row!.decryptionFailed).toBe(false);
+    expect(row).not.toHaveProperty("encryptedPayload");
+    expect(raw).not.toContain("encryptedPayload");
+  });
+
+  it("keeps exporting when one advisory row cannot be decrypted", async () => {
+    const lines: string[] = [];
+    const realError = console.error;
+    console.error = (...args: unknown[]) => void lines.push(args.map(String).join(" "));
+    let raw = "";
+    try {
+      const chunks = await collect(
+        streamUserDataExport(
+          fakeClient(),
+          { userId: USER_A, email: null },
+          {
+            advisoryDecryptor: {
+              decrypt: () => {
+                throw new Error("Unsupported state or unable to authenticate data");
+              },
+            },
+          },
+          GENERATED_AT,
+        ),
+      );
+      raw = chunks.join("");
+    } finally {
+      console.error = realError;
+    }
+    const doc = JSON.parse(raw) as Record<string, { rows: Record<string, unknown>[] }>;
+    const [row] = doc.advisory_sessions!.rows;
+    expect(row!.sessionData).toBeNull();
+    expect(row!.decryptionFailed).toBe(true);
+    expect(row).not.toHaveProperty("encryptedPayload");
+    const logLine = lines.find((line) => line.includes("export.advisory_decrypt_failed"));
+    expect(logLine).toBeDefined();
+    expect(JSON.parse(logLine!)).toEqual({
+      event: "export.advisory_decrypt_failed",
+      rowId: "advisorySession-1",
+      reasonClass: "Error",
+    });
+    expect(logLine).not.toContain(USER_A);
+    expect(logLine).not.toContain("decrypted overview");
+  });
+
+  it("decrypts a real v1 payload end-to-end", async () => {
+    const { createAdvisoryEncryptor } = await import("../advisory/advisory-encryption");
+    const { ADVISORY_ENCRYPTION_KEY_FIXTURE } = await import("../../test/fakes/advisory-key");
+    const encryptor = createAdvisoryEncryptor({ keyHex: ADVISORY_ENCRYPTION_KEY_FIXTURE });
+    const sealed = encryptor.encrypt(JSON.stringify({ analysis: { overview: "real" } }));
+    const row = toExportedAdvisorySession({ id: "advs_1", encryptedPayload: sealed }, encryptor);
+    expect(row).toEqual({
+      id: "advs_1",
+      sessionData: { analysis: { overview: "real" } },
+      decryptionFailed: false,
+    });
   });
 });

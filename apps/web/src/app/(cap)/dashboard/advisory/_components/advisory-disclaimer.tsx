@@ -5,22 +5,28 @@
 //   Then the analysis + recommendations render with the prominent "private internal tool — not regulated investment advice" notice visible.
 
 import { useTranslations } from "next-intl";
-import { ShieldAlert } from "lucide-react";
 import styles from "./advisory.module.css";
 
-export function AdvisoryDisclaimer() {
+export interface AdvisoryDisclaimerProps {
+  /** One-line notice under the page title; the full text then lives in the page footer. */
+  compact?: boolean;
+}
+
+export function AdvisoryDisclaimer({ compact = false }: AdvisoryDisclaimerProps) {
   const t = useTranslations("advisory");
+
+  if (compact) {
+    return (
+      <aside role="region" aria-label={t("disclaimer.title")} className={styles.notice}>
+        {t("disclaimer.title")}
+      </aside>
+    );
+  }
 
   return (
     <aside role="region" aria-label={t("disclaimer.title")} className={styles.disclaimer}>
-      <ShieldAlert size={16} className={styles.disclaimerIcon} aria-hidden />
-      <div className={styles.disclaimerContent}>
-        <div className={styles.disclaimerHeader}>
-          <h2 className={styles.disclaimerTitle}>{t("disclaimer.title")}</h2>
-          <span className={styles.disclaimerBadge}>{t("disclaimer.badge")}</span>
-        </div>
-        <p className={styles.disclaimerBody}>{t("disclaimer.body")}</p>
-      </div>
+      <h2 className={styles.disclaimerTitle}>{t("disclaimer.title")}</h2>
+      <p className={styles.disclaimerBody}>{t("disclaimer.body")}</p>
     </aside>
   );
 }

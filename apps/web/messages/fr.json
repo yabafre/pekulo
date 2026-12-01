@@ -673,46 +673,42 @@
     "mensuelCloture": "Chargement de la clôture"
   },
   "advisory": {
-    "title": "Conseil patrimonial IA — Espace Privé",
-    "subtitle": "Analyse patrimoniale et recommandations d'arbitrage strictement confidentielles",
+    "title": "Analyse patrimoniale",
+    "generatedOn": "Analyse du {date}",
     "disclaimer": {
-      "badge": "Outil interne privé",
-      "title": "Avertissement réglementaire",
-      "body": "Cet outil est strictement réservé à un usage interne et personnel au sein d'un cercle restreint autorisé. Il ne constitue en aucun cas un conseil en investissement réglementé (au sens du statut CIF ou de la directive MIF II), ni une incitation à négocier des instruments financiers."
+      "title": "Outil privé, pas un conseil réglementé",
+      "body": "Réservé à un usage personnel. Ces analyses ne sont pas un conseil en investissement réglementé (CIF, MIF II) ni une incitation à acheter ou vendre des instruments financiers."
     },
     "actions": {
       "generate": "Générer une analyse",
       "generating": "Analyse en cours…",
-      "refresh": "Actualiser l'analyse"
+      "refresh": "Relancer l'analyse"
     },
     "emptyState": {
-      "title": "Aucune analyse disponible",
-      "description": "Lancez votre première analyse patrimoniale privée pour générer un diagnostic complet et des recommandations d'arbitrage."
+      "title": "Pas encore d'analyse",
+      "description": "Lance une analyse pour obtenir un diagnostic de ton patrimoine et des pistes d'arbitrage."
     },
     "sections": {
-      "overview": "Synthèse générale",
-      "strengths": "Points forts du patrimoine",
-      "risks": "Points de vigilance & Risques",
-      "allocationAdvice": "Stratégie d'allocation",
-      "recommendations": "Recommandations d'arbitrage"
+      "overview": "Synthèse",
+      "strengths": "Points forts",
+      "risks": "Risques",
+      "allocationAdvice": "Allocation",
+      "recommendations": "Arbitrages proposés"
     },
     "stats": {
       "totalWealth": "Patrimoine total",
-      "compassPercent": "{percent} % du Cap",
-      "compassTarget": "Objectif Cap",
-      "compassGap": "Écart : {gap}",
       "unrealizedPnl": "Plus-values latentes",
-      "financialPortfolio": "Portefeuille financier",
-      "investable": "Investissable",
-      "cashAndInvestments": "Cash + placements"
+      "investable": "Investissable"
     },
     "errors": {
       "loadTitle": "Analyse indisponible",
-      "loadDescription": "Impossible de charger votre analyse patrimoniale.",
-      "generate": "Échec de la génération de l'analyse",
+      "loadDescription": "Impossible de charger l'analyse. Réessaie dans un instant.",
+      "generate": "La génération a échoué",
+      "optInRequiredTitle": "Consentement requis",
+      "optInRequiredDescription": "Active le traitement par une IA tierce dans Paramètres pour générer une analyse.",
       "retry": "Réessayer",
-      "emptyStrengths": "Aucun point fort signalé.",
-      "emptyRisks": "Aucun risque signalé."
+      "emptyStrengths": "Aucun point fort relevé",
+      "emptyRisks": "Aucun risque relevé"
     },
     "recommendations": {
       "action": {
@@ -725,19 +721,17 @@
         "reduce": "Réduire"
       },
       "priority": {
-        "high": "Priorité Haute",
-        "medium": "Priorité Moyenne",
-        "low": "Priorité Basse"
+        "high": "Priorité haute",
+        "medium": "Priorité moyenne",
+        "low": "Priorité basse"
       },
-      "target": "Cible : {target}",
-      "instrument": "Instrument proposé :",
-      "rationale": "Justification :"
+      "target": "Cible : {target}"
     },
     "providerBadge": {
-      "posture": "Hébergement UE · Politique Zero Data Retention · Aucun entraînement",
+      "posture": "Hébergé dans l'UE · zéro rétention · aucun entraînement sur tes données",
       "model": "Modèle : {model}",
       "provider": "Fournisseur : {provider}",
-      "generatedAt": "Généré le {date}"
+      "generatedAt": "Générée le {date}"
     }
   }
 }

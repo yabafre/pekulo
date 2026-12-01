@@ -4,6 +4,7 @@
 import { describe, expect, it } from "bun:test";
 import { createAdvisorySessionRepository } from "./advisory-session.repository";
 import { createAdvisoryEncryptor } from "./advisory-encryption";
+import { ADVISORY_ENCRYPTION_KEY_FIXTURE } from "../../test/fakes/advisory-key";
 import type { AdvisorySessionData } from "@pekulo/validators";
 
 const mockSessionData: AdvisorySessionData = {
@@ -72,7 +73,7 @@ const mockSessionData: AdvisorySessionData = {
 //   has its sensitive payload encrypted at rest with AES-256-GCM, and is registered
 //   in id-prefixes.config.ts, settings.export.ts, settings.deletion.ts, and rls-audit.ts.
 describe("createAdvisorySessionRepository (story 12-3)", () => {
-  const encryptor = createAdvisoryEncryptor("secret-test-key-32-chars-long!");
+  const encryptor = createAdvisoryEncryptor({ keyHex: ADVISORY_ENCRYPTION_KEY_FIXTURE });
 
   it("creates encrypted session and returns mapped DTO", async () => {
     let capturedCreateData: any = null;
@@ -113,7 +114,8 @@ describe("createAdvisorySessionRepository (story 12-3)", () => {
 
     // Assert payload was encrypted at rest
     expect(capturedCreateData.encryptedPayload).not.toContain("Diagnose overview");
-    expect(capturedCreateData.encryptedPayload.split(":")).toHaveLength(3);
+    expect(capturedCreateData.encryptedPayload.split(":")).toHaveLength(5); // v1:keyId:iv:tag:ct
+    expect(capturedCreateData.encryptedPayload.startsWith("v1:")).toBe(true);
   });
 
   it("finds latest session and decrypts stored payload", async () => {

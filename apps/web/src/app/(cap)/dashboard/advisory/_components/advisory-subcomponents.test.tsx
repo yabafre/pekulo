@@ -16,10 +16,17 @@ import { AdvisoryRecommendationCard } from "./advisory-recommendation-card";
 describe("advisory subcomponents", () => {
   it("renders AdvisoryDisclaimer with regulatory notice", () => {
     renderWithTamagui(<AdvisoryDisclaimer />);
-    expect(screen.getByRole("region", { name: "Avertissement réglementaire" })).toBeInTheDocument();
     expect(
-      screen.getByText(/ne constitue en aucun cas un conseil en investissement réglementé/i),
+      screen.getByRole("region", { name: "Outil privé, pas un conseil réglementé" }),
     ).toBeInTheDocument();
+    expect(screen.getByText(/pas un conseil en investissement réglementé/i)).toBeInTheDocument();
+    // Unslop: no shouty badge, no decorative icon in the notice.
+    expect(screen.queryByText("Outil interne privé")).not.toBeInTheDocument();
+    expect(
+      screen
+        .getByRole("region", { name: "Outil privé, pas un conseil réglementé" })
+        .querySelector("svg"),
+    ).toBeNull();
   });
 
   it("renders AdvisoryProviderBadge with provider, model and posture", () => {
@@ -31,9 +38,11 @@ describe("advisory subcomponents", () => {
       />,
     );
     expect(screen.getByText(/anthropic \/ claude-3-5-sonnet/i)).toBeInTheDocument();
-    expect(screen.getByText(/Hébergement UE · Politique Zero Data Retention/i)).toBeInTheDocument();
+    expect(screen.getByText(/Hébergé dans l'UE · zéro rétention/i)).toBeInTheDocument();
     // AC-3 — no-train guarantee is part of the surfaced posture.
-    expect(screen.getByText(/Aucun entraînement/i)).toBeInTheDocument();
+    expect(screen.getByText(/aucun entraînement/i)).toBeInTheDocument();
+    // Unslop: meta is quiet text, not icon pills.
+    expect(screen.getByRole("note").querySelector("svg")).toBeNull();
   });
 
   it("renders AdvisoryRecommendationCard with action, title, and instrument", () => {
@@ -56,12 +65,19 @@ describe("advisory subcomponents", () => {
 
     expect(screen.getByText("Achat")).toBeInTheDocument();
     expect(screen.getByText("Arbitrage vers obligations souveraines")).toBeInTheDocument();
-    expect(screen.getByText("Priorité Haute")).toBeInTheDocument();
+    expect(screen.getByText("Priorité haute")).toBeInTheDocument();
     expect(screen.getByText("Cible : Obligations")).toBeInTheDocument();
     expect(
       screen.getByText("Réduire le profil de risque et capter le rendement monétaire."),
     ).toBeInTheDocument();
     expect(screen.getByText(/AGGH/)).toBeInTheDocument();
     expect(screen.getByText(/IE00BDBRDM35/)).toBeInTheDocument();
+    // Unslop: no decorative icons (Tag / ArrowRight) in the card.
+    expect(
+      screen
+        .getByText("Arbitrage vers obligations souveraines")
+        .closest("article")
+        ?.querySelector("svg"),
+    ).toBeNull();
   });
 });

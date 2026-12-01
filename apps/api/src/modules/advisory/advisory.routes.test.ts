@@ -220,4 +220,33 @@ describe("createAdvisoryRouter", () => {
     expect(error?.status).toBe(403);
     expect(llmCalls).toBe(0);
   });
+
+  // AC-3 (verbatim from docs/stories/13-1-advisory-crypto-and-consent.md):
+  //   Given an allowlisted user who has not opted in to third-party LLM processing,
+  //   When they call advisory.generateAnalysis, Then the request is rejected
+  //   before any external LLM call is made.
+  test("story 13-1 AC-3 — generateAnalysis maps PekuloError LLM_OPT_IN_REQUIRED to typed 403 contract error", async () => {
+    const router = createAdvisoryRouter({
+      service: service(),
+      analysis: analysis(),
+      llm: llm({
+        generateAnalysis: async () => {
+          throw new PekuloError(
+            "LLM_OPT_IN_REQUIRED",
+            "advisory analysis requires explicit third-party LLM opt-in (NFR-13)",
+          );
+        },
+      }),
+    });
+    const client = createRouterClient(router, { context: { userId: "user-1", email: null } });
+    let error: any;
+    try {
+      await client.generateAnalysis({});
+    } catch (err) {
+      error = err;
+    }
+
+    expect(error?.code).toBe("LLM_OPT_IN_REQUIRED");
+    expect(error?.status).toBe(403);
+  });
 });
