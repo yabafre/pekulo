@@ -1,0 +1,41 @@
+Pekulo — Proprietary License
+
+Copyright (c) 2026 Hakubo — Pekulo, entrepreneur individuel, SIREN 890 576 093.
+All rights reserved.
+
+This repository and everything in it (source code, documentation, designs,
+assets, translations, database schemas and configuration, together the
+"Software") is the exclusive property of the copyright holder named above.
+
+The Software is made visible on a hosting platform for transparency only.
+Visibility is not a grant of rights. Except for the limited rights described
+in the last paragraph, no permission is given to use, copy, modify, merge,
+publish, distribute, sublicense, sell, host, or create derivative works from
+the Software, in whole or in part, for any purpose, commercial or not, without
+the prior written permission of the copyright holder.
+
+In particular, you may not:
+
+  - run the Software, or a modified version of it, as a service for yourself
+    or for third parties;
+  - use the Software, its documentation, its designs or its prompts to build
+    a competing product;
+  - use the Software to train or fine-tune a machine-learning model;
+  - remove or alter this notice.
+
+Third-party components used by the Software remain under their own licenses,
+which are not affected by this file.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+The only rights granted without further permission are those that the terms of
+service of the hosting platform give to its users, such as viewing the
+repository and forking it within the platform for the sole purpose of
+proposing changes back to the copyright holder.
+
+To request permission, contact the copyright holder through the repository.
