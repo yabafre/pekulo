@@ -10,7 +10,8 @@
 // composition over the four collaborators (repository / provider / transactions
 // service / accounts service). T29 (integration) covers the full DB cycle.
 
-import { test, expect } from "bun:test";
+import { test, expect, spyOn } from "bun:test";
+import { hashUserId } from "../../common/security-primitives/hash-user-id";
 import type { AccountService } from "../accounts/accounts.service";
 import type {
   ProviderTransactionImportRow,
@@ -1541,4 +1542,78 @@ test("eraseUserAtProvider: a failing deleteUser propagates — the caller is fai
   });
 
   expect(svc.eraseUserAtProvider(ERASE_USER)).rejects.toThrow("bank provider unavailable");
+});
+
+// ───── Story 13-2 AC-1 — the skipped-account warning leaks no IBAN / raw user ─
+// AC-1 refinement (verbatim from story 13-2:23): The bank-sync "unknown
+//   account key" warning no longer prints the raw account key (which embeds
+//   the IBAN) nor the raw user id: it becomes a JSON line
+//   {"event":"bank_aggregator.unknown_account_key","userIdHash":"<16 hex>",
+//   "keyKind":"iban"|"pid"|"other","skipped":<n>}.
+test("refreshConnection warns about an unknown account key without the raw IBAN or user id (story 13-2)", async () => {
+  const RAW_USER = "3f6c1a52-9b1e-4c4e-8f43-1d2b7a9e0c11";
+  const { repo, provider, transactionsService, accountsService } = makeStubs();
+  repo.findByIdForUser = async () => ({
+    connection: {
+      id: "bnk_x",
+      userId: RAW_USER,
+      provider: "bridge",
+      providerItemId: "i",
+      status: "active",
+      displayName: null,
+      lastRefreshedAt: "2026-05-01T00:00:00.000Z",
+      lastSyncedAt: "2026-05-01T00:00:00.000Z",
+      createdAt: new Date().toISOString(),
+    },
+  });
+  provider.listAccounts = async () => [];
+  provider.listTransactions = async () => ({
+    transactions: [
+      {
+        providerTransactionId: "tx-orphan",
+        providerAccountId: "999",
+        accountKey: "iban:FR7630006000011234567890189",
+        occurredOn: new Date("2026-05-26"),
+        amount: -20,
+        label: "Orphan",
+        rawCategory: null,
+        updatedAt: new Date("2026-05-26T10:00Z"),
+      },
+    ],
+    latestUpdatedAt: new Date("2026-05-26T10:00Z"),
+    oldestUpdatedAt: new Date("2026-05-26T10:00Z"),
+    truncated: false,
+  });
+  accountsService.findByProviderKey = (async () => null) as AccountService["findByProviderKey"];
+  transactionsService.importFromProvider = async (_u, _p, rows) => ({
+    persisted: rows.length,
+    skipped: 0,
+  });
+  repo.setLastRefreshedAt = async () => {};
+  const warnings: string[] = [];
+  const spy = spyOn(console, "warn").mockImplementation((line: unknown) => {
+    warnings.push(String(line));
+  });
+  try {
+    const svc = createBankAggregatorService({
+      repository: repo,
+      provider,
+      transactionsService,
+      accountsService,
+      listAllActiveConnections: async () => [],
+    });
+    await svc.refreshConnection(RAW_USER, { connectionId: "bnk_x" });
+  } finally {
+    spy.mockRestore();
+  }
+  const line = warnings.find((w) => w.includes("bank_aggregator.unknown_account_key"));
+  expect(line).toBeDefined();
+  expect(line).not.toContain("FR7630006000011234567890189");
+  expect(line).not.toContain(RAW_USER);
+  expect(JSON.parse(line!)).toEqual({
+    event: "bank_aggregator.unknown_account_key",
+    userIdHash: hashUserId(RAW_USER),
+    keyKind: "iban",
+    skipped: 1,
+  });
 });
