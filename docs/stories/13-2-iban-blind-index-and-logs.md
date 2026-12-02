@@ -5,7 +5,7 @@ stepsCompleted: [1, 2, 3, 4, 5, 6]
 # Story: 13-2-iban-blind-index-and-logs — Hash userId in API request logs and replace plaintext IBAN keys with user-scoped HMAC blind indexes
 
 **Epic:** Epic 13 — Pre-sale security, GDPR & financial accuracy hardening
-**Status:** in-progress
+**Status:** review
 **Source:** ticket
 **Ticket:** #172
 **Ticket URL:** https://github.com/yabafre/pekulo/issues/172
@@ -34,7 +34,7 @@ stepsCompleted: [1, 2, 3, 4, 5, 6]
 
 Every task is TDD: write the test block first, run it RED, write the implementation, run it GREEN, commit. All commands run from the repository root. Commit prefix: `feat(#172): …` / `test(#172): …` / `docs(#172): …`.
 
-- [ ] **T1 — Shared strong-hex-key rule + fail-closed `IBAN_HMAC_KEY` at boot** [AC: AC-5]
+- [x] **T1 — Shared strong-hex-key rule + fail-closed `IBAN_HMAC_KEY` at boot** [AC: AC-5]
 
   **1a. Create** `apps/api/src/config/strong-hex-key.ts`:
 
@@ -173,7 +173,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   Expected GREEN: `0 fail`, exit 0.
   Commit: `git add apps/api/src/config/strong-hex-key.ts apps/api/src/config/advisory-encryption-key.ts apps/api/src/config/env.ts apps/api/src/config/env.test.ts apps/api/src/test/fakes/iban-hmac-key.ts apps/api/src/platform/observability/otel-sdk.test.ts && git commit -m "feat(#172): require a strong IBAN_HMAC_KEY at boot"`
 
-- [ ] **T2 — Pure IBAN blind-index function** [AC: AC-2, AC-3]
+- [x] **T2 — Pure IBAN blind-index function** [AC: AC-2, AC-3]
 
   **2a. Write the RED test** `apps/api/src/modules/accounts/account-key-blind-index.test.ts`:
 
@@ -297,7 +297,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   Expected GREEN: `8 pass`, `0 fail`, exit 0.
   Commit: `git add apps/api/src/modules/accounts/account-key-blind-index.ts apps/api/src/modules/accounts/account-key-blind-index.test.ts && git commit -m "feat(#172): add user-scoped IBAN HMAC blind index"`
 
-- [ ] **T3 — Repository compare-and-swap rekey** [AC: AC-4]
+- [x] **T3 — Repository compare-and-swap rekey** [AC: AC-4]
 
   **3a. Write the RED test** — append to `apps/api/src/modules/accounts/accounts.repository.test.ts`:
 
@@ -386,7 +386,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   Expected GREEN: `0 fail`, exit 0.
   Commit: `git add apps/api/src/modules/accounts/accounts.repository.ts apps/api/src/modules/accounts/accounts.repository.test.ts && git commit -m "feat(#172): add compare-and-swap provider key rekey to accounts repository"`
 
-- [ ] **T4 — Blind-indexed resolution with legacy dual-read in `AccountService`** [AC: AC-2, AC-3, AC-4]
+- [x] **T4 — Blind-indexed resolution with legacy dual-read in `AccountService`** [AC: AC-2, AC-3, AC-4]
 
   **4a. Adapt the existing test fixtures in** `apps/api/src/modules/accounts/accounts.service.test.ts` (they must compile once `accountKeyIndex` becomes a required dep):
   - Add these imports at the top:
@@ -742,7 +742,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   Expected GREEN: `0 fail`, exit 0.
   Commit: `git add apps/api/src/modules/accounts/accounts.service.ts apps/api/src/modules/accounts/accounts.service.test.ts && git commit -m "feat(#172): persist IBAN provider keys as user-scoped blind indexes with legacy dual-read"`
 
-- [ ] **T5 — Wire the key into the accounts module and runtime** [AC: AC-2, AC-5]
+- [x] **T5 — Wire the key into the accounts module and runtime** [AC: AC-2, AC-5]
 
   **5a. Modify** `apps/api/src/modules/accounts/accounts.module.ts` — replace the `createAccountsModule` function with:
 
@@ -794,7 +794,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   Expected GREEN: `0 fail`; `tsc --noEmit` exits 0 with no output.
   Commit: `git add apps/api/src/modules/accounts/accounts.module.ts apps/api/src/modules/accounts/accounts.module.test.ts apps/api/src/bootstrap/runtime-dependencies.ts && git commit -m "feat(#172): wire IBAN_HMAC_KEY into the accounts module"`
 
-- [ ] **T6 — Hash the user id inside `logRpcRequest`** [AC: AC-1]
+- [x] **T6 — Hash the user id inside `logRpcRequest`** [AC: AC-1]
 
   **6a. Write the RED test** `apps/api/src/platform/http/request-log.test.ts`:
 
@@ -941,7 +941,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   Expected GREEN: `0 fail`, exit 0.
   Commit: `git add apps/api/src/platform/http/request-log.ts apps/api/src/platform/http/request-log.test.ts apps/api/src/platform/http/orpc-mount.ts && git commit -m "fix(#172): hash userId in oRPC request logs (NFR-25)"`
 
-- [ ] **T7 — Scrub the bank-aggregator "unknown account key" warning** [AC: AC-1]
+- [x] **T7 — Scrub the bank-aggregator "unknown account key" warning** [AC: AC-1]
 
   **7a. Write the RED test** — append to `apps/api/src/modules/bank-aggregator/bank-aggregator.service.test.ts`, and change the top import `import { test, expect } from "bun:test";` to `import { test, expect, spyOn } from "bun:test";` plus add `import { hashUserId } from "../../common/security-primitives/hash-user-id";`:
 
@@ -1048,7 +1048,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   Expected GREEN: `0 fail`, exit 0.
   Commit: `git add apps/api/src/modules/bank-aggregator/bank-aggregator.service.ts apps/api/src/modules/bank-aggregator/bank-aggregator.service.test.ts && git commit -m "fix(#172): stop logging raw IBAN keys and user ids in bank-aggregator warnings"`
 
-- [ ] **T8 — Backfill `accounts.provider_id` from legacy `pid:` keys** [AC: AC-6]
+- [x] **T8 — Backfill `accounts.provider_id` from legacy `pid:` keys** [AC: AC-6]
 
   **Create** `apps/api/prisma/migrations/20261201120000_backfill_accounts_provider_id_from_pid_key/migration.sql`:
 
@@ -1071,7 +1071,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   Expected: output lists `20261201120000_backfill_accounts_provider_id_from_pid_key` and ends with `All migrations have been successfully applied.`; re-running prints `No pending migrations to apply.`
   Commit: `git add apps/api/prisma/migrations/20261201120000_backfill_accounts_provider_id_from_pid_key/migration.sql && git commit -m "feat(#172): backfill accounts.provider_id from legacy pid keys"`
 
-- [ ] **T9 — Operator backfill command `db:iban-blind-index`** [AC: AC-4]
+- [x] **T9 — Operator backfill command `db:iban-blind-index`** [AC: AC-4]
 
   **9a. Write the RED test** `apps/api/scripts/iban-blind-index-lib.test.ts`:
 
@@ -1363,7 +1363,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   Optional local smoke (DB up): `bun --filter='@pekulo/api' run db:iban-blind-index` → prints `[iban-blind-index] legacy=<n> apply=false`, exit 0.
   Commit: `git add apps/api/scripts/iban-blind-index-lib.ts apps/api/scripts/iban-blind-index-lib.test.ts apps/api/scripts/iban-blind-index.ts apps/api/package.json && git commit -m "feat(#172): add db:iban-blind-index operator migration"`
 
-- [ ] **T10 — Env template + CI key** [AC: AC-5, AC-7]
+- [x] **T10 — Env template + CI key** [AC: AC-5, AC-7]
 
   **10a. Modify** `.env.example` — directly after the line `ADVISORY_LEGACY_DECRYPTION_KEY=` (end of the "Advisory encryption" block), insert:
 
@@ -1405,7 +1405,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   Expected: exit 0 (oxlint + oxfmt clean). The workflow YAML itself is validated by the PR's CI `action-validator` step.
   Commit: `git add .env.example .github/workflows/pr.yml && git commit -m "ci(#172): mint a throwaway IBAN_HMAC_KEY and document it in .env.example"`
 
-- [ ] **T11 — Doc-debt in the same change (lesson 2026-05-31)** [AC: AC-2, AC-4, AC-5]
+- [x] **T11 — Doc-debt in the same change (lesson 2026-05-31)** [AC: AC-2, AC-4, AC-5]
 
   **11a.** `docs/security.md` — directly after the bullet starting `- **Advisory provider posture (story 13-1):**`, add:
 
@@ -1436,7 +1436,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   Expected: exit 0.
   Commit: `git add docs/security.md docs/adr/0019-per-user-envelope-encryption-and-crypto-shredding.md docs/epics-context/epic-13-context.md && git commit -m "docs(#172): document the IBAN blind index and hashed request logs"`
 
-- [ ] **T12 — Verification gate + operator hand-off** [AC: AC-7]
+- [x] **T12 — Verification gate + operator hand-off** [AC: AC-7]
 
   Run, from the repo root, in this order:
 
@@ -1684,22 +1684,73 @@ export function providerIdFromAccountKey(accountKey: string | null | undefined):
 
 ## Dev Agent Record
 
-- **Model:**
-- **Started:**
-- **Completed:**
+- **Model:** claude-opus-5-5
+- **Started:** 2026-12-02T01:45:00Z
+- **Completed:** 2026-12-02T02:10:00Z
 
 ### Summary
 
-_Filled by aped-dev._
+IBAN provider keys are now persisted as user-scoped `iban_hmac:<hex>` blind indexes at the `AccountService` boundary, with an in-place compare-and-swap rekey of legacy `iban:` rows on resolve and a `db:iban-blind-index` operator command for dormant rows. `IBAN_HMAC_KEY` is required and strength-checked at boot, `logRpcRequest` hashes the user id itself, and the bank-aggregator "unknown account key" warning is a scrubbed JSON line. Surprise: `hypothesis.integration.test.ts` asserted the raw user id in the request log and had to follow AC-1.
 
 ### Files changed
 
-_Filled by aped-dev._
+- `.env.example`
+- `.github/workflows/pr.yml`
+- `apps/api/package.json`
+- `apps/api/prisma/migrations/20261201120000_backfill_accounts_provider_id_from_pid_key/migration.sql`
+- `apps/api/scripts/iban-blind-index-lib.test.ts`
+- `apps/api/scripts/iban-blind-index-lib.ts`
+- `apps/api/scripts/iban-blind-index.ts`
+- `apps/api/src/bootstrap/runtime-dependencies.ts`
+- `apps/api/src/config/advisory-encryption-key.ts`
+- `apps/api/src/config/env.test.ts`
+- `apps/api/src/config/env.ts`
+- `apps/api/src/config/strong-hex-key.ts`
+- `apps/api/src/modules/accounts/account-key-blind-index.test.ts`
+- `apps/api/src/modules/accounts/account-key-blind-index.ts`
+- `apps/api/src/modules/accounts/accounts.module.test.ts`
+- `apps/api/src/modules/accounts/accounts.module.ts`
+- `apps/api/src/modules/accounts/accounts.repository.test.ts`
+- `apps/api/src/modules/accounts/accounts.repository.ts`
+- `apps/api/src/modules/accounts/accounts.service.test.ts`
+- `apps/api/src/modules/accounts/accounts.service.ts`
+- `apps/api/src/modules/bank-aggregator/bank-aggregator.service.test.ts`
+- `apps/api/src/modules/bank-aggregator/bank-aggregator.service.ts`
+- `apps/api/src/modules/hypothesis/hypothesis.integration.test.ts`
+- `apps/api/src/platform/http/orpc-mount.ts`
+- `apps/api/src/platform/http/request-log.test.ts`
+- `apps/api/src/platform/http/request-log.ts`
+- `apps/api/src/platform/observability/otel-sdk.test.ts`
+- `apps/api/src/test/fakes/iban-hmac-key.ts`
+- `docs/adr/0019-per-user-envelope-encryption-and-crypto-shredding.md`
+- `docs/epics-context/epic-13-context.md`
+- `docs/security.md`
+- `docs/state.yaml`
+- `docs/stories/13-2-iban-blind-index-and-logs.md`
 
 ### Deviations
 
-_Filled by aped-dev._
+- `advisory-encryption-key.ts` re-exports are written as two single-line `export { … } from` statements instead of one multi-line block: gitleaks' `generic-api-key` rule flagged the multi-line form as a secret (false positive). Fixing the shape was preferred over a `.gitleaks.toml` allowlist entry.
+- The `rekeyProviderAccount` stubs planned in T4a landed in the T3 commit so T3 typechecks on its own.
+- T4 and T5 share one commit (`b4e00caa`): `accountKeyIndex` is a required dependency, so a T4-only commit would not typecheck.
+- `apps/api/src/modules/hypothesis/hypothesis.integration.test.ts` (not in the story File List) now expects `hashUserId(USER_ID)` in the `rpc.request` line instead of the raw UUID — it encoded exactly the leak AC-1 removes.
+- In the service-test in-memory repo, `currency: args.currency` is cast to `Account["currency"]` (the story snippet did not typecheck).
+- Step 04 sub-agents skipped: the Dev Notes carried verbatim snapshots of every touched file (re-verified by grep) and no new dependency was introduced.
+- T8 / AC-6: no local Postgres; with the user's approval the migration was applied to the Supabase database from `.env` (only pending migration). Before: `to_backfill=0 pid_rows=2 legacy_iban=4`; after: `pid_rows=2 pid_with_provider_id=2 pid_missing_provider_id=0`; re-run printed `No pending migrations to apply.` The UPDATE matched 0 rows on this database (both card rows already carried `provider_id`).
+- `db:iban-blind-index` was NOT run: it must use the same `IBAN_HMAC_KEY` as the deployed API, which only exists in Dokploy. 4 legacy `iban:` rows remain for the operator hand-off.
 
 ### Test output
 
-_Filled by aped-dev._
+```
+bun --filter='@pekulo/api' run typecheck   → Exited with code 0
+bun --filter='@pekulo/api' run test        → 1198 pass, 0 fail, 3311 expect() calls, 139 files, Exited with code 0
+bun run lint                               → Found 3 warnings and 0 errors (pre-existing warnings, exit 0)
+grep guard (T12)                           → only apps/api/src/platform/http/orpc-mount.ts:74 `userId: userContext.userId,` (hashed by logRpcRequest)
+prisma:migrate:deploy                      → 20261201120000_backfill_accounts_provider_id_from_pid_key applied; re-run: No pending migrations to apply.
+```
+
+**Operator hand-off (T12 — not done by the agent):**
+
+1. **Before merging:** add `IBAN_HMAC_KEY` (`openssl rand -hex 32`) to the `apps/api` Dokploy env — without it the API refuses to boot. Never rotate it outside a planned re-index.
+2. **After deploy:** `bun --filter='@pekulo/api' run db:iban-blind-index` (dry run, expect `legacy=4`) then `--apply` with the SAME key as Dokploy; expect `conflicts=0`. Live Bridge refreshes also migrate rows they touch.
+3. **Local dev:** add `IBAN_HMAC_KEY` to your local `.env` — the API no longer boots without it.
