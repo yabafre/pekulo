@@ -146,7 +146,10 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
   // milestones (no cross-aggregate reader needed) so wiring stays trivial.
   // The FK guard against `holdings` lives inside the service via a
   // $transaction-scoped repository (TOCTOU avoidance).
-  const accountsModule = createAccountsModule({ prismaService });
+  const accountsModule = createAccountsModule({
+    prismaService,
+    ibanHmacKeyHex: input.env.IBAN_HMAC_KEY,
+  });
 
   // Story 3-1 — holdings oRPC port. Independent of compass / accounts (the
   // cross-aggregate account FK probe lives inside the repository — no
