@@ -5,7 +5,7 @@ stepsCompleted: [1, 2, 3, 4, 5, 6]
 # Story: 13-2-iban-blind-index-and-logs — Hash userId in API request logs and replace plaintext IBAN keys with user-scoped HMAC blind indexes
 
 **Epic:** Epic 13 — Pre-sale security, GDPR & financial accuracy hardening
-**Status:** review
+**Status:** done
 **Source:** ticket
 **Ticket:** #172
 **Ticket URL:** https://github.com/yabafre/pekulo/issues/172
@@ -1757,3 +1757,58 @@ prisma:migrate:deploy                      → 20261201120000_backfill_accounts_
 1. **Before merging:** add `IBAN_HMAC_KEY` (`openssl rand -hex 32`) to the `apps/api` Dokploy env — without it the API refuses to boot. Never rotate it outside a planned re-index.
 2. **After deploy:** `bun --filter='@pekulo/api' run db:iban-blind-index` (dry run, expect `legacy=4`) then `--apply` with the SAME key as Dokploy; expect `conflicts=0`. Live Bridge refreshes also migrate rows they touch.
 3. **Local dev:** add `IBAN_HMAC_KEY` to your local `.env` — the API no longer boots without it.
+
+## Review Record
+
+**Date:** 2026-12-02
+**Auditors:** Spec, Code, Edge & Hallucination (backend + infra surface; Aria not applicable)
+**Verdict:** done
+
+### Findings
+
+#### Resolved
+- [MAJOR] `runIbanBlindIndex` twin check omitted `AND id <> $4` and used `provider = $2` on a nullable column, causing a concurrent live in-place rekey of the same row to register as a false conflict [`apps/api/scripts/iban-blind-index-lib.ts:64-71`]
+  - Source: Edge & Hallucination
+  - Resolution: `a790ddf1` — switched to `provider IS NOT DISTINCT FROM $2 ... AND id <> $4`, typed `provider: string | null`, and added concurrent in-place rekey + nullable-provider tests.
+- [MAJOR] `runIbanBlindIndex` did not catch PostgreSQL `23505` on `UPDATE` (aborting mid-batch on a TOCTOU race) and skipped conflict detection during dry-run [`apps/api/scripts/iban-blind-index-lib.ts:52-54,75-79`]
+  - Source: Code, Edge & Hallucination
+  - Resolution: `a790ddf1` — caught `23505` as a counted conflict while rethrowing other errors, enabled DB-twin + intra-batch normalized duplicate detection in dry-run, and enforced uniqueness in `makeFakeDb`.
+- [MAJOR] Unnecessary spread-cast in `rekeyProviderAccount` (and `findByProviderKey`) triggered the `SpreadElement` fail-open in `pekulo/no-prisma-query-without-user-id` (`ast.js:124`), disarming the sole automated tenant-isolation guard (ADR-0013) [`apps/api/src/modules/accounts/accounts.repository.ts:406-416`]
+  - Source: Code
+  - Resolution: `a790ddf1` — replaced spread-casts with direct typed Prisma properties in both `rekeyProviderAccount` and `findByProviderKey`.
+- [MAJOR] No unit tests exercised `P2002` recovery with an `iban:` key on `createAuto` or `rekeyProviderAccount` (lesson 2026-05-27) [`apps/api/src/modules/accounts/accounts.service.test.ts:548-579,733-750`]
+  - Source: Spec, Code
+  - Resolution: `a790ddf1` — added `P2002` tests for `createAuto` (asserting `storedKey` re-read) and `rekeyProviderAccount` (`P2002` winner resolution + non-`P2002` propagation), plus uniqueness enforcement in `memoryProviderRepo`.
+- [MINOR] Legacy dual-read matched `providerAccountKey` verbatim only, risking duplicate creation when incoming IBAN formatting differs from a compact legacy row [`apps/api/src/modules/accounts/accounts.service.ts:95-105`]
+  - Source: Edge & Hallucination
+  - Resolution: `a790ddf1` — added normalized `iban:${normalizeIban(...)}` fallback probe on verbatim miss and passed `matchedLegacyKey` to CAS rekey, with regression test.
+- [MINOR] `toStoredKey` silently hashed empty/whitespace `userId` or empty IBAN (`"iban:"` / `"iban:   "`) instead of failing closed [`apps/api/src/modules/accounts/account-key-blind-index.ts:34-39`]
+  - Source: Edge & Hallucination
+  - Resolution: `a790ddf1` — added fail-closed checks for empty `userId` and empty normalized IBAN with unit tests.
+- [NIT] Unused internal exports violated R8 visibility-by-default [`apps/api/src/config/strong-hex-key.ts:10`, `apps/api/src/modules/accounts/account-key-blind-index.ts:12-13`, `apps/api/scripts/iban-blind-index-lib.ts:7-27`]
+  - Source: Code
+  - Resolution: `a790ddf1` — removed `export` from `HEX_KEY_MIN_DISTINCT_DIGITS`, `IBAN_KEY_PREFIX`, `IBAN_HMAC_KEY_PREFIX`, and unimported script interfaces.
+- [NIT] `iban-blind-index-lib.test.ts` asserted PII absence only without positively asserting `legacy=`, `rewrote=`, `conflicts=` tokens (AC-4) [`apps/api/scripts/iban-blind-index-lib.test.ts:102-118`]
+  - Source: Spec
+  - Resolution: `a790ddf1` — added positive assertions for `legacy=1`, `rewrote=1`, `conflicts=0`.
+- [NIT] `## File List` omitted `hypothesis.integration.test.ts` (flagged by `git-audit.sh`) [`docs/stories/13-2-iban-blind-index-and-logs.md:1652`]
+  - Source: `git-audit.sh`
+  - Resolution: `a790ddf1` — synced `## File List` with `hypothesis.integration.test.ts`, `bridge-client.ts`, and `bridge-client.test.ts`.
+- [NIT] Pre-existing raw `externalUserId` leak in `bridge-client.ts` 503 error messages (`?external_user_id=<uuid>` query string and 409 0-match text) [`apps/api/src/modules/bank-aggregator/services/bridge-client.ts:187,193`]
+  - Source: Code
+  - Resolution: `a790ddf1` — stripped query strings in `req()` error paths and switched the 409 0-match message to `userIdHash=${hashUserId(externalUserId)}` with regression tests.
+
+#### Dismissed
+None.
+
+#### Unresolved
+None.
+
+### Verification
+- Commands: `bun --filter='@pekulo/api' run typecheck && bun --filter='@pekulo/api' run test && bun run lint && bun run format:check`
+- Output (final pass, commit `a790ddf1`): `tsc --noEmit` exit 0 (`3.24 s`); `1207 pass, 0 fail, 3340 expect() calls` across 139 files (`3.14 s`); `oxlint` 0 errors (3 pre-existing warnings in `apps/web`); `oxfmt --check` clean. All 3 auditors re-verified `a790ddf1` → `APPROVED`.
+- Visual verification: N/A (backend + infra story, no frontend files).
+
+### Ticket sync
+- Ticket comment posted: https://github.com/yabafre/pekulo/issues/172#issuecomment-7354688064
+- PR updated & marked ready: https://github.com/yabafre/pekulo/pull/200
