@@ -8,6 +8,7 @@ import { Prisma } from "@generated/prisma/client";
 import { AccountError } from "./accounts.errors";
 import { createAccountsModule } from "./accounts.module";
 import type { PrismaService } from "../../database";
+import { IBAN_HMAC_KEY_FIXTURE } from "../../test/fakes/iban-hmac-key";
 
 const USER_A = "44444444-4444-4444-4444-444444444444";
 const USER_B = "55555555-5555-5555-5555-555555555555";
@@ -224,7 +225,10 @@ function fakePrismaService(seed?: { holdings?: HoldingRow[] }) {
 describe("accounts.module — wired flow", () => {
   test("create → list → update → delete happy path (AC-1, AC-3)", async () => {
     const { prismaService } = fakePrismaService();
-    const { service } = createAccountsModule({ prismaService });
+    const { service } = createAccountsModule({
+      prismaService,
+      ibanHmacKeyHex: IBAN_HMAC_KEY_FIXTURE,
+    });
     const created = await service.create(USER_A, {
       label: "Livret A",
       type: "livret",
@@ -245,7 +249,10 @@ describe("accounts.module — wired flow", () => {
 
   test("FK guard blocks delete with referencing holdings (AC-2)", async () => {
     const { prismaService, holdings } = fakePrismaService();
-    const { service } = createAccountsModule({ prismaService });
+    const { service } = createAccountsModule({
+      prismaService,
+      ibanHmacKeyHex: IBAN_HMAC_KEY_FIXTURE,
+    });
     const created = await service.create(USER_A, {
       label: "Brokerage",
       type: "cto",
@@ -273,7 +280,10 @@ describe("accounts.module — wired flow", () => {
 
   test("cross-user update returns ACCOUNT_NOT_FOUND (AC-4)", async () => {
     const { prismaService } = fakePrismaService();
-    const { service } = createAccountsModule({ prismaService });
+    const { service } = createAccountsModule({
+      prismaService,
+      ibanHmacKeyHex: IBAN_HMAC_KEY_FIXTURE,
+    });
     const aOwned = await service.create(USER_B, {
       label: "B-1",
       type: "livret",
@@ -298,7 +308,10 @@ describe("accounts.module — wired flow", () => {
   //   valued_on=2026-05-01T00:00:00Z).
   test("AC-1 — recordBalanceChange updates parent + inserts audit row in one flow", async () => {
     const { prismaService } = fakePrismaService({ holdings: [] });
-    const { service } = createAccountsModule({ prismaService });
+    const { service } = createAccountsModule({
+      prismaService,
+      ibanHmacKeyHex: IBAN_HMAC_KEY_FIXTURE,
+    });
     const created = await service.create(USER_A, {
       label: "Livret A",
       type: "livret",

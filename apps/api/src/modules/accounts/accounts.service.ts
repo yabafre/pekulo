@@ -18,6 +18,7 @@ import type {
 } from "@pekulo/validators";
 import { accountNotFound, accountReferencedFk } from "./accounts.errors";
 import type { AccountRepository } from "./accounts.repository";
+import { normalizeIban, type AccountKeyBlindIndex } from "./account-key-blind-index";
 
 export interface AccountService {
   create(userId: string, input: CreateAccountInput): Promise<Account>;
@@ -78,9 +79,58 @@ export interface AccountService {
 
 export interface AccountServiceDeps {
   repository: AccountRepository;
+  // Story 13-2 (ADR-0019 Step 1) — IBAN provider keys are persisted as a
+  // user-scoped HMAC blind index, never in clear. Required: no fallback.
+  accountKeyIndex: AccountKeyBlindIndex;
 }
 
 export function createAccountService(deps: AccountServiceDeps): AccountService {
+  // Story 13-2 (ADR-0019 Step 1, NFR-14). Resolve a provider account by its
+  // PERSISTED key. IBAN keys are stored as `iban_hmac:<hex>`; rows written
+  // before 13-2 still hold `iban:<raw>` until their first resolve rewrites
+  // them in place (dual-read — removed in story 14-16 once
+  // `db:iban-blind-index` reports legacy=0). The legacy lookup uses the
+  // provider key verbatim: the Bridge client built legacy keys with the
+  // exact same `iban:${iban.trim()}` expression.
+  async function resolveByProviderKey(
+    userId: string,
+    provider: string,
+    providerAccountKey: string,
+  ): Promise<{ account: Account | null; storedKey: string }> {
+    const storedKey = deps.accountKeyIndex.toStoredKey(userId, providerAccountKey);
+    const current = await deps.repository.findByProviderKey(userId, provider, storedKey);
+    if (current || storedKey === providerAccountKey) return { account: current, storedKey };
+
+    let matchedLegacyKey = providerAccountKey;
+    let legacy = await deps.repository.findByProviderKey(userId, provider, providerAccountKey);
+    if (!legacy && providerAccountKey.startsWith("iban:")) {
+      const normalizedLegacyKey = `iban:${normalizeIban(providerAccountKey.slice("iban:".length))}`;
+      if (normalizedLegacyKey !== providerAccountKey) {
+        legacy = await deps.repository.findByProviderKey(userId, provider, normalizedLegacyKey);
+        if (legacy) matchedLegacyKey = normalizedLegacyKey;
+      }
+    }
+    if (!legacy) return { account: null, storedKey };
+
+    let rewrote = false;
+    try {
+      rewrote = await deps.repository.rekeyProviderAccount(
+        userId,
+        legacy.id,
+        matchedLegacyKey,
+        storedKey,
+      );
+    } catch (err) {
+      // A concurrent create already owns the blind-indexed key → read it.
+      if ((err as { code?: string } | null)?.code !== "P2002") throw err;
+    }
+    if (rewrote) return { account: legacy, storedKey };
+    // Lost the compare-and-swap to a concurrent resolve: the winner row now
+    // carries the blind-indexed key.
+    const winner = await deps.repository.findByProviderKey(userId, provider, storedKey);
+    return { account: winner, storedKey };
+  }
+
   return {
     async create(userId, input) {
       return deps.repository.create(userId, {
@@ -133,7 +183,9 @@ export function createAccountService(deps: AccountServiceDeps): AccountService {
     },
 
     async findOrCreateAutoFromProvider(userId, provider, providerAccountKey, input) {
-      const existing = await deps.repository.findByProviderKey(
+      // Story 13-2 — `providerAccountKey` is the in-memory provider key (may
+      // embed a raw IBAN); only `storedKey` ever reaches the database.
+      const { account: existing, storedKey } = await resolveByProviderKey(
         userId,
         provider,
         providerAccountKey,
@@ -172,10 +224,11 @@ export function createAccountService(deps: AccountServiceDeps): AccountService {
       // sequence is non-atomic — two concurrent completeConnection calls for
       // the same `(userId, provider, providerAccountKey)` both observe null
       // and both call createAuto. The second hits the partial UNIQUE index
-      // `accounts_user_provider_key_uq` → P2002. We catch + re-read, mirroring
-      // the race-safe `resolveProviderUserUuid` pattern in the bank-aggregator
-      // service. If even the re-read returns null (shouldn't happen — the
-      // unique index says someone won), surface the original error.
+      // `accounts_user_provider_key_uq` → P2002. We catch + re-read (by the
+      // STORED key — story 13-2), mirroring the race-safe
+      // `resolveProviderUserUuid` pattern in the bank-aggregator service. If
+      // even the re-read returns null (shouldn't happen — the unique index
+      // says someone won), surface the original error.
       try {
         return await deps.repository.createAuto({
           userId,
@@ -184,17 +237,13 @@ export function createAccountService(deps: AccountServiceDeps): AccountService {
           currency: input.currency,
           cashBalance: input.cashBalance ?? 0,
           provider,
-          providerAccountKey,
+          providerAccountKey: storedKey,
           providerId: input.providerId ?? null,
         });
       } catch (err) {
         const code = (err as { code?: string } | null)?.code;
         if (code === "P2002") {
-          const winner = await deps.repository.findByProviderKey(
-            userId,
-            provider,
-            providerAccountKey,
-          );
+          const winner = await deps.repository.findByProviderKey(userId, provider, storedKey);
           if (winner) return winner;
         }
         throw err;
@@ -202,7 +251,7 @@ export function createAccountService(deps: AccountServiceDeps): AccountService {
     },
 
     async findByProviderKey(userId, provider, providerAccountKey) {
-      return deps.repository.findByProviderKey(userId, provider, providerAccountKey);
+      return (await resolveByProviderKey(userId, provider, providerAccountKey)).account;
     },
 
     async listProviderIds(userId) {

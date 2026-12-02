@@ -11,6 +11,7 @@
 
 import type { PrismaService } from "../../database";
 import { createAccountRepository } from "./accounts.repository";
+import { createAccountKeyBlindIndex } from "./account-key-blind-index";
 import { createAccountService, type AccountService } from "./accounts.service";
 import { createAccountsRouter } from "./accounts.routes";
 
@@ -19,9 +20,16 @@ export interface AccountsModule {
   router: ReturnType<typeof createAccountsRouter>;
 }
 
-export function createAccountsModule(deps: { prismaService: PrismaService }): AccountsModule {
+export function createAccountsModule(deps: {
+  prismaService: PrismaService;
+  // Story 13-2 — env.IBAN_HMAC_KEY (validated fail-closed by config/env.ts).
+  ibanHmacKeyHex: string;
+}): AccountsModule {
   const repository = createAccountRepository({ client: deps.prismaService.client });
-  const service = createAccountService({ repository });
+  const service = createAccountService({
+    repository,
+    accountKeyIndex: createAccountKeyBlindIndex(deps.ibanHmacKeyHex),
+  });
   const router = createAccountsRouter({ service });
   return { service, router };
 }

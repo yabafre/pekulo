@@ -986,3 +986,51 @@ describe("recordBalanceChange", () => {
     });
   });
 });
+
+// Story 13-2 (AC-4) — legacy `iban:` key → `iban_hmac:` rewrite, compare-and-swap.
+// AC-4 (verbatim from story 13-2:27): Given an account written before this
+//   story with provider_account_key = "iban:<raw>", When the next Bridge
+//   refresh or reconnect resolves it, Then the same row is returned and
+//   rewritten in place to iban_hmac:<hex> (compare-and-swap on the old key) —
+//   no duplicate account is created.
+describe("rekeyProviderAccount (story 13-2)", () => {
+  const REKEY_USER = "11111111-1111-4111-8111-111111111111";
+
+  function repoWithUpdateMany(count: number) {
+    const calls: Array<{ where: Record<string, unknown>; data: Record<string, unknown> }> = [];
+    const client = {
+      account: {
+        updateMany: async (args: {
+          where: Record<string, unknown>;
+          data: Record<string, unknown>;
+        }) => {
+          calls.push(args);
+          return { count };
+        },
+      },
+    };
+    const repo = createAccountRepository({
+      client: client as unknown as Parameters<typeof createAccountRepository>[0]["client"],
+    });
+    return { repo, calls };
+  }
+
+  test("rewrites the key scoped by id + userId + the old key", async () => {
+    const { repo, calls } = repoWithUpdateMany(1);
+    const ok = await repo.rekeyProviderAccount(REKEY_USER, "acc_1", "iban:FR76X", "iban_hmac:abc");
+    expect(ok).toBe(true);
+    expect(calls[0]!.where).toEqual({
+      id: "acc_1",
+      userId: REKEY_USER,
+      providerAccountKey: "iban:FR76X",
+    });
+    expect(calls[0]!.data.providerAccountKey).toBe("iban_hmac:abc");
+  });
+
+  test("returns false when no row matched (concurrent rekey or cross-user id)", async () => {
+    const { repo } = repoWithUpdateMany(0);
+    expect(
+      await repo.rekeyProviderAccount(REKEY_USER, "acc_1", "iban:FR76X", "iban_hmac:abc"),
+    ).toBe(false);
+  });
+});

@@ -7,6 +7,7 @@
 // - Access tokens NEVER logged.
 // - Error envelopes carry method + url + status only — never body bytes.
 
+import { hashUserId } from "../../../common/security-primitives/hash-user-id";
 import type { Env } from "../../../config/env";
 import { bankProviderUnavailable } from "../bank-aggregator.errors";
 import type {
@@ -54,12 +55,13 @@ export function createBridgeProvider(args: { env: Env }): BankProvider {
   ): Promise<{ data: T; status: number }> {
     const { bearer, headers: extra, allowStatuses = [], timeoutMs, ...rest } = init;
     const url = `${base}${path}`;
+    const safePath = path.split("?")[0] ?? path;
     const headers = { ...authHeaders(env, bearer), ...(extra ?? {}) };
     const signal = AbortSignal.timeout(timeoutMs ?? BRIDGE_FETCH_TIMEOUT_MS);
     try {
       const res = await fetch(url, { ...rest, headers, signal });
       if (!res.ok && !allowStatuses.includes(res.status)) {
-        throw bankProviderUnavailable(`bridge ${rest.method ?? "GET"} ${path} → ${res.status}`);
+        throw bankProviderUnavailable(`bridge ${rest.method ?? "GET"} ${safePath} → ${res.status}`);
       }
       // Parse defensively: an ALLOWED non-2xx (e.g. a 404 admitted via
       // allowStatuses) may carry an empty or non-JSON body — return undefined
@@ -84,11 +86,11 @@ export function createBridgeProvider(args: { env: Env }): BankProvider {
       // the contract so callers stay inside the typed-error envelope.
       if (err instanceof Error && err.name === "TimeoutError") {
         throw bankProviderUnavailable(
-          `bridge ${rest.method ?? "GET"} ${path} timed out after ${timeoutMs ?? BRIDGE_FETCH_TIMEOUT_MS}ms`,
+          `bridge ${rest.method ?? "GET"} ${safePath} timed out after ${timeoutMs ?? BRIDGE_FETCH_TIMEOUT_MS}ms`,
         );
       }
       const reason = err instanceof Error ? err.message : "unknown";
-      throw bankProviderUnavailable(`bridge ${rest.method ?? "GET"} ${path} threw: ${reason}`);
+      throw bankProviderUnavailable(`bridge ${rest.method ?? "GET"} ${safePath} threw: ${reason}`);
     }
   }
 
@@ -190,7 +192,7 @@ export function createBridgeProvider(args: { env: Env }): BankProvider {
         const found = list.resources.find((u) => u.external_user_id === externalUserId);
         if (!found) {
           throw bankProviderUnavailable(
-            `bridge POST /v3/aggregation/users → 409 but list filter returned 0 matches for external_user_id=${externalUserId}`,
+            `bridge POST /v3/aggregation/users → 409 but list filter returned 0 matches for userIdHash=${hashUserId(externalUserId)}`,
           );
         }
         return { providerUserUuid: found.uuid };

@@ -24,7 +24,8 @@
     "db:rls-audit": "bun run scripts/rls-audit.ts",
     "db:rls-migration-audit": "bun run scripts/rls-migration-audit.ts",
     "db:restore-drill-check": "bun run scripts/restore-drill-check.ts",
-    "db:advisory-reencrypt": "bun run scripts/advisory-reencrypt.ts"
+    "db:advisory-reencrypt": "bun run scripts/advisory-reencrypt.ts",
+    "db:iban-blind-index": "bun run scripts/iban-blind-index.ts"
   },
   "dependencies": {
     "@elysiajs/openapi": "^1.4.15",

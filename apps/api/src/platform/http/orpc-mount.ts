@@ -12,7 +12,7 @@ import { RPCHandler } from "@orpc/server/fetch";
 
 import { PekuloError, attachRequestId } from "../../common/errors";
 import { mapErrorToOrpcResponse } from "./error-mapper";
-import { logRpcRequest } from "./request-log";
+import { ANONYMOUS_USER, logRpcRequest } from "./request-log";
 import { requireUserContext, type JwtVerifier, type UserContext } from "../security";
 
 export type PekuloRpcContext = UserContext;
@@ -80,11 +80,12 @@ export function mountOrpc(app: AnyElysia, deps: MountOrpcDeps) {
       const durationMs = Math.max(0, Math.round(performance.now() - startedAt));
       const mapped = mapErrorToOrpcResponse(err, requestId);
       // For UNAUTHORIZED the user is unknown (auth failed), so log
-      // "anonymous". Otherwise prefer the resolved userId; fall back to
-      // "anonymous" if the error fired before requireUserContext returned.
+      // ANONYMOUS_USER. Otherwise pass the resolved raw userId — logRpcRequest
+      // hashes it (NFR-25, story 13-2); fall back to ANONYMOUS_USER if the
+      // error fired before requireUserContext returned.
       const errorCode = mapped.body.code;
       const userId =
-        errorCode === "UNAUTHORIZED" ? "anonymous" : (userContext?.userId ?? "anonymous");
+        errorCode === "UNAUTHORIZED" ? ANONYMOUS_USER : (userContext?.userId ?? ANONYMOUS_USER);
       // Surface the underlying cause class for ops debugging (e.g.
       // "JWTExpired" vs "JWSSignatureVerificationFailed") without leaking it
       // to the wire body. Low cardinality, only set for failures.

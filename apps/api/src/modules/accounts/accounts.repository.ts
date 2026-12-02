@@ -100,6 +100,13 @@ export interface AccountRepository {
     providerId?: string | null;
   }): Promise<Account>;
   /**
+   * Story 13-2 (ADR-0019 Step 1) — compare-and-swap rewrite of a legacy
+   * `iban:<raw>` provider key to its `iban_hmac:<hex>` blind index. Scoped
+   * by { id, userId, providerAccountKey: from } so a concurrent rekey or a
+   * cross-user id is a no-op. Returns true when THIS call rewrote the row.
+   */
+  rekeyProviderAccount(userId: string, id: string, from: string, to: string): Promise<boolean>;
+  /**
    * Story 6-10 (FR-65) — the user's distinct Bridge provider_ids (bank-logo
    * tier-2 source). Feeds the logo backfill + refresh warm-up so IBAN accounts
    * (whose providerAccountKey carries no provider_id) still resolve a bank logo.
@@ -363,7 +370,8 @@ export function createAccountRepository(deps: { client: ExtendedPrismaClient }):
       const row = await deps.client.account.findFirst({
         where: {
           userId,
-          ...({ provider, providerAccountKey } as unknown as Record<string, string>),
+          provider,
+          providerAccountKey,
         },
       });
       return row ? rowToAccount(row as unknown as AccountRow) : null;
@@ -393,6 +401,21 @@ export function createAccountRepository(deps: { client: ExtendedPrismaClient }):
         } as unknown as Parameters<typeof deps.client.account.create>[0]["data"],
       });
       return rowToAccount(created as unknown as AccountRow);
+    },
+
+    async rekeyProviderAccount(userId, id, from, to) {
+      const result = await deps.client.account.updateMany({
+        where: {
+          id,
+          userId,
+          providerAccountKey: from,
+        },
+        data: {
+          providerAccountKey: to,
+          updatedAt: new Date(),
+        },
+      });
+      return result.count > 0;
     },
 
     async listProviderIds(userId) {

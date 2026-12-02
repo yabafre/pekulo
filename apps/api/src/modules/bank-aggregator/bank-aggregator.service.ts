@@ -37,6 +37,7 @@ import {
 } from "./bank-aggregator.errors";
 import type { BankProvider, ProviderBankAccount, ProviderTransaction } from "./bank-provider";
 import type { BankAggregatorRepository } from "./bank-aggregator.repository";
+import { hashUserId } from "../../common/security-primitives/hash-user-id";
 
 export interface BankAggregatorService {
   initiateConnection(
@@ -216,8 +217,16 @@ export function createBankAggregatorService(deps: {
       if (account) {
         map.set(key, account.id);
       } else {
+        // Story 13-2 (NFR-14, NFR-25): the provider key embeds the raw IBAN and
+        // the user id is a raw UUID — neither may reach stdout. Log the key
+        // KIND and the hashed user id only.
         console.warn(
-          `[bank-aggregator] transaction accountKey=${key} not in local accounts for user=${userId} — skipping ${transactions.filter((t) => t.accountKey === key).length} transaction(s)`,
+          JSON.stringify({
+            event: "bank_aggregator.unknown_account_key",
+            userIdHash: hashUserId(userId),
+            keyKind: key.startsWith("iban:") ? "iban" : key.startsWith("pid:") ? "pid" : "other",
+            skipped: transactions.filter((t) => t.accountKey === key).length,
+          }),
         );
       }
     }

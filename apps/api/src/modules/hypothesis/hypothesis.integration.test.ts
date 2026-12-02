@@ -21,6 +21,7 @@ import { mapErrorToOrpcResponse } from "../../platform/http/error-mapper";
 import { mountOrpc, type PekuloRpcRouter } from "../../platform/http/orpc-mount";
 import { createJwtVerifier } from "../../platform/security";
 import { extractRequestId } from "../../common/errors";
+import { hashUserId } from "../../common/security-primitives/hash-user-id";
 import { computeProjectionCurve } from "../../common/derive/projection-curve";
 import { createHypothesisRouter } from "./hypothesis.routes";
 import type { HypothesisService } from "./hypothesis.service";
@@ -215,7 +216,8 @@ describe("hypothesis bridge (integration)", () => {
     const saved = await unwrap(r2);
     expect(saved.objectif).toBe(100001);
 
-    // Mount-side structured log for the save: 200, route key, real userId.
+    // Mount-side structured log for the save: 200, route key, hashed userId
+    // (NFR-25, story 13-2 — the raw UUID never reaches stdout).
     const saveLog = stdoutCapture.lines
       .map((l) => {
         try {
@@ -228,7 +230,7 @@ describe("hypothesis bridge (integration)", () => {
     expect(saveLog).toBeDefined();
     expect(saveLog.status).toBe(200);
     expect(saveLog.route).toBe("hypothesis.save");
-    expect(saveLog.userId).toBe(USER_ID);
+    expect(saveLog.userId).toBe(hashUserId(USER_ID));
     expect(typeof saveLog.durationMs).toBe("number");
     expect(saveLog.durationMs).toBeGreaterThanOrEqual(0);
     // Success path emits no errorCode/reasonClass.
@@ -318,6 +320,6 @@ describe("hypothesis bridge (integration)", () => {
       .filter((p) => p && p.event === "rpc.request")
       .map((p) => p.userId)
       .sort();
-    expect(userIdsLogged).toEqual([USER_ID, otherUserId].sort());
+    expect(userIdsLogged).toEqual([hashUserId(USER_ID), hashUserId(otherUserId)].sort());
   });
 });
