@@ -1,5 +1,6 @@
 import { z } from "@pekulo/zod";
 import { ADVISORY_KEY_HEX_PATTERN, isStrongAdvisoryKeyHex } from "./advisory-encryption-key";
+import { HEX_KEY_32_PATTERN, isStrongHexKey32 } from "./strong-hex-key";
 
 // Treat `KEY=` in .env as absent — brownfield reads process.env directly and
 // `""` is falsy. Without this, optional URL / non-empty schemas reject the
@@ -159,6 +160,22 @@ const envSchema = z.object({
   // legacy `iv:tag:ct` payloads and never encrypts. Remove it once
   // `db:advisory-reencrypt --apply` reports 0 legacy rows.
   ADVISORY_LEGACY_DECRYPTION_KEY: optionalString(z.string().min(1)),
+  // Story 13-2 (ADR-0019 Step 1, NFR-14). HMAC-SHA-256 key for the IBAN
+  // blind index stored in accounts.provider_account_key (`iban_hmac:<hex>`).
+  // REQUIRED in every environment — there is no fallback. NEVER rotate it
+  // outside a planned re-index: a new key orphans every stored index, so the
+  // next Bridge refresh would create duplicate accounts. Exactly 64 hex
+  // characters (`openssl rand -hex 32`). Dokploy env only — never apps/web.
+  IBAN_HMAC_KEY: z
+    .string({ error: "IBAN_HMAC_KEY is required (`openssl rand -hex 32`)" })
+    .trim()
+    .regex(
+      HEX_KEY_32_PATTERN,
+      "IBAN_HMAC_KEY must be exactly 64 hex characters (`openssl rand -hex 32`)",
+    )
+    .refine(isStrongHexKey32, {
+      message: "IBAN_HMAC_KEY is too weak: use 32 random bytes (`openssl rand -hex 32`)",
+    }),
 });
 
 export type Env = z.infer<typeof envSchema>;

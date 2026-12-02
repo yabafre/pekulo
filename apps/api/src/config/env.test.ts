@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { fakeSupabaseKey, SERVICE_ROLE_KEY_FIXTURE } from "../test/fakes/service-role-key";
 import { ADVISORY_ENCRYPTION_KEY_FIXTURE } from "../test/fakes/advisory-key";
+import { IBAN_HMAC_KEY_FIXTURE } from "../test/fakes/iban-hmac-key";
 import { ConfigError, loadEnv } from "./env";
 
 const BASE = {
@@ -14,6 +15,7 @@ const BASE = {
   BRIDGE_CLIENT_SECRET: "test-bridge-client-secret",
   BRIDGE_WEBHOOK_SIGNING_SECRET: "test-bridge-webhook-secret",
   ADVISORY_ENCRYPTION_KEY: ADVISORY_ENCRYPTION_KEY_FIXTURE,
+  IBAN_HMAC_KEY: IBAN_HMAC_KEY_FIXTURE,
 } as const;
 
 describe("loadEnv", () => {
@@ -188,5 +190,48 @@ describe("loadEnv — ADVISORY_ENCRYPTION_KEY (story 13-1)", () => {
   test("reads the optional legacy decryption key", () => {
     const env = loadEnv({ ...BASE, ADVISORY_LEGACY_DECRYPTION_KEY: "old-service-role-secret" });
     expect(env.ADVISORY_LEGACY_DECRYPTION_KEY).toBe("old-service-role-secret");
+  });
+});
+
+// AC-5 (verbatim from story 13-2:29):
+//   Given IBAN_HMAC_KEY is missing, empty, not exactly 64 hex characters, or
+//   has fewer than 8 distinct hex digits, When apps/api boots, Then it throws
+//   ConfigError naming IBAN_HMAC_KEY in every environment; there is no
+//   fallback key.
+describe("loadEnv — IBAN_HMAC_KEY (story 13-2)", () => {
+  function ibanKeyErrors(source: Record<string, unknown>): string[] | undefined {
+    try {
+      loadEnv(source as NodeJS.ProcessEnv);
+    } catch (err) {
+      if (err instanceof ConfigError) return err.fieldErrors.IBAN_HMAC_KEY;
+      throw err;
+    }
+    throw new Error("expected loadEnv to throw ConfigError");
+  }
+
+  test("accepts a strong 64-hex key", () => {
+    expect(loadEnv(BASE).IBAN_HMAC_KEY).toBe(IBAN_HMAC_KEY_FIXTURE);
+  });
+
+  test("rejects a missing key in production", () => {
+    const { IBAN_HMAC_KEY: _, ...rest } = BASE;
+    expect(ibanKeyErrors({ ...rest, NODE_ENV: "production" })).toBeDefined();
+  });
+
+  test("rejects a missing key in development", () => {
+    const { IBAN_HMAC_KEY: _, ...rest } = BASE;
+    expect(ibanKeyErrors({ ...rest, NODE_ENV: "development" })).toBeDefined();
+  });
+
+  test("rejects an empty key (KEY= in .env)", () => {
+    expect(ibanKeyErrors({ ...BASE, IBAN_HMAC_KEY: "" })).toBeDefined();
+  });
+
+  test("rejects a 63-character hex key", () => {
+    expect(ibanKeyErrors({ ...BASE, IBAN_HMAC_KEY: IBAN_HMAC_KEY_FIXTURE.slice(1) })).toBeDefined();
+  });
+
+  test("rejects a patterned low-entropy key", () => {
+    expect(ibanKeyErrors({ ...BASE, IBAN_HMAC_KEY: "ab".repeat(32) })).toBeDefined();
   });
 });
