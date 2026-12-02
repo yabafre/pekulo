@@ -18,7 +18,7 @@ import type {
 } from "@pekulo/validators";
 import { accountNotFound, accountReferencedFk } from "./accounts.errors";
 import type { AccountRepository } from "./accounts.repository";
-import type { AccountKeyBlindIndex } from "./account-key-blind-index";
+import { normalizeIban, type AccountKeyBlindIndex } from "./account-key-blind-index";
 
 export interface AccountService {
   create(userId: string, input: CreateAccountInput): Promise<Account>;
@@ -101,7 +101,15 @@ export function createAccountService(deps: AccountServiceDeps): AccountService {
     const current = await deps.repository.findByProviderKey(userId, provider, storedKey);
     if (current || storedKey === providerAccountKey) return { account: current, storedKey };
 
-    const legacy = await deps.repository.findByProviderKey(userId, provider, providerAccountKey);
+    let matchedLegacyKey = providerAccountKey;
+    let legacy = await deps.repository.findByProviderKey(userId, provider, providerAccountKey);
+    if (!legacy && providerAccountKey.startsWith("iban:")) {
+      const normalizedLegacyKey = `iban:${normalizeIban(providerAccountKey.slice("iban:".length))}`;
+      if (normalizedLegacyKey !== providerAccountKey) {
+        legacy = await deps.repository.findByProviderKey(userId, provider, normalizedLegacyKey);
+        if (legacy) matchedLegacyKey = normalizedLegacyKey;
+      }
+    }
     if (!legacy) return { account: null, storedKey };
 
     let rewrote = false;
@@ -109,7 +117,7 @@ export function createAccountService(deps: AccountServiceDeps): AccountService {
       rewrote = await deps.repository.rekeyProviderAccount(
         userId,
         legacy.id,
-        providerAccountKey,
+        matchedLegacyKey,
         storedKey,
       );
     } catch (err) {

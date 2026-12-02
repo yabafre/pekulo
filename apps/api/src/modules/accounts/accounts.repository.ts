@@ -370,7 +370,8 @@ export function createAccountRepository(deps: { client: ExtendedPrismaClient }):
       const row = await deps.client.account.findFirst({
         where: {
           userId,
-          ...({ provider, providerAccountKey } as unknown as Record<string, string>),
+          provider,
+          providerAccountKey,
         },
       });
       return row ? rowToAccount(row as unknown as AccountRow) : null;
@@ -407,10 +408,10 @@ export function createAccountRepository(deps: { client: ExtendedPrismaClient }):
         where: {
           id,
           userId,
-          ...({ providerAccountKey: from } as unknown as Record<string, string>),
+          providerAccountKey: from,
         },
         data: {
-          ...({ providerAccountKey: to } as unknown as Record<string, string>),
+          providerAccountKey: to,
           updatedAt: new Date(),
         },
       });

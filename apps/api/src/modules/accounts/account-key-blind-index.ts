@@ -9,8 +9,8 @@
 import { createHmac } from "node:crypto";
 import { isStrongHexKey32 } from "../../config/strong-hex-key";
 
-export const IBAN_KEY_PREFIX = "iban:";
-export const IBAN_HMAC_KEY_PREFIX = "iban_hmac:";
+const IBAN_KEY_PREFIX = "iban:";
+const IBAN_HMAC_KEY_PREFIX = "iban_hmac:";
 
 export function normalizeIban(raw: string): string {
   return raw.trim().toUpperCase().replace(/\s+/g, "");
@@ -33,7 +33,13 @@ export function createAccountKeyBlindIndex(keyHex: string): AccountKeyBlindIndex
   return {
     toStoredKey(userId, providerAccountKey) {
       if (!providerAccountKey.startsWith(IBAN_KEY_PREFIX)) return providerAccountKey;
+      if (!userId.trim()) {
+        throw new Error("userId is required to compute an IBAN blind index");
+      }
       const iban = normalizeIban(providerAccountKey.slice(IBAN_KEY_PREFIX.length));
+      if (iban.length === 0) {
+        throw new Error("IBAN value must be non-empty");
+      }
       const digest = createHmac("sha256", key).update(`${userId}:${iban}`).digest("hex");
       return `${IBAN_HMAC_KEY_PREFIX}${digest}`;
     },

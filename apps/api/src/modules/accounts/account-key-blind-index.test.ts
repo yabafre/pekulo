@@ -66,4 +66,11 @@ describe("createAccountKeyBlindIndex", () => {
   test("refuses a weak key", () => {
     expect(() => createAccountKeyBlindIndex("ab".repeat(32))).toThrow();
   });
+
+  test("fails closed on empty userId or empty/whitespace IBAN", () => {
+    expect(() => index.toStoredKey("", `iban:${IBAN}`)).toThrow();
+    expect(() => index.toStoredKey("   ", `iban:${IBAN}`)).toThrow();
+    expect(() => index.toStoredKey(USER_A, "iban:")).toThrow();
+    expect(() => index.toStoredKey(USER_A, "iban:   \t ")).toThrow();
+  });
 });

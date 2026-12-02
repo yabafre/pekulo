@@ -8,6 +8,7 @@
 // Tests use a globalThis.fetch mock — no real Bridge calls. Synthetic env keys.
 
 import { test, expect, beforeAll, afterAll, mock } from "bun:test";
+import { hashUserId } from "../../../common/security-primitives/hash-user-id";
 import type { Env } from "../../../config/env";
 import { createBridgeProvider } from "./bridge-client";
 
@@ -572,9 +573,47 @@ test("deleteUser: any other non-2xx throws bankProviderUnavailable", async () =>
   globalThis.fetch = localFetch as unknown as typeof fetch;
   try {
     const provider = createBridgeProvider({ env });
-    expect(provider.deleteUser({ userUuid: "bridge-uuid-1" })).rejects.toThrow(
+    await expect(provider.deleteUser({ userUuid: "bridge-uuid-1" })).rejects.toThrow(
       "bank provider unavailable",
     );
+  } finally {
+    globalThis.fetch = prev;
+  }
+});
+
+test("createUser 409 error paths scrub raw externalUserId from messages (NFR-25)", async () => {
+  const RAW_USER = "3f6c1a52-9b1e-4c4e-8f43-1d2b7a9e0c11";
+  const prev = globalThis.fetch;
+
+  // Case A: list filter returns 500 — query string carrying external_user_id must be stripped.
+  globalThis.fetch = mock(async (_url: string | URL | Request, init?: RequestInit) => {
+    if (init?.method === "POST") return new Response("{}", { status: 409 });
+    return new Response("upstream down", { status: 500 });
+  }) as unknown as typeof fetch;
+  try {
+    const provider = createBridgeProvider({ env });
+    let errMsg = "";
+    try {
+      await provider.createUser({ externalUserId: RAW_USER });
+    } catch (err) {
+      errMsg = err instanceof Error ? err.message : String(err);
+    }
+    expect(errMsg).toContain("/v3/aggregation/users → 500");
+    expect(errMsg).not.toContain(RAW_USER);
+
+    // Case B: list filter returns 0 matches — message carries hashUserId, never raw UUID.
+    globalThis.fetch = mock(async (_url: string | URL | Request, init?: RequestInit) => {
+      if (init?.method === "POST") return new Response("{}", { status: 409 });
+      return new Response(JSON.stringify({ resources: [] }), { status: 200 });
+    }) as unknown as typeof fetch;
+    let errMsg2 = "";
+    try {
+      await provider.createUser({ externalUserId: RAW_USER });
+    } catch (err) {
+      errMsg2 = err instanceof Error ? err.message : String(err);
+    }
+    expect(errMsg2).toContain(`userIdHash=${hashUserId(RAW_USER)}`);
+    expect(errMsg2).not.toContain(RAW_USER);
   } finally {
     globalThis.fetch = prev;
   }

@@ -639,6 +639,14 @@ describe("provider key blind index (story 13-2)", () => {
           (r) => r.id === id && r.userId === userId && r.providerAccountKey === from,
         );
         if (!row) return false;
+        const duplicate = rows.some(
+          (r) =>
+            r.id !== id &&
+            r.userId === userId &&
+            r.provider === row.provider &&
+            r.providerAccountKey === to,
+        );
+        if (duplicate) throw Object.assign(new Error("unique violation"), { code: "P2002" });
         row.providerAccountKey = to;
         return true;
       },
@@ -754,5 +762,90 @@ describe("provider key blind index (story 13-2)", () => {
     const svc = createAccountService({ repository: repo, accountKeyIndex: TEST_ACCOUNT_KEY_INDEX });
     await svc.findOrCreateAutoFromProvider(USER_A, "bridge", "pid:574:Carte **** 1234", INPUT);
     expect(rows[0]!.providerAccountKey).toBe("pid:574:Carte **** 1234");
+  });
+
+  test("AC-2: concurrent P2002 on createAuto re-reads by storedKey (iban_hmac), not raw IBAN", async () => {
+    const { repo, rows } = memoryProviderRepo();
+    const expectedStoredKey = TEST_ACCOUNT_KEY_INDEX.toStoredKey(USER_A, IBAN_KEY);
+    const seenFindKeys: string[] = [];
+    const racingRepo: AccountRepository = {
+      ...repo,
+      findByProviderKey: async (userId, provider, key) => {
+        seenFindKeys.push(key);
+        return repo.findByProviderKey(userId, provider, key);
+      },
+      createAuto: async (args) => {
+        // Simulate a concurrent winner inserting the blind-indexed row just before us.
+        await repo.createAuto(args);
+        throw Object.assign(new Error("unique violation"), { code: "P2002" });
+      },
+    };
+    const svc = createAccountService({
+      repository: racingRepo,
+      accountKeyIndex: TEST_ACCOUNT_KEY_INDEX,
+    });
+    const winner = await svc.findOrCreateAutoFromProvider(USER_A, "bridge", IBAN_KEY, INPUT);
+    expect(winner.id).toBe(rows[0]!.id);
+    expect(rows).toHaveLength(1);
+    // Initial lookup (storedKey), legacy lookup (raw), then post-P2002 re-read (storedKey).
+    expect(seenFindKeys[seenFindKeys.length - 1]).toBe(expectedStoredKey);
+  });
+
+  test("AC-4: rekeyProviderAccount P2002 resolves winner by storedKey; non-P2002 propagates", async () => {
+    const expectedStoredKey = TEST_ACCOUNT_KEY_INDEX.toStoredKey(USER_A, IBAN_KEY);
+    const { repo } = memoryProviderRepo([legacyRow(USER_A)]);
+    const p2002Repo: AccountRepository = {
+      ...repo,
+      rekeyProviderAccount: async (userId, id, from, to) => {
+        // Concurrent create owns the blind-indexed twin right before our CAS runs.
+        await repo.createAuto({
+          userId,
+          label: INPUT.label,
+          type: INPUT.type,
+          currency: INPUT.currency,
+          cashBalance: 10,
+          provider: "bridge",
+          providerAccountKey: to,
+          providerId: null,
+        });
+        return repo.rekeyProviderAccount(userId, id, from, to);
+      },
+    };
+    const svc = createAccountService({
+      repository: p2002Repo,
+      accountKeyIndex: TEST_ACCOUNT_KEY_INDEX,
+    });
+    const found = await svc.findByProviderKey(USER_A, "bridge", IBAN_KEY);
+    expect(found).not.toBeNull();
+    expect(found!.id).not.toBe("acc_legacy0000000000");
+    expect(await p2002Repo.findByProviderKey(USER_A, "bridge", expectedStoredKey)).toEqual(found);
+
+    const failingRepo: AccountRepository = {
+      ...memoryProviderRepo([legacyRow(USER_A)]).repo,
+      rekeyProviderAccount: async () => {
+        throw Object.assign(new Error("connection reset"), { code: "ECONNRESET" });
+      },
+    };
+    const failingSvc = createAccountService({
+      repository: failingRepo,
+      accountKeyIndex: TEST_ACCOUNT_KEY_INDEX,
+    });
+    await expect(failingSvc.findByProviderKey(USER_A, "bridge", IBAN_KEY)).rejects.toThrow(
+      "connection reset",
+    );
+  });
+
+  test("AC-4: spaced/lowercase incoming IBAN matches and rekeys a compact legacy row", async () => {
+    const { repo, rows } = memoryProviderRepo([legacyRow(USER_A)]);
+    const svc = createAccountService({ repository: repo, accountKeyIndex: TEST_ACCOUNT_KEY_INDEX });
+    const found = await svc.findOrCreateAutoFromProvider(
+      USER_A,
+      "bridge",
+      "iban:fr76 3000 6000 0112 3456 7890 189",
+      { ...INPUT, cashBalance: 10 },
+    );
+    expect(found.id).toBe("acc_legacy0000000000");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.providerAccountKey).toBe(TEST_ACCOUNT_KEY_INDEX.toStoredKey(USER_A, IBAN_KEY));
   });
 });

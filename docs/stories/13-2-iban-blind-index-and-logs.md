@@ -1671,6 +1671,9 @@ export function providerIdFromAccountKey(accountKey: string | null | undefined):
 - `apps/api/src/platform/http/orpc-mount.ts`
 - `apps/api/src/modules/bank-aggregator/bank-aggregator.service.ts`
 - `apps/api/src/modules/bank-aggregator/bank-aggregator.service.test.ts`
+- `apps/api/src/modules/bank-aggregator/services/bridge-client.ts`
+- `apps/api/src/modules/bank-aggregator/services/bridge-client.test.ts`
+- `apps/api/src/modules/hypothesis/hypothesis.integration.test.ts`
 - `apps/api/prisma/migrations/20261201120000_backfill_accounts_provider_id_from_pid_key/migration.sql` (new)
 - `apps/api/scripts/iban-blind-index-lib.ts` (new)
 - `apps/api/scripts/iban-blind-index-lib.test.ts` (new)
