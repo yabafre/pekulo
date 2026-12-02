@@ -3,10 +3,19 @@
 // per request, JSON-encoded for log-aggregator ingestion. 0-7 (OTel three
 // runtimes) will swap console.log for an OTel span without changing this
 // function's signature.
+//
+// Story 13-2 (NFR-25): the user id is hashed HERE — the single emitter — so
+// no call site can leak a raw UUID to stdout (architecture.md § Observability
+// discipline). Callers pass the raw id; the line carries hashUserId(raw).
+import { hashUserId } from "../../common/security-primitives/hash-user-id";
+
+/** Marker for a request with no resolved user (auth failed / not reached). */
+export const ANONYMOUS_USER = "anonymous";
 
 export interface RpcLogEntry {
   requestId: string;
   route: string;
+  /** RAW user id, or ANONYMOUS_USER. Hashed by logRpcRequest before emission. */
   userId: string;
   durationMs: number;
   status: number;
@@ -25,7 +34,7 @@ export function logRpcRequest(entry: RpcLogEntry): void {
     event: "rpc.request",
     requestId: entry.requestId,
     route: entry.route,
-    userId: entry.userId,
+    userId: entry.userId === ANONYMOUS_USER ? ANONYMOUS_USER : hashUserId(entry.userId),
     durationMs: entry.durationMs,
     status: entry.status,
   };
