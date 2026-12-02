@@ -128,6 +128,11 @@ function stubRepo(seed?: {
     async createAuto() {
       throw new Error("stubRepo.createAuto not implemented — use stubAccountRepository()");
     },
+    async rekeyProviderAccount() {
+      throw new Error(
+        "stubRepo.rekeyProviderAccount not implemented — use stubAccountRepository()",
+      );
+    },
     async listProviderIds() {
       return [];
     },
@@ -168,6 +173,9 @@ function stubAccountRepository(): AccountRepository {
       "findByProviderKey",
     ) as unknown as AccountRepository["findByProviderKey"],
     createAuto: fail("createAuto") as unknown as AccountRepository["createAuto"],
+    rekeyProviderAccount: fail(
+      "rekeyProviderAccount",
+    ) as unknown as AccountRepository["rekeyProviderAccount"],
     listProviderIds: fail("listProviderIds") as unknown as AccountRepository["listProviderIds"],
   };
 }
