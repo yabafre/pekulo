@@ -47,11 +47,11 @@ function parseSingleOrigin(rawToken: string): { origin: string } | { error: stri
 export function validateCorsOriginsString(raw: string): string | null {
   const trimmed = raw.trim();
   if (trimmed === "") return null;
-  const tokens = trimmed
-    .split(",")
-    .map((part) => part.trim())
-    .filter((part) => part !== "");
-  for (const token of tokens) {
+  const parts = trimmed.split(",").map((part) => part.trim());
+  for (const token of parts) {
+    if (token === "") {
+      return "empty origin segment in API_CORS_ORIGINS (remove leading, trailing, or repeated commas)";
+    }
     const parsed = parseSingleOrigin(token);
     if ("error" in parsed) return parsed.error;
   }
@@ -71,12 +71,17 @@ export function parseCorsOrigins(
   if (!raw || raw.trim() === "") {
     return nodeEnv === "production" ? new Set() : new Set(DEV_DEFAULT_CORS_ORIGINS);
   }
-  const tokens = raw
+  const parts = raw
+    .trim()
     .split(",")
-    .map((part) => part.trim())
-    .filter((part) => part !== "");
+    .map((part) => part.trim());
   const origins = new Set<string>();
-  for (const token of tokens) {
+  for (const token of parts) {
+    if (token === "") {
+      throw new Error(
+        "Invalid API_CORS_ORIGINS: empty origin segment (remove leading, trailing, or repeated commas)",
+      );
+    }
     const parsed = parseSingleOrigin(token);
     if ("error" in parsed) {
       throw new Error(`Invalid API_CORS_ORIGINS: ${parsed.error}`);

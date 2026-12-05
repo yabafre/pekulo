@@ -360,6 +360,7 @@ describe("GET /v1/export — per-user rate limit (story 13-3 / AC-2)", () => {
     );
     expect(secondA.status).toBe(429);
     expect(Number(secondA.headers.get("retry-after"))).toBeGreaterThanOrEqual(1);
+    expect(await secondA.json()).toMatchObject({ code: "RATE_LIMITED", status: 429 });
 
     const firstB = await app.handle(
       new Request("http://localhost/v1/export", {

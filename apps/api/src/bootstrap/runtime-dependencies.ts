@@ -279,6 +279,7 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
     logos: logosModule.service, // story 6-10 — warm logo caches on bank refresh
     transactionsService: transactionsModule.service,
     accountsService: accountsModule.service,
+    rateLimitEnforcedUpstream: true,
   });
 
   // Backfill (épic 6) — hourly LLM-categorisation sweep over still-'autre',

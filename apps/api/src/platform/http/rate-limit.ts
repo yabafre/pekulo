@@ -39,6 +39,7 @@ export interface RateLimitBudget {
 
 export interface BoundedRateLimiter {
   check(key: string): RateLimitDecision;
+  peek(key: string): RateLimitDecision;
   reset(): void;
   size(): number;
 }
@@ -112,6 +113,33 @@ export function createBoundedRateLimiter(config: {
         retryAfterSeconds: 0,
       };
     },
+    peek(key: string): RateLimitDecision {
+      const nowMs = now();
+      const existing = entries.get(key);
+      if (!existing || existing.resetAtMs <= nowMs) {
+        return {
+          allowed: true,
+          remaining: config.maxRequests,
+          resetAtMs: nowMs + config.windowMs,
+          retryAfterSeconds: 0,
+        };
+      }
+      if (existing.count >= config.maxRequests) {
+        const retryAfterSeconds = Math.max(1, Math.ceil((existing.resetAtMs - nowMs) / 1000));
+        return {
+          allowed: false,
+          remaining: 0,
+          resetAtMs: existing.resetAtMs,
+          retryAfterSeconds,
+        };
+      }
+      return {
+        allowed: true,
+        remaining: config.maxRequests - existing.count,
+        resetAtMs: existing.resetAtMs,
+        retryAfterSeconds: 0,
+      };
+    },
     reset(): void {
       entries.clear();
     },
@@ -158,10 +186,16 @@ export function createUserRateLimiter(options?: {
 
   return {
     consume(userId: string, bucket: UserRateLimitBucket = "default"): RateLimitDecision {
-      if (bucket !== "default") {
-        const bucketDecision = limiters[bucket].check(userId);
-        if (!bucketDecision.allowed) return bucketDecision;
+      if (bucket === "default") {
+        return limiters.default.check(userId);
       }
+      if (!limiters[bucket].peek(userId).allowed) {
+        return limiters[bucket].check(userId);
+      }
+      if (!limiters.default.peek(userId).allowed) {
+        return limiters.default.check(userId);
+      }
+      limiters[bucket].check(userId);
       return limiters.default.check(userId);
     },
     reset(): void {

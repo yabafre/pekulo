@@ -203,6 +203,7 @@ describe("apps/api full perimeter (story 13-3)", () => {
     );
     expect(exp2.status).toBe(429);
     expect(Number(exp2.headers.get("retry-after"))).toBeGreaterThanOrEqual(1);
+    expect(await exp2.json()).toMatchObject({ code: "RATE_LIMITED", status: 429 });
 
     // /internal/llm/attest bucket = 1/60s for user A
     const attestBody = JSON.stringify({

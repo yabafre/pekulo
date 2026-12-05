@@ -9,17 +9,23 @@ function publicProbeView(probes: Record<string, ProbeResult>): Record<string, { 
 
 export function healthRoutes(deps: HealthModuleDeps) {
   return new Elysia({ name: "health" })
-    .get("/health", ({ request }) => {
+    .get("/health", ({ request, set }) => {
       if (deps.ipRateLimiter) {
         const decision = deps.ipRateLimiter.checkRequest(request);
-        if (!decision.allowed) return rateLimitedResponse(decision);
+        if (!decision.allowed) {
+          set.status = 429;
+          return rateLimitedResponse(decision);
+        }
       }
       return { status: "ok" };
     })
     .get("/ready", async ({ request, set }) => {
       if (deps.ipRateLimiter) {
         const decision = deps.ipRateLimiter.checkRequest(request);
-        if (!decision.allowed) return rateLimitedResponse(decision);
+        if (!decision.allowed) {
+          set.status = 429;
+          return rateLimitedResponse(decision);
+        }
       }
       const report = await deps.readiness.check();
       const probes = publicProbeView(report.probes);

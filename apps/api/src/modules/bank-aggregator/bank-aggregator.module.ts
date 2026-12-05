@@ -31,6 +31,9 @@ export function createBankAggregatorModule(deps: {
   provider?: BankProvider;
   // Story 6-10 — optional logo cache warm port (bank refresh + backfill).
   logos?: Pick<LogosService, "warmMany">;
+  // Story 13-3 — true when mountOrpc enforces the authoritative bank_refresh
+  // bucket with Retry-After, preventing double fixed-window desync.
+  rateLimitEnforcedUpstream?: boolean;
 }) {
   const repository = createBankAggregatorRepository({ prismaService: deps.prismaService });
   const provider = deps.provider ?? createBridgeProvider({ env: deps.env });
@@ -54,7 +57,10 @@ export function createBankAggregatorModule(deps: {
       return rows.map((r) => ({ userId: r.userId, connectionId: r.id }));
     },
   });
-  const router = createBankAggregatorRouter({ service });
+  const router = createBankAggregatorRouter({
+    service,
+    rateLimitEnforcedUpstream: deps.rateLimitEnforcedUpstream,
+  });
   const webhookRouter = createBridgeWebhookRouter({ env: deps.env, service });
   const scheduledTask = createRefreshScheduler({ env: deps.env, service });
   return { service, repository, router, webhookRouter, scheduledTask };

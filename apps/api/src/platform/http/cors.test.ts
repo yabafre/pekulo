@@ -87,6 +87,17 @@ describe("createCorsPlugin (story 13-3 / AC-1)", () => {
     expect(res.headers.get("access-control-allow-origin")).toBeNull();
   });
 
+  test("omits Access-Control-Allow-Origin for Origin: null", async () => {
+    const app = buildApp(["https://pekulo.app"]);
+    const res = await app.handle(
+      new Request("http://localhost/ping", {
+        headers: { origin: "null" },
+      }),
+    );
+    expect(res.headers.get("access-control-allow-origin")).toBeNull();
+    expect(res.headers.get("access-control-allow-credentials")).toBeNull();
+  });
+
   test("permits requests with no Origin header (SSR Server Actions, mobile, webhooks)", async () => {
     const app = buildApp(["https://pekulo.app"]);
     const res = await app.handle(

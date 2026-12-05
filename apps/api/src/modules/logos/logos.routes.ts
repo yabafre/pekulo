@@ -44,10 +44,13 @@ export function registerLogoRoutes(deps: {
 }) {
   return new Elysia({ name: "logos" }).get(
     "/v1/logos",
-    async ({ query, request }) => {
+    async ({ query, request, set }) => {
       if (deps.ipRateLimiter) {
         const decision = deps.ipRateLimiter.checkRequest(request);
-        if (!decision.allowed) return rateLimitedResponse(decision);
+        if (!decision.allowed) {
+          set.status = 429;
+          return rateLimitedResponse(decision);
+        }
       }
       const upstream = await deps.service.refToUpstreamUrl(query.ref);
       // 404 (no fetch) on an unresolvable ref OR a resolved URL outside the

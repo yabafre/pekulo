@@ -148,6 +148,31 @@ describe("createUserRateLimiter", () => {
     nowMs += 60_000;
     expect(limiter.consume("user-a", "export").allowed).toBe(true);
   });
+
+  test("does not consume stricter bucket quota when global default bucket is already exhausted", () => {
+    let nowMs = 1_000_000;
+    const limiter = createUserRateLimiter({
+      now: () => nowMs,
+      budgets: {
+        default: { maxRequests: 2, windowMs: 60_000 },
+        export: { maxRequests: 2, windowMs: 60_000 },
+      },
+    });
+
+    // Exhaust default at t = 0.
+    expect(limiter.consume("user-a", "default").allowed).toBe(true);
+    expect(limiter.consume("user-a", "default").allowed).toBe(true);
+
+    // At t = 59s, rejected export calls must not open or burn the export bucket.
+    nowMs += 59_000;
+    expect(limiter.consume("user-a", "export").allowed).toBe(false);
+    expect(limiter.consume("user-a", "export").allowed).toBe(false);
+
+    // At t = 60s, default resets and export must still have its full 2-request quota.
+    nowMs += 1_000;
+    expect(limiter.consume("user-a", "export").allowed).toBe(true);
+    expect(limiter.consume("user-a", "export").allowed).toBe(true);
+  });
 });
 
 describe("extractTrustedClientIp & createPublicIpRateLimiter", () => {

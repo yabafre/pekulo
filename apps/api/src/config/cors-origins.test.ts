@@ -45,6 +45,13 @@ describe("validateCorsOriginsString", () => {
     expect(validateCorsOriginsString("ftp://pekulo.app")).not.toBeNull();
     expect(validateCorsOriginsString("not-a-url")).not.toBeNull();
   });
+
+  test("rejects comma-only and empty-segment lists", () => {
+    expect(validateCorsOriginsString(",")).not.toBeNull();
+    expect(validateCorsOriginsString(" , ")).not.toBeNull();
+    expect(validateCorsOriginsString("https://pekulo.app,")).not.toBeNull();
+    expect(validateCorsOriginsString("https://pekulo.app,,https://app.pekulo.app")).not.toBeNull();
+  });
 });
 
 describe("parseCorsOrigins", () => {
@@ -67,7 +74,8 @@ describe("parseCorsOrigins", () => {
     expect([...parsed]).toEqual(["https://pekulo.app", "http://localhost:3002"]);
   });
 
-  test("throws on invalid origin", () => {
+  test("throws on invalid origin or empty comma segments", () => {
     expect(() => parseCorsOrigins("*", "production")).toThrow();
+    expect(() => parseCorsOrigins(",", "development")).toThrow();
   });
 });

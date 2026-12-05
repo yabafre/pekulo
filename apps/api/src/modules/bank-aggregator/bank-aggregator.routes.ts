@@ -54,7 +54,10 @@ export function __resetRefreshRateLimitForTests(): void {
   refreshRateLimit.reset();
 }
 
-export function createBankAggregatorRouter(deps: { service: BankAggregatorService }) {
+export function createBankAggregatorRouter(deps: {
+  service: BankAggregatorService;
+  rateLimitEnforcedUpstream?: boolean;
+}) {
   return impl.router({
     initiateConnection: impl.initiateConnection.handler(async ({ context, input, errors }) => {
       requireUserId(context.userId);
@@ -94,7 +97,7 @@ export function createBankAggregatorRouter(deps: { service: BankAggregatorServic
 
     refreshConnection: impl.refreshConnection.handler(async ({ context, input, errors }) => {
       requireUserId(context.userId);
-      if (!checkRefreshRate(context.userId)) {
+      if (!deps.rateLimitEnforcedUpstream && !checkRefreshRate(context.userId)) {
         throw errors.RATE_LIMITED({
           message: "refresh rate limit exceeded — retry in 60s",
         });
