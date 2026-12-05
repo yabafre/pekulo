@@ -16,6 +16,7 @@
 // module already holds.
 import type { PrismaService } from "../../database";
 import type { JwtVerifier } from "../../platform/security";
+import type { UserRateLimiter } from "../../platform/http/rate-limit";
 import { createSettingsRepository } from "./settings.repository";
 import {
   createSettingsService,
@@ -40,6 +41,7 @@ export function createSettingsModule(deps: {
   advisoryDecryptor: AdvisoryPayloadDecryptor;
   providerErasure: ProviderErasurePort;
   authAdmin: IdentityErasurePort;
+  userRateLimiter?: UserRateLimiter;
 }): SettingsModule {
   const repository = createSettingsRepository({ client: deps.prismaService.client });
   const service = createSettingsService({
@@ -53,6 +55,7 @@ export function createSettingsModule(deps: {
     client: deps.prismaService.client,
     jwtVerifier: deps.jwtVerifier,
     advisoryDecryptor: deps.advisoryDecryptor,
+    userRateLimiter: deps.userRateLimiter,
   });
   return { service, router, exportRoutes };
 }
