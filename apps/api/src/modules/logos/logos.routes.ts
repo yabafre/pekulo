@@ -12,6 +12,7 @@
 
 import { Elysia, t } from "elysia";
 import type { LogosService } from "./logos.service";
+import { rateLimitedResponse, type PublicIpRateLimiter } from "../../platform/http/rate-limit";
 
 const PROXY_TIMEOUT_MS = 5_000;
 
@@ -37,10 +38,17 @@ function isAllowedUpstream(raw: string): boolean {
   );
 }
 
-export function registerLogoRoutes(deps: { service: LogosService }) {
+export function registerLogoRoutes(deps: {
+  service: LogosService;
+  ipRateLimiter?: PublicIpRateLimiter;
+}) {
   return new Elysia({ name: "logos" }).get(
     "/v1/logos",
-    async ({ query }) => {
+    async ({ query, request }) => {
+      if (deps.ipRateLimiter) {
+        const decision = deps.ipRateLimiter.checkRequest(request);
+        if (!decision.allowed) return rateLimitedResponse(decision);
+      }
       const upstream = await deps.service.refToUpstreamUrl(query.ref);
       // 404 (no fetch) on an unresolvable ref OR a resolved URL outside the
       // logo-CDN allowlist (anti-SSRF — AC-5).

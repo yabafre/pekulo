@@ -4,6 +4,7 @@
 
 import type { PrismaService } from "../../database";
 import type { Env } from "../../config/env";
+import type { PublicIpRateLimiter } from "../../platform/http/rate-limit";
 import { createBrandfetchClient } from "./services/brandfetch-client";
 import { createLogosRepository } from "./logos.repository";
 import { createLogosService } from "./logos.service";
@@ -13,10 +14,11 @@ export function createLogosModule(deps: {
   prismaService: PrismaService;
   env: Env;
   getBankLogo: (providerId: string) => Promise<string | null>;
+  ipRateLimiter?: PublicIpRateLimiter;
 }) {
   const repository = createLogosRepository({ client: deps.prismaService.client });
   const brandfetch = createBrandfetchClient({ env: deps.env });
   const service = createLogosService({ repository, brandfetch, getBankLogo: deps.getBankLogo });
-  const routes = registerLogoRoutes({ service });
+  const routes = registerLogoRoutes({ service, ipRateLimiter: deps.ipRateLimiter });
   return { service, routes };
 }
