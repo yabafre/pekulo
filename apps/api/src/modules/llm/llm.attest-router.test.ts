@@ -4,6 +4,7 @@ import type { JwtVerifier } from "../../platform/security";
 import type { LlmCallEvent } from "@pekulo/types";
 import type { LlmService } from "./llm.service";
 import { createLlmAttestRouter } from "./llm.attest-router";
+import { createUserRateLimiter } from "../../platform/http/rate-limit";
 
 const okVerifier: JwtVerifier = {
   verify: async () => ({ sub: "u1", email: "f@bonjour.email" }),
@@ -112,4 +113,33 @@ test("400 on a malformed attestation body", async () => {
     }),
   );
   expect(res.status).toBe(400);
+});
+
+// AC-2 (verbatim from story 13-3-api-cors-and-rate-limiting:24-25):
+//   POST /internal/llm/attest returns HTTP 429 + Retry-After (never 401) on
+//   quota exhaustion.
+test("429 + Retry-After when the user exceeds the llm_attest rate limit (story 13-3 / AC-2)", async () => {
+  const { service, events } = makeService();
+  const userRateLimiter = createUserRateLimiter({
+    budgets: { llm_attest: { maxRequests: 2, windowMs: 60_000 } },
+  });
+  const app = createLlmAttestRouter({ jwtVerifier: okVerifier, service, userRateLimiter });
+
+  const send = () =>
+    app.handle(
+      new Request("http://localhost/internal/llm/attest", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: "Bearer good" },
+        body: JSON.stringify(validBody),
+      }),
+    );
+
+  expect((await send()).status).toBe(204);
+  expect((await send()).status).toBe(204);
+
+  const third = await send();
+  expect(third.status).toBe(429);
+  expect(Number(third.headers.get("retry-after"))).toBeGreaterThanOrEqual(1);
+  // Only the 2 allowed requests wrote intent+outcome pairs (4 events total).
+  expect(events).toHaveLength(4);
 });

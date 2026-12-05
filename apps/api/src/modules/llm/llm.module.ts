@@ -7,6 +7,7 @@
 import type { Env } from "../../config/env";
 import type { PrismaService } from "../../database";
 import type { JwtVerifier } from "../../platform/security";
+import type { UserRateLimiter } from "../../platform/http/rate-limit";
 import { generateBase62Id } from "../../database/base62";
 import { createLlmRepository } from "./llm.repository";
 import { createLlmService } from "./llm.service";
@@ -19,6 +20,7 @@ export function createLlmModule(deps: {
   prismaService: PrismaService;
   env: Env;
   jwtVerifier: JwtVerifier;
+  userRateLimiter?: UserRateLimiter;
 }) {
   const repository = createLlmRepository({ prismaService: deps.prismaService });
   const ollamaClient = createOllamaClient({ env: deps.env });
@@ -30,7 +32,11 @@ export function createLlmModule(deps: {
     optInReader: repository,
     generateCallId: () => generateBase62Id(21),
   });
-  const attestRouter = createLlmAttestRouter({ jwtVerifier: deps.jwtVerifier, service });
+  const attestRouter = createLlmAttestRouter({
+    jwtVerifier: deps.jwtVerifier,
+    service,
+    userRateLimiter: deps.userRateLimiter,
+  });
   const router = createLlmRouter({ service });
   return { service, repository, attestRouter, router };
 }

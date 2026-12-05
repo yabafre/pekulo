@@ -235,3 +235,63 @@ describe("loadEnv — IBAN_HMAC_KEY (story 13-2)", () => {
     expect(ibanKeyErrors({ ...BASE, IBAN_HMAC_KEY: "ab".repeat(32) })).toBeDefined();
   });
 });
+
+// Story 13-3 (ADR-0022) — AC-1 / AC-4: API_CORS_ORIGINS + TRUSTED_CLIENT_IP_HEADER.
+// AC-1 / AC-4 (verbatim from story 13-3-api-cors-and-rate-limiting:23,28):
+//   API_CORS_ORIGINS is validated at boot (comma-separated exact
+//   http(s)://host[:port] origins; wildcards *, paths, queries, fragments, or
+//   embedded credentials fail boot with a configuration error).
+//   client IP is read exclusively from the reverse-proxy header configured by
+//   TRUSTED_CLIENT_IP_HEADER (default x-real-ip); spoofable X-Forwarded-For
+//   values are ignored, and configuring TRUSTED_CLIENT_IP_HEADER to
+//   x-forwarded-for or forwarded fails boot with a configuration error.
+describe("loadEnv — API_CORS_ORIGINS & TRUSTED_CLIENT_IP_HEADER (story 13-3)", () => {
+  function fieldErrorsOf(source: Record<string, unknown>): Record<string, string[] | undefined> {
+    try {
+      loadEnv(source as NodeJS.ProcessEnv);
+    } catch (err) {
+      if (err instanceof ConfigError) return err.fieldErrors;
+      throw err;
+    }
+    throw new Error("expected loadEnv to throw ConfigError");
+  }
+
+  test("defaults API_CORS_ORIGINS to undefined and TRUSTED_CLIENT_IP_HEADER to x-real-ip", () => {
+    const env = loadEnv(BASE);
+    expect(env.API_CORS_ORIGINS).toBeUndefined();
+    expect(env.TRUSTED_CLIENT_IP_HEADER).toBe("x-real-ip");
+  });
+
+  test("accepts comma-separated exact API_CORS_ORIGINS", () => {
+    const env = loadEnv({
+      ...BASE,
+      API_CORS_ORIGINS: "https://pekulo.app,https://preview.pekulo.app",
+    });
+    expect(env.API_CORS_ORIGINS).toBe("https://pekulo.app,https://preview.pekulo.app");
+  });
+
+  test("rejects wildcard API_CORS_ORIGINS at boot", () => {
+    expect(fieldErrorsOf({ ...BASE, API_CORS_ORIGINS: "*" }).API_CORS_ORIGINS).toBeDefined();
+  });
+
+  test("rejects trailing-slash or path in API_CORS_ORIGINS at boot", () => {
+    expect(
+      fieldErrorsOf({ ...BASE, API_CORS_ORIGINS: "https://pekulo.app/" }).API_CORS_ORIGINS,
+    ).toBeDefined();
+  });
+
+  test("accepts custom Caddy client-IP header name and lowercases it", () => {
+    const env = loadEnv({ ...BASE, TRUSTED_CLIENT_IP_HEADER: "X-Caddy-Client-IP" });
+    expect(env.TRUSTED_CLIENT_IP_HEADER).toBe("x-caddy-client-ip");
+  });
+
+  test("rejects spoofable x-forwarded-for or forwarded as TRUSTED_CLIENT_IP_HEADER", () => {
+    expect(
+      fieldErrorsOf({ ...BASE, TRUSTED_CLIENT_IP_HEADER: "X-Forwarded-For" })
+        .TRUSTED_CLIENT_IP_HEADER,
+    ).toBeDefined();
+    expect(
+      fieldErrorsOf({ ...BASE, TRUSTED_CLIENT_IP_HEADER: "forwarded" }).TRUSTED_CLIENT_IP_HEADER,
+    ).toBeDefined();
+  });
+});

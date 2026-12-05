@@ -9,6 +9,7 @@
 // app-level .onError maps to 401 (AC-6).
 import { Elysia } from "elysia";
 import { requireUserContext, type JwtVerifier } from "../../platform/security";
+import type { UserRateLimiter } from "../../platform/http/rate-limit";
 import type { ExtendedPrismaClient } from "../../database";
 import { streamUserDataExport, type AdvisoryPayloadDecryptor } from "./settings.export";
 
@@ -16,10 +17,15 @@ export function registerSettingsExportRoutes(deps: {
   client: ExtendedPrismaClient;
   jwtVerifier: JwtVerifier;
   advisoryDecryptor: AdvisoryPayloadDecryptor;
+  userRateLimiter?: UserRateLimiter;
 }) {
   return new Elysia({ name: "settings-export" }).get("/v1/export", async ({ request }) => {
-    // Throws UNAUTHORIZED before a single row is read.
-    const { userId, email } = await requireUserContext(request.headers, deps.jwtVerifier);
+    // Throws UNAUTHORIZED before a single row is read, or RATE_LIMITED (429)
+    // when the user exceeds the tighter export bucket (story 13-3, ADR-0022).
+    const { userId, email } = await requireUserContext(request.headers, deps.jwtVerifier, {
+      rateLimiter: deps.userRateLimiter,
+      bucket: "export",
+    });
 
     const encoder = new TextEncoder();
     const generator = streamUserDataExport(

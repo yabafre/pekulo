@@ -23,6 +23,7 @@ import { EXPORT_NODES } from "./settings.export";
 import type { ExtendedPrismaClient } from "../../database";
 import { createAdvisoryEncryptor } from "../advisory/advisory-encryption";
 import { ADVISORY_ENCRYPTION_KEY_FIXTURE } from "../../test/fakes/advisory-key";
+import { RateLimitedError, createUserRateLimiter } from "../../platform/http/rate-limit";
 
 const SECRET = "integration-secret-at-least-32-chars-long-aaaa";
 const ISSUER = "https://integration.supabase.co/auth/v1";
@@ -305,5 +306,68 @@ describe("GET /v1/export — failure mid-stream (story 11-1)", () => {
     ).toBeDefined();
     expect(logged).toContain('"route":"GET /v1/export"');
     expect(logged).toContain('"reasonClass":"Error"');
+  });
+});
+
+// AC-2 (verbatim from story 13-3-api-cors-and-rate-limiting:24):
+//   Given an authenticated user exceeding their per-minute quota on ...
+//   GET /v1/export (5/60s) ... Then apps/api returns HTTP 429 with a
+//   Retry-After header (and canonical oRPC error body code: "RATE_LIMITED" on
+//   oRPC / /v1/export) without throttling other users sharing the same Vercel
+//   egress IP.
+describe("GET /v1/export — per-user rate limit (story 13-3 / AC-2)", () => {
+  test("returns 429 + Retry-After after export bucket exhaustion without throttling user B", async () => {
+    const userRateLimiter = createUserRateLimiter({
+      budgets: { export: { maxRequests: 1, windowMs: 60_000 } },
+    });
+    const app = new Elysia()
+      .onError(({ error, set }) => {
+        const mapped = mapErrorToOrpcResponse(error, "req-export-rl");
+        if (error instanceof RateLimitedError) {
+          set.headers["retry-after"] = String(error.retryAfterSeconds);
+        }
+        set.status = mapped.status;
+        return mapped.body;
+      })
+      .use(
+        registerSettingsExportRoutes({
+          client: twoTenantClient(),
+          jwtVerifier: createJwtVerifier({
+            secret: SECRET,
+            issuer: ISSUER,
+            audience: AUDIENCE,
+          }),
+          advisoryDecryptor: advisoryEncryptor,
+          userRateLimiter,
+        }),
+      );
+
+    const tokenA = await signFor(USER_A);
+    const tokenB = await signFor(USER_B);
+
+    const firstA = await app.handle(
+      new Request("http://localhost/v1/export", {
+        headers: { authorization: `Bearer ${tokenA}` },
+      }),
+    );
+    expect(firstA.status).toBe(200);
+    await firstA.text();
+
+    const secondA = await app.handle(
+      new Request("http://localhost/v1/export", {
+        headers: { authorization: `Bearer ${tokenA}` },
+      }),
+    );
+    expect(secondA.status).toBe(429);
+    expect(Number(secondA.headers.get("retry-after"))).toBeGreaterThanOrEqual(1);
+    expect(await secondA.json()).toMatchObject({ code: "RATE_LIMITED", status: 429 });
+
+    const firstB = await app.handle(
+      new Request("http://localhost/v1/export", {
+        headers: { authorization: `Bearer ${tokenB}` },
+      }),
+    );
+    expect(firstB.status).toBe(200);
+    await firstB.text();
   });
 });

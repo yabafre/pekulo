@@ -322,7 +322,7 @@ sprint:
     # Epic 13 — Pre-sale security, GDPR & financial accuracy hardening (Lot A; appended 2026-11-27 via aped-epics)
     13-1-advisory-crypto-and-consent: {status: review, depends_on: [], ticket: "#171", worktree: null, started_at: "2026-11-28T23:40:00Z"}
     13-2-iban-blind-index-and-logs: {status: done, depends_on: [], ticket: "#172", completed_at: "2026-12-02T18:30:41Z"}
-    13-3-api-cors-and-rate-limiting: {status: pending, depends_on: [], ticket: "#173", worktree: null}
+    13-3-api-cors-and-rate-limiting: {status: done, depends_on: [], ticket: "#173", worktree: null, started_at: "2026-12-05T12:02:00Z", completed_at: "2026-12-05T12:12:00Z", reviewed_at: "2026-12-05T12:23:00Z"}
     13-4-durable-webhook-inbox: {status: pending, depends_on: [], ticket: "#174", worktree: null}
     13-5-fx-accuracy-and-ui-badges: {status: pending, depends_on: [], ticket: "#175", worktree: null}
     # Epic 14 — Web pre-sale, Stripe billing, real-euros projection & launch security (Lot B; appended 2026-11-27 via aped-epics)

@@ -1,6 +1,10 @@
 import { z } from "@pekulo/zod";
 import { ADVISORY_KEY_HEX_PATTERN, isStrongAdvisoryKeyHex } from "./advisory-encryption-key";
 import { HEX_KEY_32_PATTERN, isStrongHexKey32 } from "./strong-hex-key";
+import { validateCorsOriginsString } from "./cors-origins";
+
+const HTTP_HEADER_NAME_RE = /^[a-z0-9-]+$/;
+const SPOOFABLE_IP_HEADERS = new Set(["x-forwarded-for", "forwarded"]);
 
 // Treat `KEY=` in .env as absent — brownfield reads process.env directly and
 // `""` is falsy. Without this, optional URL / non-empty schemas reject the
@@ -176,6 +180,38 @@ const envSchema = z.object({
     .refine(isStrongHexKey32, {
       message: "IBAN_HMAC_KEY is too weak: use 32 random bytes (`openssl rand -hex 32`)",
     }),
+  // Story 13-3 (ADR-0022). Comma-separated exact browser origins allowed by
+  // @elysiajs/cors (e.g. "https://pekulo.app,https://www.pekulo.app").
+  // Wildcards, paths, and trailing slashes fail boot. Unset → local dev
+  // defaults in development/test, empty allowlist (fail-closed) in prod.
+  API_CORS_ORIGINS: optionalString(
+    z.string().superRefine((val, ctx) => {
+      const error = validateCorsOriginsString(val);
+      if (error) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: error });
+      }
+    }),
+  ),
+  // Story 13-3 (ADR-0022). Single HTTP header overwritten (never appended) by
+  // Caddy with the peer IP (e.g. `header_up X-Real-IP {remote_host}`). Used by
+  // the public-route IP rate limiter (/v1/logos, /health, /ready, future
+  // /v1/waitlist). Spoofable append-chain headers (x-forwarded-for, forwarded)
+  // are rejected at boot.
+  TRUSTED_CLIENT_IP_HEADER: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z
+      .string()
+      .trim()
+      .transform((v) => v.toLowerCase())
+      .refine((v) => HTTP_HEADER_NAME_RE.test(v), {
+        message: "TRUSTED_CLIENT_IP_HEADER must be a valid HTTP header token (a-z, 0-9, -)",
+      })
+      .refine((v) => !SPOOFABLE_IP_HEADERS.has(v), {
+        message:
+          "TRUSTED_CLIENT_IP_HEADER must not be x-forwarded-for or forwarded (use a Caddy-overwritten header such as x-real-ip)",
+      })
+      .default("x-real-ip"),
+  ),
 });
 
 export type Env = z.infer<typeof envSchema>;

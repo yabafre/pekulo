@@ -90,6 +90,14 @@ Status: V1 (a) personal-use. Items marked **(b)** are load-bearing before the pu
 
 See the `fix/security-perimeter-hardening` work (open-redirect guard, security headers, `/openapi` dev-gate) and story 11-7 (`apps/web/src/lib/security/headers.ts`: nonce-based `Content-Security-Policy` is **enforced**, not Report-Only). HSTS preload and `/.well-known/security.txt` remain tracked for the (b) ramp (Epic 13).
 
+## API perimeter — CORS & rate limiting (story 13-3, ADR-0022, NFR-9, NFR-15)
+
+- **Strict CORS allowlist (`@elysiajs/cors`):** `apps/api/src/platform/http/cors.ts` enforces exact scheme + host + port equality against `API_CORS_ORIGINS` with `credentials: false` (Bearer-token API, never cookies). Wildcards (`*`), paths, trailing slashes, and credentials fail boot (`ConfigError`). Requests with no `Origin` header (Next.js SSR Server Actions, native mobile `fetch`, Bridge webhooks) pass through without an `Access-Control-Allow-Origin` header. Unset `API_CORS_ORIGINS` defaults to local web dev ports in `development`/`test` and to an empty allowlist (fail-closed) in `production`. Mounted ahead of `elysiaOtelHttpPlugin` so `OPTIONS` preflights never leak open OTel spans and `bridge-webhook-router.ts`'s `onParse` raw `Uint8Array` body capture stays intact.
+- **Per-`userId` bounded-LRU rate limiting (`requireUserContext`):** All three authenticated entry points (`/rpc/v1/*`, `GET /v1/export`, `POST /internal/llm/attest`) share one LRU-capped (`maxEntries = 10 000`) per-`userId` limiter enforced after JWT verification (so unauthenticated requests still 401 in `< 100 ms` with zero limiter state consumed, and users behind shared Vercel NAT egress IPs never throttle one another). Per-60 s budgets: baseline `default = 120`, `GET /v1/export = 5`, `advisory.* = 10`, `bankaggregator.refreshConnection = 10`, `POST /internal/llm/attest = 60`. Exceeded requests return HTTP `429` with `Retry-After` and hashed `userId` logging (NFR-25).
+- **Public-route IP rate limiting (Caddy-pinned):** Unauthenticated public routes enforce a bounded-LRU per-IP cap (`GET /v1/logos = 240/60s`, `GET /health` + `GET /ready = 120/60s`), reading exclusively `TRUSTED_CLIENT_IP_HEADER` (default `x-real-ip`; `x-forwarded-for` and `forwarded` are rejected at boot). Dokploy's Caddy config MUST overwrite (not append) this header: `header_up X-Real-IP {remote_host}`.
+- **Webhook exemption:** HMAC-verified webhooks (`/internal/bridge/webhook`) are exempt from user and IP caps (protected by the 256 KB cap + HMAC fast-path in < 100 ms and the story 13-4 durable inbox).
+- **Single-container assumption:** Limiters are process-local in the single Dokploy Bun container; horizontal scaling (`>= 2` replicas) triggers the ADR-0022 pivot to shared Redis/Valkey.
+
 ## Auth flows (story 8-1, FR-45/46/47/48 · NFR-11)
 
 The Supabase **hosted-project** configuration (Dashboard → Authentication) is

@@ -12,6 +12,7 @@
 import { implement } from "@orpc/server";
 import { bankAggregatorContract } from "@pekulo/contracts";
 import { PekuloError } from "../../common/errors";
+import { createBoundedRateLimiter } from "../../platform/http/rate-limit";
 import { BankAggregatorError } from "./bank-aggregator.errors";
 import type { BankAggregatorService } from "./bank-aggregator.service";
 
@@ -32,33 +33,31 @@ function requireEmail(email: string | null | undefined): asserts email is string
   }
 }
 
-// Per-user refresh rate limit. Cleared on natural window expiry. Process-local
-// (not Redis-backed) — V1 single-instance Dokploy deploy; revisit when scaling
-// out to multi-replica (NFR-15: ≤ 100 concurrent users keeps this cheap).
+// Per-user refresh rate limit (defense-in-depth behind mountOrpc's
+// requireUserContext bank_refresh bucket; bounded-LRU since story 13-3 so no
+// unbounded Map exists in apps/api).
 const REFRESH_WINDOW_MS = 60_000;
 const REFRESH_MAX_PER_WINDOW = 10;
-const refreshRateLimit = new Map<string, { count: number; resetAt: number }>();
+const refreshRateLimit = createBoundedRateLimiter({
+  maxRequests: REFRESH_MAX_PER_WINDOW,
+  windowMs: REFRESH_WINDOW_MS,
+});
 
 export function checkRefreshRate(userId: string): boolean {
-  const now = Date.now();
-  const slot = refreshRateLimit.get(userId);
-  if (!slot || slot.resetAt < now) {
-    refreshRateLimit.set(userId, { count: 1, resetAt: now + REFRESH_WINDOW_MS });
-    return true;
-  }
-  if (slot.count >= REFRESH_MAX_PER_WINDOW) return false;
-  slot.count++;
-  return true;
+  return refreshRateLimit.check(userId).allowed;
 }
 
 // Test-only helper — reset the rate-limit map between runs so the > 10
 // calls / 60s assertion in routes.test.ts starts from a clean slot.
 // oxlint-disable-next-line no-underscore-dangle -- deliberate test-only export marker (__ prefix); imported only by routes.test.ts
 export function __resetRefreshRateLimitForTests(): void {
-  refreshRateLimit.clear();
+  refreshRateLimit.reset();
 }
 
-export function createBankAggregatorRouter(deps: { service: BankAggregatorService }) {
+export function createBankAggregatorRouter(deps: {
+  service: BankAggregatorService;
+  rateLimitEnforcedUpstream?: boolean;
+}) {
   return impl.router({
     initiateConnection: impl.initiateConnection.handler(async ({ context, input, errors }) => {
       requireUserId(context.userId);
@@ -98,7 +97,7 @@ export function createBankAggregatorRouter(deps: { service: BankAggregatorServic
 
     refreshConnection: impl.refreshConnection.handler(async ({ context, input, errors }) => {
       requireUserId(context.userId);
-      if (!checkRefreshRate(context.userId)) {
+      if (!deps.rateLimitEnforcedUpstream && !checkRefreshRate(context.userId)) {
         throw errors.RATE_LIMITED({
           message: "refresh rate limit exceeded — retry in 60s",
         });

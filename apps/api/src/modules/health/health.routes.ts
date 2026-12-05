@@ -1,5 +1,6 @@
 import { Elysia } from "elysia";
 import type { ProbeResult } from "../../bootstrap/readiness";
+import { rateLimitedResponse } from "../../platform/http/rate-limit";
 import type { HealthModuleDeps } from "./health.module";
 
 function publicProbeView(probes: Record<string, ProbeResult>): Record<string, { ok: boolean }> {
@@ -8,8 +9,24 @@ function publicProbeView(probes: Record<string, ProbeResult>): Record<string, { 
 
 export function healthRoutes(deps: HealthModuleDeps) {
   return new Elysia({ name: "health" })
-    .get("/health", () => ({ status: "ok" }))
-    .get("/ready", async ({ set }) => {
+    .get("/health", ({ request, set }) => {
+      if (deps.ipRateLimiter) {
+        const decision = deps.ipRateLimiter.checkRequest(request);
+        if (!decision.allowed) {
+          set.status = 429;
+          return rateLimitedResponse(decision);
+        }
+      }
+      return { status: "ok" };
+    })
+    .get("/ready", async ({ request, set }) => {
+      if (deps.ipRateLimiter) {
+        const decision = deps.ipRateLimiter.checkRequest(request);
+        if (!decision.allowed) {
+          set.status = 429;
+          return rateLimitedResponse(decision);
+        }
+      }
       const report = await deps.readiness.check();
       const probes = publicProbeView(report.probes);
       if (!report.ready) {

@@ -5,6 +5,13 @@ import type {
   WealthHistoryProvider,
 } from "@pekulo/types";
 import type { Env } from "../config/env";
+import { parseCorsOrigins } from "../config/cors-origins";
+import {
+  createPublicIpRateLimiter,
+  createUserRateLimiter,
+  type PublicIpRateLimiter,
+  type UserRateLimiter,
+} from "../platform/http/rate-limit";
 import { createPrismaService, generateBase62Id, type PrismaService } from "../database";
 import { createReadiness, type Readiness } from "./readiness";
 import { createJwtVerifier, type JwtVerifier } from "../platform/security";
@@ -53,6 +60,9 @@ export interface RuntimeDeps {
   settingsModule: ReturnType<typeof createSettingsModule>;
   advisoryModule: ReturnType<typeof createAdvisoryModule>;
   suggestionBackfillTask: SuggestionBackfillScheduler;
+  corsOrigins: ReadonlySet<string>;
+  userRateLimiter: UserRateLimiter;
+  healthIpRateLimiter: PublicIpRateLimiter;
 }
 
 // F10 (carry-over from 0-3): single transient probe failure should not yank
@@ -62,6 +72,21 @@ const PRISMA_PROBE_FAILURE_THRESHOLD = 2;
 
 export async function createRuntimeDependencies(input: { env: Env }): Promise<RuntimeDeps> {
   const readiness = createReadiness();
+  // Story 13-3 (ADR-0022) — API security perimeter: exact CORS allowlist +
+  // bounded-LRU per-userId limiter (shared across oRPC, /v1/export,
+  // /internal/llm/attest) + Caddy-pinned IP limiters for public routes.
+  const corsOrigins = parseCorsOrigins(input.env.API_CORS_ORIGINS, input.env.NODE_ENV);
+  const userRateLimiter = createUserRateLimiter();
+  const logosIpRateLimiter = createPublicIpRateLimiter({
+    maxRequests: 240,
+    windowMs: 60_000,
+    trustedIpHeader: input.env.TRUSTED_CLIENT_IP_HEADER,
+  });
+  const healthIpRateLimiter = createPublicIpRateLimiter({
+    maxRequests: 120,
+    windowMs: 60_000,
+    trustedIpHeader: input.env.TRUSTED_CLIENT_IP_HEADER,
+  });
   const prismaService = createPrismaService({ databaseUrl: input.env.DATABASE_URL });
 
   let consecutivePrismaFailures = 0;
@@ -169,6 +194,7 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
     prismaService,
     env: input.env,
     jwtVerifier,
+    userRateLimiter,
   });
 
   // Story 6-2 (FR-32) — narrow categoriser adapter wrapping llmModule.service.
@@ -219,6 +245,7 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
     prismaService,
     env: input.env,
     getBankLogo: async (providerId) => (await bankProvider.getProviderLogo(providerId)).logoUrl,
+    ipRateLimiter: logosIpRateLimiter,
   });
 
   // Story 5-1 — transactions domain. The cross-aggregate accountId guard is
@@ -252,6 +279,7 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
     logos: logosModule.service, // story 6-10 — warm logo caches on bank refresh
     transactionsService: transactionsModule.service,
     accountsService: accountsModule.service,
+    rateLimitEnforcedUpstream: true,
   });
 
   // Backfill (épic 6) — hourly LLM-categorisation sweep over still-'autre',
@@ -304,6 +332,7 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
     prismaService,
     jwtVerifier,
     advisoryDecryptor: advisoryEncryptor,
+    userRateLimiter,
     providerErasure: {
       eraseUser: (userId) => bankAggregatorModule.service.eraseUserAtProvider(userId),
     },
@@ -375,5 +404,8 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
     settingsModule,
     advisoryModule,
     suggestionBackfillTask,
+    corsOrigins,
+    userRateLimiter,
+    healthIpRateLimiter,
   };
 }

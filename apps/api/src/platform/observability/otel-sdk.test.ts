@@ -60,6 +60,7 @@ function makeEnv(overrides: Partial<Env> = {}): Env {
     // carry schema defaults so the Env type requires them).
     BRANDFETCH_SEARCH_BASE: "https://api.brandfetch.io/v2/search",
     BRANDFETCH_LOGO_BASE: "https://cdn.brandfetch.io",
+    TRUSTED_CLIENT_IP_HEADER: "x-real-ip",
     ...overrides,
   };
 }

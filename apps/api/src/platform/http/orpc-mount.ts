@@ -1,17 +1,15 @@
 // apps/api/src/platform/http/orpc-mount.ts
 // Mount the oRPC fetch handler at /rpc/v1/* on an Elysia app. Builds a fresh
 // RPCHandler from the assembled router (one per process), threads the JWT
-// verification + structured request log timer around handler.handle.
-//
-// Story 0-5 introduced this file with an empty router; story 0-6 wires the
-// first feature module (hypothesis) and adds the auth + log spine. Feature
-// stories progressively expand `orpcRouter` with more module routers.
+// verification + per-user rate limit (story 13-3, ADR-0022) + structured
+// request log timer around handler.handle.
 
 import type { AnyElysia } from "elysia";
 import { RPCHandler } from "@orpc/server/fetch";
 
 import { PekuloError, attachRequestId } from "../../common/errors";
 import { mapErrorToOrpcResponse } from "./error-mapper";
+import { RateLimitedError, type UserRateLimitBucket, type UserRateLimiter } from "./rate-limit";
 import { ANONYMOUS_USER, logRpcRequest } from "./request-log";
 import { requireUserContext, type JwtVerifier, type UserContext } from "../security";
 
@@ -21,18 +19,20 @@ export type PekuloRpcRouter = ConstructorParameters<typeof RPCHandler<PekuloRpcC
 export interface MountOrpcDeps {
   jwtVerifier: JwtVerifier;
   orpcRouter: PekuloRpcRouter;
+  userRateLimiter?: UserRateLimiter;
 }
 
 /**
- * Build the oRPC RPCHandler. Feature stories build the input router via
- * `implement(<moduleContract>).router({ ...handlers })` and pass the
- * assembled top-level `{ <moduleKey>: moduleRouter }` to mountOrpc.
- *
- * **DX trap warning** — pass the result of implement(...).router({...}),
- * NOT a raw contract object. Both type-check against RPCHandler's permissive
- * Router<any, T>, but a contract object dispatches on no handler at runtime
- * and 404s every well-formed call.
+ * Map a `<module>.<method>` oRPC route key to its per-user rate-limit bucket
+ * (story 13-3, ADR-0022): tighter budgets for sensitive endpoints, baseline
+ * default for all other procedures.
  */
+export function resolveRpcRateLimitBucket(route: string): UserRateLimitBucket {
+  if (route === "bankaggregator.refreshConnection") return "bank_refresh";
+  if (route.startsWith("advisory.")) return "advisory";
+  return "default";
+}
+
 function createPekuloRpcHandler(router: PekuloRpcRouter): RPCHandler<PekuloRpcContext> {
   return new RPCHandler(router);
 }
@@ -50,16 +50,17 @@ export function mountOrpc(app: AnyElysia, deps: MountOrpcDeps) {
     const requestId = crypto.randomUUID();
     const startedAt = performance.now();
     const url = new URL(request.url);
-    // route key = "<module>.<method>" derived from the URL path; used in
-    // the structured log line per AC-1. The path looks like
-    // /rpc/v1/hypothesis/save → "hypothesis.save".
     const routeSegments = url.pathname.replace(/^\/rpc\/v1\//, "").split("/");
     const route =
       routeSegments.length >= 2 ? `${routeSegments[0]}.${routeSegments[1]}` : url.pathname;
+    const bucket = resolveRpcRateLimitBucket(route);
 
     let userContext: UserContext | undefined;
     try {
-      userContext = await requireUserContext(request.headers, deps.jwtVerifier);
+      userContext = await requireUserContext(request.headers, deps.jwtVerifier, {
+        rateLimiter: deps.userRateLimiter,
+        bucket,
+      });
       const { matched, response } = await handler.handle(request, {
         prefix: "/rpc/v1",
         context: userContext,
@@ -80,15 +81,14 @@ export function mountOrpc(app: AnyElysia, deps: MountOrpcDeps) {
       const durationMs = Math.max(0, Math.round(performance.now() - startedAt));
       const mapped = mapErrorToOrpcResponse(err, requestId);
       // For UNAUTHORIZED the user is unknown (auth failed), so log
-      // ANONYMOUS_USER. Otherwise pass the resolved raw userId — logRpcRequest
-      // hashes it (NFR-25, story 13-2); fall back to ANONYMOUS_USER if the
-      // error fired before requireUserContext returned.
+      // ANONYMOUS_USER. For RateLimitedError thrown inside requireUserContext
+      // the JWT was already verified, so recover err.userId for hashed audit
+      // logging (NFR-25, story 13-2 / 13-3).
       const errorCode = mapped.body.code;
+      const resolvedUserId =
+        userContext?.userId ?? (err instanceof RateLimitedError ? err.userId : undefined);
       const userId =
-        errorCode === "UNAUTHORIZED" ? ANONYMOUS_USER : (userContext?.userId ?? ANONYMOUS_USER);
-      // Surface the underlying cause class for ops debugging (e.g.
-      // "JWTExpired" vs "JWSSignatureVerificationFailed") without leaking it
-      // to the wire body. Low cardinality, only set for failures.
+        errorCode === "UNAUTHORIZED" ? ANONYMOUS_USER : (resolvedUserId ?? ANONYMOUS_USER);
       const cause =
         err && typeof err === "object" && "cause" in err
           ? (err as { cause?: unknown }).cause
@@ -106,9 +106,6 @@ export function mountOrpc(app: AnyElysia, deps: MountOrpcDeps) {
         errorCode,
         reasonClass,
       });
-      // Attach the mount-generated requestId to the error so the global
-      // .onError can surface the same id on the wire body — single
-      // correlation handle across log line + wire response.
       attachRequestId(err, requestId);
       throw err;
     }
