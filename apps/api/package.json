@@ -28,6 +28,7 @@
     "db:iban-blind-index": "bun run scripts/iban-blind-index.ts"
   },
   "dependencies": {
+    "@elysiajs/cors": "1.4.3",
     "@elysiajs/openapi": "^1.4.15",
     "@opentelemetry/api": "1.9.0",
     "@opentelemetry/core": "2.8.0",
