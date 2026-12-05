@@ -5,7 +5,7 @@ stepsCompleted: [1, 2, 3, 4, 5, 6]
 # Story: 13-3-api-cors-and-rate-limiting — Enforce Elysia CORS allowlist and bounded per-user/IP rate limiting across API entry points
 
 **Epic:** Epic 13 — Pre-sale security, GDPR & financial accuracy hardening
-**Status:** review
+**Status:** done
 **Source:** ticket
 **Ticket:** #173
 **Ticket URL:** https://github.com/yabafre/pekulo/issues/173
@@ -2931,3 +2931,43 @@ bun --filter='@pekulo/api' run typecheck → Exited with code 0 (3.29 s)
 bun run lint                             → Found 3 warnings and 0 errors (pre-existing warnings in apps/web, exit 0)
 bun run format:check                     → All matched files use the correct format (4558 files, exit 0)
 ```
+
+## Review Record
+
+**Date:** 2026-12-05
+**Auditors:** Spec, Code, Edge & Hallucination
+**Verdict:** done
+
+### Findings
+
+#### Resolved
+- [MINOR] OTel HTTP server spans recorded `http.response.status_code = 200` on `429` responses from `/health`, `/ready`, and `/v1/logos` [`apps/api/src/modules/health/health.routes.ts:12-23`, `apps/api/src/modules/logos/logos.routes.ts:47-51`]
+  - Source: Code
+  - Resolution: `8ff7ddc7` — set `set.status = 429` before returning `rateLimitedResponse(decision)` on `/health`, `/ready`, and `/v1/logos`.
+- [MINOR] `createUserRateLimiter.consume` consumed stricter bucket quota even when the global `default` bucket was already exhausted [`apps/api/src/platform/http/rate-limit.ts:160-166`]
+  - Source: Edge & Hallucination, Code
+  - Resolution: `8ff7ddc7` — added non-mutating `peek(key)` to `BoundedRateLimiter`, checked both `bucket` and `default` before mutating either counter, and added an injected-clock regression test in `rate-limit.test.ts`.
+- [NIT] `GET /v1/export` 429 integration tests did not assert canonical JSON error body `code: "RATE_LIMITED"` [`apps/api/src/modules/settings/settings.export.integration.test.ts:356-362`, `apps/api/src/app.perimeter.test.ts:199-205`]
+  - Source: Spec
+  - Resolution: `8ff7ddc7` — asserted `toMatchObject({ code: "RATE_LIMITED", status: 429 })` in both tests.
+- [NIT] Double fixed-window 10/60s rate limiting on `bankaggregator.refreshConnection` risked millisecond desync and a `429` without `Retry-After` [`apps/api/src/modules/bank-aggregator/bank-aggregator.routes.ts:41-48,97-101`]
+  - Source: Edge & Hallucination
+  - Resolution: `8ff7ddc7` — added `rateLimitEnforcedUpstream?: boolean` on `createBankAggregatorRouter`/`createBankAggregatorModule` and enabled it in `runtime-dependencies.ts` so `mountOrpc`'s `bank_refresh` bucket (with `Retry-After`) is the single runtime authority while preserving standalone fallback for unit callers.
+- [NIT] Comma-only `API_CORS_ORIGINS` (e.g. `","`) passed boot validation and silently bypassed dev defaults [`apps/api/src/config/cors-origins.ts:47-77`]
+  - Source: Edge & Hallucination
+  - Resolution: `8ff7ddc7` — rejected empty comma segments in both `validateCorsOriginsString` and `parseCorsOrigins` with unit tests.
+- [NIT] Missing explicit `Origin: null` regression test in CORS test suite [`apps/api/src/platform/http/cors.test.ts:58-88`]
+  - Source: Code
+  - Resolution: `8ff7ddc7` — added explicit `Origin: null` test asserting omission of `Access-Control-Allow-Origin` and `Access-Control-Allow-Credentials`.
+
+#### Dismissed
+None.
+
+### Verification
+- Test command: `bun --filter='@pekulo/api' run test && bun --filter='@pekulo/api' run typecheck && bun run lint && bun run format:check`
+- Test output (final pass): `1254 pass, 0 fail, 3518 expect() calls` (145 files, exit 0); `typecheck` exit 0; `lint` 0 errors (3 pre-existing warnings in `apps/web`, exit 0); `format:check` exit 0 (4558 files).
+- Visual verification: N/A (backend-only story).
+
+### Ticket sync
+- Ticket comment posted: https://github.com/yabafre/pekulo/issues/173#issuecomment-7437140633
+- PR opened/updated: https://github.com/yabafre/pekulo/pull/201
