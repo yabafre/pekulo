@@ -125,3 +125,61 @@ export const captureApiError = createCaptureApiError(
     Sentry.captureException(error, context as Parameters<typeof Sentry.captureException>[1]),
   () => Sentry.getClient() !== undefined,
 );
+
+export interface CaptureWebhookDeadLetterInput {
+  error: unknown;
+  inboxId: string;
+  provider: string;
+  eventType: string;
+  resourceKey: string;
+  attempts: number;
+}
+
+/**
+ * Story 13-4 (ADR-0022, AC-4) — GlitchTip capture for dead-lettered webhook
+ * inbox rows. Unlike HTTP captureApiError, typed PekuloErrors (e.g.
+ * BANK_PROVIDER_UNAVAILABLE) ARE captured here because retries are exhausted
+ * and an operator must inspect the dead-lettered delivery. Zero payload/PII is
+ * attached — only structural inbox metadata. Fail-open when GLITCHTIP_DSN is
+ * unset or Sentry transport throws.
+ */
+export function createCaptureWebhookDeadLetter(
+  captureException: CaptureExceptionFn,
+  isEnabled: () => boolean,
+): (input: CaptureWebhookDeadLetterInput) => void {
+  return (input) => {
+    if (!isEnabled()) return;
+    const err =
+      input.error instanceof Error
+        ? input.error
+        : new Error(typeof input.error === "string" ? input.error : "webhook dead-lettered");
+    try {
+      captureException(err, {
+        tags: {
+          component: "webhook_inbox",
+          provider: input.provider,
+          event_type: input.eventType,
+          outcome: "dead_letter",
+        },
+        contexts: {
+          webhook_inbox: {
+            inboxId: input.inboxId,
+            provider: input.provider,
+            eventType: input.eventType,
+            resourceKey: input.resourceKey,
+            attempts: input.attempts,
+          },
+        },
+        fingerprint: ["webhook_inbox_dead_letter", input.provider, input.eventType],
+      });
+    } catch (captureErr) {
+      console.error("[observability] Failed to capture webhook dead-letter:", captureErr);
+    }
+  };
+}
+
+export const captureWebhookDeadLetter = createCaptureWebhookDeadLetter(
+  (error, context) =>
+    Sentry.captureException(error, context as Parameters<typeof Sentry.captureException>[1]),
+  () => Sentry.getClient() !== undefined,
+);
