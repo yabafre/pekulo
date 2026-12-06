@@ -277,7 +277,9 @@ export function createWebhookInboxDrainer(deps: {
 
     async drainAll() {
       let total = 0;
-      while (!stopped) {
+      for (;;) {
+        if (stopped) break;
+        // oxlint-disable-next-line no-await-in-loop -- intentional sequential batch claim until inbox is empty
         const claimed = await claimAndLaunch(false);
         total += claimed;
         if (inFlight.size === 0) break;
