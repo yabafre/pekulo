@@ -5,7 +5,7 @@ stepsCompleted: [1, 2, 3, 4, 5, 6]
 # Story: 13-4-durable-webhook-inbox — Persist verified Bridge webhooks in a durable Postgres inbox with replay dedup and ordered draining
 
 **Epic:** Epic 13 — Pre-sale security, GDPR & financial accuracy hardening
-**Status:** review
+**Status:** done
 **Source:** ticket
 **Ticket:** #174
 **Ticket URL:** https://github.com/yabafre/pekulo/issues/174
@@ -3534,3 +3534,58 @@ bun run prisma:check                      → All files formatted + schema valid
 bun run lint                              → Found 3 warnings and 0 errors (pre-existing apps/web warnings only, exit 0)
 bun run format:check                      → All matched files use the correct format (4567 files, exit 0)
 ```
+
+## Review Record
+
+**Date:** 2026-12-06
+**Auditors:** Spec, Code, Edge & Hallucination
+**Verdict:** done
+
+### Findings
+
+#### Resolved
+- [MAJOR] Per-resource FIFO ordering violation in `claimBatch` when an earlier event is in retry backoff [apps/api/src/platform/webhooks/webhook-inbox.repository.ts:138-166]
+  - Source: Code + Edge & Hallucination
+  - Resolution: `4284bde6` — added `head_per_resource` CTE selecting oldest non-terminal row per `(provider, resource_key)` before eligibility filtering, mirrored in in-memory fakes, and added regression test.
+- [MAJOR] Unbounded `request.arrayBuffer()` allocation before the 256 KB cap on rate-limit-exempt webhook endpoint [apps/api/src/modules/bank-aggregator/services/bridge-webhook-router.ts:33-48]
+  - Source: Code
+  - Resolution: `4284bde6` — added streaming `readBoundedBytes` with `Content-Length` fast-reject and immediate `reader.cancel()` on overflow, plus streaming abort test.
+- [MINOR] Runtime drainer loop (`start`/`stop`/`kick`/`kickPending`/`retriggerOnFinish`/`maybePrune`) had zero unit test coverage [apps/api/src/platform/webhooks/webhook-inbox.drainer.ts:175-269]
+  - Source: Code
+  - Resolution: `4284bde6` — added runtime lifecycle tests in `webhook-inbox.drainer.test.ts` covering `start`/`stop`, `kick` coalescing, `retriggerOnFinish` chaining, and `maybePrune` interval throttling.
+- [MINOR] `onEnqueued?.()` inside the DB `try/catch` converted a post-commit wakeup error into HTTP `503` [apps/api/src/modules/bank-aggregator/services/bridge-webhook-router.ts:80-93]
+  - Source: Edge & Hallucination + Code
+  - Resolution: `4284bde6` — moved `onEnqueued?.()` outside the `enqueue` `try/catch` into its own warning-only handler preserving `204`, with unit test.
+- [MINOR] Non-finite / non-positive numeric bounds (`NaN`, `Infinity`, `leaseMs <= 0`) bypassed validation [apps/api/src/platform/webhooks/webhook-inbox.repository.ts:131-135, apps/api/src/platform/webhooks/webhook-inbox.drainer.ts:53-58]
+  - Source: Edge & Hallucination
+  - Resolution: `4284bde6` — added `Number.isFinite` guards in `claimBatch` (`RangeError` on invalid `leaseMs`), `resolveLeaseMs`, and `createWebhookInboxDrainer`, with unit tests.
+- [NIT] `pruneExpired()` updated `lastPrunedAtMs` before `pruneBefore(cutoff)` succeeded [apps/api/src/platform/webhooks/webhook-inbox.drainer.ts:231-244]
+  - Source: Edge & Hallucination
+  - Resolution: `4284bde6` — added `pruning` concurrency guard and moved `lastPrunedAtMs` update after `await deps.repository.pruneBefore(cutoff)`, with retry test.
+- [NIT] Drainer pruning test omitted `dead_letter` and `pending` fixtures despite its title [apps/api/src/platform/webhooks/webhook-inbox.drainer.test.ts:393-429]
+  - Source: Spec
+  - Resolution: `4284bde6` — added `old-dead-letter` (pruned) and `old-pending` (kept) fixtures.
+- [NIT] `handleWebhookEvent` coerced `content.item_id: null` to `"null"` [apps/api/src/modules/bank-aggregator/bank-aggregator.service.ts:612-616]
+  - Source: Code
+  - Resolution: `4284bde6` — guarded on `typeof rawItemId === "string" || typeof rawItemId === "number"`, with unit test.
+- [NIT] `webhookQueueByItem` could coalesce a newer same-status event ahead of an intervening queued status [apps/api/src/modules/bank-aggregator/bank-aggregator.service.ts:625-636]
+  - Source: Edge & Hallucination
+  - Resolution: `4284bde6` — switched to tail-only coalescing (`tailStatusKey` / `tailWork`) and added `0 -> 1010 -> 0` ordering test.
+- [NIT] Empty/whitespace string error in `createCaptureWebhookDeadLetter` produced `new Error("")` [apps/api/src/platform/observability/sentry.ts:152-155]
+  - Source: Edge & Hallucination
+  - Resolution: `4284bde6` — guarded with `input.error.trim().length > 0`, with unit test.
+- [NIT] No dedicated `console.warn` assertion for zero payload bytes logged in `bridge-webhook-router.test.ts` [apps/api/src/modules/bank-aggregator/services/bridge-webhook-router.test.ts:52-75]
+  - Source: Spec
+  - Resolution: `4284bde6` — spied on `console.warn` in the AC-1 test and asserted body sentinel absence.
+
+#### Dismissed
+- None.
+
+### Verification
+- Test command: `bun --filter='@pekulo/api' run test && bun --filter='@pekulo/api' run typecheck && bun --filter='@pekulo/api' run db:rls-migration-audit && bun run prisma:check && bun run lint && bun run format:check`
+- Test output (final pass at `4284bde6`): `1292 pass, 0 fail, 3675 expect() calls, 149 files, exit 0`; `tsc --noEmit` exit 0; `[rls-migration-audit] OK — 23 user-data tables`; `prisma:check` valid; `oxlint` 0 errors (0 warnings in `apps/api`); `oxfmt --check` exit 0.
+- Visual verification: N/A (backend-only story).
+
+### Ticket sync
+- Ticket comment posted: https://github.com/yabafre/pekulo/issues/174#issuecomment-7456506703
+- PR opened/updated: https://github.com/yabafre/pekulo/pull/202
