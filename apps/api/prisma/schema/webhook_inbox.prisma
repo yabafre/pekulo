@@ -1,0 +1,38 @@
+// webhook_inbox.prisma — Story 13-4 (ADR-0022, NFR-33).
+// Durable Postgres inbox shared by Bridge (story 13-4), Stripe (story 14-4),
+// and RevenueCat (story 15-4) webhooks.
+//
+// SYSTEM INFRASTRUCTURE, NOT user data: rows store a minimal non-PII event
+// envelope keyed by (provider, dedup_key) with no user_id and no FK to
+// auth.users. RLS is ENABLED (migration 20261205140000_create_webhook_inbox)
+// with ZERO policies = deny-all to the anon/authenticated PostgREST roles
+// (Supabase advisor 0013, lesson 2026-06-02); apps/api's service-role
+// connection bypasses RLS. Registered in .oxlintrc.json `unscopedModels`,
+// rls-migration-audit.ts `NON_USER_TABLES`, and settings export/deletion
+// guard tests `NON_USER_MODELS`.
+//
+// Synthetic prefixed ID (`whk_<base62>`), registered in id-prefixes.config.ts
+// (lesson 2026-06-05).
+
+model WebhookInbox {
+  id             String    @id
+  provider       String
+  dedupKey       String    @map("dedup_key")
+  eventType      String    @map("event_type")
+  resourceKey    String    @map("resource_key")
+  payloadMinimal Json      @map("payload_minimal")
+  status         String    @default("pending")
+  attempts       Int       @default(0)
+  nextRetryAt    DateTime  @default(now()) @map("next_retry_at") @db.Timestamptz
+  lockedUntil    DateTime? @map("locked_until") @db.Timestamptz
+  lastError      String?   @map("last_error")
+  processedAt    DateTime? @map("processed_at") @db.Timestamptz
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@unique([provider, dedupKey], map: "webhook_inbox_provider_dedup_key_uq")
+  @@index([status, nextRetryAt, createdAt], map: "webhook_inbox_status_retry_idx")
+  @@index([provider, resourceKey, status], map: "webhook_inbox_provider_resource_status_idx")
+  @@index([status, processedAt], map: "webhook_inbox_status_processed_idx")
+  @@map("webhook_inbox")
+}
