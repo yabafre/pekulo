@@ -2362,9 +2362,9 @@ button simply re-arms and the user sees nothing happen. Observed live as a 500 f
 **Auditors:** Spec, Code, Edge & Hallucination, Aria
 **Verdict:** done
 
-> **Override:** AC gap accepted — reason: "Écarts AC acceptés en review : chaque défaut est localisé au file:line avec
-> reproduction, et le gate T16 est vert (typecheck, lint, 349 tests, build). Corriger dans le cycle de review coûte
-> moins qu'un aller-retour en dev qui re-dériverait le même diagnostic."
+> **Override:** AC gap accepted — reason: "AC gaps accepted in review: each defect is localized to file:line with
+> reproduction, and the T16 gate is green (typecheck, lint, 349 tests, build). Fixing within the review cycle costs
+> less than a dev round-trip that would re-derive the same diagnosis."
 
 All four auditors returned CHANGES_REQUESTED. Spec and Code converged independently on the same cross-account defect; Aria's live pass then found a visible dark-theme defect that no code read or unit test could have surfaced — the story was briefly closed before her report arrived and was reopened for it. The Lead
 reproduced it with a throwaway test before accepting it, and re-ran every gate the committed Dev Agent Record had

@@ -1,239 +1,239 @@
-# Pekulo — Analyse go-to-market & business plan
+# Pekulo — Go-to-Market Analysis & Business Plan
 
-**Date :** 2026-11-26 · **Sources :** vidéo « Comment faire 1M€ en ligne avec l'IA » (Louis Key, 4 h 56, 20/09/2026) analysée avec ffmpeg + transcription ; repo `coreyhaines31/marketingskills` (52 skills) ; `docs/prd.md`, `docs/grill-summary.md`, `docs/epics.md`, ADR-0015 ; recherche web (concurrents, marché).
+**Date:** 2026-11-26 · **Sources:** video « Comment faire 1M€ en ligne avec l'IA » (Louis Key, 4h56, 2026-09-20) analyzed with ffmpeg + transcript; `coreyhaines31/marketingskills` repo (52 skills); `docs/prd.md`, `docs/grill-summary.md`, `docs/epics.md`, ADR-0015; web research (competitors, market).
 
-> Statut : **analyse validée pour archivage (2026-11-26)** — hypothèses encore ouvertes. Vocabulaire : ce rapport dit « boussole » / « jalon » (termes du PRD) ; l'app et le copywriting disent **« cap » / « palier »** — voir `.agents/product-marketing.md`. Les hypothèses chiffrées marquées **[H]** sont à confirmer.
-
----
-
-## 1. Ce que dit la vidéo (et ce que ffmpeg en révèle)
-
-### 1.1 Analyse technique (ffmpeg / ffprobe)
-
-| Mesure                            | Résultat                                        | Lecture                                                                                  |
-| --------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Durée                             | 17 757 s (4 h 56)                               | Format « bible », pensé pour l'autorité, pas pour la complétion                          |
-| Changements de scène (seuil 0,30) | 334 au total, ≈ 1,1/min                         | Montage sobre : slides + webcam en incrustation + captures d'écran de Claude/Google Docs |
-| Intro (0–4 min)                   | **5,7 coupes/min**                              | Le hook est 5× plus monté que le reste (preuve Stripe, promesse, « 99 % vont quitter »)  |
-| « Premiers 1 000 € »              | 124 min = **42 % de la durée**, 55 % des coupes | Le cœur réel de la vidéo : niche, offre, landing, pricing, prospection, contenu          |
-| « 10k → 100k »                    | 22 min seulement                                | La partie « scale » est mince — c'est un teaser de son accompagnement payant             |
-| Silences > 1,5 s                  | 32, 118 s cumulées sur 5 h                      | Montage serré (silences coupés)                                                          |
-| Loudness intégrée                 | −24,7 LUFS, LRA 9 LU                            | Voix posée, non compressée (YouTube normalise à −14)                                     |
-
-Planche contact (1 image / 10 min) : charte **jaune citron / noir**, une idée par slide (« Choisis ton véhicule », « Une hungry crowd », « Le piège du gratuit », « Retirer · Déléguer · Automatiser », « Théorie des contraintes »). Format reproductible à faible coût pour du contenu Pekulo.
-
-### 1.2 Les frameworks utiles (condensés)
-
-1. **Hungry crowd + « la carte bancaire ne ment jamais »** : partir d'un problème pour lequel les gens _paient déjà_ ; la concurrence prouve la demande.
-2. **4 piliers d'un modèle rentable** : scalable · marges élevées (prix 3–10× le coût) · problème urgent · valeur perçue forte.
-3. **Test « enlève le mot IA »** : l'offre doit rester désirable sans la techno. On vend le résultat, pas le moyen.
-4. **Un seul produit, un seul avatar** avant 1 M€.
-5. **Croyances & niveaux de conscience** (unaware → most aware) ; **TOFU / MOFU / BOFU** ; plus le marché est sophistiqué, plus il faut de BOFU.
-6. **Pricing** : 3 paliers avec ancrage, marge ≥ 60–70 %, upsell/downsell.
-7. **« Héros 100 »** : lister 20–100 cibles idéales, contacter à la main pour du **feedback avant l'argent**.
-8. **Contenu** : copier-améliorer les formats viraux de la niche ; structure hook → story → 3 valeurs → CTA ; hook « dream outcome ».
-9. **Théorie des contraintes** : le goulot est soit le front-end (acquisition), soit le back-end (livraison) — épuiser volume puis qualité avant d'inventer une nouvelle stratégie.
-
-### 1.3 Ce qui ne s'applique PAS à Pekulo
-
-- Tout le modèle **drop-servicing B2B** (packs à 280–1 780 €, sous-traitance Upwork, appels de closing). Pekulo est un **B2C à faible ARPU** : les maths « 10 ventes × 450 € = 5 k€ » deviennent « ~1 200 abonnés payants ».
-- **Preuve sociale fictive** et promesses de résultat : **interdit** en finance perso (AMF, loi influenceurs 2023, pratiques commerciales trompeuses).
-- « Poster 5–10 fois/jour » : calibré pour un fondateur-média, pas pour un dev solo.
-- Aucune métrique SaaS (activation, rétention, churn, conversion freemium) : il faut les prendre ailleurs (→ marketingskills).
-
-### 1.4 L'avertissement à prendre au sérieux
-
-> « 99 % des SaaS vont disparaître, remplacés par Claude » (opinion, non étayée).
-
-Pour Pekulo : un **calculateur de projection** seul est remplaçable par n'importe quel LLM en 30 s. Ce qui ne l'est pas : **les données réelles synchronisées** (Bridge), l'historique mois par mois, la confiance (RGPD, chiffrement, pas de revente), et la boucle quotidienne « suis-je dans les temps ? ». La catégorisation IA, elle, est une commodité (Bridge catégorise déjà) → **ne pas la mettre en avant comme promesse**.
+> Status: **analysis validated for archiving (2026-11-26)** — open hypotheses remain. Terminology: this report uses "compass" / "milestone" (PRD terms); the app and French copy use **« cap » / « palier »** — see `.agents/product-marketing.md`. Quantitative assumptions tagged **[H]** require validation.
 
 ---
 
-## 2. Pekulo résout-il un vrai problème ?
+## 1. What the video says (and what ffmpeg reveals)
 
-### 2.1 Le problème
+### 1.1 Technical breakdown (ffmpeg / ffprobe)
 
-« Je sais combien j'ai, mais **je ne sais pas si je suis dans les temps** pour atteindre mon objectif (ex. 500 k€ en 2045 / indépendance financière). Je le calcule dans un tableur que je ne mets jamais à jour. »
+| Metric                         | Result                                    | Reading                                                                          |
+| ------------------------------ | ----------------------------------------- | -------------------------------------------------------------------------------- |
+| Duration                       | 17,757 s (4h56)                           | "Bible" format designed for authority, not completion                            |
+| Scene changes (threshold 0.30) | 334 total, ≈ 1.1/min                      | Minimalist edit: slides + webcam PiP + Claude/Google Docs screencasts            |
+| Intro (0–4 min)                | **5.7 cuts/min**                          | Hook is edited 5× denser than the rest (Stripe proof, promise, "99% will leave") |
+| "First €1,000"                 | 124 min = **42% of runtime**, 55% of cuts | The real core of the video: niche, offer, landing, pricing, outreach, content    |
+| "10k → 100k"                   | Only 22 min                               | The "scale" section is thin — acts as a teaser for paid coaching                 |
+| Silences > 1.5 s               | 32, 118 s total over 5 h                  | Tight jump-cut edit (silences stripped)                                          |
+| Integrated loudness            | −24.7 LUFS, LRA 9 LU                      | Calm, uncompressed voice (YouTube normalizes to −14)                             |
+
+Contact sheet (1 frame / 10 min): **lemon yellow / black** palette, one idea per slide ("Pick your vehicle", "A hungry crowd", "The free trap", "Remove · Delegate · Automate", "Theory of constraints"). Low-cost repeatable format for Pekulo content.
+
+### 1.2 Useful frameworks (condensed)
+
+1. **Hungry crowd + "the credit card never lies"**: start from a problem people _already pay for_; competition proves demand.
+2. **4 pillars of a profitable model**: scalable · high margins (price 3–10× cost) · urgent problem · high perceived value.
+3. **"Remove the word AI" test**: the offer must remain desirable without the tech. Sell the outcome, not the mechanism.
+4. **One product, one avatar** before €1M.
+5. **Beliefs & awareness levels** (unaware → most aware); **TOFU / MOFU / BOFU**; the more sophisticated the market, the more BOFU you need.
+6. **Pricing**: 3 tiers with anchoring, margin ≥ 60–70%, upsell/downsell.
+7. **"Hero 100"**: list 20–100 ideal targets, reach out manually for **feedback before money**.
+8. **Content**: copy-and-improve viral formats in the niche; structure hook → story → 3 values → CTA; "dream outcome" hook.
+9. **Theory of constraints**: the bottleneck is either front-end (acquisition) or back-end (delivery) — exhaust volume then quality before inventing a new strategy.
+
+### 1.3 What does NOT apply to Pekulo
+
+- The entire **B2B drop-servicing** model (€280–1,780 packages, Upwork outsourcing, closing calls). Pekulo is **low-ARPU B2C**: "10 sales × €450 = €5k" becomes "~1,200 paying subscribers".
+- **Fake social proof** and outcome promises: **illegal** in personal finance (AMF, 2023 French influencer law, deceptive commercial practices).
+- "Post 5–10 times/day": calibrated for a media founder, not a solo developer.
+- Zero SaaS metrics (activation, retention, churn, freemium conversion): must source these elsewhere (→ `marketingskills`).
+
+### 1.4 The warning worth taking seriously
+
+> "99% of SaaS will disappear, replaced by Claude" (unsubstantiated opinion).
+
+For Pekulo: a standalone **projection calculator** can be replaced by any LLM in 30 seconds. What cannot: **real synced data** (Bridge), month-by-month history, trust (GDPR, encryption, zero data resale), and the ongoing loop "am I on track?". AI categorization itself is a commodity (Bridge already categorizes) → **do not lead with it as the promise**.
+
+---
+
+## 2. Does Pekulo solve a real problem?
+
+### 2.1 The problem
+
+"I know how much I have, but **I don't know whether I'm on track** to hit my goal (e.g., €500k by 2045 / financial independence). I calculate it in a spreadsheet I never keep up to date."
 
 ### 2.2 Tests
 
-| Test                                        | Verdict                                | Justification                                                                                                                                                       |
-| ------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Carte bancaire (des gens paient-ils déjà ?) | ✅ Oui                                 | Finary Plus ~120–150 €/an, Bankin' Plus ~40 €/an et Pro ~100 €/an, ProjectionLab (US, planificateur FIRE) ~100–130 $/an                                             |
-| Hungry crowd identifiable                   | ✅ Oui                                 | ~7,3 M de PEA (Banque de France, fin 2025), ~1,2 M d'investisseurs actifs par trimestre et record de nouveaux investisseurs ETF (AMF, S1 2026)                      |
-| Taille × fréquence (skill `marketing-plan`) | ⚠️ **Gros problème, faible fréquence** | On vérifie sa trajectoire 1×/mois, pas 1×/jour → risque de churn ; il faut une boucle fréquente (sync bancaire, alertes de jalon, clôture mensuelle)                |
-| « Enlève le mot IA »                        | ✅ Passe                               | « Sache en 5 secondes si tu atteindras 500 k€ en 2045 » tient sans IA                                                                                               |
-| Différenciation                             | ⚠️ Fragile                             | Finary couvre déjà « tout voir au même endroit » + objectifs ; le différenciant (boussole + jalons comme axe central) est réel mais doit être **la seule promesse** |
-| Moat face à l'IA                            | ⚠️ Moyen                               | Tient par les données réelles + la confiance, pas par l'UI ni l'IA                                                                                                  |
+| Test                                        | Verdict                           | Rationale                                                                                                                                                       |
+| ------------------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Credit card (do people already pay?)        | ✅ Yes                            | Finary Plus ~€120–150/yr, Bankin' Plus ~€40/yr and Pro ~€100/yr, ProjectionLab (US FIRE planner) ~$100–130/yr                                                   |
+| Identifiable hungry crowd                   | ✅ Yes                            | ~7.3M PEAs (Banque de France, end-2025), ~1.2M active retail investors per quarter and record new ETF investors (AMF, H1 2026)                                  |
+| Problem size × frequency (`marketing-plan`) | ⚠️ **Big problem, low frequency** | Users check trajectory 1×/month, not 1×/day → churn risk; requires a recurring loop (bank sync, milestone alerts, monthly sign-off)                             |
+| "Remove the word AI"                        | ✅ Passes                         | "Know in 5 seconds if you'll reach €500k by 2045" stands without AI                                                                                             |
+| Differentiation                             | ⚠️ Fragile                        | Finary already covers "see everything in one place" + goals; the differentiator (compass + milestones as primary axis) is real but must be **the sole promise** |
+| AI moat                                     | ⚠️ Medium                         | Holds via real synced data + trust, not via UI or AI                                                                                                            |
 
-**Verdict :** oui, Pekulo résout un problème réel et monétisable — **mais le périmètre « Finary-class » (budget + bourse + crypto + immo) dilue la promesse**. La vidéo et la skill `product-marketing` convergent : une promesse, un avatar.
-
----
-
-## 3. Ce qui est fait vs ce qui reste à faire
-
-### 3.1 Produit (fait — solide)
-
-Boussole + jalons (Epic 1), comptes, portefeuille avec lots et 4 sources de prix, crypto, immobilier + crédit + locatif, transactions + import CSV, sync bancaire Bridge (Epic 5), catégorisation LLM routée (Epic 6), dashboard + projection (Epic 7), PWA offline chiffrée (Epic 9), export/suppression RGPD (Epic 11), app mobile iOS/Android en cours (Epic 10).
-
-### 3.2 Go-to-market (rien n'existe encore)
-
-| Élément                           | État constaté dans le repo                                   | Skill marketingskills                                          |
-| --------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------- |
-| Positionnement / ICP écrit        | ❌ Pas de `.agents/product-marketing.md`                     | `product-marketing` (fondation lue par toutes les autres)      |
-| Landing page                      | ❌ `apps/web/src/app/page.tsx` redirige vers `/login`        | `copywriting`, `cro`, `site-architecture`                      |
-| Liste d'attente / capture d'email | ❌                                                           | `lead-magnets`, `signup`                                       |
-| Analytics produit                 | ❌ Aucune dépendance analytics trouvée                       | `analytics`, `conversion-tracking`                             |
-| Pricing / facturation             | ❌ Ni Stripe ni RevenueCat ; pricing « différé » dans le PRD | `pricing`, `paywalls`                                          |
-| Recherche client                  | ❌ Persona #1 = le fondateur uniquement                      | `customer-research`                                            |
-| Contenu / SEO                     | ❌                                                           | `content-strategy`, `free-tools`, `programmatic-seo`, `ai-seo` |
-| Fiche stores                      | ❌ (Epic 10 en cours)                                        | `aso`                                                          |
-| Lancement                         | ❌                                                           | `launch`, `directory-submissions`                              |
-| Parrainage / rétention            | ❌                                                           | `referrals`, `churn-prevention`, `emails`                      |
-| Contrat Bridge production         | ⏳ Bloquant (ADR-0015) — coût par utilisateur inconnu        | —                                                              |
+**Verdict:** yes, Pekulo solves a real, monetizable problem — **but a "Finary-class" scope (budget + stocks + crypto + real estate) dilutes the promise**. Both the video and `product-marketing` converge: one promise, one avatar.
 
 ---
 
-## 4. Cible & prospects
+## 3. Done vs remaining
 
-### 4.1 ICP (avatar unique pour démarrer)
+### 3.1 Product (done — solid)
 
-**« L'investisseur méthodique qui a un chiffre en tête »** — 25–40 ans, cadre/tech/freelance, revenu 35–80 k€, investit déjà (PEA ETF, Trade Republic, un peu de crypto, parfois un locatif), s'intéresse au FIRE, a un **tableur de projection** qu'il ne maintient pas. Niveau de conscience : _problem aware_ (il sait qu'il veut un objectif), peu _solution aware_ sur une boussole dédiée.
+Compass + milestones (Epic 1), accounts, portfolio with lots and 4 price tiers, crypto, real estate + mortgage + rental, transactions + CSV import, Bridge bank sync (Epic 5), routed LLM categorization (Epic 6), dashboard + projection (Epic 7), encrypted offline PWA (Epic 9), GDPR export/deletion (Epic 11), iOS/Android mobile app in progress (Epic 10).
 
-**Anti-persona :** le débutant sans épargne (besoin = budget, pas boussole), le trader actif, le patrimoine > 2 M€ (veut un CGP humain).
+### 3.2 Go-to-market (nothing exists yet)
 
-### 4.2 Où les trouver
-
-- Communautés : r/vosfinances, communautés FIRE francophones, Discords finance perso, forum Finary (avec tact).
-- YouTube / podcasts finance perso FR (partenariats, sponsoring de niche plus tard).
-- Utilisateurs de tableurs FIRE : leur proposer d'**importer leur tableur** = argument de switch.
-- Recherche : « calcul indépendance financière », « combien pour vivre de ses rentes », « simulateur FIRE France » → outil gratuit.
-
-### 4.3 Option B2B2C (piste « hungry crowd avec pouvoir d'achat » de la vidéo)
-
-CGP indépendants et coachs en finances perso : une boussole partagée avec leurs clients (cf. ProjectionLab Pro ~549 $/an/conseiller). Panier 10× supérieur, mais **hors périmètre aujourd'hui** (RLS mono-utilisateur, multi-utilisateur exclu du PRD jusqu'à V3). À garder comme pivot si le B2C ne décolle pas.
-
----
-
-## 5. Offre & pricing
-
-### 5.1 Principes retenus (skill `pricing` + vidéo)
-
-- Prosumer → tranche **~10 €/mois** ; éviter le « piège des 2,99 € » (fausse traction, prix impossible à remonter).
-- Se placer **entre l'alternative suivante et la valeur perçue** : sous Finary Plus, au-dessus de Bankin' Plus.
-- **Le coût variable (Bridge) va derrière le paywall** : le gratuit ne coûte presque rien, le payant couvre la synchro.
-- Montrer le paywall **après le moment « aha »** (boussole posée + premier pourcentage d'avancement), jamais pendant l'onboarding.
-
-### 5.2 Proposition [H]
-
-| Palier                                                                                                                                        | Prix                                                                                                                       | Contenu                                                                                                                          |
-| --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| **Gratuit**                                                                                                                                   | 0 €                                                                                                                        | 1 boussole, 2 jalons, saisie manuelle + import CSV, projection simple                                                            |
-| **Plus** _(recommandé)_                                                                                                                       | **7,99 €/mois ou 69 €/an**                                                                                                 | Synchro bancaire Bridge, jalons illimités, immobilier + crédit, crypto, catégorisation auto, clôture mensuelle, alertes de jalon |
-| **Membre fondateur** _(pré-vente, **100 places** — aligné 2026-11-27 sur `plan-50-clients-janvier-2027.md`, remplace « 200 places / à vie »)_ | **49 €/an** _(tarif garanti tant que l'abonnement reste actif — pas d'offre « à vie » en raison du coût récurrent Bridge)_ | Tout Plus — sert de **test « carte bancaire »** avant l'ouverture publique                                                       |
-
-Plus tard : scénarios (optimiste/réaliste/pessimiste, Phase 3 du PRD) comme palier « Pro » ~12,99 €/mois ou en upsell.
+| Item                       | Current repo state                                        | `marketingskills` skill                                        |
+| -------------------------- | --------------------------------------------------------- | -------------------------------------------------------------- |
+| Written positioning / ICP  | ❌ No `.agents/product-marketing.md`                      | `product-marketing` (foundation read by all others)            |
+| Landing page               | ❌ `apps/web/src/app/page.tsx` redirects to `/login`      | `copywriting`, `cro`, `site-architecture`                      |
+| Waitlist / email capture   | ❌                                                        | `lead-magnets`, `signup`                                       |
+| Product analytics          | ❌ No analytics dependency installed                      | `analytics`, `conversion-tracking`                             |
+| Pricing / billing          | ❌ Neither Stripe nor RevenueCat; pricing deferred in PRD | `pricing`, `paywalls`                                          |
+| Customer research          | ❌ Persona #1 = founder only                              | `customer-research`                                            |
+| Content / SEO              | ❌                                                        | `content-strategy`, `free-tools`, `programmatic-seo`, `ai-seo` |
+| Store listings             | ❌ (Epic 10 in progress)                                  | `aso`                                                          |
+| Launch                     | ❌                                                        | `launch`, `directory-submissions`                              |
+| Referrals / retention      | ❌                                                        | `referrals`, `churn-prevention`, `emails`                      |
+| Production Bridge contract | ⏳ Blocker (ADR-0015) — per-user cost unknown             | —                                                              |
 
 ---
 
-## 6. Business plan & rentabilité
+## 4. Target audience & prospects
 
-### 6.1 Coûts [H]
+### 4.1 ICP (single starting avatar)
 
-| Poste                                    | Montant                                                       | Source                                             |
-| ---------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------- |
-| Infra (VPS Dokploy + Supabase)           | ~25–50 €/mois                                                 | PRD B3 (< 25 €/mois pour 100 users)                |
-| Comptes stores                           | Apple 99 €/an + Google 25 $ une fois                          | —                                                  |
-| Domaine, email transactionnel, analytics | ~20 €/mois                                                    | —                                                  |
-| **Bridge**                               | **inconnu — hypothèse 0,50–1 €/utilisateur synchronisé/mois** | ADR-0015 : à obtenir auprès des commerciaux Bridge |
-| Frais de paiement                        | Stripe ~1,5 % + 0,25 € ; stores 15 % (Small Business Program) | —                                                  |
+**"The methodical investor with a number in mind"** — age 25–40, white-collar/tech/freelance, income €35–80k, already investing (PEA ETFs, Trade Republic, some crypto, sometimes rental property), interested in FIRE, maintains a **projection spreadsheet** that goes stale. Awareness level: _problem aware_ (knows they want a goal), low _solution awareness_ for a dedicated compass tool.
 
-### 6.2 Économie unitaire (abonné Plus annuel)
+**Anti-persona:** beginner with no savings (needs budgeting, not a compass), active day trader, net worth > €2M (wants a human wealth advisor).
 
-- 69 € TTC → ~57,50 € HT (TVA 20 %) → net de frais (mix 50 % web / 50 % stores) ≈ **52 €/an ≈ 4,35 €/mois**
-- − Bridge [H] 1 €/mois → **contribution ≈ 3,35 €/mois/abonné** (marge brute ~77 %, au-dessus du seuil de 60–70 % de la vidéo)
-- Utilisateur gratuit (sans synchro) : quelques centimes/mois
+### 4.2 Where to find them
 
-### 6.3 Seuils
+- Communities: `r/vosfinances`, French-speaking FIRE communities, personal-finance Discords, Finary forum (with tact).
+- French personal-finance YouTube / podcasts (partnerships, niche sponsorships later).
+- FIRE spreadsheet users: offering **spreadsheet import** = switching hook.
+- Search: « calcul indépendance financière », « combien pour vivre de ses rentes », « simulateur FIRE France » → free tool.
 
-| Objectif mensuel net               | Abonnés payants nécessaires | Utilisateurs gratuits à 2,1 % (médiane freemium RevenueCat) | Essais à 10,7 % (médiane essai → payant avec paywall dur) |
-| ---------------------------------- | --------------------------- | ----------------------------------------------------------- | --------------------------------------------------------- |
-| Couvrir l'infra (~100 €)           | **~30**                     | ~1 400                                                      | ~280                                                      |
-| 1 000 € (palier 1 de la vidéo)     | **~300**                    | ~14 300                                                     | ~2 800                                                    |
-| 3 000 € (revenu fondateur modeste) | **~900**                    | ~43 000                                                     | ~8 400                                                    |
-| 10 000 € (palier 2 de la vidéo)    | **~3 000**                  | ~143 000                                                    | ~28 000                                                   |
+### 4.3 B2B2C option ("hungry crowd with purchasing power" from the video)
 
-**Conclusion :** Pekulo peut être **rentable vite** (coûts fixes minuscules, ~30 payants), mais **faire vivre un fondateur demande ~1 000 payants** — c'est un problème de **distribution**, pas de produit. Théorie des contraintes : le goulot est 100 % front-end.
-
-Leviers par ordre d'impact : (1) **essai gratuit 14 jours de Plus avec paywall dur sur la synchro** plutôt que freemium pur (~5× la conversion médiane), (2) annuel par défaut, (3) parrainage, (4) prix — à remonter dès que conversion > 40 % ou churn < 3 %/mois.
+Independent financial advisors (CGP) and personal-finance coaches: a shared compass with clients (cf. ProjectionLab Pro ~$549/yr/advisor). 10× higher ticket, but **out of scope today** (single-user RLS; multi-user excluded from PRD until V3). Keep as a pivot if B2C stalls.
 
 ---
 
-## 7. Comment le vendre
+## 5. Offer & pricing
 
-### 7.1 Message
+### 5.1 Principles retained (`pricing` skill + video)
 
-- **Promesse :** « Sache en 5 secondes si tu es dans les temps pour ton objectif. »
-- **Ancienne façon / nouvelle façon :** le tableur que tu oublies → une boussole qui se met à jour seule avec tes comptes.
-- **Croyance finale à installer** (méthode de la vidéo) : « je veux être libre financièrement » → « il me faut un chiffre et une date » → « je dois mesurer mon écart chaque mois » → « un tableur ne tient pas » → « Pekulo le fait automatiquement, sans vendre mes données ».
-- **À ne jamais dire :** rendement, « devenir riche », recommandation d'achat, témoignages de gains.
+- Prosumer → **~€10/month** band; avoid the "€2.99 trap" (false traction, impossible to raise later).
+- Anchor **between the next-best alternative and perceived value**: below Finary Plus, above Bankin' Plus.
+- **Variable cost (Bridge) sits behind the paywall**: free costs near zero, paid covers sync.
+- Show the paywall **after the "aha" moment** (compass set + first progress percentage), never during onboarding.
 
-### 7.2 Canaux (budget 0 € → organique d'abord)
+### 5.2 Proposal [H]
 
-| Étape      | Canal                                                                                                         | Mécanisme                                                | Skill                            |
-| ---------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------- |
-| TOFU       | **Outil gratuit « Calculateur de boussole »** sans compte (capital cible, horizon, effort mensuel nécessaire) | SEO + partage ; CTA « suis ta boussole automatiquement » | `free-tools`, `programmatic-seo` |
-| TOFU       | Carrousels / shorts format « slide jaune » (1 idée = 1 slide) : « Combien pour être rentier à 45 ans ? »      | Hook « dream outcome » (sans promesse)                   | `social`, `video`                |
-| MOFU       | Newsletter « clôture du mois » (méthode, pas conseil)                                                         | Rétention + confiance                                    | `emails`                         |
-| BOFU       | Landing + comparatif honnête vs tableur / Finary                                                              | Conversion                                               | `copywriting`, `competitors`     |
-| Activation | Onboarding en 3 étapes (boussole → jalon → 1 compte) = J1 du PRD                                              | Moment aha                                               | `onboarding`, `paywalls`         |
-| Referral   | 1 mois offert par filleul abonné                                                                              | Boucle                                                   | `referrals`                      |
-| Stores     | Fiche App Store / Play optimisée                                                                              | ASO                                                      | `aso`                            |
+| Tier                                                                                                                                         | Price                                                                                                       | Included                                                                                                                        |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Free**                                                                                                                                     | €0                                                                                                          | 1 compass, 2 milestones, manual entry + CSV import, simple projection                                                           |
+| **Plus** _(recommended)_                                                                                                                     | **€7.99/mo or €69/yr**                                                                                      | Bridge bank sync, unlimited milestones, real estate + mortgage, crypto, auto-categorization, monthly sign-off, milestone alerts |
+| **Founding Member** _(pre-sale, **100 seats** — aligned 2026-11-27 with `plan-50-clients-janvier-2027.md`, replaces "200 seats / lifetime")_ | **€49/yr** _(rate locked while subscription stays active — no lifetime offer due to recurring Bridge cost)_ | Full Plus — serves as the **"credit card" test** before public launch                                                           |
 
-### 7.3 « Héros 100 » transposé
-
-Recruter **100 bêta-testeurs à la main** (r/vosfinances, Discords FIRE) : objectif = feedback + verbatims clients (pour le doc `product-marketing`), puis leur proposer l'offre Membre fondateur.
+Later: scenarios (optimistic/realistic/pessimistic, PRD Phase 3) as a "Pro" tier ~€12.99/mo or upsell.
 
 ---
 
-## 8. Plan à 90 jours (AARRR)
+## 6. Business plan & profitability
 
-| Semaines             | Actions                                                                                                                                  | Critère de sortie                          |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| **1–2 · Débloquer**  | Signer Bridge et obtenir le **coût par utilisateur** ; rédiger `.agents/product-marketing.md` ; installer l'analytics (EU, consentement) | Coût unitaire connu ; positionnement écrit |
-| **3–4 · Fondations** | Landing + liste d'attente (remplace la redirection `/login`) ; calculateur gratuit public ; 15–20 entretiens (`customer-research`)       | 300 inscrits en liste d'attente            |
-| **5–8 · Vitesse**    | 3 contenus/semaine (TOFU/BOFU) ; bêta privée Héros 100 ; **pré-vente Membre fondateur 49 €/an** (Stripe)                                 | **≥ 50 pré-ventes**                        |
-| **9–12 · Compound**  | Ouverture publique (rampe b) ; essai 14 j + paywall sur la synchro ; parrainage ; lancement stores (`launch`, `aso`)                     | ≥ 150 payants, churn mensuel < 5 %         |
+### 6.1 Costs [H]
 
-**Critère d'arrêt / pivot :** moins de 20 pré-ventes pour plus de 1 000 visiteurs sur la landing → retravailler la promesse, ou explorer la piste B2B2C CGP.
+| Line item                              | Amount                                                    | Source                                     |
+| -------------------------------------- | --------------------------------------------------------- | ------------------------------------------ |
+| Infra (Dokploy VPS + Supabase)         | ~€25–50/month                                             | PRD B3 (< €25/month for 100 users)         |
+| Store developer accounts               | Apple €99/yr + Google $25 one-time                        | —                                          |
+| Domain, transactional email, analytics | ~€20/month                                                | —                                          |
+| **Bridge**                             | **unknown — assumption €0.50–1/synced user/month**        | ADR-0015: quote required from Bridge sales |
+| Payment processing fees                | Stripe ~1.5% + €0.25; stores 15% (Small Business Program) | —                                          |
+
+### 6.2 Unit economics (annual Plus subscriber)
+
+- €69 incl. VAT → ~€57.50 excl. VAT (20% VAT) → net of fees (50% web / 50% stores mix) ≈ **€52/yr ≈ €4.35/month**
+- − Bridge [H] €1/month → **contribution ≈ €3.35/month/subscriber** (~77% gross margin, above the video's 60–70% floor)
+- Free user (no sync): a few cents/month
+
+### 6.3 Thresholds
+
+| Net monthly target             | Paying subscribers needed | Free users at 2.1% (RevenueCat freemium median) | Trials at 10.7% (hard-paywall trial → paid median) |
+| ------------------------------ | ------------------------- | ----------------------------------------------- | -------------------------------------------------- |
+| Cover infra (~€100)            | **~30**                   | ~1,400                                          | ~280                                               |
+| €1,000 (video milestone 1)     | **~300**                  | ~14,300                                         | ~2,800                                             |
+| €3,000 (modest founder salary) | **~900**                  | ~43,000                                         | ~8,400                                             |
+| €10,000 (video milestone 2)    | **~3,000**                | ~143,000                                        | ~28,000                                            |
+
+**Conclusion:** Pekulo can break even **quickly** (tiny fixed costs, ~30 paying users), but **supporting a founder takes ~1,000 paying users** — a **distribution** problem, not a product problem. Theory of constraints: the bottleneck is 100% front-end.
+
+Levers ordered by impact: (1) **14-day free Plus trial with a hard paywall on sync** rather than pure freemium (~5× median conversion), (2) annual default, (3) referrals, (4) price — raise once conversion > 40% or monthly churn < 3%.
 
 ---
 
-## 9. Garde-fous réglementaires (non négociables)
+## 7. How to sell it
 
-- Pekulo reste **outil de suivi + planification**, jamais conseil en investissement (statut CIF/AMF) ; l'Epic 12 « advisory » reste interne.
-- Pas de promesse de rendement, pas de témoignages de gains, pas d'urgence artificielle.
-- Mentions obligatoires si promotion via créateurs (loi influenceurs 2023).
-- Relation agent de Bridge à formaliser contractuellement avant tout trafic de production (DR-9 / ADR-0015).
-- RGPD : consentement analytics, données hébergées en UE, export/suppression déjà livrés (à mettre en avant comme preuve de confiance).
+### 7.1 Messaging
+
+- **Promise (FR):** « Sache en 5 secondes si tu es dans les temps pour ton objectif. »
+- **Old way / new way:** the spreadsheet you forget → a compass that updates itself from your accounts.
+- **Belief chain to establish** (video method): "I want financial freedom" → "I need a number and a date" → "I must measure my gap every month" → "a spreadsheet doesn't stick" → "Pekulo does it automatically without selling my data."
+- **Never say:** return promises, "get rich", buy recommendations, gain testimonials.
+
+### 7.2 Channels (€0 budget → organic first)
+
+| Stage      | Channel                                                                                                     | Mechanism                                               | Skill                            |
+| ---------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------- |
+| TOFU       | **Free « Calculateur de boussole » tool** without signup (target capital, horizon, required monthly effort) | SEO + sharing; CTA « suis ta boussole automatiquement » | `free-tools`, `programmatic-seo` |
+| TOFU       | "Yellow slide" carousels / shorts (1 idea = 1 slide): « Combien pour être rentier à 45 ans ? »              | "Dream outcome" hook (no return promises)               | `social`, `video`                |
+| MOFU       | "Month-end close" newsletter (method, not advice)                                                           | Retention + trust                                       | `emails`                         |
+| BOFU       | Landing + honest comparison vs spreadsheet / Finary                                                         | Conversion                                              | `copywriting`, `competitors`     |
+| Activation | 3-step onboarding (compass → milestone → 1 account) = PRD J1                                                | Aha moment                                              | `onboarding`, `paywalls`         |
+| Referral   | 1 free month per paying referral                                                                            | Viral loop                                              | `referrals`                      |
+| Stores     | Optimized App Store / Google Play listing                                                                   | ASO                                                     | `aso`                            |
+
+### 7.3 "Hero 100" adapted
+
+Recruit **100 beta testers by hand** (`r/vosfinances`, FIRE Discords): goal = feedback + customer verbatims (for `product-marketing`), then offer them the Founding Member plan.
 
 ---
 
-## 10. Ordre d'exécution des skills marketingskills
+## 8. 90-day plan (AARRR)
 
-`product-marketing` → `customer-research` → `competitors` → `pricing` → `free-tools` → `copywriting` + `cro` (landing) → `analytics` → `onboarding` + `paywalls` → `launch` + `aso` → `referrals` → `churn-prevention` → `marketing-plan` (consolidation 12 mois).
+| Weeks                 | Actions                                                                                                         | Exit criterion                       |
+| --------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| **1–2 · Unblock**     | Sign Bridge and get **per-user cost**; write `.agents/product-marketing.md`; install analytics (EU, consent)    | Unit cost known; positioning written |
+| **3–4 · Foundations** | Landing + waitlist (replaces `/login` redirect); public free calculator; 15–20 interviews (`customer-research`) | 300 waitlist signups                 |
+| **5–8 · Velocity**    | 3 content pieces/week (TOFU/BOFU); Hero 100 private beta; **Founding Member €49/yr pre-sale** (Stripe)          | **≥ 50 pre-sales**                   |
+| **9–12 · Compound**   | Public opening (ramp b); 14-day trial + sync paywall; referrals; store launch (`launch`, `aso`)                 | ≥ 150 paying, monthly churn < 5%     |
 
-Côté APED : tout développement (landing, calculateur, paywall, Stripe/RevenueCat) passe par une story. Il faudrait un **Epic 13 « Go-to-market »** via `aped-course`/`aped-epics`.
+**Stop / pivot trigger:** fewer than 20 pre-sales from 1,000+ landing visitors → rework the promise, or explore the B2B2C advisor pivot.
+
+---
+
+## 9. Non-negotiable regulatory guardrails
+
+- Pekulo remains a **tracking + planning tool**, never investment advice (CIF/AMF status); Epic 12 "advisory" stays internal.
+- Zero return promises, zero gain testimonials, zero artificial urgency.
+- Mandatory disclosures for creator promotions (2023 French influencer law).
+- Bridge agent relationship formalized contractually before any production traffic (DR-9 / ADR-0015).
+- GDPR: analytics consent, EU-hosted data, export/deletion already shipped (highlight as proof of trust).
+
+---
+
+## 10. `marketingskills` execution order
+
+`product-marketing` → `customer-research` → `competitors` → `pricing` → `free-tools` → `copywriting` + `cro` (landing) → `analytics` → `onboarding` + `paywalls` → `launch` + `aso` → `referrals` → `churn-prevention` → `marketing-plan` (12-month consolidation).
+
+On the APED side: every engineering deliverable (landing, calculator, paywall, Stripe/RevenueCat) goes through a story. Formalize an **Epic 13 "Go-to-market"** via `aped-course`/`aped-epics`.
 
 ---
 
 ## Sources
 
-- Vidéo : https://youtu.be/Uh9A_E4ik-0 (Louis Key)
+- Video: https://youtu.be/Uh9A_E4ik-0 (Louis Key)
 - https://github.com/coreyhaines31/marketingskills
-- Finary : https://finary.com/en/pricing · https://lemediadelinvestisseur.fr/avis-et-test/finary-reduction-et-avis-sur-les-abonnements/ · https://community.finary.com/t/finary-trop-cher/29930/64
-- Bankin' : https://apps.apple.com/fr/app/id447040033 · https://www.moneyvox.fr/epargne/bankin
-- ProjectionLab : https://projectionlab.com/pricing · https://robberger.com/projectionlab-review
-- RevenueCat, State of Subscription Apps 2026 : https://www.revenuecat.com/state-of-subscription-apps-2026/
-- Banque de France, PEA 2025 : https://www.banque-france.fr/fr/statistiques/epargne/plan-depargne-en-actions-2025
-- AMF, investisseurs particuliers : https://www.amf-france.org/fr/actualites-publications/actualites/le-nombre-dinvestisseurs-particuliers-sur-les-marches-atteint-un-nouveau-record-au-premier-semestre
+- Finary: https://finary.com/en/pricing · https://lemediadelinvestisseur.fr/avis-et-test/finary-reduction-et-avis-sur-les-abonnements/ · https://community.finary.com/t/finary-trop-cher/29930/64
+- Bankin': https://apps.apple.com/fr/app/id447040033 · https://www.moneyvox.fr/epargne/bankin
+- ProjectionLab: https://projectionlab.com/pricing · https://robberger.com/projectionlab-review
+- RevenueCat, State of Subscription Apps 2026: https://www.revenuecat.com/state-of-subscription-apps-2026/
+- Banque de France, PEA 2025: https://www.banque-france.fr/fr/statistiques/epargne/plan-depargne-en-actions-2025
+- AMF, retail investors: https://www.amf-france.org/fr/actualites-publications/actualites/le-nombre-dinvestisseurs-particuliers-sur-les-marches-atteint-un-nouveau-record-au-premier-semestre

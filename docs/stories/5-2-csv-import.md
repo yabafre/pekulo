@@ -2472,9 +2472,9 @@ $ bun run generate:tamagui-css && git diff --exit-code packages/ui/public/tamagu
   - `bun --filter='@pekulo/web' run typecheck` → exit 0
   - `bun --filter='@pekulo/api' run db:rls-audit` → `transactions: 4 policies`, exit 0
   - `bun run generate:tamagui-css && git diff --exit-code packages/ui/public/tamagui.generated.css` → exit 0 (clean)
-- Visual verification: Aria — static review (react-grab-mcp non chargé cette session) ; tous les findings visuels (T2 green check, N6 focus-visible) cités au file:line et fix vérifié au commit.
+- Visual verification: Aria — static review (`react-grab-mcp` not loaded in this session); all visual findings (T2 green check, N6 focus-visible) cited at file:line and fix verified at commit.
 
 ### Ticket sync
 
-- Ticket comment posté : https://github.com/yabafre/pekulo/issues/28#issuecomment-4532986902
-- PR mise à jour : https://github.com/yabafre/pekulo/pull/96
+- Ticket comment posted: https://github.com/yabafre/pekulo/issues/28#issuecomment-4532986902
+- PR updated: https://github.com/yabafre/pekulo/pull/96
