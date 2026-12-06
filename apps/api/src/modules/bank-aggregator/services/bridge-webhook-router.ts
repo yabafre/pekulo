@@ -16,6 +16,54 @@ import { parseBridgeWebhookEnvelope } from "./bridge-webhook-envelope";
 import { verifyBridgeSignature } from "./webhook-verifier";
 
 const MAX_WEBHOOK_BYTES = 256_000;
+const OVERSIZED_BODY_SENTINEL = Symbol("bridge-webhook-oversized");
+
+async function readBoundedBytes(
+  request: Request,
+  maxBytes: number,
+): Promise<Uint8Array | typeof OVERSIZED_BODY_SENTINEL> {
+  const contentLength = request.headers.get("content-length");
+  if (contentLength !== null) {
+    const declared = Number(contentLength);
+    if (Number.isFinite(declared) && declared > maxBytes) {
+      return OVERSIZED_BODY_SENTINEL;
+    }
+  }
+  if (!request.body) return new Uint8Array();
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  let oversized = false;
+  try {
+    for (;;) {
+      // oxlint-disable-next-line no-await-in-loop -- bounded streaming read to cap per-request allocation
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value || value.byteLength === 0) continue;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        oversized = true;
+        break;
+      }
+      chunks.push(value);
+    }
+    if (oversized) {
+      await reader.cancel().catch(() => {});
+      return OVERSIZED_BODY_SENTINEL;
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return out;
+}
 
 export function createBridgeWebhookRouter(args: {
   env: Env;
@@ -31,15 +79,18 @@ export function createBridgeWebhookRouter(args: {
 
   return new Elysia({ name: "bridge-webhook" })
     .onParse(async ({ request, contentType }) => {
-      // Capture raw body for HMAC. Return the buffer so handlers receive `body`
-      // as a Uint8Array. We do NOT parse JSON here — verification first.
+      // Capture raw body for HMAC with a hard 256 KB streaming cap so an
+      // unauthenticated caller cannot force unbounded memory allocation.
       if (contentType?.startsWith("application/json")) {
-        const buf = new Uint8Array(await request.arrayBuffer());
-        return buf;
+        return readBoundedBytes(request, MAX_WEBHOOK_BYTES);
       }
     })
     .post("/internal/bridge/webhook", async ({ body, headers, set }) => {
       const startedAt = performance.now();
+      if (body === OVERSIZED_BODY_SENTINEL) {
+        set.status = 413;
+        return new Response(null, { status: 413 });
+      }
       const rawBody = body instanceof Uint8Array ? body : new Uint8Array();
 
       if (rawBody.byteLength > MAX_WEBHOOK_BYTES) {
@@ -77,11 +128,9 @@ export function createBridgeWebhookRouter(args: {
         return new Response(null, { status: 204 });
       }
 
+      let enqueued: { inserted: boolean; id: string | null };
       try {
-        const enqueued = await inbox.enqueue(envelope);
-        if (enqueued.inserted) {
-          onEnqueued?.();
-        }
+        enqueued = await inbox.enqueue(envelope);
       } catch (err) {
         console.error(
           `[bridge-webhook] inbox persist failed: ${
@@ -90,6 +139,18 @@ export function createBridgeWebhookRouter(args: {
         );
         set.status = 503;
         return new Response(null, { status: 503 });
+      }
+
+      if (enqueued.inserted) {
+        try {
+          onEnqueued?.();
+        } catch (err) {
+          console.warn(
+            `[bridge-webhook] drainer wakeup failed after commit: ${
+              err instanceof Error ? err.message : "unknown"
+            }`,
+          );
+        }
       }
 
       return new Response(null, { status: 204 });

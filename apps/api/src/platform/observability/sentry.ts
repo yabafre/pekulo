@@ -152,7 +152,11 @@ export function createCaptureWebhookDeadLetter(
     const err =
       input.error instanceof Error
         ? input.error
-        : new Error(typeof input.error === "string" ? input.error : "webhook dead-lettered");
+        : new Error(
+            typeof input.error === "string" && input.error.trim().length > 0
+              ? input.error
+              : "webhook dead-lettered",
+          );
     try {
       captureException(err, {
         tags: {

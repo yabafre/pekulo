@@ -50,11 +50,18 @@ export function computeBackoffMs(
   return Math.min(maxBackoffMs, baseBackoffMs * 2 ** exponent);
 }
 
+function finiteOrDefault(value: number | undefined, fallback: number): number {
+  return value !== undefined && Number.isFinite(value) ? value : fallback;
+}
+
 export function resolveLeaseMs(
   shutdownTimeoutMs: number,
   minLeaseMs = DEFAULT_MIN_LEASE_MS,
 ): number {
-  return Math.max(minLeaseMs, shutdownTimeoutMs * 2);
+  const safeMin = Number.isFinite(minLeaseMs) && minLeaseMs > 0 ? minLeaseMs : DEFAULT_MIN_LEASE_MS;
+  const safeShutdown =
+    Number.isFinite(shutdownTimeoutMs) && shutdownTimeoutMs > 0 ? shutdownTimeoutMs : 0;
+  return Math.max(safeMin, safeShutdown * 2);
 }
 
 function extractErrorMessage(err: unknown): string {
@@ -78,20 +85,39 @@ export function createWebhookInboxDrainer(deps: {
   clock?: () => Date;
   onDeadLetter?: (event: WebhookDeadLetterEvent) => void;
 }): WebhookInboxDrainer {
-  const concurrency = Math.max(1, Math.floor(deps.concurrency ?? DEFAULT_CONCURRENCY));
-  const maxAttempts = Math.max(1, Math.floor(deps.maxAttempts ?? DEFAULT_MAX_ATTEMPTS));
-  const baseBackoffMs = deps.baseBackoffMs ?? DEFAULT_BASE_BACKOFF_MS;
-  const maxBackoffMs = deps.maxBackoffMs ?? DEFAULT_MAX_BACKOFF_MS;
-  const pollIntervalMs = deps.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS;
+  const concurrency = Math.max(
+    1,
+    Math.floor(finiteOrDefault(deps.concurrency, DEFAULT_CONCURRENCY)),
+  );
+  const maxAttempts = Math.max(
+    1,
+    Math.floor(finiteOrDefault(deps.maxAttempts, DEFAULT_MAX_ATTEMPTS)),
+  );
+  const baseBackoffMs = Math.max(1, finiteOrDefault(deps.baseBackoffMs, DEFAULT_BASE_BACKOFF_MS));
+  const maxBackoffMs = Math.max(
+    baseBackoffMs,
+    finiteOrDefault(deps.maxBackoffMs, DEFAULT_MAX_BACKOFF_MS),
+  );
+  const pollIntervalMs = Math.max(
+    1,
+    finiteOrDefault(deps.pollIntervalMs, DEFAULT_POLL_INTERVAL_MS),
+  );
   const leaseMs = resolveLeaseMs(deps.shutdownTimeoutMs, deps.minLeaseMs);
-  const retentionDays = Math.min(30, Math.max(14, deps.retentionDays ?? DEFAULT_RETENTION_DAYS));
-  const pruneIntervalMs = deps.pruneIntervalMs ?? DEFAULT_PRUNE_INTERVAL_MS;
+  const retentionDays = Math.min(
+    30,
+    Math.max(14, finiteOrDefault(deps.retentionDays, DEFAULT_RETENTION_DAYS)),
+  );
+  const pruneIntervalMs = Math.max(
+    1,
+    finiteOrDefault(deps.pruneIntervalMs, DEFAULT_PRUNE_INTERVAL_MS),
+  );
   const clock = deps.clock ?? (() => new Date());
 
   let pollTimer: ReturnType<typeof setInterval> | null = null;
   let stopped = false;
   let claiming = false;
   let kickPending = false;
+  let pruning = false;
   let lastPrunedAtMs: number | null = null;
   const inFlight = new Set<Promise<void>>();
 
@@ -231,16 +257,23 @@ export function createWebhookInboxDrainer(deps: {
   async function pruneExpired(): Promise<number> {
     const now = clock();
     const cutoff = new Date(now.getTime() - retentionDays * 86_400_000);
+    const pruned = await deps.repository.pruneBefore(cutoff);
     lastPrunedAtMs = now.getTime();
-    return deps.repository.pruneBefore(cutoff);
+    return pruned;
   }
 
   async function maybePrune(): Promise<void> {
+    if (pruning) return;
     const nowMs = clock().getTime();
     if (lastPrunedAtMs !== null && nowMs - lastPrunedAtMs < pruneIntervalMs) return;
-    await pruneExpired().catch((err) => {
+    pruning = true;
+    try {
+      await pruneExpired();
+    } catch (err) {
       console.warn(`[webhook-inbox] prune failed: ${extractErrorMessage(err)}`);
-    });
+    } finally {
+      pruning = false;
+    }
   }
 
   return {

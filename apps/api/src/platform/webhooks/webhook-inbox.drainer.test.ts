@@ -75,23 +75,31 @@ function createMemoryInboxRepo(clock: () => Date) {
           .map((r) => `${r.provider}:${r.resourceKey}`),
       );
 
-      const byResource = new Map<string, WebhookInboxRow>();
+      const headByResource = new Map<string, WebhookInboxRow>();
       const ordered = [...rows].sort(
         (a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id),
       );
       for (const r of ordered) {
+        if (r.status !== "pending" && r.status !== "processing") continue;
         const resKey = `${r.provider}:${r.resourceKey}`;
-        if (activeResources.has(resKey) || byResource.has(resKey)) continue;
+        if (!headByResource.has(resKey)) {
+          headByResource.set(resKey, r);
+        }
+      }
+
+      const eligible: WebhookInboxRow[] = [];
+      for (const [resKey, r] of headByResource) {
+        if (activeResources.has(resKey)) continue;
         const isDuePending = r.status === "pending" && r.nextRetryAt.getTime() <= now.getTime();
         const isExpiredProcessing =
           r.status === "processing" &&
           (r.lockedUntil === null || r.lockedUntil.getTime() <= now.getTime());
         if (isDuePending || isExpiredProcessing) {
-          byResource.set(resKey, r);
+          eligible.push(r);
         }
       }
 
-      const picked = [...byResource.values()]
+      const picked = eligible
         .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id))
         .slice(0, Math.max(0, limit));
 
@@ -168,10 +176,12 @@ describe("computeBackoffMs & resolveLeaseMs", () => {
     expect(computeBackoffMs(20)).toBe(300_000);
   });
 
-  test("resolveLeaseMs is always strictly greater than shutdownTimeoutMs", () => {
+  test("resolveLeaseMs is always strictly greater than shutdownTimeoutMs and guards non-finite bounds", () => {
     expect(resolveLeaseMs(10_000)).toBe(90_000);
     expect(resolveLeaseMs(60_000)).toBe(120_000);
     expect(resolveLeaseMs(60_000)).toBeGreaterThan(60_000);
+    expect(resolveLeaseMs(Number.NaN, Number.NaN)).toBe(90_000);
+    expect(resolveLeaseMs(-5, -10)).toBe(90_000);
   });
 });
 
@@ -390,6 +400,59 @@ describe("createWebhookInboxDrainer (story 13-4)", () => {
     expect(deadLetters).toEqual([6]);
   });
 
+  test("AC-3: head-of-line backoff blocks a newer event for the same resource from overtaking", async () => {
+    let nowMs = Date.parse("2026-12-05T12:00:00.000Z");
+    const clock = () => new Date(nowMs);
+    const { repo, rows } = createMemoryInboxRepo(clock);
+
+    await repo.enqueue({
+      provider: "bridge",
+      dedupKey: "k-42-0",
+      eventType: "item.refreshed",
+      resourceKey: "42",
+      payloadMinimal: { type: "item.refreshed", itemId: "42", statusCode: 0 },
+    });
+    nowMs += 10;
+    await repo.enqueue({
+      provider: "bridge",
+      dedupKey: "k-42-1010",
+      eventType: "item.refreshed",
+      resourceKey: "42",
+      payloadMinimal: { type: "item.refreshed", itemId: "42", statusCode: 1010 },
+    });
+
+    const processed: string[] = [];
+    let failFirstOnce = true;
+    const drainer = createWebhookInboxDrainer({
+      repository: repo,
+      shutdownTimeoutMs: 10_000,
+      clock,
+      handlers: {
+        bridge: async (row) => {
+          const code = row.payloadMinimal.statusCode;
+          if (code === 0 && failFirstOnce) {
+            failFirstOnce = false;
+            throw new Error("transient 503");
+          }
+          processed.push(`${row.resourceKey}:${code}`);
+        },
+      },
+    });
+
+    // Event #1 fails and backs off (+5s). Event #2 must NOT overtake it at +1s.
+    await drainer.drainOnce();
+    expect(rows[0]!.status).toBe("pending");
+    nowMs += 1_000;
+    const claimedDuringBackoff = await drainer.drainOnce();
+    expect(claimedDuringBackoff).toBe(0);
+    expect(processed).toEqual([]);
+
+    // Once backoff elapses, event #1 succeeds and event #2 runs strictly after.
+    nowMs += 4_000;
+    await drainer.drainAll();
+    expect(processed).toEqual(["42:0", "42:1010"]);
+  });
+
   test("AC-4: prunes done and dead_letter rows older than 14 days while keeping recent and pending rows", async () => {
     let nowMs = Date.parse("2026-12-05T12:00:00.000Z");
     const clock = () => new Date(nowMs);
@@ -409,23 +472,46 @@ describe("createWebhookInboxDrainer (story 13-4)", () => {
       resourceKey: "2",
       payloadMinimal: { type: "item.refreshed", itemId: "2", statusCode: 0 },
     });
+    await repo.enqueue({
+      provider: "bridge",
+      dedupKey: "old-dead-letter",
+      eventType: "item.refreshed",
+      resourceKey: "3",
+      payloadMinimal: { type: "item.refreshed", itemId: "3", statusCode: 0 },
+    });
 
     const drainer = createWebhookInboxDrainer({
       repository: repo,
       shutdownTimeoutMs: 10_000,
+      maxAttempts: 1,
       retentionDays: 14,
       clock,
-      handlers: { bridge: async () => {} },
+      handlers: {
+        bridge: async (row) => {
+          if (row.dedupKey === "old-dead-letter") {
+            throw new Error("permanent failure");
+          }
+        },
+      },
     });
 
     await drainer.drainAll();
-    // Backdate first row to 15 days ago; keep second row 1 day old.
+    // Add an old pending row that must never be pruned.
+    await repo.enqueue({
+      provider: "bridge",
+      dedupKey: "old-pending",
+      eventType: "item.refreshed",
+      resourceKey: "4",
+      payloadMinimal: { type: "item.refreshed", itemId: "4", statusCode: 0 },
+    });
     rows[0]!.processedAt = new Date(nowMs - 15 * 86_400_000);
     rows[1]!.processedAt = new Date(nowMs - 1 * 86_400_000);
+    rows[2]!.processedAt = new Date(nowMs - 15 * 86_400_000);
+    rows[3]!.createdAt = new Date(nowMs - 20 * 86_400_000);
 
     const pruned = await drainer.pruneExpired();
-    expect(pruned).toBe(1);
-    expect(rows.map((r) => r.dedupKey)).toEqual(["recent-done"]);
+    expect(pruned).toBe(2);
+    expect(rows.map((r) => r.dedupKey)).toEqual(["recent-done", "old-pending"]);
   });
 
   test("enforces bounded worker concurrency cap", async () => {
@@ -463,5 +549,152 @@ describe("createWebhookInboxDrainer (story 13-4)", () => {
     await drainer.drainAll();
     expect(peakActive).toBeLessThanOrEqual(3);
     expect(peakActive).toBe(3);
+  });
+
+  test("runtime kick() chains serialized same-resource events via retriggerOnFinish and coalesces overlapping kicks", async () => {
+    let nowMs = Date.parse("2026-12-05T12:00:00.000Z");
+    const clock = () => new Date(nowMs);
+    const { repo, rows } = createMemoryInboxRepo(clock);
+
+    let claimCalls = 0;
+    let releaseFirstClaim!: () => void;
+    const firstClaimGate = new Promise<void>((resolve) => {
+      releaseFirstClaim = resolve;
+    });
+    let allDone!: () => void;
+    const donePromise = new Promise<void>((resolve) => {
+      allDone = resolve;
+    });
+
+    const wrappedRepo: WebhookInboxRepository = {
+      ...repo,
+      async claimBatch(args) {
+        claimCalls += 1;
+        if (claimCalls === 1) {
+          await firstClaimGate;
+        }
+        return repo.claimBatch(args);
+      },
+      async markDone(args) {
+        const ok = await repo.markDone(args);
+        if (rows.length === 2 && rows.every((r) => r.status === "done")) {
+          allDone();
+        }
+        return ok;
+      },
+    };
+
+    await repo.enqueue({
+      provider: "bridge",
+      dedupKey: "k-rt-0",
+      eventType: "item.refreshed",
+      resourceKey: "42",
+      payloadMinimal: { type: "item.refreshed", itemId: "42", statusCode: 0 },
+    });
+
+    const processed: number[] = [];
+
+    const drainer = createWebhookInboxDrainer({
+      repository: wrappedRepo,
+      shutdownTimeoutMs: 10_000,
+      concurrency: Number.NaN,
+      maxAttempts: Number.NaN,
+      clock,
+      handlers: {
+        bridge: async (row) => {
+          processed.push(row.payloadMinimal.statusCode as number);
+        },
+      },
+    });
+
+    // First kick holds `claiming = true`; second kick while claiming sets `kickPending = true`.
+    drainer.kick();
+    nowMs += 10;
+    await repo.enqueue({
+      provider: "bridge",
+      dedupKey: "k-rt-1010",
+      eventType: "item.refreshed",
+      resourceKey: "42",
+      payloadMinimal: { type: "item.refreshed", itemId: "42", statusCode: 1010 },
+    });
+    drainer.kick();
+
+    releaseFirstClaim();
+    await donePromise;
+
+    expect(processed).toEqual([0, 1010]);
+    expect(rows.every((r) => r.status === "done")).toBe(true);
+    expect(claimCalls).toBeGreaterThanOrEqual(2);
+  });
+
+  test("start() drains on startup, throttles maybePrune() by interval, retries prune after transient error, and stop() halts polling", async () => {
+    let nowMs = Date.parse("2026-12-05T12:00:00.000Z");
+    const clock = () => new Date(nowMs);
+    const { repo, rows } = createMemoryInboxRepo(clock);
+
+    let pruneAttempts = 0;
+    let pruneSucceeded = false;
+    let markPruneDone!: () => void;
+    const pruneSuccessGate = new Promise<void>((resolve) => {
+      markPruneDone = resolve;
+    });
+
+    const wrappedRepo: WebhookInboxRepository = {
+      ...repo,
+      async pruneBefore(cutoff) {
+        pruneAttempts += 1;
+        if (pruneAttempts === 1) {
+          throw new Error("transient prune db error");
+        }
+        const count = await repo.pruneBefore(cutoff);
+        if (!pruneSucceeded) {
+          pruneSucceeded = true;
+          markPruneDone();
+        }
+        return count;
+      },
+    };
+
+    await repo.enqueue({
+      provider: "bridge",
+      dedupKey: "k-startup",
+      eventType: "item.refreshed",
+      resourceKey: "7",
+      payloadMinimal: { type: "item.refreshed", itemId: "7", statusCode: 0 },
+    });
+
+    let handled = 0;
+    const drainer = createWebhookInboxDrainer({
+      repository: wrappedRepo,
+      shutdownTimeoutMs: 10_000,
+      pollIntervalMs: 15,
+      pruneIntervalMs: 60_000,
+      clock,
+      handlers: {
+        bridge: async () => {
+          handled += 1;
+        },
+      },
+    });
+
+    drainer.start();
+    // Idempotent second start() must not register a duplicate timer.
+    drainer.start();
+
+    // Wait for first prune to fail and second tick to succeed (not blocked by 60_000ms interval!).
+    await pruneSuccessGate;
+    expect(handled).toBe(1);
+    expect(rows[0]!.status).toBe("done");
+    expect(pruneAttempts).toBe(2);
+
+    // Additional poll ticks within pruneIntervalMs must NOT prune again.
+    await new Promise((r) => setTimeout(r, 40));
+    expect(pruneAttempts).toBe(2);
+
+    // Stop halts polling and prevents further prune calls even after advancing clock.
+    drainer.stop();
+    nowMs += 120_000;
+    await new Promise((r) => setTimeout(r, 40));
+    expect(pruneAttempts).toBe(2);
   });
 });

@@ -127,16 +127,21 @@ describe("createWebhookInboxRepository (story 13-4)", () => {
     expect(queryCalls).toHaveLength(1);
     const sql = queryCalls[0]!.sql;
     expect(sql).toContain("active_resources");
+    expect(sql).toContain("head_per_resource");
     expect(sql).toContain('DISTINCT ON ("provider", "resource_key")');
     expect(sql).toContain("FOR UPDATE SKIP LOCKED");
     expect(queryCalls[0]!.params).toContain(4);
     expect(queryCalls[0]!.params).toContainEqual(new Date(FIXED_NOW.getTime() + 90_000));
   });
 
-  test("claimBatch returns empty array without querying when limit <= 0", async () => {
+  test("claimBatch returns empty array without querying when limit is <= 0 or non-finite, and rejects invalid leaseMs", async () => {
     const { prismaService, queryCalls } = makeFakePrisma();
     const repo = createWebhookInboxRepository({ prismaService, clock: () => FIXED_NOW });
     expect(await repo.claimBatch({ limit: 0, leaseMs: 90_000 })).toEqual([]);
+    expect(await repo.claimBatch({ limit: Number.NaN, leaseMs: 90_000 })).toEqual([]);
+    expect(await repo.claimBatch({ limit: Number.POSITIVE_INFINITY, leaseMs: 90_000 })).toEqual([]);
+    await expect(repo.claimBatch({ limit: 1, leaseMs: 0 })).rejects.toThrow(RangeError);
+    await expect(repo.claimBatch({ limit: 1, leaseMs: Number.NaN })).rejects.toThrow(RangeError);
     expect(queryCalls).toHaveLength(0);
   });
 

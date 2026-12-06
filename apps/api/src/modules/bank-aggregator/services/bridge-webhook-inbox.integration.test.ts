@@ -86,20 +86,27 @@ function makeInMemoryInbox(clock: () => Date) {
           )
           .map((r) => `${r.provider}:${r.resourceKey}`),
       );
-      const byResource = new Map<string, WebhookInboxRow>();
+      const headByResource = new Map<string, WebhookInboxRow>();
       const ordered = [...rows].sort(
         (a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id),
       );
       for (const r of ordered) {
+        if (r.status !== "pending" && r.status !== "processing") continue;
         const k = `${r.provider}:${r.resourceKey}`;
-        if (active.has(k) || byResource.has(k)) continue;
+        if (!headByResource.has(k)) headByResource.set(k, r);
+      }
+      const eligible: WebhookInboxRow[] = [];
+      for (const [k, r] of headByResource) {
+        if (active.has(k)) continue;
         const duePending = r.status === "pending" && r.nextRetryAt.getTime() <= now.getTime();
         const expiredLease =
           r.status === "processing" &&
           (r.lockedUntil === null || r.lockedUntil.getTime() <= now.getTime());
-        if (duePending || expiredLease) byResource.set(k, r);
+        if (duePending || expiredLease) eligible.push(r);
       }
-      const picked = [...byResource.values()].slice(0, Math.max(0, limit));
+      const picked = eligible
+        .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id))
+        .slice(0, Math.max(0, limit));
       const lockedUntil = new Date(now.getTime() + leaseMs);
       return picked.map((r) => {
         r.status = "processing";

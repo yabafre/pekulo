@@ -126,7 +126,8 @@ const TERMINAL_WEBHOOK_REFRESH_ERROR_CODES = new Set([
 
 interface ItemWebhookQueueState {
   tail: Promise<void>;
-  pendingByStatus: Map<string, Promise<void>>;
+  tailStatusKey: string;
+  tailWork: Promise<void>;
 }
 
 export function createBankAggregatorService(deps: {
@@ -606,45 +607,41 @@ export function createBankAggregatorService(deps: {
       if (!event || typeof event !== "object") return;
       const evt = event as {
         type?: string;
-        content?: { item_id?: number | string; status_code?: number | null };
+        content?: { item_id?: number | string | null; status_code?: number | null };
       };
       if (evt.type !== "item.refreshed") return;
+      const rawItemId = evt.content?.item_id;
       const providerItemId =
-        evt.content?.item_id !== undefined ? String(evt.content.item_id) : null;
+        typeof rawItemId === "string" || typeof rawItemId === "number" ? String(rawItemId) : null;
       const rawStatusCode = evt.content?.status_code;
       const statusCode = typeof rawStatusCode === "number" ? rawStatusCode : undefined;
       if (!providerItemId) return;
 
       const statusKey = statusCode !== undefined ? String(statusCode) : "missing";
-      let state = webhookQueueByItem.get(providerItemId);
-      if (!state) {
-        state = { tail: Promise.resolve(), pendingByStatus: new Map() };
-        webhookQueueByItem.set(providerItemId, state);
-      }
-
-      const sameTransition = state.pendingByStatus.get(statusKey);
-      if (sameTransition) {
-        await sameTransition;
+      const existing = webhookQueueByItem.get(providerItemId);
+      if (existing && existing.tailStatusKey === statusKey) {
+        // Coalesce only against the current queue tail so a newer transition
+        // (e.g. 0 -> 1010 -> 0) never jumps ahead of an intervening status.
+        await existing.tailWork;
         return;
       }
 
-      const currentState = state;
-      const work = currentState.tail.then(() => handleWebhookWork(providerItemId, statusCode));
-      currentState.pendingByStatus.set(statusKey, work);
+      const prevTail = existing ? existing.tail : Promise.resolve();
+      const work = prevTail.then(() => handleWebhookWork(providerItemId, statusCode));
       // Swallow rejection on the shared tail so a failed refresh never blocks
       // a subsequent transition (e.g. status_code=1010) queued behind it.
-      currentState.tail = work.catch(() => {});
+      const nextTail = work.catch(() => {});
+      const state: ItemWebhookQueueState = existing
+        ? Object.assign(existing, { tail: nextTail, tailStatusKey: statusKey, tailWork: work })
+        : { tail: nextTail, tailStatusKey: statusKey, tailWork: work };
+      if (!existing) {
+        webhookQueueByItem.set(providerItemId, state);
+      }
 
       try {
         await work;
       } finally {
-        if (currentState.pendingByStatus.get(statusKey) === work) {
-          currentState.pendingByStatus.delete(statusKey);
-        }
-        if (
-          currentState.pendingByStatus.size === 0 &&
-          webhookQueueByItem.get(providerItemId) === currentState
-        ) {
+        if (state.tailWork === work && webhookQueueByItem.get(providerItemId) === state) {
           webhookQueueByItem.delete(providerItemId);
         }
       }

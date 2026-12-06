@@ -4,12 +4,12 @@
 // Concurrency & ordering invariants:
 //   - `enqueue`: single `INSERT ... ON CONFLICT (provider, dedup_key) DO NOTHING`
 //     returning inserted=false on duplicates (zero race window).
-//   - `claimBatch`: single CTE query using `active_resources` (prevents a second
-//     in-flight row for the same `(provider, resource_key)` while an unexpired
-//     lease holds it), `DISTINCT ON (provider, resource_key)` ordered by
-//     `created_at ASC, id ASC` (FIFO per resource), and `FOR UPDATE SKIP LOCKED`
-//     (lock-free across concurrent claimers). Reclaims crashed `'processing'`
-//     rows whose `locked_until <= now`.
+//   - `claimBatch`: single CTE query selecting `head_per_resource` (oldest
+//     non-terminal row per `(provider, resource_key)` ordered by
+//     `created_at ASC, id ASC`) before filtering eligibility, plus
+//     `active_resources` defense-in-depth and `FOR UPDATE SKIP LOCKED`. This
+//     guarantees strict per-resource FIFO even when the head row is in retry
+//     backoff, and reclaims crashed `'processing'` rows whose `locked_until <= now`.
 //   - `markDone` / `scheduleRetry` / `markDeadLetter`: compare-and-swap fenced
 //     on `{ id, status: "processing", attempts }` so a stalled worker whose
 //     lease expired cannot overwrite a newer attempt's state.
@@ -129,8 +129,14 @@ export function createWebhookInboxRepository(deps: {
     },
 
     async claimBatch({ limit, leaseMs, now: explicitNow }) {
+      if (!Number.isFinite(limit)) return [];
       const safeLimit = Math.floor(limit);
       if (safeLimit <= 0) return [];
+      if (!Number.isFinite(leaseMs) || leaseMs <= 0) {
+        throw new RangeError(
+          `webhook_inbox claimBatch leaseMs must be a positive finite number, got ${leaseMs}`,
+        );
+      }
       const now = explicitNow ?? clock();
       const lockedUntil = new Date(now.getTime() + leaseMs);
 
@@ -142,19 +148,30 @@ export function createWebhookInboxRepository(deps: {
             AND "locked_until" IS NOT NULL
             AND "locked_until" > ${now}
         ),
+        head_per_resource AS (
+          SELECT DISTINCT ON ("provider", "resource_key")
+            "id",
+            "provider",
+            "resource_key",
+            "status",
+            "next_retry_at",
+            "locked_until"
+          FROM "webhook_inbox"
+          WHERE "status" IN ('pending', 'processing')
+          ORDER BY "provider", "resource_key", "created_at" ASC, "id" ASC
+        ),
         eligible AS (
-          SELECT DISTINCT ON ("provider", "resource_key") "id"
-          FROM "webhook_inbox" w
+          SELECT h."id"
+          FROM head_per_resource h
           WHERE (
-            (w."status" = 'pending' AND w."next_retry_at" <= ${now})
-            OR (w."status" = 'processing' AND (w."locked_until" IS NULL OR w."locked_until" <= ${now}))
+            (h."status" = 'pending' AND h."next_retry_at" <= ${now})
+            OR (h."status" = 'processing' AND (h."locked_until" IS NULL OR h."locked_until" <= ${now}))
           )
           AND NOT EXISTS (
             SELECT 1
             FROM active_resources ar
-            WHERE ar."provider" = w."provider" AND ar."resource_key" = w."resource_key"
+            WHERE ar."provider" = h."provider" AND ar."resource_key" = h."resource_key"
           )
-          ORDER BY "provider", "resource_key", "created_at" ASC, "id" ASC
         ),
         picked AS (
           SELECT "id"

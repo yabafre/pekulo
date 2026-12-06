@@ -273,4 +273,20 @@ describe("createCaptureWebhookDeadLetter (story 13-4 / AC-4)", () => {
     );
     expect(() => throwing(deadLetterInput())).not.toThrow();
   });
+
+  test("falls back to default message when error is an empty or whitespace string", () => {
+    const captured: unknown[] = [];
+    const capture = createCaptureWebhookDeadLetter(
+      (error) => {
+        captured.push(error);
+        return "evt-empty";
+      },
+      () => true,
+    );
+
+    capture(deadLetterInput({ error: "   " }));
+    expect(captured).toHaveLength(1);
+    expect(captured[0]).toBeInstanceOf(Error);
+    expect((captured[0] as Error).message).toBe("webhook dead-lettered");
+  });
 });

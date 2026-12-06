@@ -49,7 +49,7 @@ function signBody(bodyStr: string, tsSec: number): string {
 }
 
 describe("createBridgeWebhookRouter (story 13-4)", () => {
-  test("AC-1: invalid signature → 401 within 100 ms with zero webhook_inbox writes", async () => {
+  test("AC-1: invalid signature → 401 within 100 ms with zero webhook_inbox writes and zero payload bytes logged", async () => {
     const { inbox, persisted } = makeMemoryEnqueuer();
     let kicked = 0;
     const router = createBridgeWebhookRouter({
@@ -59,19 +59,34 @@ describe("createBridgeWebhookRouter (story 13-4)", () => {
         kicked += 1;
       },
     });
-    const startedAt = performance.now();
-    const res = await router.handle(
-      new Request("http://localhost/internal/bridge/webhook", {
-        method: "POST",
-        headers: { "content-type": "application/json", "bridgeapi-signature": "t=1,v1=deadbeef" },
-        body: JSON.stringify({ type: "item.refreshed", content: { item_id: 1, status_code: 0 } }),
-      }),
-    );
-    const elapsed = performance.now() - startedAt;
-    expect(res.status).toBe(401);
-    expect(elapsed).toBeLessThan(100);
-    expect(persisted).toHaveLength(0);
-    expect(kicked).toBe(0);
+    const warnLines: string[] = [];
+    const origWarn = console.warn;
+    console.warn = (...args: unknown[]) => {
+      warnLines.push(args.map(String).join(" "));
+    };
+    const sentinel = "SECRET_IBAN_SENTINEL_12345";
+    try {
+      const startedAt = performance.now();
+      const res = await router.handle(
+        new Request("http://localhost/internal/bridge/webhook", {
+          method: "POST",
+          headers: { "content-type": "application/json", "bridgeapi-signature": "t=1,v1=deadbeef" },
+          body: JSON.stringify({
+            type: "item.refreshed",
+            content: { item_id: 1, status_code: 0, iban: sentinel },
+          }),
+        }),
+      );
+      const elapsed = performance.now() - startedAt;
+      expect(res.status).toBe(401);
+      expect(elapsed).toBeLessThan(100);
+      expect(persisted).toHaveLength(0);
+      expect(kicked).toBe(0);
+      expect(warnLines.length).toBeGreaterThan(0);
+      expect(warnLines.join("\n")).not.toContain(sentinel);
+    } finally {
+      console.warn = origWarn;
+    }
   });
 
   test("AC-1: valid signature over malformed JSON → 400 with zero webhook_inbox writes", async () => {
@@ -225,7 +240,7 @@ describe("createBridgeWebhookRouter (story 13-4)", () => {
     expect(res.status).toBe(503);
   });
 
-  test("body > 256 KB → 413 fast-path with zero inbox writes (AC-1)", async () => {
+  test("body > 256 KB → 413 fast-path with zero inbox writes and bounded stream abort (AC-1)", async () => {
     const { inbox, persisted } = makeMemoryEnqueuer();
     const router = createBridgeWebhookRouter({ env: makeEnv(), inbox });
     const huge = "x".repeat(300_000);
@@ -238,5 +253,62 @@ describe("createBridgeWebhookRouter (story 13-4)", () => {
     );
     expect(res.status).toBe(413);
     expect(persisted).toHaveLength(0);
+
+    // Streaming body without Content-Length cancels as soon as 256 KB is exceeded.
+    let chunksPulled = 0;
+    let cancelled = false;
+    const chunk = new Uint8Array(64_000).fill(97);
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        chunksPulled += 1;
+        if (chunksPulled > 20) {
+          controller.close();
+          return;
+        }
+        controller.enqueue(chunk);
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const streamRes = await router.handle(
+      new Request("http://localhost/internal/bridge/webhook", {
+        method: "POST",
+        headers: { "content-type": "application/json", "bridgeapi-signature": "t=1,v1=deadbeef" },
+        body: stream,
+      }),
+    );
+    expect(streamRes.status).toBe(413);
+    expect(cancelled).toBe(true);
+    expect(chunksPulled).toBeLessThanOrEqual(5);
+  });
+
+  test("returns 204 even if post-commit onEnqueued callback throws synchronously", async () => {
+    const { inbox, persisted } = makeMemoryEnqueuer();
+    const router = createBridgeWebhookRouter({
+      env: makeEnv(),
+      inbox,
+      onEnqueued: () => {
+        throw new Error("drainer wakeup boom");
+      },
+    });
+    const bodyStr = JSON.stringify({
+      type: "item.refreshed",
+      content: { item_id: 42, status_code: 0 },
+    });
+    const nowSec = Math.floor(Date.now() / 1000);
+
+    const res = await router.handle(
+      new Request("http://localhost/internal/bridge/webhook", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "bridgeapi-signature": signBody(bodyStr, nowSec),
+        },
+        body: bodyStr,
+      }),
+    );
+    expect(res.status).toBe(204);
+    expect(persisted).toHaveLength(1);
   });
 });
