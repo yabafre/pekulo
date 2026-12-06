@@ -94,9 +94,13 @@ describe("settings export map (story 11-1)", () => {
   ]);
 
   // Models that hold no user data and are therefore rightly absent from the
-  // export. Global reference caches keyed naturally, no user_id, no FK to
-  // auth.users (architecture.md § Reference caches).
-  const NON_USER_MODELS = new Set<string>(["MerchantLogoCache", "ProviderLogoCache"]);
+  // export. Global reference caches + system webhook inbox queue, no user_id,
+  // no FK to auth.users (architecture.md § Reference caches, ADR-0022).
+  const NON_USER_MODELS = new Set<string>([
+    "MerchantLogoCache",
+    "ProviderLogoCache",
+    "WebhookInbox",
+  ]);
 
   it("exports no scalar whose name reads like a credential", () => {
     const exported = new Set(EXPORT_NODES.map((node) => node.model));

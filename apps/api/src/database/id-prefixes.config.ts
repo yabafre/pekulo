@@ -84,6 +84,10 @@ export const ID_PREFIXES = {
   //   has its sensitive payload encrypted at rest with AES-256-GCM, and is registered
   //   in id-prefixes.config.ts, settings.export.ts, settings.deletion.ts, and rls-audit.ts.
   AdvisorySession: "advs",
+
+  // WebhookInbox (story 13-4, ADR-0022) — durable Postgres webhook inbox
+  // shared by Bridge (13-4), Stripe (14-4), and RevenueCat (15-4).
+  WebhookInbox: "whk",
 } as const satisfies Record<string, string | null>;
 
 export type ModelName = keyof typeof ID_PREFIXES;

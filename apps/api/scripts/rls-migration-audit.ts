@@ -27,7 +27,15 @@ import { fileURLToPath } from "node:url";
 // apps/api's service-role connection bypasses RLS so reads/writes are unaffected.
 // They stay allow-listed here because deny-all (0 policies) is intentional — not
 // the >= 2 policies a user-data table must declare.
-const NON_USER_TABLES = new Set<string>(["merchant_logo_cache", "provider_logo_cache"]);
+// Story 13-4 (ADR-0022): webhook_inbox is a system-level durable queue holding
+// minimal non-PII webhook envelopes keyed by (provider, dedup_key) — no
+// user_id, no FK to auth.users. RLS is ENABLED (migration 20261205140000) with
+// 0 policies = deny-all to PostgREST; service-role bypasses RLS.
+const NON_USER_TABLES = new Set<string>([
+  "merchant_logo_cache",
+  "provider_logo_cache",
+  "webhook_inbox",
+]);
 
 // Minimum policies a user-data table must declare. Audit sister tables
 // (append-only) ship 2 (INSERT+SELECT); CRUD tables ship 4. The static gate
