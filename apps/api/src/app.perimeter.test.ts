@@ -20,7 +20,6 @@ import { createApp } from "./app";
 import { createReadiness } from "./bootstrap/readiness";
 import type { Env } from "./config/env";
 import type { ExtendedPrismaClient } from "./database";
-import type { BankAggregatorService } from "./modules/bank-aggregator/bank-aggregator.service";
 import { createBridgeWebhookRouter } from "./modules/bank-aggregator/services/bridge-webhook-router";
 import { createHealthModule } from "./modules/health/health.module";
 import { createLlmAttestRouter } from "./modules/llm/llm.attest-router";
@@ -80,14 +79,14 @@ function buildPerimeterApp() {
   const healthModule = createHealthModule({ readiness, ipRateLimiter: healthIpRateLimiter });
 
   let webhookDispatches = 0;
-  const bankService = {
-    handleWebhookEvent: async () => {
-      webhookDispatches += 1;
-    },
-  } as unknown as BankAggregatorService;
   const webhookRouter = createBridgeWebhookRouter({
     env: { BRIDGE_WEBHOOK_SIGNING_SECRET: WEBHOOK_SECRET } as unknown as Env,
-    service: bankService,
+    inbox: {
+      enqueue: async () => {
+        webhookDispatches += 1;
+        return { inserted: true, id: `whk_${webhookDispatches}` };
+      },
+    },
   });
 
   const llmService = {

@@ -98,6 +98,13 @@ See the `fix/security-perimeter-hardening` work (open-redirect guard, security h
 - **Webhook exemption:** HMAC-verified webhooks (`/internal/bridge/webhook`) are exempt from user and IP caps (protected by the 256 KB cap + HMAC fast-path in < 100 ms and the story 13-4 durable inbox).
 - **Single-container assumption:** Limiters are process-local in the single Dokploy Bun container; horizontal scaling (`>= 2` replicas) triggers the ADR-0022 pivot to shared Redis/Valkey.
 
+## Durable webhook inbox (story 13-4, ADR-0022, NFR-33)
+
+- **HMAC-first fast-path:** `POST /internal/bridge/webhook` enforces the 256 KB body cap and raw-byte HMAC-SHA-256 verification before any JSON parsing or Postgres write — invalid signatures return HTTP `401` in `< 100 ms` with zero rows written to `webhook_inbox` and zero payload bytes logged.
+- **Commit before `204` + body-identity replay dedup:** Verified actionable events (`event_type` pinned to `"item.refreshed"`) are stripped to a minimal non-PII envelope (`{ type, itemId, statusCode }`) and persisted via `INSERT ... ON CONFLICT (provider, dedup_key) DO NOTHING` before returning HTTP `204` (or `503` if Postgres fails). Because Bridge signs only `rawBody` and not the `t=` header, `dedup_key` is derived strictly from the verified body (`event_id`/`id` → body `timestamp` → `sha256(rawBody)`), closing the unsigned `t=` replay vector.
+- **Ordered draining, crash recovery, and dead-letter alerting:** `apps/api/src/platform/webhooks/webhook-inbox.drainer.ts` (wired into `bootstrap/schedulers.ts`) drains via `FOR UPDATE SKIP LOCKED` with a bounded 4-worker cap, strict per-`(provider, resource_key)` FIFO serialization (so `status_code=1010` / `sca_required` arriving during an in-flight `status_code=0` refresh is never dropped), a crash-recovery lease `locked_until` (`Math.max(90 s, 2 × SHUTDOWN_TIMEOUT_MS)`), compare-and-swap attempt fencing, exponential backoff (`5 s → 10 s → 20 s → 40 s`), fail-open GlitchTip dead-letter alerts after 5 attempts (plus poison-pill crash-loop protection), and automatic 14-day pruning of `done`/`dead_letter` rows.
+- **RLS posture:** `webhook_inbox` holds no `user_id` and no PII; RLS is **enabled with 0 policies** (deny-all to PostgREST `anon`/`authenticated`; `apps/api` connects via the service role), mirroring `merchant_logo_cache` and `provider_logo_cache`.
+
 ## Auth flows (story 8-1, FR-45/46/47/48 · NFR-11)
 
 The Supabase **hosted-project** configuration (Dashboard → Authentication) is

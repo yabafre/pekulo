@@ -1,214 +1,214 @@
-# Pekulo — Plan « 50 clients payants au 31 janvier 2027 »
+# Pekulo — Plan: "50 Paying Clients by January 31, 2027"
 
-**Date :** 2026-11-26 · **Horizon :** 9 semaines (26 nov. 2026 → 31 janv. 2027)
-**Complète :** `docs/gtm/2026-11-26-analyse-gtm-business-plan.md` · **Contexte marketing :** `.agents/product-marketing.md` (v2)
+**Date:** 2026-11-26 · **Horizon:** 9 weeks (Nov 26, 2026 → Jan 31, 2027)
+**Complements:** `docs/gtm/2026-11-26-analyse-gtm-business-plan.md` · **Marketing context:** `.agents/product-marketing.md` (v2)
 
-> Les hypothèses chiffrées sont marquées **[H]**. Tout développement passe par une story APED (Epic 13 proposé en §5).
+> Quantitative assumptions are tagged **[H]**. Every engineering change goes through an APED story (proposed Epic 13 in §5).
 
 ---
 
 ## 1. Verdict
 
-**Atteignable, à trois conditions :**
+**Achievable, under three conditions:**
 
-1. **Vendre ce qui existe déjà.** Le produit est prêt : l'écran Cap affiche « Tu atteins ton cap en {year} » / « Il manque {amount} / mois ». Il manque seulement de quoi **acheter** : landing, paiement, onboarding.
-2. **Une offre fondateur à durée limitée**, vendue en direct (web + Stripe), sans attendre les stores.
-3. **Se servir de la rentrée de janvier** : les résolutions financières font monter l'intention d'achat. La campagne « Fixe ton cap 2027 » vise ce pic.
+1. **Sell what already exists.** The product is ready: the Cap screen shows « Tu atteins ton cap en {year} » / « Il manque {amount} / mois ». Only the **buying path** is missing: landing page, payment, onboarding.
+2. **A time-limited founding offer**, sold directly (web + Stripe), without waiting for mobile app stores.
+3. **Ride the January reset:** New Year financial resolutions lift buying intent. The « Fixe ton cap 2027 » campaign targets that peak.
 
-**Ce qu'il ne faut PAS faire d'ici janvier :** nouvelles fonctionnalités de périmètre (AV-détail, PER, scénarios, advisory LLM), publication sur les stores, publicité payante.
+**What NOT to do before January:** new scope features (AV-detail, PER, scenarios, advisory LLM), app store publishing, paid ads.
 
-**« En positif » :** 50 × 49 € = **2 450 € TTC (~2 040 € HT)**. Cela couvre environ 2 ans d'infra (~70–100 €/mois) et la licence Apple. **Condition :** que le contrat Bridge de production n'impose pas de minimum mensuel qui mange la marge (voir §7).
-
----
-
-## 2. La concurrence et l'espace libre
-
-| Acteur                                                                                            | Ce qu'il fait bien                                               | Où il laisse un trou                                                                                                                                                                                                                                                                                                                   |
-| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Finary** (Lite ~55 €/an, Plus ~150 €/an, Pro ~350 €/an)                                         | Agrégation large, communauté, simulateur Monte Carlo « Predict » | Projection **d'accumulation** donnant un âge, pas un **écart mensuel au plan**. Plaintes récurrentes : synchro (Trade Republic, néobanques), hausses de prix silencieuses, immobilier locatif limité. **Vend désormais ses propres produits** (Finary Life avec BlackRock/Generali, frais crypto 0,99–1,49 %) : question de neutralité |
-| **Bankin'** (Plus ~40 €/an, Pro ~100 €/an)                                                        | Budget, catégorisation (c'est la même maison que Bridge)         | Aucun pilotage patrimonial par objectif                                                                                                                                                                                                                                                                                                |
-| **Simulateurs FIRE gratuits** (S'investir, Invesse, France FIRE, Simulateur FIRE, MyFinanceTools) | Calcul du capital cible, scénarios, fiscalité                    | **Hypothétiques** : aucune donnée réelle, aucun suivi mois après mois                                                                                                                                                                                                                                                                  |
-| **Tableurs** (Avenue des Investisseurs, Sinvestir)                                                | Contrôle total, gratuits                                         | Saisie manuelle, abandonnés au bout de quelques mois                                                                                                                                                                                                                                                                                   |
-| **Open source** (Wealthfolio, FIRE Tracker)                                                       | Confidentialité                                                  | Pas de synchro bancaire FR, technique                                                                                                                                                                                                                                                                                                  |
-
-**L'espace libre :** personne ne relie **un cap FIRE à tes vrais comptes, mois après mois**, de façon **neutre**. Les simulateurs ont le cap sans les données. Finary a les données sans le cap, et vend des placements.
+**"Cash-flow positive":** 50 × €49 = **€2,450 incl. VAT (~€2,040 excl. VAT)**. That covers roughly 2 years of infrastructure (~€70–100/month) plus the Apple developer license. **Condition:** the production Bridge contract must not impose a monthly minimum that erodes margin (see §7).
 
 ---
 
-## 3. Positionnement
+## 2. Competition and white space
 
-**Catégorie :** le copilote de ton indépendance financière (rayon de recherche : « suivi FIRE », « simulateur indépendance financière », « alternative Finary »).
+| Player                                                                                       | What they do well                                             | Where they leave a gap                                                                                                                                                                                                                                                                                          |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Finary** (Lite ~€55/yr, Plus ~€150/yr, Pro ~€350/yr)                                       | Broad aggregation, community, Monte Carlo "Predict" simulator | **Accumulation** projection yielding an age, not a **monthly gap to plan**. Recurring complaints: sync (Trade Republic, neobanks), silent price hikes, limited rental real estate. **Now sells its own financial products** (Finary Life with BlackRock/Generali, crypto fees 0.99–1.49%): neutrality conflict. |
+| **Bankin'** (Plus ~€40/yr, Pro ~€100/yr)                                                     | Budgeting, categorization (same parent company as Bridge)     | No goal-based wealth steering.                                                                                                                                                                                                                                                                                  |
+| **Free FIRE simulators** (S'investir, Invesse, France FIRE, Simulateur FIRE, MyFinanceTools) | Target capital computation, scenarios, tax modeling           | **Hypothetical:** zero real data, zero month-by-month tracking.                                                                                                                                                                                                                                                 |
+| **Spreadsheets** (Avenue des Investisseurs, Sinvestir)                                       | Full control, free                                            | Manual entry, abandoned after a few months.                                                                                                                                                                                                                                                                     |
+| **Open source** (Wealthfolio, FIRE Tracker)                                                  | Privacy                                                       | No French bank sync, technical setup.                                                                                                                                                                                                                                                                           |
 
-**Promesse :**
-
-> **Fixe ton cap. Chaque mois, Pekulo te dit si tu es dans les temps — avec tes vrais comptes, et sans jamais te vendre un placement.**
-
-**Trois différenciants, et rien d'autre :**
-
-| #   | Différenciant                                                                                              | Preuve dans le produit                                       | Contre qui                                            |
-| --- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------- |
-| 1   | **Verdict mensuel réel** : « Tu atteins ton cap en 2041 » / « Il manque 230 € / mois »                     | `hypothesis.verdict.*`, paliers, clôture mensuelle           | Simulateurs (hypothétiques), Finary (âge Monte Carlo) |
-| 2   | **Neutre par construction** : aucun placement vendu, aucune commission, IA sur l'appareil ou auto-hébergée | Pas de module d'investissement ; routage LLM opt-in (Epic 6) | Finary Life, frais crypto Finary                      |
-| 3   | **Tout ton patrimoine compte**, y compris le locatif net du crédit et Trade Republic par import CSV        | Epics 3, 4, 5                                                | Faiblesses connues de Finary (locatif, synchro TR)    |
-
-**Le test « enlève le mot IA » est passé :** l'IA n'apparaît dans aucun des trois.
+**The white space:** nobody links **a FIRE target to your real accounts, month after month**, in a **neutral** way. Simulators have the target without the data. Finary has the data without the target, and sells investments.
 
 ---
 
-## 4. Ce qu'il faut corriger ou ajouter dans le produit
+## 3. Positioning
 
-> **Complément triage 2026-11-27 (`docs/triage-decision.md`) :** avant l'ouverture de la pré-vente, ajouter en tête de l'Epic 13 le **Lot A (hardening bugs)** — logs `userId` hashé (NFR-25), clé dédiée `ADVISORY_ENCRYPTION_KEY`, contrôle strict endpoint UE advisory + opt-in, CORS + rate-limit global sur `apps/api`, persistance DB du webhook Bridge avant `204`, exactitude FX sur Portefeuille web/mobile + badge `fxSource`, blind index HMAC sur l'IBAN — ainsi que la **projection en euros constants (inflation) + fourchette pessimiste/réaliste/optimiste** (B2).
+**Category:** your financial independence copilot (search shelf: « suivi FIRE », « simulateur indépendance financière », « alternative Finary »).
 
-Classé par impact sur les ventes de janvier. Tailles : S ≈ ½–1 jour, M ≈ 2–3 jours **[H]**.
+**Promise (FR product copy):**
 
-### P0 — sans ça, personne ne peut payer (à livrer avant le 14 déc.)
+> **« Fixe ton cap. Chaque mois, Pekulo te dit si tu es dans les temps — avec tes vrais comptes, et sans jamais te vendre un placement. »**
 
-| Story                                                                                                                                                              | Pourquoi                                                                                                                                                                     | Taille |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| **13-1 Landing + page tarifs** (remplace la redirection `/` → `/login`)                                                                                            | Pas de vitrine = pas de vente. Structure : promesse → ancienne vs nouvelle façon → 3 différenciants → capture d'écran du verdict → tarifs → FAQ (sécurité, neutralité) → CTA | M      |
-| **13-2 Paiement Stripe + droits d'accès** (Checkout, webhook → table `subscription`, flag `plan`)                                                                  | Encaisser. _Option sans code pour les 10 premiers : Payment Link Stripe et activation manuelle_                                                                              | M      |
-| **13-3 Onboarding vers le verdict** : cap (avec aide « calcule ton cap à partir de tes dépenses », règle des 25× ajustable) → 1 palier → 1 compte ou CSV → verdict | Le moment « aha » doit arriver en moins de 3 minutes ; aujourd'hui le cap reste vide tant qu'aucun palier n'existe                                                           | M      |
-| **13-4 Mentions légales, CGV, droit de rétractation, factures**                                                                                                    | Obligatoire pour vendre un abonnement en ligne (14 jours de rétractation, renonciation explicite si accès immédiat)                                                          | S      |
-| **13-5 Mesure du funnel** (analytics UE, consentement)                                                                                                             | Sans mesure, impossible de savoir où ça bloque                                                                                                                               | S      |
+**Three differentiators, and nothing else:**
 
-### P1 — se démarquer et garder les clients (avant le 1er janv.)
+| #   | Differentiator                                                                                        | Proof in product                                        | Against whom                                        |
+| --- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------- |
+| 1   | **Real monthly verdict**: « Tu atteins ton cap en 2041 » / « Il manque 230 € / mois »                 | `hypothesis.verdict.*`, milestones, monthly sign-off    | Simulators (hypothetical), Finary (Monte Carlo age) |
+| 2   | **Neutral by construction**: zero investments sold, zero commissions, on-device or self-hosted AI     | No investment sales module; opt-in LLM routing (Epic 6) | Finary Life, Finary crypto fees                     |
+| 3   | **All of your wealth counts**, including net rental real estate after mortgage and Trade Republic CSV | Epics 3, 4, 5                                           | Known Finary weaknesses (rental, TR sync)           |
 
-| Story                                                                                                                                                  | Pourquoi                                                                                                                                     | Taille |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| **13-6 Calculateur public « Quel est ton cap ? »** (sans compte, même moteur de projection)                                                            | Aimant à prospects + SEO + contenu partageable ; il convertit les visiteurs des simulateurs gratuits                                         | M      |
-| **13-7 Bilan mensuel du cap** (email le 1er du mois : verdict, écart, palier suivant)                                                                  | Règle le problème de fréquence faible et fait revenir l'utilisateur chaque mois. Le premier envoi le 1er janv. sert d'événement de lancement | M      |
-| **13-8 Carte partageable + parrainage** (« Je suis à 34 % de mon cap 2045 », **sans montants**) + 1 mois offert par filleul                            | Boucle virale qui respecte la confidentialité                                                                                                | S      |
-| **13-9 Paywall** : gratuit = 1 cap, 2 paliers, saisie manuelle et CSV ; Plus = synchro bancaire, paliers illimités, immobilier, bilan mensuel, clôture | Le coût variable (Bridge) passe derrière le paywall. Le paywall s'affiche après le verdict, jamais avant                                     | S      |
-
-### Corrections rapides
-
-- Copy : « de votre cap » → « de ton cap » (tutoiement partout).
-- Page « Sécurité & neutralité » : lecture seule, agrégateur agréé ACPR, chiffrement, export et suppression RGPD, « aucun placement vendu ». C'est la réponse à l'objection n°1.
-
-### Confiance & sécurité des premiers clients
-
-Un client qui confie l'accès à ses comptes à une app inconnue d'un fondateur solo a trois peurs : **« mes données sont-elles en sécurité ? »**, **« puis-je partir facilement ? »**, **« et si Pekulo disparaît ? »**. Chacune doit avoir une réponse concrète **avant** l'achat.
-
-**Déjà en place (à montrer, pas à construire) :** révocation d'une connexion Bridge, date de dernière synchro et alerte SCA expirée, export JSON complet, suppression du compte en cascade, chiffrement au repos (AES-256), cache hors ligne chiffré, isolation par utilisateur (RLS auditée), mots de passe de 12 caractères minimum et limite de tentatives, nettoyage des données personnelles dans les logs d'erreur, test de restauration des sauvegardes, notice de transparence IA.
-
-#### A. Obligations légales — bloquantes pour encaisser (dans 13-2 / 13-4)
-
-| Élément                                                                                                                                                                                                     | Pourquoi                                                                                                                            | Où                                                               |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| **Résiliation en ligne « en 3 clics »**, bouton visible en permanence                                                                                                                                       | Obligatoire depuis 2023 pour tout abonnement souscrit en ligne (loi 2022-1158, décret 2023-417)                                     | 13-2 : portail client Stripe + lien « Résilier » dans Paramètres |
-| **Médiateur de la consommation** désigné et cité (site, CGV)                                                                                                                                                | Obligatoire en B2C (Code de la consommation, art. L.612-1) ; adhésion payante côté pro                                              | 13-4                                                             |
-| **Rétractation 14 jours** + renonciation expresse si accès immédiat                                                                                                                                         | Vente à distance de service numérique                                                                                               | 13-4 (la garantie 30 jours la couvre déjà commercialement)       |
-| **Mentions légales + CGV** (éditeur, SIRET, hébergeurs)                                                                                                                                                     | Obligatoire                                                                                                                         | 13-4                                                             |
-| **SMTP personnalisé** (Brevo/Resend, domaine SPF + DKIM)                                                                                                                                                    | **Sans lui, l'expéditeur Supabase est plafonné à 2 emails/heure et les inscriptions échouent** (`docs/security.md`, « Auth flows ») | Ops, avant l'ouverture de la liste d'attente                     |
-| **RGPD : cases ouvertes** de `docs/rgpd-readiness.md` — politique de confidentialité vérifiée, DPA Supabase et Bridge, liste publique des sous-traitants, consentement analytics (ou analytics sans cookie) | Le RGPD s'applique dès le premier utilisateur autre que toi                                                                         | Ops + 13-4                                                       |
-
-#### B. Sécurité du compte — le minimum attendu d'une app financière
-
-| Story                                       | Contenu                                                                                                                                                                                                                               | Taille | Échéance |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------- |
-| **13-10 Double authentification + alertes** | 2FA par application (TOTP, supporté par Supabase Auth), proposée juste après la première connexion bancaire. Emails d'alerte : nouvelle connexion bancaire, changement de mot de passe, SCA expirée (90 jours)                        | M      | 21 déc.  |
-| **13-11 Mode discret**                      | Icône œil qui masque les montants (patrimoine total seul, ou tout), mémorisée. Finary l'a déjà ; c'est indispensable pour la carte partageable et les captures d'écran                                                                | S      | 21 déc.  |
-| **13-12 Durcissement du périmètre**         | Publier `/.well-known/security.txt` et une page de signalement de faille ; vérifier HSTS preload _(note 2026-11-27 : la CSP avec nonce est déjà servie en mode **enforced** dans `apps/web/src/lib/security/headers.ts`, story 11-7)_ | S      | 14 déc.  |
-
-Plus tard (après 50 clients) : verrouillage Face ID/PIN sur mobile.
-
-**Chiffrement et sécurité renforcée :** voir `docs/spikes/2026-11-26-securite-chiffrement-rust.md`. Ce document ajoute 4 stories :
-
-- 13-15 : chiffrement par utilisateur et effacement cryptographique, avant le 1er janv. Il remplace le chiffrement isolé de l'IBAN ;
-- 13-16 : tests d'isolation entre utilisateurs, avant le 14 déc. ;
-- 13-17 : chaîne de sécurité CI, avant le 14 déc. ;
-- 13-18 : journal de sécurité, avant le 1er janv.
-
-Le même document écarte l'E2EE complet et le Rust pour la période de lancement.
-
-#### C. Confiance avant l'achat
-
-| Story                                                  | Contenu                                                                                                                                                                                                                                                                                                                                                                                              | Taille | Échéance       |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------- |
-| **13-13 Mode démo**                                    | « Essaie avec un patrimoine fictif » : le verdict, les paliers et le bilan sur des données d'exemple, **sans rien connecter**. Supprime la peur n°1 avant même l'inscription                                                                                                                                                                                                                         | M      | 14 déc.        |
-| **13-14 Page « Sécurité, neutralité, réversibilité »** | Liste des mesures réelles ci-dessus ; lecture seule via Bridge (établissement de paiement agréé ACPR) ; région d'hébergement (**à vérifier dans Supabase**) ; aucune revente de données ; aucun placement vendu. **Engagement de réversibilité** : si Pekulo s'arrête, préavis de 90 jours, export complet, remboursement au prorata, code source publié (cohérent avec la rampe open source du PRD) | S      | 14 déc.        |
-| Visage du fondateur                                    | Qui est derrière, photo, contact direct, feuille de route et changelog publics                                                                                                                                                                                                                                                                                                                       | —      | Landing (13-1) |
-
-#### D. Rassurer pendant les premières semaines (sans code)
-
-- **Onboarding personnel offert** aux membres fondateurs : 15 min en visio pour poser le cap ensemble. C'est aussi la meilleure source de verbatims.
-- **Canal privé fondateurs** (Discord ou WhatsApp) et engagement de réponse sous 24 h ouvrées.
-- **Transparence sur les incidents** : message dans l'app quand Bridge est indisponible (les messages existent déjà), email si un incident touche les données.
-- **« Comment c'est calculé »** : un lien sous le verdict qui explique les hypothèses (rendement, effort mensuel) et rappelle que ce n'est pas un conseil. Un verdict qu'on ne comprend pas inquiète.
-- **Ton uniforme** : la section « Vos données » des paramètres vouvoie (« Saisissez… »), alors que le reste de l'app tutoie. À harmoniser.
-
-### Gel jusqu'à 50 clients
-
-Advisory LLM (Epic 12), AV-détail, PER, scénarios multiples, crypto par API, publication sur les stores. Exception : la parité Android (10-6) en cours peut se terminer, mais elle ne conditionne pas les ventes.
+**"Remove the word AI" test passed:** AI appears in none of the three.
 
 ---
 
-## 5. Offre de lancement
+## 4. What to fix or add in the product
 
-|          | Membre fondateur 2027                                            | Après le 31 janv.      |
-| -------- | ---------------------------------------------------------------- | ---------------------- |
-| Prix     | **49 €/an**, garanti tant que l'abonnement reste actif           | 69 €/an ou 7,99 €/mois |
-| Places   | **100**, avec un compteur réel affiché                           | —                      |
-| Garantie | Satisfait ou remboursé 30 jours                                  | 14 jours (légal)       |
-| Bonus    | Accès direct au fondateur (feedback), nom dans les remerciements | —                      |
+> **Triage addendum 2026-11-27 (`docs/triage-decision.md`):** before opening pre-sale, prepend **Lot A (hardening bugs)** to Epic 13 — hashed `userId` logs (NFR-25), dedicated `ADVISORY_ENCRYPTION_KEY`, strict EU advisory endpoint + opt-in check, global CORS + rate-limit on `apps/api`, DB persistence of Bridge webhook before `204`, FX accuracy on web/mobile Portfolio + `fxSource` badge, HMAC blind index on IBAN — plus **real-euros (inflation-adjusted) projection + pessimistic/realistic/optimistic range** (B2).
 
-- **Pas d'offre « à vie »** : la synchro Bridge coûte chaque mois, pour toujours.
-- **L'urgence est vraie** : la date de fin et les 100 places ne sont pas fictives. Pas de faux compte à rebours.
+Ranked by impact on January sales. Sizes: S ≈ ½–1 day, M ≈ 2–3 days **[H]**.
+
+### P0 — without this, nobody can pay (ship before Dec 14)
+
+| Story                                                                                                                                                             | Why                                                                                                                                                 | Size |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| **13-1 Landing + pricing page** (replaces `/` → `/login` redirect)                                                                                                | No storefront = no sales. Structure: promise → old vs new way → 3 differentiators → verdict screenshot → pricing → FAQ (security, neutrality) → CTA | M    |
+| **13-2 Stripe checkout + entitlements** (Checkout, webhook → `subscription` table, `plan` flag)                                                                   | Collect revenue. _No-code fallback for first 10 buyers: Stripe Payment Link + manual activation_                                                    | M    |
+| **13-3 Onboarding to verdict**: target (with « calcule ton cap à partir de tes dépenses » helper, adjustable 25× rule) → 1 milestone → 1 account or CSV → verdict | "Aha" moment must happen in under 3 minutes; today the Cap screen stays empty until a milestone exists                                              | M    |
+| **13-4 Legal notice, T&Cs (CGV), withdrawal right, invoices**                                                                                                     | Legally required to sell an online subscription (14-day withdrawal right, explicit waiver for immediate access)                                     | S    |
+| **13-5 Funnel measurement** (EU analytics, consent)                                                                                                               | Without measurement, impossible to see where drop-off happens                                                                                       | S    |
+
+### P1 — stand out and retain customers (before Jan 1)
+
+| Story                                                                                                                                                      | Why                                                                                                  | Size |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---- |
+| **13-6 Public « Quel est ton cap ? » calculator** (no account, same projection engine)                                                                     | Lead magnet + SEO + shareable content; converts visitors from free simulators                        | M    |
+| **13-7 Monthly Cap digest email** (sent 1st of month: verdict, monthly gap, next milestone)                                                                | Solves low-frequency usage and brings users back monthly. First send on Jan 1 serves as launch event | M    |
+| **13-8 Shareable card + referrals** (« Je suis à 34 % de mon cap 2045 », **zero amounts**) + 1 free month per referral                                     | Privacy-respecting viral loop                                                                        | S    |
+| **13-9 Paywall**: Free = 1 target, 2 milestones, manual entry & CSV; Plus = bank sync, unlimited milestones, real estate, monthly digest, monthly sign-off | Puts variable cost (Bridge) behind the paywall. Shown after the verdict, never before                | S    |
+
+### Quick copy/trust fixes
+
+- Copy: « de votre cap » → « de ton cap » (consistent informal French _tutoiement_ throughout).
+- "Security & neutrality" page: read-only access, ACPR-licensed aggregator, encryption, GDPR export & deletion, "zero investments sold". Answers objection #1.
+
+### First-customer trust & security
+
+A customer granting bank access to an unknown solo-founder app has three fears: **"is my data safe?"**, **"can I leave easily?"**, **"what if Pekulo shuts down?"**. Each needs a concrete answer **before** checkout.
+
+**Already shipped (showcase, do not rebuild):** Bridge connection revocation, last-sync timestamp & expired-SCA alert, full JSON export, cascading account deletion, encryption at rest (AES-256), encrypted offline cache, per-user isolation (audited RLS), 12-char min passwords & login rate limiting, PII scrubbing in error logs, backup restore drill, AI transparency notice.
+
+#### A. Legal obligations — blocking to take payments (in 13-2 / 13-4)
+
+| Item                                                                                                                                                                       | Why                                                                                                                  | Where                                                        |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| **Online "3-click" cancellation**, permanently visible button                                                                                                              | Mandatory in France since 2023 for online subscriptions (Law 2022-1158, Decree 2023-417)                             | 13-2: Stripe Customer Portal + « Résilier » link in Settings |
+| **Consumer mediator** designated and cited (website, CGV)                                                                                                                  | Mandatory in French B2C (Consumer Code art. L.612-1); paid pro membership                                            | 13-4                                                         |
+| **14-day withdrawal right** + express waiver for immediate access                                                                                                          | Distance sale of digital services                                                                                    | 13-4 (30-day guarantee already covers this commercially)     |
+| **Legal notice + CGV** (publisher, SIRET, hosts)                                                                                                                           | Mandatory                                                                                                            | 13-4                                                         |
+| **Custom SMTP** (Brevo/Resend, SPF + DKIM domain)                                                                                                                          | **Without it, Supabase's built-in sender caps at 2 emails/hour and signups fail** (`docs/security.md`, "Auth flows") | Ops, before opening waitlist                                 |
+| **Open GDPR items** from `docs/rgpd-readiness.md` — verified privacy policy, Supabase & Bridge DPAs, public subprocessor list, analytics consent (or cookieless analytics) | GDPR applies from the first user other than the founder                                                              | Ops + 13-4                                                   |
+
+#### B. Account security — baseline expected of a financial app
+
+| Story                              | Scope                                                                                                                                                                                     | Size | Target |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------ |
+| **13-10 Two-factor auth + alerts** | App-based TOTP 2FA (supported by Supabase Auth), prompted right after first bank link. Alert emails: new bank link, password change, expired SCA (90 days)                                | M    | Dec 21 |
+| **13-11 Discreet mode**            | Eye toggle hiding amounts (total wealth only, or all), persisted. Finary already has it; essential for shareable cards and screenshots                                                    | S    | Dec 21 |
+| **13-12 Perimeter hardening**      | Publish `/.well-known/security.txt` and vulnerability disclosure page; verify HSTS preload _(note 2026-11-27: nonce CSP already served in **enforced** mode in `headers.ts`, story 11-7)_ | S    | Dec 14 |
+
+Later (after 50 clients): Face ID / PIN lock on mobile.
+
+**Encryption and hardened security:** see `docs/spikes/2026-11-26-securite-chiffrement-rust.md`. That document adds 4 stories:
+
+- 13-15: per-user encryption and crypto-shredding, before Jan 1 (supersedes standalone IBAN encryption);
+- 13-16: cross-user isolation tests, before Dec 14;
+- 13-17: CI security pipeline, before Dec 14;
+- 13-18: visible security log, before Jan 1.
+
+The same document rules out full E2EE and Rust for the launch window.
+
+#### C. Pre-purchase trust
+
+| Story                                                | Scope                                                                                                                                                                                                                                                                                                                                  | Size | Target         |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | -------------- |
+| **13-13 Demo mode**                                  | « Essaie avec un patrimoine fictif »: verdict, milestones, and monthly digest on sample data **without connecting anything**. Removes fear #1 before signup                                                                                                                                                                            | M    | Dec 14         |
+| **13-14 "Security, neutrality, reversibility" page** | Lists the real measures above; read-only via Bridge (ACPR-licensed payment institution); hosting region (**verify in Supabase**); zero data resale; zero investments sold. **Reversibility commitment**: if Pekulo shuts down, 90-day notice, full export, prorated refund, open-source release (consistent with PRD open-source ramp) | S    | Dec 14         |
+| Founder face                                         | Who is behind it, photo, direct contact, public roadmap and changelog                                                                                                                                                                                                                                                                  | —    | Landing (13-1) |
+
+#### D. Reassurance during the first weeks (no code)
+
+- **Free personal onboarding** for founding members: 15-min video call to set up their target together. Also the best source of customer verbatims.
+- **Private founders channel** (Discord or WhatsApp) with a 24-business-hour response commitment.
+- **Incident transparency:** in-app banner when Bridge is unavailable (already exists), email if an incident affects data.
+- **« Comment c'est calculé »:** link under the verdict explaining assumptions (return rate, monthly contribution) and reminding users it is not financial advice. An opaque verdict creates anxiety.
+- **Consistent tone:** the « Vos données » section in Settings uses formal _vouvoiement_ (« Saisissez… ») while the rest of the app uses informal _tutoiement_. Harmonize.
+
+### Scope freeze until 50 clients
+
+Advisory LLM (Epic 12), AV-detail, PER, multiple scenarios, crypto via API, app store publishing. Exception: in-progress Android parity (10-6) may finish, but does not gate sales.
 
 ---
 
-## 6. Plan semaine par semaine
+## 5. Launch offer
 
-**Funnel cible [H] :** ~5 000 visiteurs → ~600 inscrits (liste d'attente ou compte) → ~250 caps posés → **50 payants** (≈ 8 % des inscrits, réaliste pour une offre fondateur auprès d'une audience chaude).
+|           | Founding Member 2027                                 | After Jan 31         |
+| --------- | ---------------------------------------------------- | -------------------- |
+| Price     | **€49/year**, locked while subscription stays active | €69/year or €7.99/mo |
+| Seats     | **100**, with a real live counter                    | —                    |
+| Guarantee | 30-day money-back guarantee                          | 14 days (statutory)  |
+| Bonus     | Direct founder access (feedback), name in credits    | —                    |
 
-| Semaine        | Produit (APED)                                                                                            | Acquisition / vente                                                                                                                                                                          | Objectif mesurable            |
-| -------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| **26–30 nov.** | Décisions : prix, statut Bridge, compte Stripe, médiateur, SMTP personnalisé. `aped-epics` pour l'Epic 13 | Liste « Héros 100 » : 100 personnes ciblées (réseau, communautés FIRE, Discords, LinkedIn). Premier post « je construis Pekulo » (build in public)                                           | 100 noms listés               |
-| **1–7 déc.**   | 13-1 landing avec liste d'attente, 13-5 analytics                                                         | 10 entretiens de 15 min (verbatims pour la copy). Posts LinkedIn et X ; un post de valeur sur r/vosfinances **en respectant ses règles d'autopromotion**                                     | 150 inscrits liste d'attente  |
-| **8–14 déc.**  | 13-2 paiement + résiliation, 13-4 légal, 13-3 onboarding, 13-13 mode démo, 13-14 page sécurité, 13-12 CSP | **Ouverture de l'offre fondateur** à la liste d'attente et au réseau (messages personnels, pas d'envoi de masse)                                                                             | **10 payants**                |
-| **15–21 déc.** | 13-6 calculateur public, 13-9 paywall, 13-10 2FA + alertes, 13-11 mode discret                            | Série de contenus « Combien pour ton cap 2027 ? » (carrousels format slide). Prise de contact avec 10 micro-créateurs finance perso (affiliation 20–30 %, mentions légales loi influenceurs) | 300 inscrits · **20 payants** |
-| **22–31 déc.** | 13-7 bilan mensuel (premier envoi le 1er janv.), 13-8 carte partageable                                   | Campagne « Fixe ton cap 2027 » : email liste d'attente (J-7, J-1)                                                                                                                            | **30 payants**                |
-| **1–7 janv.**  | Correctifs                                                                                                | **Jour de lancement public** : bilan mensuel envoyé, posts, communautés, Indie Hackers / LinkedIn                                                                                            | 500 inscrits · **40 payants** |
-| **8–31 janv.** | Itérations selon le funnel                                                                                | Relances personnelles, parrainage, témoignages **réels** (avec accord), rappels « fin de l'offre fondateur le 31 »                                                                           | **50 payants**                |
-
-**Signaux d'alerte et ajustements :**
-
-- Moins de 150 inscrits au 7 déc. → problème de canal : plus de messages directs, moins de posts.
-- Moins de 10 payants au 21 déc. → problème d'offre : revoir la promesse ou le prix (essai 39 €), et réinterroger les inscrits non convertis.
-- Activation (cap posé) inférieure à 40 % des inscrits → problème d'onboarding (13-3) avant tout le reste.
-
-**Rythme fondateur (méthode de la vidéo, adaptée) :** bloc de 3 h le matin pour le produit, 1 h l'après-midi pour l'acquisition (messages, contenu). On mesure chaque lundi.
+- **No lifetime offer:** Bridge sync incurs recurring monthly cost forever.
+- **Real urgency:** end date and 100-seat cap are genuine. No fake countdown timers.
 
 ---
 
-## 7. Risques et points à trancher
+## 6. Week-by-week plan
 
-| Risque                                                              | Impact                                            | Parade                                                                                                                                                                                           |
-| ------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Contrat Bridge de production non signé** ou minimum mensuel élevé | Pas de synchro bancaire réelle, ou marge négative | Vendre l'offre fondateur sur **cap + CSV + immobilier**, annoncer la synchro « à l'activation », avec remboursement si elle ne vient pas. Ne **jamais** vendre une fonction absente sans le dire |
-| **RGPD avec de vrais utilisateurs**                                 | Bloquant légal (`v1-definition-of-done.md` l.37)  | Contrats de sous-traitance (DPA) Supabase, Bridge, hébergeur, emailing ; politique de confidentialité à jour (la page existe)                                                                    |
-| **Structure juridique**                                             | Impossible d'encaisser                            | Entité avec SIRET, régime de TVA vérifié, compte Stripe à son nom (action du fondateur)                                                                                                          |
-| **Règles des communautés** (Reddit, forums)                         | Bannissement, image de spammeur                   | Contribuer avant de promouvoir ; un post « retour d'expérience de dev » plutôt qu'une publicité                                                                                                  |
-| **Réglementation financière**                                       | Sanction AMF                                      | Aucune promesse de rendement, aucun conseil, aucun témoignage de gains ; mentions obligatoires avec les créateurs                                                                                |
-| **Temps solo** (dev + marketing)                                    | Le plan glisse                                    | Gel du périmètre (§4) ; Payment Link manuel si 13-2 prend du retard                                                                                                                              |
+**Target funnel [H]:** ~5,000 visitors → ~600 signups (waitlist or account) → ~250 targets set → **50 paying** (≈ 8% of signups, realistic for a founding offer to a warm audience).
+
+| Week          | Product (APED)                                                                                              | Acquisition / sales                                                                                                                                                    | Measurable goal             |
+| ------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| **Nov 26–30** | Decisions: pricing, Bridge status, Stripe account, consumer mediator, custom SMTP. `aped-epics` for Epic 13 | "Hero 100" list: 100 targeted people (network, FIRE communities, Discords, LinkedIn). First "building Pekulo in public" post                                           | 100 names listed            |
+| **Dec 1–7**   | 13-1 landing with waitlist, 13-5 analytics                                                                  | 10 × 15-min interviews (verbatims for copy). LinkedIn & X posts; one high-value post on r/vosfinances **strictly respecting self-promo rules**                         | 150 waitlist signups        |
+| **Dec 8–14**  | 13-2 payment + cancellation, 13-4 legal, 13-3 onboarding, 13-13 demo mode, 13-14 security page, 13-12 CSP   | **Open founding offer** to waitlist and personal network (1-on-1 messages, no mass blasts)                                                                             | **10 paying**               |
+| **Dec 15–21** | 13-6 public calculator, 13-9 paywall, 13-10 2FA + alerts, 13-11 discreet mode                               | Content series « Combien pour ton cap 2027 ? » (slide carousels). Outreach to 10 French personal-finance micro-creators (20–30% affiliate, influencer-law disclosures) | 300 signups · **20 paying** |
+| **Dec 22–31** | 13-7 monthly digest (first send Jan 1), 13-8 shareable card                                                 | « Fixe ton cap 2027 » campaign: waitlist email (D-7, D-1)                                                                                                              | **30 paying**               |
+| **Jan 1–7**   | Fixes                                                                                                       | **Public launch day**: monthly digest sent, posts, communities, Indie Hackers / LinkedIn                                                                               | 500 signups · **40 paying** |
+| **Jan 8–31**  | Funnel-driven iterations                                                                                    | Personal follow-ups, referrals, **real** testimonials (with consent), "founding offer ends Jan 31" reminders                                                           | **50 paying**               |
+
+**Warning signals & pivots:**
+
+- Fewer than 150 signups by Dec 7 → channel problem: more direct outreach, fewer broadcast posts.
+- Fewer than 10 paying by Dec 21 → offer problem: revisit promise or price (test €39), re-interview unconverted signups.
+- Activation (target set) below 40% of signups → onboarding problem (13-3) before anything else.
+
+**Founder rhythm (adapted from the video method):** 3-hour morning block for product, 1-hour afternoon block for acquisition (outreach, content). Measure every Monday.
 
 ---
 
-## 8. Skills à utiliser, dans l'ordre
+## 7. Risks and open decisions
 
-`copywriting` + `cro` (13-1) → `pricing` (offre fondateur) → `onboarding` (13-3) → `paywalls` (13-9) → `free-tools` (13-6) → `emails` (13-7, campagne de janvier) → `referrals` (13-8) → `launch` (1er janv.) → `customer-research` (entretiens de décembre).
+| Risk                                                            | Impact                                          | Mitigation                                                                                                                                                                       |
+| --------------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Production Bridge contract unsigned** or high monthly minimum | No real bank sync, or negative unit margin      | Sell founding offer on **target + CSV + real estate**, announce bank sync "upon activation", with refund if delayed. **Never** sell an unavailable feature without disclosing it |
+| **GDPR with real users**                                        | Legal blocker (`v1-definition-of-done.md` l.37) | DPAs with Supabase, Bridge, host, email provider; up-to-date privacy policy (page already exists)                                                                                |
+| **Legal entity**                                                | Cannot collect revenue                          | Registered entity with SIRET, VAT regime verified, Stripe account under entity name (founder action)                                                                             |
+| **Community rules** (Reddit, forums)                            | Ban, spammer reputation                         | Contribute before promoting; frame as a "dev retrospective" rather than an ad                                                                                                    |
+| **Financial regulation**                                        | AMF sanctions                                   | Zero return promises, zero investment advice, zero gain testimonials; mandatory disclosures with creators                                                                        |
+| **Solo bandwidth** (dev + marketing)                            | Schedule slips                                  | Scope freeze (§4); manual Stripe Payment Link if 13-2 slips                                                                                                                      |
+
+---
+
+## 8. Marketing skills execution order
+
+`copywriting` + `cro` (13-1) → `pricing` (founding offer) → `onboarding` (13-3) → `paywalls` (13-9) → `free-tools` (13-6) → `emails` (13-7, January campaign) → `referrals` (13-8) → `launch` (Jan 1) → `customer-research` (December interviews).
 
 ---
 
 ## Sources
 
-- Finary, prix et plaintes : https://www.noun-partners.com/analyses/avis-finary · https://magicienimpots.com/finary/finary-avis/ · https://community.finary.com/t/50-de-hausse-silencieuse-pour-un-service-non-tenu/40070
-- Finary Predict : https://community.finary.com/t/predict-planifiez-votre-independance-financiere-exclu/4613 · https://sapians.com/blog/simulateur-independance-financiere
-- Simulateurs FIRE FR : https://sinvestir.fr/simulateur-independance-financiere/ · https://invesse.fr/outils/simulateur-fire/ · https://myfinancetools.io/fr/suivi-independance-financiere/
-- Tableurs : https://avenuedesinvestisseurs.fr/outils/ · https://sinvestir.fr/?p=31750
-- Open source : https://korben.info/wealthfolio-suivi-portefeuille-bourse-crypto.html · https://github.com/funappi/Fire-tracker
-- Bridge (pas de tarif public par utilisateur) : https://www.bridgeapi.io/solutions/rapprochement-bancaire-automatise-en-continu/agregateur-de-compte · https://get.bridgeapi.io/
-- Résiliation en ligne : https://www.economie.gouv.fr/dgccrf/actualites/resilier-ses-contrats-conclus-sur-internet-est-desormais-plus-facile · https://www.inc-conso.fr/content/vous-pouvez-resilier-votre-contrat-dabonnement-en-quelques-clics
-- Médiation de la consommation : https://entreprendre.service-public.gouv.fr/vosdroits/F33338?profil=societe · https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/la-mediation-de-la-consommation-ce-que-vous-devez-savoir
-- Mode discret Finary : https://finary.com/fr/actualites-produit/mai-2021 · https://community.finary.com/t/fonctionalite-choix-masquer-total-patrimoine-seulement-tout-masquer/40227
-- Attrait du FIRE en France (OpinionWay, 18 % des actifs) : https://finalib.fr/blog/patrimoine-epargne/fire-mouvement-2026-independance-financiere-france-strategie
+- Finary pricing & complaints: https://www.noun-partners.com/analyses/avis-finary · https://magicienimpots.com/finary/finary-avis/ · https://community.finary.com/t/50-de-hausse-silencieuse-pour-un-service-non-tenu/40070
+- Finary Predict: https://community.finary.com/t/predict-planifiez-votre-independance-financiere-exclu/4613 · https://sapians.com/blog/simulateur-independance-financiere
+- French FIRE simulators: https://sinvestir.fr/simulateur-independance-financiere/ · https://invesse.fr/outils/simulateur-fire/ · https://myfinancetools.io/fr/suivi-independance-financiere/
+- Spreadsheets: https://avenuedesinvestisseurs.fr/outils/ · https://sinvestir.fr/?p=31750
+- Open source: https://korben.info/wealthfolio-suivi-portefeuille-bourse-crypto.html · https://github.com/funappi/Fire-tracker
+- Bridge (no public per-user pricing): https://www.bridgeapi.io/solutions/rapprochement-bancaire-automatise-en-continu/agregateur-de-compte · https://get.bridgeapi.io/
+- French online cancellation law: https://www.economie.gouv.fr/dgccrf/actualites/resilier-ses-contrats-conclus-sur-internet-est-desormais-plus-facile · https://www.inc-conso.fr/content/vous-pouvez-resilier-votre-contrat-dabonnement-en-quelques-clics
+- Consumer mediation: https://entreprendre.service-public.gouv.fr/vosdroits/F33338?profil=societe · https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/la-mediation-de-la-consommation-ce-que-vous-devez-savoir
+- Finary discreet mode: https://finary.com/fr/actualites-produit/mai-2021 · https://community.finary.com/t/fonctionalite-choix-masquer-total-patrimoine-seulement-tout-masquer/40227
+- FIRE interest in France (OpinionWay, 18% of working adults): https://finalib.fr/blog/patrimoine-epargne/fire-mouvement-2026-independance-financiere-france-strategie

@@ -14,11 +14,11 @@ import { Prisma } from "@generated/prisma/client";
 import { ID_PREFIXES, MissingPrefixError, getPrefix } from "./id-prefixes.config";
 
 describe("id-prefixes.config", () => {
-  // AC-3 (verbatim from story 12-3):
-  //   has its sensitive payload encrypted at rest with AES-256-GCM, and is registered
-  //   in id-prefixes.config.ts, settings.export.ts, settings.deletion.ts, and rls-audit.ts.
-  it("exposes exactly 25 model entries (24 existing + 12-3 AdvisorySession:advs)", () => {
-    expect(Object.keys(ID_PREFIXES)).toHaveLength(25);
+  // AC-5 (verbatim from story 13-4-durable-webhook-inbox:28):
+  //   the model is registered across the prefix registry (whk), static RLS audit,
+  //   export/deletion model guards, and unscoped-model lint configuration.
+  it("exposes exactly 26 model entries (25 existing + 13-4 WebhookInbox:whk)", () => {
+    expect(Object.keys(ID_PREFIXES)).toHaveLength(26);
   });
 
   it("every prefix matches /^[a-z]{2,4}$/ (or is null for brownfield models)", () => {
@@ -67,6 +67,7 @@ describe("id-prefixes.config", () => {
       "ProviderLogoCache",
       "DashboardLayout",
       "UserPref",
+      "WebhookInbox",
     ].sort();
     expect(Object.keys(ID_PREFIXES).sort()).toEqual(expected);
   });
@@ -147,5 +148,10 @@ describe("id-prefixes.config", () => {
   //   create with bnk_<base62> (story 5-6 — added 2026-05-27).
   it("BankConnection prefix resolves to bnk (story 5-6)", () => {
     expect(getPrefix("BankConnection")).toBe("bnk");
+  });
+
+  // Story 13-4 (ADR-0022): webhook_inbox table with synthetic id prefixed by whk.
+  it("WebhookInbox prefix resolves to whk (story 13-4)", () => {
+    expect(getPrefix("WebhookInbox")).toBe("whk");
   });
 });

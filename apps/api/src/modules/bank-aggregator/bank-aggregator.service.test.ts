@@ -756,6 +756,221 @@ test("handleWebhookEvent rejects malformed event silently (no throw)", async () 
   // No throw — assertion-free.
 });
 
+// AC-3 (verbatim from story 13-4-durable-webhook-inbox:25):
+//   Given a status_code=1010 (sca_required) webhook arriving while a
+//   status_code=0 refresh is in flight for the same bank item, When the inbox
+//   drains (or events are dispatched directly for that item), Then both
+//   transitions are processed strictly in arrival order (0 then 1010) and
+//   sca_required is never silently dropped.
+test("handleWebhookEvent serializes status_code=1010 after an in-flight status_code=0 without dropping sca_required (story 13-4 / AC-3)", async () => {
+  const { repo, provider, transactionsService, accountsService } = makeStubs();
+  repo.findOwnersByProviderItemId = async () => [{ userId: "u", connectionId: "bnk_x" }];
+  repo.findByIdForUser = async () => ({
+    connection: {
+      id: "bnk_x",
+      userId: "u",
+      provider: "bridge",
+      providerItemId: "42",
+      status: "active",
+      displayName: null,
+      lastRefreshedAt: null,
+      lastSyncedAt: null,
+      createdAt: new Date().toISOString(),
+    },
+  });
+
+  const timeline: string[] = [];
+  let markRefreshStarted!: () => void;
+  const refreshStarted = new Promise<void>((resolve) => {
+    markRefreshStarted = resolve;
+  });
+  let releaseRefresh!: () => void;
+  const refreshGate = new Promise<void>((resolve) => {
+    releaseRefresh = resolve;
+  });
+  provider.listTransactions = async () => {
+    timeline.push("refresh:start");
+    markRefreshStarted();
+    await refreshGate;
+    timeline.push("refresh:end");
+    return {
+      transactions: [],
+      latestUpdatedAt: null,
+      oldestUpdatedAt: null,
+      truncated: false,
+    };
+  };
+  repo.setStatus = async (_userId, _connectionId, status) => {
+    timeline.push(`status:${status}`);
+  };
+
+  const svc = createBankAggregatorService({
+    repository: repo,
+    provider,
+    transactionsService,
+    accountsService,
+    listAllActiveConnections: async () => [],
+  });
+
+  const first = svc.handleWebhookEvent({
+    type: "item.refreshed",
+    content: { item_id: 42, status_code: 0 },
+  });
+  const second = svc.handleWebhookEvent({
+    type: "item.refreshed",
+    content: { item_id: 42, status_code: 1010 },
+  });
+
+  await refreshStarted;
+  expect(timeline).toEqual(["refresh:start"]);
+
+  releaseRefresh();
+  await Promise.all([first, second]);
+  expect(timeline).toEqual(["refresh:start", "refresh:end", "status:sca_required"]);
+
+  // Direct call with item_id: null is ignored (never coerced to "null").
+  let ownersQueried = false;
+  repo.findOwnersByProviderItemId = async () => {
+    ownersQueried = true;
+    return [];
+  };
+  await svc.handleWebhookEvent({
+    type: "item.refreshed",
+    content: { item_id: null, status_code: 0 },
+  });
+  expect(ownersQueried).toBe(false);
+});
+
+test("handleWebhookEvent chains 0 -> 1010 -> 0 in strict arrival order without jumping ahead of 1010", async () => {
+  const { repo, provider, transactionsService, accountsService } = makeStubs();
+  repo.findOwnersByProviderItemId = async () => [{ userId: "u", connectionId: "bnk_x" }];
+  repo.findByIdForUser = async () => ({
+    connection: {
+      id: "bnk_x",
+      userId: "u",
+      provider: "bridge",
+      providerItemId: "42",
+      status: "active",
+      displayName: null,
+      lastRefreshedAt: null,
+      lastSyncedAt: null,
+      createdAt: new Date().toISOString(),
+    },
+  });
+
+  const timeline: string[] = [];
+  let refreshCount = 0;
+  let markFirstStarted!: () => void;
+  const firstStarted = new Promise<void>((resolve) => {
+    markFirstStarted = resolve;
+  });
+  let releaseFirst!: () => void;
+  const firstGate = new Promise<void>((resolve) => {
+    releaseFirst = resolve;
+  });
+  provider.listTransactions = async () => {
+    refreshCount += 1;
+    const idx = refreshCount;
+    timeline.push(`refresh#${idx}:start`);
+    if (idx === 1) {
+      markFirstStarted();
+      await firstGate;
+    }
+    timeline.push(`refresh#${idx}:end`);
+    return { transactions: [], latestUpdatedAt: null, oldestUpdatedAt: null, truncated: false };
+  };
+  repo.setStatus = async (_userId, _connectionId, status) => {
+    timeline.push(`status:${status}`);
+  };
+
+  const svc = createBankAggregatorService({
+    repository: repo,
+    provider,
+    transactionsService,
+    accountsService,
+    listAllActiveConnections: async () => [],
+  });
+
+  const p1 = svc.handleWebhookEvent({
+    type: "item.refreshed",
+    content: { item_id: 42, status_code: 0 },
+  });
+  const p2 = svc.handleWebhookEvent({
+    type: "item.refreshed",
+    content: { item_id: 42, status_code: 1010 },
+  });
+  const p3 = svc.handleWebhookEvent({
+    type: "item.refreshed",
+    content: { item_id: 42, status_code: 0 },
+  });
+
+  await firstStarted;
+  releaseFirst();
+  await Promise.all([p1, p2, p3]);
+  expect(timeline).toEqual([
+    "refresh#1:start",
+    "refresh#1:end",
+    "status:sca_required",
+    "refresh#2:start",
+    "refresh#2:end",
+  ]);
+});
+
+// AC-4 (verbatim from story 13-4-durable-webhook-inbox:26-27):
+//   terminal connection states (BANK_SCA_REQUIRED, BANK_CONNECTION_REVOKED,
+//   BANK_CONNECTION_NOT_FOUND) finish cleanly without burning retries;
+//   transient provider failures propagate so the inbox drainer retries.
+test("handleWebhookEvent propagates transient refresh errors for inbox retry but skips terminal sca_required/revoked errors (story 13-4 / AC-4)", async () => {
+  const { repo, provider, transactionsService, accountsService } = makeStubs();
+  repo.findOwnersByProviderItemId = async () => [{ userId: "u", connectionId: "bnk_x" }];
+  repo.findByIdForUser = async () => ({
+    connection: {
+      id: "bnk_x",
+      userId: "u",
+      provider: "bridge",
+      providerItemId: "42",
+      status: "active",
+      displayName: null,
+      lastRefreshedAt: null,
+      lastSyncedAt: null,
+      createdAt: new Date().toISOString(),
+    },
+  });
+  provider.listAccounts = async () => {
+    throw new Error("bridge 503 timeout");
+  };
+
+  const svc = createBankAggregatorService({
+    repository: repo,
+    provider,
+    transactionsService,
+    accountsService,
+    listAllActiveConnections: async () => [],
+  });
+
+  await expect(
+    svc.handleWebhookEvent({ type: "item.refreshed", content: { item_id: 42, status_code: 0 } }),
+  ).rejects.toThrow("bridge 503 timeout");
+
+  // Now simulate an already-revoked connection: terminal, must resolve cleanly.
+  repo.findByIdForUser = async () => ({
+    connection: {
+      id: "bnk_x",
+      userId: "u",
+      provider: "bridge",
+      providerItemId: "42",
+      status: "revoked",
+      displayName: null,
+      lastRefreshedAt: null,
+      lastSyncedAt: null,
+      createdAt: new Date().toISOString(),
+    },
+  });
+  await expect(
+    svc.handleWebhookEvent({ type: "item.refreshed", content: { item_id: 42, status_code: 0 } }),
+  ).resolves.toBeUndefined();
+});
+
 // ───── Story 5-7 (T4) — renameConnection + revokeConnection ───────────────
 
 const baseConn = {

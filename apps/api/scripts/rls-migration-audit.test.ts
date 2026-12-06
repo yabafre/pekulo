@@ -212,4 +212,10 @@ describe("auditCascadeReachability (story 11-2, AC-5)", () => {
       ALTER TABLE "e" DROP CONSTRAINT "e_user_id_fkey";`;
     expect(auditCascadeReachability(sql).map((d) => d.table)).toEqual(["e"]);
   });
+
+  it("skips webhook_inbox as a declared non-user system table (story 13-4)", () => {
+    const sql = `CREATE TABLE "webhook_inbox" ("id" TEXT NOT NULL);`;
+    expect(auditCascadeReachability(sql)).toEqual([]);
+    expect(auditMigrationSql(sql)).toEqual([]);
+  });
 });

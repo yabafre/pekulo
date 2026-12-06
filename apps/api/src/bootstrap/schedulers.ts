@@ -3,8 +3,8 @@
 // the wiring is a unit-testable pure function — aped-review (story 6-4) caught
 // the suggestion-backfill sweep being CONSTRUCTED but never `.start()`ed: it
 // was buried inline in startServer (too heavyweight to unit-test), so the
-// documented "completeness net" silently never ran. Both crons live here now
-// and are guarded by schedulers.test.ts.
+// documented "completeness net" silently never ran. All background tasks live
+// here now and are guarded by schedulers.test.ts.
 
 interface Scheduler {
   start(): void;
@@ -14,18 +14,20 @@ interface Scheduler {
 export interface SchedulerDeps {
   // Story 5-6 — bank-refresh cron.
   bankAggregatorModule: { scheduledTask: Scheduler };
-  // Story 6-4 — hourly LLM-categorisation backfill sweep. The completeness net
-  // that retries `failed`/pre-feature `autre` rows (see
-  // suggestion-backfill-scheduler.ts); idempotent start/stop.
+  // Story 6-4 — hourly LLM-categorisation backfill sweep.
   suggestionBackfillTask: Scheduler;
+  // Story 13-4 (ADR-0022) — durable webhook_inbox drainer (Bridge + future Stripe/RC).
+  webhookInboxDrainer: Scheduler;
 }
 
 export function startSchedulers(deps: SchedulerDeps): void {
   deps.bankAggregatorModule.scheduledTask.start();
   deps.suggestionBackfillTask.start();
+  deps.webhookInboxDrainer.start();
 }
 
 export function stopSchedulers(deps: SchedulerDeps): void {
   deps.bankAggregatorModule.scheduledTask.stop();
   deps.suggestionBackfillTask.stop();
+  deps.webhookInboxDrainer.stop();
 }

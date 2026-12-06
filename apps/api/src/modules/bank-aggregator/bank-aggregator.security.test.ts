@@ -222,7 +222,10 @@ test("full lifecycle leaks zero token substrings to console/stderr (AC-8)", asyn
       BRIDGE_WEBHOOK_SIGNING_SECRET: "fake-zzzzzzzzzzzzzzzzzzzzzzzzz",
       BRIDGE_WEBHOOK_SIGNING_SECRET_PREVIOUS: undefined,
     } as unknown as Env;
-    const router = createBridgeWebhookRouter({ env, service: svc });
+    const router = createBridgeWebhookRouter({
+      env,
+      inbox: { enqueue: async () => ({ inserted: true, id: "whk_test" }) },
+    });
     await router.handle(
       new Request("http://localhost/internal/bridge/webhook", {
         method: "POST",

@@ -21,9 +21,11 @@ import { PekuloError } from "../../common/errors";
 import {
   buildErrorCaptureOptions,
   createCaptureApiError,
+  createCaptureWebhookDeadLetter,
   initErrorCapture,
   type ApiErrorContext,
   type CaptureApiErrorInput,
+  type CaptureWebhookDeadLetterInput,
   type ErrorCaptureOptions,
 } from "./sentry";
 
@@ -197,5 +199,94 @@ describe("initErrorCapture", () => {
     const options = buildErrorCaptureOptions({ GLITCHTIP_DSN: ` ${DSN} `, NODE_ENV: "production" });
     expect(options?.dsn).toBe(DSN);
     expect(options?.release).toBe(process.env.npm_package_version ?? "0.0.0");
+  });
+});
+
+// AC-4 (verbatim from story 13-4-durable-webhook-inbox:26):
+//   transitions to dead_letter after 5 failed attempts (or immediately on
+//   reclaim if crash loops exceed 5 attempts) with a fail-open non-PII
+//   GlitchTip alert.
+describe("createCaptureWebhookDeadLetter (story 13-4 / AC-4)", () => {
+  function deadLetterInput(
+    overrides: Partial<CaptureWebhookDeadLetterInput> = {},
+  ): CaptureWebhookDeadLetterInput {
+    return {
+      error: new PekuloError("BANK_PROVIDER_UNAVAILABLE", "bridge 503 after 5 attempts"),
+      inboxId: "whk_aaaaaaaaaaaaaaaaaaaaa",
+      provider: "bridge",
+      eventType: "item.refreshed",
+      resourceKey: "42",
+      attempts: 5,
+      ...overrides,
+    };
+  }
+
+  test("captures dead-lettered webhooks (including typed PekuloErrors) with non-PII tags", () => {
+    const calls: Array<{ error: unknown; context: ApiErrorContext }> = [];
+    const capture = createCaptureWebhookDeadLetter(
+      (error, context) => {
+        calls.push({ error, context });
+        return "evt-dl";
+      },
+      () => true,
+    );
+
+    capture(deadLetterInput());
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.context.tags).toEqual({
+      component: "webhook_inbox",
+      provider: "bridge",
+      event_type: "item.refreshed",
+      outcome: "dead_letter",
+    });
+    expect(calls[0]!.context.contexts.webhook_inbox).toEqual({
+      inboxId: "whk_aaaaaaaaaaaaaaaaaaaaa",
+      provider: "bridge",
+      eventType: "item.refreshed",
+      resourceKey: "42",
+      attempts: 5,
+    });
+    expect(calls[0]!.context.fingerprint).toEqual([
+      "webhook_inbox_dead_letter",
+      "bridge",
+      "item.refreshed",
+    ]);
+  });
+
+  test("is a no-op when GlitchTip is not initialized and fails open if transport throws", () => {
+    let called = false;
+    const disabled = createCaptureWebhookDeadLetter(
+      () => {
+        called = true;
+      },
+      () => false,
+    );
+    disabled(deadLetterInput());
+    expect(called).toBe(false);
+
+    const throwing = createCaptureWebhookDeadLetter(
+      () => {
+        throw new Error("transport down");
+      },
+      () => true,
+    );
+    expect(() => throwing(deadLetterInput())).not.toThrow();
+  });
+
+  test("falls back to default message when error is an empty or whitespace string", () => {
+    const captured: unknown[] = [];
+    const capture = createCaptureWebhookDeadLetter(
+      (error) => {
+        captured.push(error);
+        return "evt-empty";
+      },
+      () => true,
+    );
+
+    capture(deadLetterInput({ error: "   " }));
+    expect(captured).toHaveLength(1);
+    expect(captured[0]).toBeInstanceOf(Error);
+    expect((captured[0] as Error).message).toBe("webhook dead-lettered");
   });
 });

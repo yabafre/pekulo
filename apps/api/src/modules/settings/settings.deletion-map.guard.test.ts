@@ -19,7 +19,7 @@ import { DELETION_NODES } from "./settings.deletion";
 // Kept in sync with settings.export-map.guard.test.ts by the set-equality test
 // below: a model declared non-user there and exported here (or the reverse)
 // cannot happen, because the two node lists must hold the same models.
-const NON_USER_MODELS = new Set<string>(["MerchantLogoCache", "ProviderLogoCache"]);
+const NON_USER_MODELS = new Set<string>(["MerchantLogoCache", "ProviderLogoCache", "WebhookInbox"]);
 
 function modelsWithUserId(): string[] {
   return Prisma.dmmf.datamodel.models

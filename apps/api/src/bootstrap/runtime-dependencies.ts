@@ -16,6 +16,13 @@ import { createPrismaService, generateBase62Id, type PrismaService } from "../da
 import { createReadiness, type Readiness } from "./readiness";
 import { createJwtVerifier, type JwtVerifier } from "../platform/security";
 import { createSupabaseAuthAdmin } from "../platform/auth";
+import { captureWebhookDeadLetter } from "../platform/observability";
+import {
+  createWebhookInboxDrainer,
+  createWebhookInboxRepository,
+  type WebhookInboxDrainer,
+  type WebhookInboxRepository,
+} from "../platform/webhooks";
 import type { PekuloRpcRouter } from "../platform/http/orpc-mount";
 import { createAccountsModule } from "../modules/accounts/accounts.module";
 import { createBankAggregatorModule } from "../modules/bank-aggregator/bank-aggregator.module";
@@ -60,6 +67,8 @@ export interface RuntimeDeps {
   settingsModule: ReturnType<typeof createSettingsModule>;
   advisoryModule: ReturnType<typeof createAdvisoryModule>;
   suggestionBackfillTask: SuggestionBackfillScheduler;
+  webhookInboxRepository: WebhookInboxRepository;
+  webhookInboxDrainer: WebhookInboxDrainer;
   corsOrigins: ReadonlySet<string>;
   userRateLimiter: UserRateLimiter;
   healthIpRateLimiter: PublicIpRateLimiter;
@@ -272,6 +281,12 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
 
   const monthlyModule = createMonthlyModule({ prismaService });
 
+  // Story 13-4 (ADR-0022) — shared durable webhook inbox repository. Created
+  // before bankAggregatorModule so Bridge (and future Stripe/RevenueCat)
+  // routers persist verified events before returning 204 and kick the drainer.
+  const webhookInboxRepository = createWebhookInboxRepository({ prismaService });
+  let kickWebhookDrainer: () => void = () => {};
+
   const bankAggregatorModule = createBankAggregatorModule({
     prismaService,
     env: input.env,
@@ -280,7 +295,32 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
     transactionsService: transactionsModule.service,
     accountsService: accountsModule.service,
     rateLimitEnforcedUpstream: true,
+    webhookInbox: webhookInboxRepository,
+    onWebhookEnqueued: () => kickWebhookDrainer(),
   });
+
+  const webhookInboxDrainer = createWebhookInboxDrainer({
+    repository: webhookInboxRepository,
+    shutdownTimeoutMs: input.env.SHUTDOWN_TIMEOUT_MS,
+    onDeadLetter: captureWebhookDeadLetter,
+    handlers: {
+      bridge: async (row) => {
+        const payload = row.payloadMinimal as {
+          type?: string;
+          itemId?: string;
+          statusCode?: number | null;
+        };
+        await bankAggregatorModule.service.handleWebhookEvent({
+          type: payload.type ?? row.eventType,
+          content: {
+            item_id: payload.itemId ?? row.resourceKey,
+            status_code: payload.statusCode ?? undefined,
+          },
+        });
+      },
+    },
+  });
+  kickWebhookDrainer = () => webhookInboxDrainer.kick();
 
   // Backfill (épic 6) — hourly LLM-categorisation sweep over still-'autre',
   // never-attempted rows (the safety net behind the post-sync backfill).
@@ -404,6 +444,8 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
     settingsModule,
     advisoryModule,
     suggestionBackfillTask,
+    webhookInboxRepository,
+    webhookInboxDrainer,
     corsOrigins,
     userRateLimiter,
     healthIpRateLimiter,
