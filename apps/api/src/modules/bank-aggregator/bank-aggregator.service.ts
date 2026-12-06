@@ -38,6 +38,7 @@ import {
 import type { BankProvider, ProviderBankAccount, ProviderTransaction } from "./bank-provider";
 import type { BankAggregatorRepository } from "./bank-aggregator.repository";
 import { hashUserId } from "../../common/security-primitives/hash-user-id";
+import { isPekuloError } from "../../common/errors";
 
 export interface BankAggregatorService {
   initiateConnection(
@@ -114,6 +115,20 @@ function mapBridgeAccountKind(kind: ProviderBankAccount["kind"]): "banque" | "li
 // settings.deletion-budget.test.ts.
 export const ERASURE_REVOKE_BUDGET_MS = 6_000;
 
+// Story 13-4 (ADR-0022): domain states where retrying a status_code=0 refresh
+// cannot succeed — skip cleanly rather than burning inbox retries or paging
+// GlitchTip as a dead-letter.
+const TERMINAL_WEBHOOK_REFRESH_ERROR_CODES = new Set([
+  "BANK_SCA_REQUIRED",
+  "BANK_CONNECTION_REVOKED",
+  "BANK_CONNECTION_NOT_FOUND",
+]);
+
+interface ItemWebhookQueueState {
+  tail: Promise<void>;
+  pendingByStatus: Map<string, Promise<void>>;
+}
+
 export function createBankAggregatorService(deps: {
   repository: BankAggregatorRepository;
   provider: BankProvider;
@@ -129,17 +144,12 @@ export function createBankAggregatorService(deps: {
 }): BankAggregatorService {
   const now = () => (deps.clock ? deps.clock() : new Date());
 
-  // Webhook anti-concurrency guard (audit 2026-06-12). The router now responds
-  // 204 immediately and dispatches handleWebhookEvent in the background, so
-  // Bridge no longer re-delivers on a slow refresh. But two genuine deliveries
-  // for the SAME item (e.g. a retry that crossed a slow first attempt, or two
-  // status events landing back to back) could still run refreshConnectionImpl
-  // concurrently — duplicating the (up to 100-page × 10 s) fan-out and racing
-  // the watermark. We coalesce per providerItemId: while one handler runs, a
-  // second delivery for the same item awaits the in-flight promise instead of
-  // starting its own. Keyed on providerItemId (the unit Bridge re-delivers) and
-  // cleared in a finally so a failed run never wedges the item permanently.
-  const inFlightByItem = new Map<string, Promise<void>>();
+  // Story 13-4 (ADR-0022): per-item ordered webhook queue. Identical
+  // concurrent transitions (same providerItemId + statusCode) still coalesce,
+  // while distinct transitions (e.g. status_code=1010 arriving during an
+  // in-flight status_code=0 refresh) chain sequentially behind `tail` so
+  // `sca_required` is never dropped.
+  const webhookQueueByItem = new Map<string, ItemWebhookQueueState>();
 
   // Story 11-2. Revokes each non-revoked item, sequentially (Bridge rate-limits
   // per user), until either the list or the wall-clock budget is exhausted.
@@ -455,20 +465,29 @@ export function createBankAggregatorService(deps: {
     }
     if (statusCode === 0) {
       // Bridge scheduler refreshed the item — pull new transactions for
-      // every owning user (in practice, exactly one).
+      // every owning user (in practice, exactly one). Terminal connection
+      // states (sca_required/revoked/not_found) skip cleanly; transient
+      // provider/DB errors propagate so webhook_inbox retries with backoff.
       const owners = await deps.repository.findOwnersByProviderItemId("bridge", providerItemId);
+      let firstTransientError: unknown = null;
       for (const o of owners) {
         try {
           // oxlint-disable-next-line no-await-in-loop -- serial by design: per-owner refresh with error isolation
           await refreshConnectionImpl(o.userId, { connectionId: o.connectionId });
         } catch (err) {
+          if (isPekuloError(err) && TERMINAL_WEBHOOK_REFRESH_ERROR_CODES.has(err.code)) {
+            console.warn(`[bank-aggregator] webhook refresh skip ${o.connectionId}: ${err.code}`);
+            continue;
+          }
           console.warn(
-            `[bank-aggregator] webhook refresh skip ${o.connectionId}: ${
+            `[bank-aggregator] webhook refresh transient failure ${o.connectionId}: ${
               err instanceof Error ? err.message : "unknown"
             }`,
           );
+          if (firstTransientError === null) firstTransientError = err;
         }
       }
+      if (firstTransientError !== null) throw firstTransientError;
       return;
     }
     // Story 5-6 FIX (post-review): surface unknown Bridge status_codes
@@ -587,34 +606,46 @@ export function createBankAggregatorService(deps: {
       if (!event || typeof event !== "object") return;
       const evt = event as {
         type?: string;
-        content?: { item_id?: number | string; status_code?: number };
+        content?: { item_id?: number | string; status_code?: number | null };
       };
       if (evt.type !== "item.refreshed") return;
       const providerItemId =
         evt.content?.item_id !== undefined ? String(evt.content.item_id) : null;
-      const statusCode = evt.content?.status_code;
+      const rawStatusCode = evt.content?.status_code;
+      const statusCode = typeof rawStatusCode === "number" ? rawStatusCode : undefined;
       if (!providerItemId) return;
 
-      // Anti-concurrency coalescing (audit 2026-06-12): if a handler for this
-      // providerItemId is already running, await it instead of starting a second
-      // concurrent run (which would duplicate the refresh fan-out and race the
-      // watermark). The first delivery owns the work; later deliveries that
-      // arrive while it runs piggy-back on the same promise.
-      const inFlight = inFlightByItem.get(providerItemId);
-      if (inFlight) {
-        await inFlight;
+      const statusKey = statusCode !== undefined ? String(statusCode) : "missing";
+      let state = webhookQueueByItem.get(providerItemId);
+      if (!state) {
+        state = { tail: Promise.resolve(), pendingByStatus: new Map() };
+        webhookQueueByItem.set(providerItemId, state);
+      }
+
+      const sameTransition = state.pendingByStatus.get(statusKey);
+      if (sameTransition) {
+        await sameTransition;
         return;
       }
 
-      const work = handleWebhookWork(providerItemId, statusCode);
-      inFlightByItem.set(providerItemId, work);
+      const currentState = state;
+      const work = currentState.tail.then(() => handleWebhookWork(providerItemId, statusCode));
+      currentState.pendingByStatus.set(statusKey, work);
+      // Swallow rejection on the shared tail so a failed refresh never blocks
+      // a subsequent transition (e.g. status_code=1010) queued behind it.
+      currentState.tail = work.catch(() => {});
+
       try {
         await work;
       } finally {
-        // Clear only if we are still the owner — a later set() can't happen
-        // because a second delivery coalesces above rather than overwriting.
-        if (inFlightByItem.get(providerItemId) === work) {
-          inFlightByItem.delete(providerItemId);
+        if (currentState.pendingByStatus.get(statusKey) === work) {
+          currentState.pendingByStatus.delete(statusKey);
+        }
+        if (
+          currentState.pendingByStatus.size === 0 &&
+          webhookQueueByItem.get(providerItemId) === currentState
+        ) {
+          webhookQueueByItem.delete(providerItemId);
         }
       }
     },
