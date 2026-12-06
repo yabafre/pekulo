@@ -8,6 +8,7 @@
 
 import type { Env } from "../../config/env";
 import type { PrismaService } from "../../database";
+import { createWebhookInboxRepository, type WebhookInboxEnqueuer } from "../../platform/webhooks";
 import type { AccountService } from "../accounts/accounts.service";
 import type { TransactionsService } from "../transactions/transactions.service";
 import type { BankProvider } from "./bank-provider";
@@ -34,6 +35,11 @@ export function createBankAggregatorModule(deps: {
   // Story 13-3 — true when mountOrpc enforces the authoritative bank_refresh
   // bucket with Retry-After, preventing double fixed-window desync.
   rateLimitEnforcedUpstream?: boolean;
+  // Story 13-4 (ADR-0022) — shared webhook_inbox enqueuer + drainer kick.
+  // Defaults to a repository over deps.prismaService so smoke tests stay
+  // backwards-compatible while runtime-dependencies shares one instance.
+  webhookInbox?: WebhookInboxEnqueuer;
+  onWebhookEnqueued?: () => void;
 }) {
   const repository = createBankAggregatorRepository({ prismaService: deps.prismaService });
   const provider = deps.provider ?? createBridgeProvider({ env: deps.env });
@@ -61,7 +67,14 @@ export function createBankAggregatorModule(deps: {
     service,
     rateLimitEnforcedUpstream: deps.rateLimitEnforcedUpstream,
   });
-  const webhookRouter = createBridgeWebhookRouter({ env: deps.env, service });
+  const webhookInbox =
+    deps.webhookInbox ??
+    createWebhookInboxRepository({ prismaService: deps.prismaService, clock: deps.clock });
+  const webhookRouter = createBridgeWebhookRouter({
+    env: deps.env,
+    inbox: webhookInbox,
+    onEnqueued: deps.onWebhookEnqueued,
+  });
   const scheduledTask = createRefreshScheduler({ env: deps.env, service });
   return { service, repository, router, webhookRouter, scheduledTask };
 }
