@@ -113,7 +113,13 @@ jest.mock("../lib/orpc/modules", () => {
       signOffMonthly: jest.fn(),
       reopenMonthly: jest.fn(),
     },
-    holdingsClient: { list: jest.fn(), create: jest.fn(), recordLot: jest.fn(), close: jest.fn() },
+    holdingsClient: {
+      list: jest.fn(),
+      getSnapshot: jest.fn(),
+      create: jest.fn(),
+      recordLot: jest.fn(),
+      close: jest.fn(),
+    },
     realestateClient: {
       listProperties: jest.fn(),
       listPropertyDerives: jest.fn(),
@@ -290,21 +296,36 @@ describe("AC-6 — Portefeuille interactions", () => {
     jest.restoreAllMocks();
     mockParams = {};
     (accountsClient.list as jest.Mock).mockResolvedValue([{ id: ACC, label: "PEA" }]);
-    (holdingsClient.list as jest.Mock).mockResolvedValue([
-      {
-        id: HLD,
-        accountId: ACC,
-        kind: "etf",
-        ticker: "CW8",
-        isin: null,
-        label: "Amundi MSCI World",
-        currency: "EUR",
-        quantity: 10,
-        avgCost: 450,
-        lastPrice: 500,
-        notes: null,
-      },
-    ]);
+    const hld = {
+      id: HLD,
+      accountId: ACC,
+      kind: "etf" as const,
+      ticker: "CW8",
+      isin: null,
+      label: "Amundi MSCI World",
+      currency: "EUR" as const,
+      quantity: 10,
+      avgCost: 450,
+      lastPrice: 500,
+      notes: null,
+    };
+    (holdingsClient.list as jest.Mock).mockResolvedValue([hld]);
+    (holdingsClient.getSnapshot as jest.Mock).mockResolvedValue({
+      holdings: [
+        {
+          holding: hld,
+          marketValueEur: 5000,
+          investedEur: 4500,
+          pnl: {
+            native: { pnl: 500, pnlPct: 500 / 4500 },
+            eur: { pnl: 500, pnlPct: 500 / 4500 },
+          },
+        },
+      ],
+      totals: { marketValueEur: 5000, investedEur: 4500, pnlEur: 500, pnlPct: 500 / 4500 },
+      byKind: { etf: 5000, action: 0, crypto: 0, autre: 0 },
+      fx: { source: "live", asOf: "2026-12-07", missingCurrencies: [] },
+    });
   });
 
   it("adds a holding", async () => {

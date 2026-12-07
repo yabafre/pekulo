@@ -17,6 +17,7 @@ import { LineChart } from "lucide-react-native";
 import { Pressable } from "react-native";
 
 import { useMutationRunner } from "../../../components/form/sheet";
+import { FxFallbackBanner } from "../../../components/fx-fallback-banner";
 import { ScreenShell } from "../../../components/screen-shell";
 import { ScreenErrorState, ScreenLoadingSkeleton } from "../../../components/screen-states";
 import { TabToolbar } from "../../../components/tab-stack-layout";
@@ -68,6 +69,8 @@ export default function PortefeuilleScreen() {
     holdings: [],
     holdingIds: [],
     accountOptions: [],
+    fxSource: "live" as const,
+    fxMissingCurrencies: [],
   };
 
   return (
@@ -87,6 +90,10 @@ export default function PortefeuilleScreen() {
         />
       ) : (
         <View gap="$8">
+          <FxFallbackBanner
+            source={viewData.fxSource}
+            missingCurrencies={viewData.fxMissingCurrencies}
+          />
           <View
             backgroundColor="$backgroundCard"
             borderRadius="$xl"

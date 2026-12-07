@@ -92,7 +92,13 @@ jest.mock("../lib/orpc/modules", () => {
       updateLang: jest.fn(),
       deleteAccount: jest.fn(),
     },
-    holdingsClient: { list: jest.fn(), create: jest.fn(), recordLot: jest.fn(), close: jest.fn() },
+    holdingsClient: {
+      list: jest.fn(),
+      getSnapshot: jest.fn(),
+      create: jest.fn(),
+      recordLot: jest.fn(),
+      close: jest.fn(),
+    },
     accountsClient: { list: jest.fn() },
     realestateClient: {
       listProperties: jest.fn(),

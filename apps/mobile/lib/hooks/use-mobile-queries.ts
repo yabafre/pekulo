@@ -11,7 +11,6 @@ import type {
   Activity,
   CompositionItem,
   HoldingCardItem,
-  HoldingKind,
   LlmRouteBadge,
   MilestoneCardItem,
   MonthlyDisplayRow,
@@ -20,6 +19,8 @@ import type {
 } from "@pekulo/types";
 import {
   formatMonthLabel,
+  type FxSource,
+  type HoldingCurrency,
   type LangPref,
   type SuggestableTransactionCategory,
   type ThemePref,
@@ -130,6 +131,8 @@ export interface MobileCapViewData {
   accounts: AccountCardItem[];
   /** Raw accounts (ids + editable fields) behind `accounts`, same order. */
   accountEntities: MobileAccountEntity[];
+  fxSource: FxSource;
+  fxMissingCurrencies: HoldingCurrency[];
 }
 
 export interface MobileAccountEntity {
@@ -209,6 +212,8 @@ const previewCapData = (t: Translate): MobileCapViewData => ({
       notes: null,
     },
   ],
+  fxSource: "live",
+  fxMissingCurrencies: [],
 });
 
 function formatCompactMilestone(targetCapital: number, targetYear: number): string {
@@ -326,6 +331,8 @@ export function useMobileCapData() {
         recentActivity,
         accounts,
         accountEntities,
+        fxSource: overview.fx.source,
+        fxMissingCurrencies: overview.fx.missingCurrencies ?? [],
       };
     },
   });
@@ -643,6 +650,8 @@ export interface MobilePortfolioViewData {
   /** Holding ids, same order as `holdings`. */
   holdingIds: string[];
   accountOptions: MobileSelectOption[];
+  fxSource: FxSource;
+  fxMissingCurrencies: HoldingCurrency[];
 }
 
 const PREVIEW_PORTFOLIO_DATA: MobilePortfolioViewData = {
@@ -669,6 +678,8 @@ const PREVIEW_PORTFOLIO_DATA: MobilePortfolioViewData = {
   ],
   holdingIds: ["hld_previewCW8000000000000"],
   accountOptions: [{ value: "acc_previewPEA00000000000", label: "PEA" }],
+  fxSource: "live",
+  fxMissingCurrencies: [],
 };
 
 export function useMobilePortfolioData() {
@@ -696,33 +707,16 @@ export function useMobilePortfolioData() {
         };
       }
 
-      const [holdingsList, accountsList] = await Promise.all([
-        holdingsClient.list({ includeClosed: false }),
+      const [snapshot, accountsList] = await Promise.all([
+        holdingsClient.getSnapshot(),
         accountsClient.list(),
       ]);
 
       const accountLabelById = new Map(accountsList.map((a) => [a.id, a.label]));
 
-      let totalMarketValue = 0;
-      let totalCost = 0;
-      const byKind: Record<HoldingKind, number> = {
-        etf: 0,
-        action: 0,
-        crypto: 0,
-        autre: 0,
-      };
-
-      const holdings: HoldingCardItem[] = holdingsList.map((h) => {
+      const holdings: HoldingCardItem[] = snapshot.holdings.map((item) => {
+        const h = item.holding;
         const unitPrice = h.lastPrice > 0 ? h.lastPrice : h.avgCost;
-        const marketValueEur = h.quantity * unitPrice;
-        const costEur = h.quantity * h.avgCost;
-        const pnlEur = marketValueEur - costEur;
-        const pnlPct = h.avgCost > 0 ? ((unitPrice - h.avgCost) / h.avgCost) * 100 : 0;
-
-        totalMarketValue += marketValueEur;
-        totalCost += costEur;
-        byKind[h.kind] += marketValueEur;
-
         return {
           ticker: h.ticker ?? h.label.slice(0, 8).toUpperCase(),
           label: h.label,
@@ -730,26 +724,31 @@ export function useMobilePortfolioData() {
           kind: h.kind,
           quantity: h.quantity,
           pricePerUnit: unitPrice,
-          marketValueEur,
-          pnlEur,
-          pnlPct,
+          marketValueEur: item.marketValueEur,
+          pnlEur: item.pnl.eur.pnl,
+          pnlPct: item.pnl.eur.pnlPct * 100,
         };
       });
 
-      const totalPnl = totalMarketValue - totalCost;
+      const totalMarketValue = snapshot.totals.marketValueEur;
+      const totalPnl = snapshot.totals.pnlEur;
       const safeTotal = Math.max(1, totalMarketValue);
 
       const classes: MobilePortfolioClassSummary[] = [
-        { label: t("common.assetClasses.etf"), amountEur: byKind.etf, pct: byKind.etf / safeTotal },
+        {
+          label: t("common.assetClasses.etf"),
+          amountEur: snapshot.byKind.etf,
+          pct: snapshot.byKind.etf / safeTotal,
+        },
         {
           label: t("common.assetClasses.action"),
-          amountEur: byKind.action,
-          pct: byKind.action / safeTotal,
+          amountEur: snapshot.byKind.action,
+          pct: snapshot.byKind.action / safeTotal,
         },
         {
           label: t("common.assetClasses.crypto"),
-          amountEur: byKind.crypto,
-          pct: byKind.crypto / safeTotal,
+          amountEur: snapshot.byKind.crypto,
+          pct: snapshot.byKind.crypto / safeTotal,
         },
       ];
 
@@ -759,8 +758,10 @@ export function useMobilePortfolioData() {
         pnlTone: totalPnl >= 0 ? "gain" : "loss",
         classes,
         holdings,
-        holdingIds: holdingsList.map((h) => h.id),
+        holdingIds: snapshot.holdings.map((item) => item.holding.id),
         accountOptions: accountsList.map((a) => ({ value: a.id, label: a.label })),
+        fxSource: snapshot.fx.source,
+        fxMissingCurrencies: snapshot.fx.missingCurrencies,
       };
     },
   });

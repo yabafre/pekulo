@@ -26,6 +26,7 @@ import { useState } from "react";
 import { Pressable } from "react-native";
 
 import { useMutationRunner } from "../../../components/form/sheet";
+import { FxFallbackBanner } from "../../../components/fx-fallback-banner";
 import { ScreenShell } from "../../../components/screen-shell";
 import { ScreenErrorState, ScreenLoadingSkeleton } from "../../../components/screen-states";
 import { TabHeaderActions } from "../../../components/tab-stack-layout";
@@ -124,6 +125,8 @@ export default function CapScreen() {
     recentActivity: [],
     accounts: [],
     accountEntities: [],
+    fxSource: "live" as const,
+    fxMissingCurrencies: [],
   };
 
   return (
@@ -161,6 +164,10 @@ export default function CapScreen() {
         />
       ) : topTab === "cap" ? (
         <View gap="$8">
+          <FxFallbackBanner
+            source={viewData.fxSource}
+            missingCurrencies={viewData.fxMissingCurrencies}
+          />
           <PekuloHero
             variant="mobile"
             label={t("cap.hero.label")}
@@ -298,6 +305,10 @@ export default function CapScreen() {
         </View>
       ) : (
         <View gap="$8">
+          <FxFallbackBanner
+            source={viewData.fxSource}
+            missingCurrencies={viewData.fxMissingCurrencies}
+          />
           <View gap="$1">
             <Text color="$colorTertiary" fontSize="$xs" letterSpacing={0.5}>
               {t("cap.patrimoine.total")}
