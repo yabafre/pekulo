@@ -733,5 +733,10 @@
       "provider": "Fournisseur : {provider}",
       "generatedAt": "Générée le {date}"
     }
+  },
+  "fx": {
+    "fallbackAria": "Avertissement taux de change approximatif",
+    "fallbackBody": "Taux de change indisponibles — les actifs en devises étrangères sont affichés avec une conversion approximative 1:1 en EUR.",
+    "fallbackBodyWithCurrencies": "Taux de change indisponibles pour {currencies} — conversion approximative 1:1 en EUR."
   }
 }
