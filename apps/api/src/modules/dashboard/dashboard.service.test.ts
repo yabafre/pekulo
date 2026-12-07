@@ -3,7 +3,7 @@
 import { describe, expect, test } from "bun:test";
 import { computeProgress } from "../../common/derive/compass-progress";
 import { createDashboardService, type DashboardPorts } from "./dashboard.service";
-import type { Account, DashboardActivity, Holding } from "@pekulo/validators";
+import type { Account, DashboardActivity, FxRates, Holding } from "@pekulo/validators";
 
 const USER = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const NOW = new Date("2026-06-04T00:00:00Z");
@@ -342,6 +342,27 @@ describe("dashboard.service.getOverview", () => {
     const message = String(warnings[0]?.[0]);
     expect(message).toContain("[fx]");
     expect(message).toContain("unavailable");
+  });
+
+  // AC-1 (verbatim from docs/stories/13-5-fx-accuracy-and-ui-badges.md:23):
+  //   Given a portfolio containing a `USD` holding or account when the FX rate for `USD` is
+  //   absent or non-positive (even if `GBP` or `CHF` rates are available), When the portfolio FX
+  //   snapshot is computed, Then the snapshot reports `fxSource: "fallback"`, `fxAvailable: false`,
+  //   and `missingCurrencies: ["USD"]` (deduplicated and sorted alphabetically).
+  test("13-5: partial FX rates missing holding currency flips overview.fx.source to fallback", async () => {
+    const svc = createDashboardService(
+      basePorts({
+        listHoldings: async () => [hold({ currency: "USD", quantity: 10, lastPrice: 100 })],
+        getRates: async () => ({
+          base: "EUR",
+          date: "2026-12-07",
+          rates: { EUR: 1, GBP: 0.85 } as FxRates["rates"],
+        }),
+      }),
+    );
+    const overview = await svc.getOverview(USER);
+    expect(overview.fx.source).toBe("fallback");
+    expect(overview.fx.missingCurrencies).toEqual(["USD"]);
   });
 });
 
