@@ -7,11 +7,13 @@ import {
   holdingSchema,
   holdingLotSchema,
   listHoldingsOutputSchema,
+  portfolioViewSnapshotSchema,
   createHoldingInputSchema,
   recordLotInputSchema,
   closeHoldingInputSchema,
   type Holding,
   type HoldingLot,
+  type PortfolioViewSnapshot,
   type CreateHoldingInput,
   type RecordLotInput,
   type CloseHoldingInput,
@@ -54,6 +56,16 @@ export const listHoldings = defineAction<void, Holding[], ActionContext>({
   handler: async () => {
     await ensureRequestContext();
     return holdingsClient.list({ includeClosed: false });
+  },
+});
+
+export const getPortfolioSnapshot = defineAction<void, PortfolioViewSnapshot, ActionContext>({
+  name: "getPortfolioSnapshot",
+  input: z.void(),
+  output: portfolioViewSnapshotSchema,
+  handler: async () => {
+    await ensureRequestContext();
+    return holdingsClient.getSnapshot();
   },
 });
 
