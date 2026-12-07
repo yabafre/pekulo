@@ -250,6 +250,7 @@ export const portfolioSnapshotFxSchema = z.object({
     .nullable(),
   fxAvailable: z.boolean(),
   fxSource: fxSourceSchema,
+  missingCurrencies: z.array(z.enum(HOLDING_CURRENCIES)),
 });
 export type PortfolioSnapshotFx = z.infer<typeof portfolioSnapshotFxSchema>;
 
@@ -268,3 +269,36 @@ export const holdingPnlSchema = z.object({
   }),
 });
 export type HoldingPnl = z.infer<typeof holdingPnlSchema>;
+
+export const portfolioHoldingSnapshotSchema = z.object({
+  holding: holdingSchema,
+  marketValueEur: z.number(),
+  investedEur: z.number(),
+  pnl: holdingPnlSchema,
+});
+export type PortfolioHoldingSnapshot = z.infer<typeof portfolioHoldingSnapshotSchema>;
+
+export const portfolioViewSnapshotSchema = z.object({
+  holdings: z.array(portfolioHoldingSnapshotSchema),
+  totals: z.object({
+    marketValueEur: z.number(),
+    investedEur: z.number(),
+    pnlEur: z.number(),
+    pnlPct: z.number(),
+  }),
+  byKind: z.object({
+    etf: z.number(),
+    action: z.number(),
+    crypto: z.number(),
+    autre: z.number(),
+  }),
+  fx: z.object({
+    source: fxSourceSchema,
+    asOf: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "asOf must be YYYY-MM-DD")
+      .nullable(),
+    missingCurrencies: z.array(z.enum(HOLDING_CURRENCIES)),
+  }),
+});
+export type PortfolioViewSnapshot = z.infer<typeof portfolioViewSnapshotSchema>;
