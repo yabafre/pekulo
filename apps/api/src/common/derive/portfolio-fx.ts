@@ -39,10 +39,10 @@ export function convertToBase(amount: number, from: HoldingCurrency, rates: FxRa
  *   passed through by reference (no copy, no reshape).
  * - KPIs (capitalTotal, cash, invested, marketValue, pnl) and `byAccount[].total`
  *   are aggregated AFTER conversion to `base`.
- * - When `rates` is null, every conversion is identity (1:1) AND the result
- *   stamps `fxSource: 'fallback'`. When `rates` is provided, `fxSource: 'live'`
- *   regardless of partial-rate fallbacks per row (those are still considered
- *   "live, best-effort" — fxSource is a snapshot-level claim, not per-row).
+ * - When `rates` is null or any holding/account currency lacks a positive rate,
+ *   affected rows fall back to identity (1:1), `missingCurrencies` lists every
+ *   missing foreign currency (deduplicated, sorted), `fxAvailable` is false,
+ *   and `fxSource` flips to `'fallback'` (NFR-19 transparency).
  */
 export function computeSnapshotFx(
   accounts: Account[],
@@ -50,8 +50,21 @@ export function computeSnapshotFx(
   rates: FxRates | null,
   base: HoldingCurrency = "EUR",
 ): PortfolioSnapshotFx {
-  const conv = (amount: number, from: HoldingCurrency): number =>
-    rates ? convertToBase(amount, from, rates) : amount;
+  const missingSet = new Set<HoldingCurrency>();
+
+  const conv = (amount: number, from: HoldingCurrency): number => {
+    if (from === base) return amount;
+    if (!rates) {
+      missingSet.add(from);
+      return amount;
+    }
+    const r = rates.rates[from];
+    if (!r || r <= 0) {
+      missingSet.add(from);
+      return amount;
+    }
+    return convertToBase(amount, from, rates);
+  };
 
   const cash = accounts.reduce(
     (acc, a) => acc + conv(a.cashBalance, a.currency as HoldingCurrency),
@@ -87,6 +100,9 @@ export function computeSnapshotFx(
     };
   });
 
+  const missingCurrencies = Array.from(missingSet).sort();
+  const hasFallback = rates === null || missingCurrencies.length > 0;
+
   return {
     accounts,
     holdings,
@@ -94,7 +110,8 @@ export function computeSnapshotFx(
     byAccount,
     fxBase: base,
     fxAsOf: rates?.date ?? null,
-    fxAvailable: rates !== null,
-    fxSource: rates ? "live" : "fallback",
+    fxAvailable: !hasFallback,
+    fxSource: hasFallback ? "fallback" : "live",
+    missingCurrencies,
   };
 }

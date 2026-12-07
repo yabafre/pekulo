@@ -60,6 +60,7 @@ describe("computeSnapshotFx", () => {
     expect(snap.fxBase).toBe("EUR");
     expect(snap.fxAvailable).toBe(false);
     expect(snap.fxSource).toBe("fallback");
+    expect(snap.missingCurrencies).toEqual(["USD"]);
     expect(snap.fxAsOf).toBeNull();
     expect(snap.kpi.marketValue).toBe(1000);
     expect(snap.kpi.invested).toBe(800);
@@ -83,6 +84,7 @@ describe("computeSnapshotFx", () => {
     const snap = computeSnapshotFx(accounts, holdings, RATES_EUR, "EUR");
     expect(snap.fxAvailable).toBe(true);
     expect(snap.fxSource).toBe("live");
+    expect(snap.missingCurrencies).toEqual([]);
     expect(snap.fxAsOf).toBe("2026-05-19");
     expect(Math.abs(snap.kpi.marketValue - 1000 / 1.08)).toBeLessThan(0.01);
     expect(Math.abs(snap.kpi.invested - 800 / 1.08)).toBeLessThan(0.01);
@@ -127,28 +129,58 @@ describe("computeSnapshotFx", () => {
     expect(snap.fxSource).toBe("fallback");
   });
 
-  test("unknown foreign rate (not in rates.rates) falls back to identity per row", () => {
-    // Simulate Frankfurter returning only USD — GBP holding has no rate.
+  // AC-1 (verbatim from docs/stories/13-5-fx-accuracy-and-ui-badges.md:23):
+  //   Given a portfolio containing a `USD` holding or account when the FX rate for `USD` is
+  //   absent or non-positive (even if `GBP` or `CHF` rates are available), When the portfolio FX
+  //   snapshot is computed, Then the snapshot reports `fxSource: "fallback"`, `fxAvailable: false`,
+  //   and `missingCurrencies: ["USD"]` (deduplicated and sorted alphabetically). Conversely, Given
+  //   an EUR-only portfolio with the same partial rate table missing `USD`, When the snapshot is
+  //   computed, Then `fxSource` stays `"live"`, `fxAvailable` is `true`, and `missingCurrencies` is `[]`.
+  test("13-5 AC-1: partial rates missing USD flips fxSource to fallback and records missingCurrencies", () => {
     const partialRates: FxRates = {
       base: "EUR",
       date: "2026-05-19",
-      rates: { EUR: 1, USD: 1.08 } as FxRates["rates"],
+      rates: { EUR: 1, GBP: 0.85, CHF: 0.95 } as FxRates["rates"],
     };
     const accounts = [makeAccount({ id: "acc_x", currency: "EUR", cashBalance: 0 })];
     const holdings = [
       makeHolding({
-        id: "hld_gbp",
+        id: "hld_usd",
         accountId: "acc_x",
-        currency: "GBP",
+        currency: "USD",
         quantity: 10,
         avgCost: 1,
         lastPrice: 2,
       }),
     ];
     const snap = computeSnapshotFx(accounts, holdings, partialRates, "EUR");
-    // GBP rate missing → identity: 10 × 2 = 20 (stamped as EUR even though native is GBP)
     expect(snap.kpi.marketValue).toBe(20);
-    expect(snap.fxSource).toBe("live"); // rates object was provided
+    expect(snap.fxAvailable).toBe(false);
+    expect(snap.fxSource).toBe("fallback");
+    expect(snap.missingCurrencies).toEqual(["USD"]);
+  });
+
+  test("13-5 AC-1: partial rates missing unused currency stays live with empty missingCurrencies", () => {
+    const partialRates: FxRates = {
+      base: "EUR",
+      date: "2026-05-19",
+      rates: { EUR: 1, GBP: 0.85 } as FxRates["rates"],
+    };
+    const accounts = [makeAccount({ id: "acc_eur", currency: "EUR", cashBalance: 500 })];
+    const holdings = [
+      makeHolding({
+        id: "hld_eur",
+        accountId: "acc_eur",
+        currency: "EUR",
+        quantity: 10,
+        avgCost: 50,
+        lastPrice: 60,
+      }),
+    ];
+    const snap = computeSnapshotFx(accounts, holdings, partialRates, "EUR");
+    expect(snap.fxAvailable).toBe(true);
+    expect(snap.fxSource).toBe("live");
+    expect(snap.missingCurrencies).toEqual([]);
   });
 
   test("accounts and holdings arrays in output are referentially passed through", () => {
