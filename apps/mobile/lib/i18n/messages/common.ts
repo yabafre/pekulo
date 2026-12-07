@@ -116,6 +116,13 @@ export const fr = {
     milestone: "Palier {year}",
     noMilestone: "Aucun palier",
   },
+  fx: {
+    fallbackAria: "Avertissement taux de change approximatif",
+    fallbackBody:
+      "Taux de change indisponibles — conversion approximative 1:1 en EUR pour les devises étrangères.",
+    fallbackBodyWithCurrencies:
+      "Taux de change indisponibles pour {currencies} — conversion approximative 1:1 en EUR.",
+  },
 } as const;
 
 export const en: Shape<typeof fr> = {
@@ -233,5 +240,12 @@ export const en: Shape<typeof fr> = {
     portfolio: "Portfolio",
     milestone: "Milestone {year}",
     noMilestone: "No milestone",
+  },
+  fx: {
+    fallbackAria: "Approximate exchange rate warning",
+    fallbackBody:
+      "Exchange rates unavailable — foreign-currency assets use an approximate 1:1 EUR conversion.",
+    fallbackBodyWithCurrencies:
+      "Exchange rates unavailable for {currencies} — using an approximate 1:1 EUR conversion.",
   },
 };

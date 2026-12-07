@@ -659,7 +659,7 @@ describe("10-4 mobile Supabase Auth (expo-secure-store) and @pekulo/contracts oR
         gap: 755000,
         currentWealth: 155000,
       },
-      fx: { source: "live", asOf: "2026-11-19" },
+      fx: { source: "live", asOf: "2026-11-19", missingCurrencies: [] },
       recentActivity: [
         {
           label: "Dividende ETF World",
@@ -969,7 +969,7 @@ describe("10-4 mobile Supabase Auth (expo-secure-store) and @pekulo/contracts oR
       totalWealthEur: 200000,
       composition: { liquideEur: 50000, placementsEur: 150000, immobilierEur: 0 },
       compass: { percent: 25, objectif: 800000, gap: 600000, currentWealth: 200000 },
-      fx: { source: "live", asOf: "2026-11-19" },
+      fx: { source: "live", asOf: "2026-11-19", missingCurrencies: [] },
       recentActivity: [],
     });
     await fireEvent.press(screen.getByText("Réessayer"));
