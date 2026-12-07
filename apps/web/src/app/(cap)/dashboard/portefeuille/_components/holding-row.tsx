@@ -8,11 +8,14 @@ const eur0 = new Intl.NumberFormat("fr-FR", {
   currency: "EUR",
   maximumFractionDigits: 0,
 });
-const eur2 = new Intl.NumberFormat("fr-FR", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 2,
-});
+
+function formatNativePrice(amount: number, currency: Holding["currency"]): string {
+  return new Intl.NumberFormat("fr-FR", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
 
 function signed(amount: number): string {
   return `${amount >= 0 ? "+" : ""}${eur0.format(amount)}`;
@@ -63,7 +66,7 @@ export function HoldingRow({
           fontSize="$caption"
           fontVariant={["tabular-nums"]}
         >
-          {holding.quantity} × {eur2.format(holding.lastPrice)}
+          {holding.quantity} × {formatNativePrice(holding.lastPrice, holding.currency)}
         </Text>
       </View>
       <View flexDirection="column" alignItems="flex-end" flexShrink={0}>
