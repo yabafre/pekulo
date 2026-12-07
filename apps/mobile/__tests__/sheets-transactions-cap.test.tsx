@@ -457,6 +457,7 @@ describe("AC-6 — Cap & Patrimoine interactions", () => {
       composition: { liquideEur: 1500, placementsEur: 0, immobilierEur: 0 },
       recentActivity: [],
       compass: { objectif: 800000, percent: 12.5, currentWealth: 100000 },
+      fx: { source: "live", asOf: "2026-12-07", missingCurrencies: [] },
     });
     (compassClient.getCompass as jest.Mock).mockResolvedValue({
       objectif: 800000,

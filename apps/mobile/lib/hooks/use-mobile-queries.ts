@@ -331,8 +331,8 @@ export function useMobileCapData() {
         recentActivity,
         accounts,
         accountEntities,
-        fxSource: overview.fx.source,
-        fxMissingCurrencies: overview.fx.missingCurrencies ?? [],
+        fxSource: overview.fx?.source ?? "live",
+        fxMissingCurrencies: overview.fx?.missingCurrencies ?? [],
       };
     },
   });
