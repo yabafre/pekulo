@@ -14,6 +14,7 @@
 // injected into HoldingService — 3-3 ships the primitives only; story 7-1
 // composes the snapshot method that consumes them.
 
+import { createFxRatesReader, type FxRatesReader } from "../../common/market-data/fx-rates-reader";
 import type { Env } from "../../config/env";
 import type { PrismaService } from "../../database";
 import { createPricesCache } from "./holdings.cache";
@@ -38,6 +39,8 @@ export interface HoldingsModule {
   router: ReturnType<typeof createHoldingsRouter>;
   /** Story 3-3 — exposed for story 7-1 to compose into the snapshot read. */
   frankfurterClient: FrankfurterClient;
+  /** Story 13-5 — shared last-known-good FX reader so Dashboard and Portefeuille stay in sync. */
+  fxRatesReader: FxRatesReader;
 }
 
 export interface CreateHoldingsModuleDeps {
@@ -66,6 +69,9 @@ export function createHoldingsModule(deps: CreateHoldingsModuleDeps): HoldingsMo
     baseUrl: deps.env.FRANKFURTER_BASE_URL,
     timeoutMs: FRANKFURTER_TIMEOUT_MS,
   });
+  const fxRatesReader = createFxRatesReader({
+    getRates: (base) => frankfurterClient.getRates(base),
+  });
   const service = createHoldingsService({
     repository,
     pricesClient,
@@ -73,7 +79,8 @@ export function createHoldingsModule(deps: CreateHoldingsModuleDeps): HoldingsMo
     boursoramaScraper,
     twelveDataClient,
     pricesCache,
+    fxRatesReader,
   });
   const router = createHoldingsRouter({ service });
-  return { service, router, frankfurterClient };
+  return { service, router, frankfurterClient, fxRatesReader };
 }

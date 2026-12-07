@@ -76,6 +76,10 @@ export function createHoldingsRouter(deps: { service: HoldingService }) {
       requireUserId(context.userId);
       return deps.service.list(context.userId, input);
     }),
+    getSnapshot: impl.getSnapshot.handler(async ({ context }) => {
+      requireUserId(context.userId);
+      return deps.service.getSnapshot(context.userId);
+    }),
     getDerived: impl.getDerived.handler(async ({ context, input, errors }) => {
       requireUserId(context.userId);
       try {

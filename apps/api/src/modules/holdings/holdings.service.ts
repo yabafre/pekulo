@@ -27,17 +27,24 @@ import type {
   CloseHoldingOutput,
   CreateHoldingInput,
   DerivedHolding,
+  FxSource,
   GetDerivedHoldingInput,
   Holding,
   HoldingLot,
   ListHoldingsInput,
+  PortfolioHoldingSnapshot,
+  PortfolioViewSnapshot,
   PriceProvider,
   PriceProviderAttempt,
   PriceQuote,
   PriceQuoteInput,
   RecordLotInput,
 } from "@pekulo/validators";
+import { computeHoldingPnl } from "../../common/derive/holding-pnl";
 import { deriveFromLots } from "../../common/derive/holding-quantity";
+import { computeSnapshotFx, convertToBase } from "../../common/derive/portfolio-fx";
+import type { FxRatesReader } from "../../common/market-data/fx-rates-reader";
+import { priceHoldings } from "../../common/market-data/price-holdings";
 import { accountNotFound } from "../accounts/accounts.errors";
 import type { PricesCache } from "./holdings.cache";
 import { holdingClosed, holdingNotFound, PriceProviderError } from "./holdings.errors";
@@ -54,6 +61,7 @@ export interface HoldingService {
   recordLot(userId: string, input: RecordLotInput): Promise<HoldingLot>;
   close(userId: string, input: CloseHoldingInput): Promise<CloseHoldingOutput>;
   list(userId: string, input: ListHoldingsInput): Promise<Holding[]>;
+  getSnapshot(userId: string): Promise<PortfolioViewSnapshot>;
   getDerived(userId: string, input: GetDerivedHoldingInput): Promise<DerivedHolding>;
   /** Story 3-2: 4-tier price orchestrator, service-internal (no oRPC surface). */
   resolveQuote(input: PriceQuoteInput): Promise<PriceQuote>;
@@ -67,6 +75,8 @@ export interface HoldingServiceDeps {
   boursoramaScraper: BoursoramaScraper;
   twelveDataClient: TwelveDataClient;
   pricesCache: PricesCache;
+  /** Story 13-5 — shared last-known-good FX reader (injected by holdings.module). */
+  fxRatesReader?: FxRatesReader;
 }
 
 // Short French reason labels — mirror brownfield shortPs / shortYahoo /
@@ -143,8 +153,16 @@ function shortTd(code: TwelveDataError["code"]): string {
   }
 }
 
+const DEFAULT_UNAVAILABLE_FX_READER: FxRatesReader = {
+  async read() {
+    return { rates: null, source: "unavailable" };
+  },
+};
+
 export function createHoldingsService(deps: HoldingServiceDeps): HoldingService {
-  return {
+  const fxRatesReader = deps.fxRatesReader ?? DEFAULT_UNAVAILABLE_FX_READER;
+
+  const service: HoldingService = {
     async create(userId, input) {
       const account = await deps.repository.findAccountForUser(userId, input.accountId);
       if (!account) throw accountNotFound();
@@ -166,6 +184,62 @@ export function createHoldingsService(deps: HoldingServiceDeps): HoldingService 
 
     async list(userId, input) {
       return deps.repository.listByUser(userId, { includeClosed: input.includeClosed });
+    },
+
+    async getSnapshot(userId) {
+      const [rawHoldings, fx] = await Promise.all([
+        deps.repository.listByUser(userId, { includeClosed: false }),
+        fxRatesReader.read("EUR"),
+      ]);
+      const priced = await priceHoldings(rawHoldings, {
+        resolveQuote: (quoteInput) => service.resolveQuote(quoteInput),
+      });
+      const snapshot = computeSnapshotFx([], priced, fx.rates, "EUR");
+
+      const byKind = { etf: 0, action: 0, crypto: 0, autre: 0 };
+      const holdings: PortfolioHoldingSnapshot[] = priced.map((h) => {
+        const marketValueEur = fx.rates
+          ? convertToBase(h.quantity * h.lastPrice, h.currency, fx.rates)
+          : h.quantity * h.lastPrice;
+        const investedEur = fx.rates
+          ? convertToBase(h.quantity * h.avgCost, h.currency, fx.rates)
+          : h.quantity * h.avgCost;
+        const pnl = computeHoldingPnl(h, fx.rates);
+        byKind[h.kind] += marketValueEur;
+        return {
+          holding: h,
+          marketValueEur,
+          investedEur,
+          pnl,
+        };
+      });
+
+      const totalMarketValueEur = snapshot.kpi.marketValue;
+      const totalInvestedEur = snapshot.kpi.invested;
+      const totalPnlEur = snapshot.kpi.pnl;
+      const totalPnlPct = totalInvestedEur > 0 ? totalPnlEur / totalInvestedEur : 0;
+      const resolvedFxSource: FxSource =
+        fx.source === "unavailable"
+          ? "unavailable"
+          : snapshot.missingCurrencies.length > 0
+            ? "fallback"
+            : fx.source;
+
+      return {
+        holdings,
+        totals: {
+          marketValueEur: totalMarketValueEur,
+          investedEur: totalInvestedEur,
+          pnlEur: totalPnlEur,
+          pnlPct: totalPnlPct,
+        },
+        byKind,
+        fx: {
+          source: resolvedFxSource,
+          asOf: snapshot.fxAsOf,
+          missingCurrencies: snapshot.missingCurrencies,
+        },
+      };
     },
 
     async getDerived(userId, input) {
@@ -292,6 +366,8 @@ export function createHoldingsService(deps: HoldingServiceDeps): HoldingService 
       });
     },
   };
+
+  return service;
 }
 
 // ─── tier-runner helper ──────────────────────────────────────────────────

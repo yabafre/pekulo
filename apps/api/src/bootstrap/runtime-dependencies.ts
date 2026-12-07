@@ -341,6 +341,7 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
     listHoldings: (userId) => holdingsModule.service.list(userId, { includeClosed: false }),
     resolveQuote: (quoteInput) => holdingsModule.service.resolveQuote(quoteInput),
     getRates: (base) => holdingsModule.frankfurterClient.getRates(base),
+    fxRatesReader: holdingsModule.fxRatesReader,
     getTotalEquity: (userId) => realestateModule.service.getTotalEquity(userId),
     getCompass: (userId) => compassModule.service.getCompass(userId),
     computeProgress: (progressInput) => compassModule.service.computeProgress(progressInput),

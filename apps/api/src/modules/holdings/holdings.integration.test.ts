@@ -119,6 +119,14 @@ function inMemoryService(opts?: {
       const all = [...holdings.values()].filter((r) => r.userId === userId);
       return input.includeClosed ? all : all.filter((r) => r.closedAt === null);
     },
+    async getSnapshot() {
+      return {
+        holdings: [],
+        totals: { marketValueEur: 0, investedEur: 0, pnlEur: 0, pnlPct: 0 },
+        byKind: { etf: 0, action: 0, crypto: 0, autre: 0 },
+        fx: { source: "live" as const, asOf: "2026-12-07", missingCurrencies: [] },
+      };
+    },
     async getDerived(userId, input): Promise<DerivedHolding> {
       const parent = holdings.get(input.id);
       if (!parent || parent.userId !== userId) throw holdingNotFound();

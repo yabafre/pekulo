@@ -2,7 +2,8 @@
 // repository, in-memory.
 
 import { describe, expect, test } from "bun:test";
-import type { Holding, HoldingLot } from "@pekulo/validators";
+import type { FxRates, Holding, HoldingLot } from "@pekulo/validators";
+import { createFxRatesReader } from "../../common/market-data/fx-rates-reader";
 import {
   fakeBoursoramaScraper,
   fakePricesClient,
@@ -440,5 +441,148 @@ describe("resolveQuote", () => {
     const ppe = caught as PriceProviderError;
     expect(ppe.attempts.length).toBe(3);
     expect(ppe.attempts.map((a) => a.provider)).toEqual(["prices-service", "yahoo", "twelve-data"]);
+  });
+});
+
+describe("holdings.service.getSnapshot (story 13-5)", () => {
+  // AC-2 (verbatim from docs/stories/13-5-fx-accuracy-and-ui-badges.md:24):
+  //   Given a user with `USD`, `GBP`, or `CHF` holdings and live ECB rates, When they open
+  //   `/dashboard/portefeuille` on web or the Portefeuille tab on mobile, Then total portfolio
+  //   value, asset-class allocation (`ETF` / `Actions` / `Crypto`), per-holding market value,
+  //   and unrealised P&L reflect EUR-converted values matching the Dashboard overview, while unit
+  //   prices display in each holding's native currency.
+  test("AC-2: converts USD and GBP holdings to EUR totals, byKind, and per-holding P&L", async () => {
+    const repo = makeFakeRepo();
+    repo.state.holdings.set(
+      "hld_usd00000000000000001",
+      holding({
+        id: "hld_usd00000000000000001",
+        kind: "action",
+        ticker: null,
+        label: "Apple",
+        currency: "USD",
+        quantity: 10,
+        avgCost: 100,
+        lastPrice: 120,
+      }),
+    );
+    repo.state.holdings.set(
+      "hld_gbp00000000000000001",
+      holding({
+        id: "hld_gbp00000000000000001",
+        kind: "etf",
+        ticker: null,
+        label: "FTSE ETF",
+        currency: "GBP",
+        quantity: 5,
+        avgCost: 80,
+        lastPrice: 100,
+      }),
+    );
+
+    const fxRatesReader = createFxRatesReader({
+      getRates: async () => ({
+        base: "EUR",
+        date: "2026-12-07",
+        rates: { EUR: 1, USD: 1.2, GBP: 0.8, CHF: 0.95 },
+      }),
+    });
+
+    const service = createHoldingsService({
+      ...serviceDeps(repo),
+      fxRatesReader,
+    });
+
+    const snap = await service.getSnapshot(userA);
+    // USD holding: marketValue = 1200 / 1.2 = 1000 EUR, invested = 1000 / 1.2 = 833.3333 EUR
+    // GBP holding: marketValue = 500 / 0.8 = 625 EUR, invested = 400 / 0.8 = 500 EUR
+    expect(snap.fx).toEqual({
+      source: "live",
+      asOf: "2026-12-07",
+      missingCurrencies: [],
+    });
+    expect(snap.totals.marketValueEur).toBeCloseTo(1625, 6);
+    expect(snap.totals.investedEur).toBeCloseTo(1000 / 1.2 + 500, 6);
+    expect(snap.totals.pnlEur).toBeCloseTo(1625 - (1000 / 1.2 + 500), 6);
+    expect(snap.byKind.action).toBeCloseTo(1000, 6);
+    expect(snap.byKind.etf).toBeCloseTo(625, 6);
+    expect(snap.byKind.crypto).toBe(0);
+
+    const usdRow = snap.holdings.find((h) => h.holding.id === "hld_usd00000000000000001")!;
+    expect(usdRow.marketValueEur).toBeCloseTo(1000, 6);
+    expect(usdRow.pnl.eur.pnl).toBeCloseTo(200 / 1.2, 6);
+    expect(usdRow.pnl.native.pnl).toBeCloseTo(200, 6);
+  });
+
+  // AC-1 / AC-3 (verbatim from docs/stories/13-5-fx-accuracy-and-ui-badges.md:23,25):
+  //   Given a portfolio containing a `USD` holding or account when the FX rate for `USD` is
+  //   absent or non-positive, Then the snapshot reports `fxSource: "fallback"` and
+  //   `missingCurrencies: ["USD"]`.
+  test("AC-1/AC-3: partial rates missing USD return fx.source='fallback' and missingCurrencies=['USD']", async () => {
+    const repo = makeFakeRepo();
+    repo.state.holdings.set(
+      "hld_usd00000000000000002",
+      holding({
+        id: "hld_usd00000000000000002",
+        ticker: null,
+        currency: "USD",
+        quantity: 10,
+        avgCost: 50,
+        lastPrice: 60,
+      }),
+    );
+
+    const fxRatesReader = createFxRatesReader({
+      getRates: async () => ({
+        base: "EUR",
+        date: "2026-12-07",
+        rates: { EUR: 1, GBP: 0.85 } as FxRates["rates"],
+      }),
+    });
+
+    const service = createHoldingsService({
+      ...serviceDeps(repo),
+      fxRatesReader,
+    });
+
+    const snap = await service.getSnapshot(userA);
+    expect(snap.fx.source).toBe("fallback");
+    expect(snap.fx.missingCurrencies).toEqual(["USD"]);
+  });
+
+  test("AC-3: cold-start FX outage returns fx.source='unavailable' and missingCurrencies=['USD']", async () => {
+    const repo = makeFakeRepo();
+    repo.state.holdings.set(
+      "hld_usd00000000000000003",
+      holding({
+        id: "hld_usd00000000000000003",
+        ticker: null,
+        currency: "USD",
+        quantity: 10,
+        avgCost: 50,
+        lastPrice: 60,
+      }),
+    );
+
+    const originalWarn = console.warn;
+    console.warn = () => {};
+    try {
+      const fxRatesReader = createFxRatesReader({
+        getRates: async () => {
+          throw new Error("frankfurter down");
+        },
+      });
+      const service = createHoldingsService({
+        ...serviceDeps(repo),
+        fxRatesReader,
+      });
+
+      const snap = await service.getSnapshot(userA);
+      expect(snap.fx.source).toBe("unavailable");
+      expect(snap.fx.asOf).toBeNull();
+      expect(snap.fx.missingCurrencies).toEqual(["USD"]);
+    } finally {
+      console.warn = originalWarn;
+    }
   });
 });
