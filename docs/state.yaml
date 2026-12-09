@@ -324,7 +324,7 @@ sprint:
     13-2-iban-blind-index-and-logs: {status: done, depends_on: [], ticket: "#172", completed_at: "2026-12-02T18:30:41Z"}
     13-3-api-cors-and-rate-limiting: {status: done, depends_on: [], ticket: "#173", worktree: null, started_at: "2026-12-05T12:02:00Z", completed_at: "2026-12-05T12:12:00Z", reviewed_at: "2026-12-05T12:23:00Z"}
     13-4-durable-webhook-inbox: {status: done, depends_on: [], ticket: "#174", worktree: null, started_at: "2026-12-06T10:47:00Z", completed_at: "2026-12-06T10:59:00Z", reviewed_at: "2026-12-06T12:19:00Z"}
-    13-5-fx-accuracy-and-ui-badges: {status: review, depends_on: [], ticket: "#175", worktree: null, started_at: "2026-12-07T22:15:00Z", completed_at: "2026-12-07T22:31:00Z"}
+    13-5-fx-accuracy-and-ui-badges: {status: done, depends_on: [], ticket: "#175", worktree: null, started_at: "2026-12-07T22:15:00Z", completed_at: "2026-12-07T22:31:00Z", reviewed_at: "2026-12-09T12:30:59Z"}
     # Epic 14 — Web pre-sale, Stripe billing, real-euros projection & launch security (Lot B; appended 2026-11-27 via aped-epics)
     14-1-shared-finance-real-projection: {status: pending, depends_on: [], ticket: "#176", worktree: null}
     14-2-landing-pricing-and-waitlist: {status: pending, depends_on: [13-3-api-cors-and-rate-limiting], ticket: "#177", worktree: null}

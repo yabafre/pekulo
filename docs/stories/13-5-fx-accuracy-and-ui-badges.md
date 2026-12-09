@@ -3,7 +3,7 @@ story_key: 13-5-fx-accuracy-and-ui-badges
 epic: 13
 ticket: "#175"
 branch: feature/175-13-5-fx-accuracy-and-ui-badges
-status: review
+status: done
 stepsCompleted: [1, 2, 3, 4, 5, 6, 7, 8]
 ---
 
@@ -12,7 +12,7 @@ stepsCompleted: [1, 2, 3, 4, 5, 6, 7, 8]
 **Epic:** Epic 13 — Pre-sale security, GDPR & financial accuracy hardening
 **Ticket:** #175
 **Branch:** `feature/175-13-5-fx-accuracy-and-ui-badges`
-**Status:** `review`
+**Status:** `done`
 
 ## User Story
 
@@ -1091,12 +1091,16 @@ function approxPnl(h: Holding): number {
 - `packages/validators/src/holdings/holdings.schemas.ts` (modify)
 - `packages/validators/src/dashboard/dashboard.schemas.ts` (modify)
 - `packages/contracts/src/holdings/holdings.contract.ts` (modify)
+- `packages/types/src/holding/holding.types.ts` (modify)
+- `packages/ui/src/components/PekuloHoldingRow/PekuloHoldingRow.tsx` (modify)
+- `apps/api/src/common/derive/holding-pnl.ts` (modify)
 - `apps/api/src/common/derive/portfolio-fx.ts` (modify)
 - `apps/api/src/common/derive/portfolio-fx.test.ts` (modify)
 - `apps/api/src/modules/dashboard/dashboard.service.ts` (modify)
 - `apps/api/src/modules/dashboard/dashboard.service.test.ts` (modify)
 - `apps/api/src/modules/holdings/holdings.service.ts` (modify)
 - `apps/api/src/modules/holdings/holdings.service.test.ts` (modify)
+- `apps/api/src/modules/holdings/holdings.integration.test.ts` (modify)
 - `apps/api/src/modules/holdings/holdings.routes.ts` (modify)
 - `apps/api/src/modules/holdings/holdings.module.ts` (modify)
 - `apps/api/src/bootstrap/runtime-dependencies.ts` (modify)
@@ -1117,6 +1121,10 @@ function approxPnl(h: Holding): number {
 - `apps/mobile/app/(tabs)/(cap)/index.tsx` (modify)
 - `apps/mobile/app/(tabs)/portefeuille/index.tsx` (modify)
 - `apps/mobile/__tests__/fx-fallback-banner.test.tsx` (create)
+- `apps/mobile/__tests__/auth-and-orpc.test.tsx` (modify)
+- `apps/mobile/__tests__/i18n-assets-settings.test.tsx` (modify)
+- `apps/mobile/__tests__/sheets-monthly-portfolio-realestate.test.tsx` (modify)
+- `apps/mobile/__tests__/sheets-transactions-cap.test.tsx` (modify)
 
 ## Dev Agent Record
 
@@ -1181,3 +1189,52 @@ Implemented per-currency FX missing-rate detection in `computeSnapshotFx`, expos
 - `bun --filter='@pekulo/web' run typecheck && bun --filter='@pekulo/web' run test` → `128 passed (128)`, `457 passed (457)` (including vitest-axe a11y checks), exit 0
 - `bun --filter='@pekulo/mobile' run typecheck && bun --filter='@pekulo/mobile' run test` → 36/36 test suites passing (`sheets-transactions-cap.test.tsx` 17/17 re-verified green after fixture alignment), exit 0
 - `bun run lint` → `Found 4 warnings and 0 errors`, exit 0
+
+## Review Record
+
+**Date:** 2026-12-09
+**Auditors:** Spec, Code, Edge & Hallucination, Aria (static)
+**Verdict:** done
+
+### Findings
+
+#### Resolved
+- [HIGH] AC-2 — Mobile `PekuloHoldingRow` formatted unit prices in hardcoded EUR instead of each holding's native currency [`packages/ui/src/components/PekuloHoldingRow/PekuloHoldingRow.tsx:54`, `packages/types/src/holding/holding.types.ts:38-48`, `apps/mobile/lib/hooks/use-mobile-queries.ts:717-731`]
+  - Source: Spec, Code, Edge & Hallucination, Aria
+  - Resolution: `bd76b526` — added `currency?: HoldingCurrency` to `HoldingCardItem`, passed `h.currency` from `useMobilePortfolioData`, cached native-currency `Intl.NumberFormat` in `PekuloHoldingRow` (defaulting to `"EUR"`), and added mobile USD unit-price + EUR-total tests.
+- [HIGH] New `holdings.getSnapshot` oRPC endpoint lacked HTTP/oRPC integration tests [`apps/api/src/modules/holdings/holdings.integration.test.ts:122-129`]
+  - Source: Code
+  - Resolution: `bd76b526` — wired `inMemoryService.getSnapshot` with `computeSnapshotFx` + `computeHoldingPnl` and added authenticated `200` and unauthenticated `401` integration tests for `POST /rpc/v1/holdings/getSnapshot`.
+- [MAJOR] Mobile & web `FxFallbackBanner` static `accessibilityLabel` / `aria-label` risked overriding screen-reader readout of `{message}` containing affected `{currencies}` and `1:1` context [`apps/mobile/components/fx-fallback-banner.tsx:28-33`, `apps/web/src/app/(cap)/dashboard/_components/fx-fallback-banner.tsx:25-28`]
+  - Source: Aria
+  - Resolution: `bd76b526` — removed `accessibilityLabel` + `accessibilityRole="alert"` on mobile (kept `accessibilityLiveRegion="polite"`) and removed `aria-label` + redundant `aria-live` on web `role="status"`, with unit assertions.
+- [MEDIUM] Mobile `pricePerUnit` fell back to `avgCost` when `lastPrice === 0`, diverging from server `marketValueEur`/`pnl` and web `HoldingRow` [`apps/mobile/lib/hooks/use-mobile-queries.ts:719`]
+  - Source: Code, Edge & Hallucination
+  - Resolution: `bd76b526` — set `pricePerUnit: h.lastPrice` in `useMobilePortfolioData`.
+- [MEDIUM] Missing unit test coverage for AC-1 edge cases (foreign-currency cash account, non-positive/non-finite rates, deduplication + alphabetical sorting) and `holdings.service.getSnapshot` `"stale"` FX cache path [`apps/api/src/common/derive/portfolio-fx.test.ts:139-184`, `apps/api/src/modules/holdings/holdings.service.test.ts:447-588`]
+  - Source: Spec, Code
+  - Resolution: `bd76b526` — added all AC-1 edge-case tests in `portfolio-fx.test.ts` and `"stale"` FX cache test in `holdings.service.test.ts`.
+- [LOW] Non-finite (`Infinity`) FX rate guard, per-render `Intl.NumberFormat` allocation in web `HoldingRow`, and optional chaining on `overview?.fx?.source` in `CapView` [`apps/api/src/common/derive/portfolio-fx.ts:62`, `apps/api/src/common/derive/holding-pnl.ts:29`, `apps/web/src/app/(cap)/dashboard/portefeuille/_components/holding-row.tsx:12-18`, `apps/web/src/app/(cap)/dashboard/_components/cap-view.tsx:33-36`]
+  - Source: Code, Edge & Hallucination
+  - Resolution: `bd76b526` — added `Number.isFinite(r)` guard in both `portfolio-fx.ts` and `holding-pnl.ts`, module-level `Map` cache in `holding-row.tsx`, and `overview?.fx?.source` / `overview?.fx?.missingCurrencies` in `cap-view.tsx`.
+
+#### Dismissed
+- [MINOR] Pre-existing `PekuloHoldingRow` `tabular-nums` / truncation prop drift vs web `HoldingRow` [`packages/ui/src/components/PekuloHoldingRow/PekuloHoldingRow.tsx:41-66`]
+  - Source: Aria
+  - Rationale: Adding new Tamagui style props alters existing `PekuloHoldingRow.snapshot.test.tsx` DOM snapshots (out-of-scope pre-existing DS drift; kept snapshot-clean per story Dev Notes).
+- [LOW] `byKind.autre` omitted from the 3-class allocation breakdown (`ETF` / `Actions` / `Crypto`) [`apps/web/src/app/(cap)/dashboard/portefeuille/_components/portfolio-section.tsx:239-254`]
+  - Source: Edge & Hallucination
+  - Rationale: Pre-existing 3-class UI design matching AC-2 (`ETF` / `Actions` / `Crypto`).
+
+### Verification
+- Typechecks: `@pekulo/{types,validators,contracts,ui,api,web,mobile}` → all `exit 0`
+- Lint: `bun run lint` → `Found 4 warnings and 0 errors`, `exit 0`
+- `@pekulo/api`: `bun --filter='@pekulo/api' run test` → `1303 pass, 0 fail` across 149 files, `exit 0`
+- `@pekulo/web`: `bun --filter='@pekulo/web' run test` → `128 passed (128)`, `457 passed (457)` (including `vitest-axe`), `exit 0`
+- `@pekulo/mobile`: `bun --filter='@pekulo/mobile' run test` → `36 passed (36)`, `308 passed (308)` (iOS + Android), `exit 0`
+- `@pekulo/ui`: `bun --filter='@pekulo/ui' run test src/components/PekuloHoldingRow/` → `2 passed (2)`, `3 passed (3)` (snapshots + a11y), `exit 0`
+- Visual verification: `Visual Review: deferred — React Grab MCP unavailable at 2026-12-09T12:30:59Z` (waived by user; Aria static audit confirmed `@pekulo/ui` token usage, dark/light contrast `7.0:1`/`9.3:1`, and zero Tamagui opt-out).
+
+### Ticket sync
+- Ticket comment posted: https://github.com/yabafre/pekulo/issues/175#issuecomment-7551066998
+- PR opened/updated: https://github.com/yabafre/pekulo/pull/203
