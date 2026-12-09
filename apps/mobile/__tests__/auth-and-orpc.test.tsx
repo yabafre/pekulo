@@ -134,7 +134,7 @@ jest.mock("../lib/orpc/modules", () => {
       confirmCategorisation: jest.fn(),
     },
     monthlyClient: { listMonthly: jest.fn(), getMonthly: jest.fn() },
-    holdingsClient: { list: jest.fn() },
+    holdingsClient: { list: jest.fn(), getSnapshot: jest.fn() },
     realestateClient: {
       listProperties: jest.fn(),
       listPropertyDerives: jest.fn(),
@@ -659,7 +659,7 @@ describe("10-4 mobile Supabase Auth (expo-secure-store) and @pekulo/contracts oR
         gap: 755000,
         currentWealth: 155000,
       },
-      fx: { source: "live", asOf: "2026-11-19" },
+      fx: { source: "live", asOf: "2026-11-19", missingCurrencies: [] },
       recentActivity: [
         {
           label: "Dividende ETF World",
@@ -844,26 +844,40 @@ describe("10-4 mobile Supabase Auth (expo-secure-store) and @pekulo/contracts oR
     await monthlyView.unmount();
 
     // 4. Portefeuille screen
-    jest.spyOn(holdingsClient, "list").mockResolvedValue([
-      {
-        id: "hld_123456789012345678901",
-        userId: FAKE_SESSION.user.id,
-        accountId: "acc_123456789012345678901",
-        kind: "etf",
-        ticker: "VWCE.DE",
-        isin: null,
-        label: "Vanguard FTSE All-World",
-        currency: "EUR",
-        quantity: 100,
-        avgCost: 100,
-        lastPrice: 125,
-        lastPriceAt: new Date("2026-11-19T00:00:00Z"),
-        notes: null,
-        createdAt: new Date("2026-05-03T00:00:00Z"),
-        updatedAt: new Date("2026-11-19T00:00:00Z"),
-        closedAt: null,
-      },
-    ]);
+    const pfHolding = {
+      id: "hld_123456789012345678901",
+      userId: FAKE_SESSION.user.id,
+      accountId: "acc_123456789012345678901",
+      kind: "etf" as const,
+      ticker: "VWCE.DE",
+      isin: null,
+      label: "Vanguard FTSE All-World",
+      currency: "EUR" as const,
+      quantity: 100,
+      avgCost: 100,
+      lastPrice: 125,
+      lastPriceAt: new Date("2026-11-19T00:00:00Z"),
+      notes: null,
+      createdAt: new Date("2026-05-03T00:00:00Z"),
+      updatedAt: new Date("2026-11-19T00:00:00Z"),
+      closedAt: null,
+    };
+    jest.spyOn(holdingsClient, "getSnapshot").mockResolvedValue({
+      holdings: [
+        {
+          holding: pfHolding,
+          marketValueEur: 12500,
+          investedEur: 10000,
+          pnl: {
+            native: { pnl: 2500, pnlPct: 0.25 },
+            eur: { pnl: 2500, pnlPct: 0.25 },
+          },
+        },
+      ],
+      totals: { marketValueEur: 12500, investedEur: 10000, pnlEur: 2500, pnlPct: 0.25 },
+      byKind: { etf: 12500, action: 0, crypto: 0, autre: 0 },
+      fx: { source: "live", asOf: "2026-11-19", missingCurrencies: [] },
+    });
 
     const pfView = await renderWithLiveProviders(<PortefeuilleScreen />);
     await waitFor(() => {
@@ -969,7 +983,7 @@ describe("10-4 mobile Supabase Auth (expo-secure-store) and @pekulo/contracts oR
       totalWealthEur: 200000,
       composition: { liquideEur: 50000, placementsEur: 150000, immobilierEur: 0 },
       compass: { percent: 25, objectif: 800000, gap: 600000, currentWealth: 200000 },
-      fx: { source: "live", asOf: "2026-11-19" },
+      fx: { source: "live", asOf: "2026-11-19", missingCurrencies: [] },
       recentActivity: [],
     });
     await fireEvent.press(screen.getByText("Réessayer"));

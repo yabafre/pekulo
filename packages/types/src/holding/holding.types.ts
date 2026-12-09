@@ -31,7 +31,14 @@ export type {
 export { PRICE_PROVIDERS } from "@pekulo/validators";
 
 /** FX + portfolio snapshot (story 3-3) — pure helper outputs, no oRPC surface. */
-export type { FxSource, FxRates, PortfolioSnapshotFx, HoldingPnl } from "@pekulo/validators";
+import type { HoldingCurrency } from "@pekulo/validators";
+export type {
+  FxSource,
+  FxRates,
+  HoldingCurrency,
+  PortfolioSnapshotFx,
+  HoldingPnl,
+} from "@pekulo/validators";
 export { FX_SOURCES } from "@pekulo/validators";
 
 /** UI prop shape consumed by PekuloHoldingRow / PekuloPortfolioSection. */
@@ -40,6 +47,7 @@ export interface HoldingCardItem {
   label: string;
   account: string;
   kind: HoldingKind;
+  currency?: HoldingCurrency;
   quantity: number;
   pricePerUnit: number;
   marketValueEur: number;

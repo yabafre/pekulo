@@ -13,7 +13,8 @@ import {
 } from "@pekulo/ui";
 import { MoreHorizontal, Plus } from "lucide-react";
 import type { Holding } from "@pekulo/validators";
-import { useHoldings } from "../_hooks/use-holdings";
+import { usePortfolioSnapshot } from "../_hooks/use-portfolio-snapshot";
+import { FxFallbackBanner } from "../../_components/fx-fallback-banner";
 // Cross-route hook import is intentional — accounts list is required for
 // the holding-create-form `accountId` selector. The hook is the
 // orchestration boundary (ADR-0010), so cross-feature hook reads are
@@ -32,16 +33,9 @@ import { HoldingRow } from "./holding-row";
 import styles from "./portfolio.module.css";
 
 // PortfolioSection — orchestrates hero + Répartition + Lignes for
-// /dashboard/portefeuille. The 3-3 portfolio-fx primitives
-// (`computeSnapshotFx`, `computeHoldingPnl`) are NOT consumed here —
-// story 7-1 will own the snapshot read at the dashboard aggregation
-// boundary. For 3-4 we compute a transparent client-side EUR
-// approximation: `marketValueEur = quantity * lastPrice` when the
-// holding currency is EUR, OR `quantity * lastPrice` raw when not EUR
-// (the FX-multi-currency snapshot ships in 7-1 — see Dev Notes §
-// "Decisions re-applied from 3-3"). `unrealisedPnl = (lastPrice -
-// avgCost) * quantity`. The hero label clarifies this is the
-// EUR-anchored view.
+// /dashboard/portefeuille. Consumes the server-computed FX-resolved snapshot
+// (`holdings.getSnapshot`, story 13-5) so totals, asset-class allocation, and
+// per-holding EUR values match Dashboard overview (FR-18, FR-19, NFR-19).
 
 const eur0 = new Intl.NumberFormat("fr-FR", {
   style: "currency",
@@ -51,16 +45,6 @@ const eur0 = new Intl.NumberFormat("fr-FR", {
 
 function signed(amount: number): string {
   return `${amount >= 0 ? "+" : ""}${eur0.format(amount)}`;
-}
-
-// Best-effort EUR approximation. 3-3's `computeSnapshotFx` is the
-// canonical FX-resolved snapshot — wired in 7-1.
-function approxEurValue(h: Holding): number {
-  return h.quantity * h.lastPrice;
-}
-
-function approxPnl(h: Holding): number {
-  return (h.lastPrice - h.avgCost) * h.quantity;
 }
 
 type DialogKind =
@@ -121,7 +105,7 @@ const popoverActionBtnDanger: CSSProperties = {
 
 export function PortfolioSection() {
   const t = useTranslations();
-  const { data: holdings, isLoading: queryLoading, error } = useHoldings();
+  const { data: snapshot, isLoading: queryLoading, error } = usePortfolioSnapshot();
   const { data: accounts } = useAccounts();
   const [dialog, setDialog] = useState<DialogKind>(null);
   // Hydration guard — lessons.md 2026-05-24 (TanStack cache vs SSR).
@@ -129,20 +113,14 @@ export function PortfolioSection() {
   useEffect(() => setIsHydrated(true), []);
   const isLoading = !isHydrated || queryLoading;
 
-  const rows = holdings ?? [];
+  const rows = snapshot?.holdings ?? [];
   const accountLabel = (id: string): string | null =>
     accounts?.find((a) => a.id === id)?.label ?? null;
 
-  const total = rows.reduce((s, h) => s + approxEurValue(h), 0);
-  const totalPnl = rows.reduce((s, h) => s + approxPnl(h), 0);
-  const totalCost = total - totalPnl;
-  const totalPnlPct = totalCost > 0 ? totalPnl / totalCost : 0;
-
-  const byKind = {
-    etf: rows.filter((h) => h.kind === "etf").reduce((s, h) => s + approxEurValue(h), 0),
-    action: rows.filter((h) => h.kind === "action").reduce((s, h) => s + approxEurValue(h), 0),
-    crypto: rows.filter((h) => h.kind === "crypto").reduce((s, h) => s + approxEurValue(h), 0),
-  };
+  const total = snapshot?.totals.marketValueEur ?? 0;
+  const totalPnl = snapshot?.totals.pnlEur ?? 0;
+  const totalPnlPct = snapshot?.totals.pnlPct ?? 0;
+  const byKind = snapshot?.byKind ?? { etf: 0, action: 0, crypto: 0, autre: 0 };
 
   if (isLoading) {
     // Skeleton mirrors the loaded layout shape — 7/5 row + Lignes — so
@@ -205,6 +183,10 @@ export function PortfolioSection() {
 
   return (
     <View flexDirection="column" gap="$6" width="100%" $lg={{ gap: 16 }}>
+      <FxFallbackBanner
+        source={snapshot?.fx.source}
+        missingCurrencies={snapshot?.fx.missingCurrencies}
+      />
       {/* Hero + Répartition — stacked on mobile, 7/5 split on lg+ (ux-preview parity).
           flexBasis:0 + minWidth:0 force proportional sizing — without them
           Tamagui's `flex: N` only sets `flex-grow` and content width wins. */}
@@ -296,45 +278,48 @@ export function PortfolioSection() {
           </Text>
         ) : (
           <View render="ul" flexDirection="column" margin={0} padding={0}>
-            {rows.map((h) => (
-              <View key={h.id} render="li" margin={0} padding={0}>
-                <HoldingRow
-                  holding={h}
-                  accountLabel={accountLabel(h.accountId)}
-                  marketValueEur={approxEurValue(h)}
-                  unrealisedPnlEur={approxPnl(h)}
-                  unrealisedPnlPct={h.avgCost > 0 ? (h.lastPrice - h.avgCost) / h.avgCost : 0}
-                  trailing={
-                    <PekuloPopover>
-                      <PekuloPopover.Trigger
-                        aria-label={t("portefeuille.actionsFor", { name: h.ticker ?? h.label })}
-                        style={kebabBtn}
-                      >
-                        <MoreHorizontal size={16} aria-hidden={true} />
-                      </PekuloPopover.Trigger>
-                      <PekuloPopover.Content>
-                        <View flexDirection="column" padding="$1" gap="$1">
-                          <button
-                            type="button"
-                            onClick={() => setDialog({ kind: "lot", holding: h })}
-                            style={popoverActionBtnNeutral}
-                          >
-                            {t("portefeuille.recordLot")}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setDialog({ kind: "close", holding: h })}
-                            style={popoverActionBtnDanger}
-                          >
-                            {t("portefeuille.markClosed")}
-                          </button>
-                        </View>
-                      </PekuloPopover.Content>
-                    </PekuloPopover>
-                  }
-                />
-              </View>
-            ))}
+            {rows.map((item) => {
+              const h = item.holding;
+              return (
+                <View key={h.id} render="li" margin={0} padding={0}>
+                  <HoldingRow
+                    holding={h}
+                    accountLabel={accountLabel(h.accountId)}
+                    marketValueEur={item.marketValueEur}
+                    unrealisedPnlEur={item.pnl.eur.pnl}
+                    unrealisedPnlPct={item.pnl.eur.pnlPct}
+                    trailing={
+                      <PekuloPopover>
+                        <PekuloPopover.Trigger
+                          aria-label={t("portefeuille.actionsFor", { name: h.ticker ?? h.label })}
+                          style={kebabBtn}
+                        >
+                          <MoreHorizontal size={16} aria-hidden={true} />
+                        </PekuloPopover.Trigger>
+                        <PekuloPopover.Content>
+                          <View flexDirection="column" padding="$1" gap="$1">
+                            <button
+                              type="button"
+                              onClick={() => setDialog({ kind: "lot", holding: h })}
+                              style={popoverActionBtnNeutral}
+                            >
+                              {t("portefeuille.recordLot")}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDialog({ kind: "close", holding: h })}
+                              style={popoverActionBtnDanger}
+                            >
+                              {t("portefeuille.markClosed")}
+                            </button>
+                          </View>
+                        </PekuloPopover.Content>
+                      </PekuloPopover>
+                    }
+                  />
+                </View>
+              );
+            })}
           </View>
         )}
       </Section>

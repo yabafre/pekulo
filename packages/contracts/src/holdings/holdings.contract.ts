@@ -24,6 +24,7 @@ import {
   holdingSchema,
   listHoldingsInputSchema,
   listHoldingsOutputSchema,
+  portfolioViewSnapshotSchema,
   recordLotInputSchema,
 } from "@pekulo/validators";
 
@@ -59,6 +60,7 @@ export const holdingsContractV1 = {
     .input(closeHoldingInputSchema)
     .output(closeHoldingOutputSchema),
   list: oc.input(listHoldingsInputSchema).output(listHoldingsOutputSchema),
+  getSnapshot: oc.output(portfolioViewSnapshotSchema),
   getDerived: oc
     .errors({ HOLDING_NOT_FOUND: holdingNotFoundError })
     .input(getDerivedHoldingInputSchema)

@@ -79,6 +79,7 @@ export const advisoryTags = createFeatureTags(ADVISORY_KEY, {
 const HOLDINGS_KEY = "holdings" as const;
 export const holdingsKeys = createFeatureKeys(HOLDINGS_KEY, {
   list: () => ["list"] as const,
+  snapshot: () => ["snapshot"] as const,
   byId: (id: string) => ["byId", id] as const,
   derived: (id: string) => ["derived", id] as const,
 });
@@ -257,8 +258,8 @@ setTagRegistry({
   // Holdings — `list` invalidates the holdings list. Once the portfolio
   // aggregate ships its own read path, the cross-feature edge to
   // portfolioKeys.holdings + portfolioKeys.snapshot lands back here.
-  [holdingsTags.all()]: [holdingsKeys.list(), dashboardKeys.overview()],
-  [holdingsTags.list()]: [holdingsKeys.list(), dashboardKeys.overview()],
+  [holdingsTags.all()]: [holdingsKeys.list(), holdingsKeys.snapshot(), dashboardKeys.overview()],
+  [holdingsTags.list()]: [holdingsKeys.list(), holdingsKeys.snapshot(), dashboardKeys.overview()],
   // Realestate (story 4-1 + 4-2 + 4-3) — the `list` tag invalidates the
   // entire realestate read graph via the bare `[REALESTATE_KEY]` prefix.
   // TanStack's `invalidateQueries({queryKey:["realestate"]})` is inclusive

@@ -5,7 +5,7 @@
 // `fx.source` mirrors PortfolioSnapshotFx.fxSource (NFR-19 transparency).
 
 import { z } from "@pekulo/zod";
-import { fxSourceSchema } from "../holdings";
+import { fxSourceSchema, HOLDING_CURRENCIES } from "../holdings";
 import { transactionCategorySchema } from "../transactions";
 
 // Display direction mirrors @pekulo/types TxDirection ("in" | "out"). The raw
@@ -58,6 +58,7 @@ export const dashboardOverviewSchema = z.object({
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, "asOf must be YYYY-MM-DD")
       .nullable(),
+    missingCurrencies: z.array(z.enum(HOLDING_CURRENCIES)).default([]),
   }),
   recentActivity: z.array(dashboardActivitySchema),
 });

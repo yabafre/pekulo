@@ -21,7 +21,7 @@
 
 import { computeSnapshotFx } from "../../common/derive/portfolio-fx";
 import { computeMonthlyGap, computeRequiredCurve } from "../../common/derive/hypothesis-gap";
-import { createFxRatesReader } from "../../common/market-data/fx-rates-reader";
+import { createFxRatesReader, type FxRatesReader } from "../../common/market-data/fx-rates-reader";
 import { priceHoldings } from "../../common/market-data/price-holdings";
 import type { HypothesisGap, HypothesisProjection } from "@pekulo/types";
 import type {
@@ -33,6 +33,7 @@ import type {
   DashboardActivity,
   DashboardOverview,
   FxRates,
+  FxSource,
   Holding,
   HoldingCurrency,
   PriceQuote,
@@ -48,6 +49,7 @@ export interface DashboardPorts {
   listHoldings: (userId: string) => Promise<Holding[]>;
   resolveQuote: (input: PriceQuoteInput) => Promise<PriceQuote>;
   getRates: (base: HoldingCurrency) => Promise<FxRates>;
+  fxRatesReader?: FxRatesReader;
   getTotalEquity: (userId: string) => Promise<{ totalEquityEur: number }>;
   getCompass: (userId: string) => Promise<{ objectif: number } | null>;
   computeProgress: (input: ComputeProgressInput) => ComputeProgressOutput;
@@ -75,7 +77,7 @@ export function createDashboardService(deps: DashboardPorts): DashboardService {
   // silent 1:1 fallback: a provider outage now serves the last live rates with
   // source "stale", or (cold start) converts 1:1 with an EXPLICIT "unavailable"
   // source + a warn log — never a silent 8 % USD over-report.
-  const fxRates = createFxRatesReader({ getRates: deps.getRates });
+  const fxRates = deps.fxRatesReader ?? createFxRatesReader({ getRates: deps.getRates });
 
   return {
     async getOverview(userId) {
@@ -121,6 +123,13 @@ export function createDashboardService(deps: DashboardPorts): DashboardService {
           }
         : null;
 
+      const resolvedFxSource: FxSource =
+        fx.source === "unavailable"
+          ? "unavailable"
+          : snapshot.missingCurrencies.length > 0
+            ? "fallback"
+            : fx.source;
+
       return {
         totalWealthEur,
         composition: {
@@ -129,12 +138,11 @@ export function createDashboardService(deps: DashboardPorts): DashboardService {
           immobilierEur: equity.totalEquityEur,
         },
         compass,
-        // Source comes from the caching reader (live | stale | unavailable),
-        // NOT from computeSnapshotFx's null-derived "live"/"fallback" — the
-        // reader knows whether the rates were fresh, cached, or absent. asOf is
-        // the snapshot's rate date (the cached rate date when stale; null when
-        // unavailable).
-        fx: { source: fx.source, asOf: snapshot.fxAsOf },
+        fx: {
+          source: resolvedFxSource,
+          asOf: snapshot.fxAsOf,
+          missingCurrencies: snapshot.missingCurrencies,
+        },
         recentActivity,
       };
     },

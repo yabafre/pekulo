@@ -113,7 +113,13 @@ jest.mock("../lib/orpc/modules", () => {
       signOffMonthly: jest.fn(),
       reopenMonthly: jest.fn(),
     },
-    holdingsClient: { list: jest.fn(), create: jest.fn(), recordLot: jest.fn(), close: jest.fn() },
+    holdingsClient: {
+      list: jest.fn(),
+      getSnapshot: jest.fn(),
+      create: jest.fn(),
+      recordLot: jest.fn(),
+      close: jest.fn(),
+    },
     realestateClient: {
       listProperties: jest.fn(),
       listPropertyDerives: jest.fn(),
@@ -290,21 +296,36 @@ describe("AC-6 — Portefeuille interactions", () => {
     jest.restoreAllMocks();
     mockParams = {};
     (accountsClient.list as jest.Mock).mockResolvedValue([{ id: ACC, label: "PEA" }]);
-    (holdingsClient.list as jest.Mock).mockResolvedValue([
-      {
-        id: HLD,
-        accountId: ACC,
-        kind: "etf",
-        ticker: "CW8",
-        isin: null,
-        label: "Amundi MSCI World",
-        currency: "EUR",
-        quantity: 10,
-        avgCost: 450,
-        lastPrice: 500,
-        notes: null,
-      },
-    ]);
+    const hld = {
+      id: HLD,
+      accountId: ACC,
+      kind: "etf" as const,
+      ticker: "CW8",
+      isin: null,
+      label: "Amundi MSCI World",
+      currency: "EUR" as const,
+      quantity: 10,
+      avgCost: 450,
+      lastPrice: 500,
+      notes: null,
+    };
+    (holdingsClient.list as jest.Mock).mockResolvedValue([hld]);
+    (holdingsClient.getSnapshot as jest.Mock).mockResolvedValue({
+      holdings: [
+        {
+          holding: hld,
+          marketValueEur: 5000,
+          investedEur: 4500,
+          pnl: {
+            native: { pnl: 500, pnlPct: 500 / 4500 },
+            eur: { pnl: 500, pnlPct: 500 / 4500 },
+          },
+        },
+      ],
+      totals: { marketValueEur: 5000, investedEur: 4500, pnlEur: 500, pnlPct: 500 / 4500 },
+      byKind: { etf: 5000, action: 0, crypto: 0, autre: 0 },
+      fx: { source: "live", asOf: "2026-12-07", missingCurrencies: [] },
+    });
   });
 
   it("adds a holding", async () => {
@@ -363,6 +384,45 @@ describe("AC-6 — Portefeuille interactions", () => {
     await waitFor(() => expect(screen.getByTestId(`holding-row-${HLD}`)).toBeTruthy());
     await fireEvent.press(screen.getByTestId(`holding-row-${HLD}`));
     await waitFor(() => expect(holdingsClient.close).toHaveBeenCalledWith({ id: HLD }));
+  });
+
+  it("13-5 AC-2/AC-3: renders USD holding with EUR total, native USD unit price, and FX fallback banner", async () => {
+    const usdHld = {
+      id: "hld_usd00000000000000001",
+      accountId: ACC,
+      kind: "action" as const,
+      ticker: "AAPL",
+      isin: null,
+      label: "Apple",
+      currency: "USD" as const,
+      quantity: 10,
+      avgCost: 100,
+      lastPrice: 120,
+      notes: null,
+    };
+    (holdingsClient.getSnapshot as jest.Mock).mockResolvedValueOnce({
+      holdings: [
+        {
+          holding: usdHld,
+          marketValueEur: 1000,
+          investedEur: 833.33,
+          pnl: {
+            native: { pnl: 200, pnlPct: 0.2 },
+            eur: { pnl: 166.67, pnlPct: 0.2 },
+          },
+        },
+      ],
+      totals: { marketValueEur: 1000, investedEur: 833.33, pnlEur: 166.67, pnlPct: 0.2 },
+      byKind: { etf: 0, action: 1000, crypto: 0, autre: 0 },
+      fx: { source: "fallback", asOf: "2026-12-07", missingCurrencies: ["USD"] },
+    });
+
+    await renderLive(<PortefeuilleScreen />);
+    await waitFor(() => expect(screen.getByTestId("fx-fallback-banner")).toBeTruthy());
+    expect(screen.getByText(/USD/)).toBeTruthy();
+    expect(screen.getByText(/1:1/)).toBeTruthy();
+    expect(screen.getByText(/10 × 120,00\s*\$US/, { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getAllByText(/1[\s\u202f]000\s*€/).length).toBeGreaterThan(0);
   });
 });
 

@@ -19,8 +19,11 @@ import type {
   DerivedHolding,
   Holding,
   HoldingLot,
+  PortfolioViewSnapshot,
   RecordLotInput,
 } from "@pekulo/validators";
+import { computeHoldingPnl } from "../../common/derive/holding-pnl";
+import { computeSnapshotFx, convertToBase } from "../../common/derive/portfolio-fx";
 import { extractRequestId } from "../../common/errors";
 import { mapErrorToOrpcResponse } from "../../platform/http/error-mapper";
 import { mountOrpc, type PekuloRpcRouter } from "../../platform/http/orpc-mount";
@@ -118,6 +121,43 @@ function inMemoryService(opts?: {
     async list(userId, input) {
       const all = [...holdings.values()].filter((r) => r.userId === userId);
       return input.includeClosed ? all : all.filter((r) => r.closedAt === null);
+    },
+    async getSnapshot(userId) {
+      const open = [...holdings.values()].filter((r) => r.userId === userId && r.closedAt === null);
+      const rates = {
+        base: "EUR" as const,
+        date: "2026-12-07",
+        rates: { EUR: 1, USD: 1.2, GBP: 0.8, CHF: 0.95 },
+      };
+      const snap = computeSnapshotFx([], open, rates, "EUR");
+      const byKind = { etf: 0, action: 0, crypto: 0, autre: 0 };
+      const rows = open.map((h) => {
+        const marketValueEur = convertToBase(h.quantity * h.lastPrice, h.currency, rates);
+        const investedEur = convertToBase(h.quantity * h.avgCost, h.currency, rates);
+        byKind[h.kind] += marketValueEur;
+        return {
+          holding: h,
+          marketValueEur,
+          investedEur,
+          pnl: computeHoldingPnl(h, rates),
+        };
+      });
+      const pnlPct = snap.kpi.invested > 0 ? snap.kpi.pnl / snap.kpi.invested : 0;
+      return {
+        holdings: rows,
+        totals: {
+          marketValueEur: snap.kpi.marketValue,
+          investedEur: snap.kpi.invested,
+          pnlEur: snap.kpi.pnl,
+          pnlPct,
+        },
+        byKind,
+        fx: {
+          source: "live" as const,
+          asOf: snap.fxAsOf,
+          missingCurrencies: snap.missingCurrencies,
+        },
+      };
     },
     async getDerived(userId, input): Promise<DerivedHolding> {
       const parent = holdings.get(input.id);
@@ -412,5 +452,55 @@ describe("holdings typed-error wire — HOLDING_CLOSED (AC-6)", () => {
     const reconstructed = createORPCErrorFromJson(inner as never);
     expect(reconstructed.code).toBe("HOLDING_CLOSED");
     expect(reconstructed.status).toBe(409);
+  });
+});
+
+describe("holdings.getSnapshot HTTP boundary (story 13-5)", () => {
+  test("POST /rpc/v1/holdings/getSnapshot returns 200 with EUR-converted snapshot", async () => {
+    const token = await signValid();
+    const createRes = await fetch(`${baseUrl}/rpc/v1/holdings/create`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        json: {
+          accountId: "acc_aaaaaaaaaaaaaaaaaaaaa",
+          ticker: "AAPL",
+          kind: "action",
+          currency: "USD",
+          label: "Apple",
+          quantity: 10,
+          avgCost: 120,
+        },
+      }),
+    });
+    expect(createRes.status).toBe(200);
+
+    const snapRes = await fetch(`${baseUrl}/rpc/v1/holdings/getSnapshot`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+      body: JSON.stringify({}),
+    });
+    expect(snapRes.status).toBe(200);
+    const body = (await snapRes.json()) as { json: PortfolioViewSnapshot };
+    expect(body.json.fx).toEqual({
+      source: "live",
+      asOf: "2026-12-07",
+      missingCurrencies: [],
+    });
+    const aapl = body.json.holdings.find((item) => item.holding.ticker === "AAPL");
+    expect(aapl).toBeDefined();
+    expect(aapl!.investedEur).toBeCloseTo(1200 / 1.2, 6);
+    expect(body.json.totals.investedEur).toBeCloseTo(1200 / 1.2, 6);
+    expect(body.json.totals.marketValueEur).toBe(0);
+    expect(body.json.totals.pnlEur).toBeCloseTo(-1200 / 1.2, 6);
+  });
+
+  test("POST /rpc/v1/holdings/getSnapshot rejects unauthenticated request with 401", async () => {
+    const res = await fetch(`${baseUrl}/rpc/v1/holdings/getSnapshot`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    expect(res.status).toBe(401);
   });
 });

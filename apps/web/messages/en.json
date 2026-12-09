@@ -733,5 +733,10 @@
       "provider": "Provider: {provider}",
       "generatedAt": "Generated {date}"
     }
+  },
+  "fx": {
+    "fallbackAria": "Approximate exchange rate warning",
+    "fallbackBody": "Exchange rates unavailable — foreign-currency assets are shown using an approximate 1:1 EUR conversion.",
+    "fallbackBodyWithCurrencies": "Exchange rates unavailable for {currencies} — using an approximate 1:1 EUR conversion."
   }
 }
