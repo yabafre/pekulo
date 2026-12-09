@@ -9,12 +9,18 @@ const eur0 = new Intl.NumberFormat("fr-FR", {
   maximumFractionDigits: 0,
 });
 
+const nativePriceFormatters = new Map<Holding["currency"], Intl.NumberFormat>();
 function formatNativePrice(amount: number, currency: Holding["currency"]): string {
-  return new Intl.NumberFormat("fr-FR", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 2,
-  }).format(amount);
+  let fmt = nativePriceFormatters.get(currency);
+  if (!fmt) {
+    fmt = new Intl.NumberFormat("fr-FR", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 2,
+    });
+    nativePriceFormatters.set(currency, fmt);
+  }
+  return fmt.format(amount);
 }
 
 function signed(amount: number): string {

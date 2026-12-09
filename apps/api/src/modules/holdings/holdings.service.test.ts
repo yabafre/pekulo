@@ -585,4 +585,54 @@ describe("holdings.service.getSnapshot (story 13-5)", () => {
       console.warn = originalWarn;
     }
   });
+
+  test("AC-3: warmed FX cache survives provider outage as fx.source='stale' with accurate EUR values", async () => {
+    const repo = makeFakeRepo();
+    repo.state.holdings.set(
+      "hld_usd00000000000000004",
+      holding({
+        id: "hld_usd00000000000000004",
+        kind: "action",
+        ticker: null,
+        currency: "USD",
+        quantity: 10,
+        avgCost: 100,
+        lastPrice: 120,
+      }),
+    );
+
+    let failFetch = false;
+    const originalWarn = console.warn;
+    console.warn = () => {};
+    try {
+      const fxRatesReader = createFxRatesReader({
+        getRates: async () => {
+          if (failFetch) throw new Error("frankfurter timeout");
+          return {
+            base: "EUR",
+            date: "2026-12-07",
+            rates: { EUR: 1, USD: 1.2, GBP: 0.8, CHF: 0.95 },
+          };
+        },
+      });
+      const service = createHoldingsService({
+        ...serviceDeps(repo),
+        fxRatesReader,
+      });
+
+      const liveSnap = await service.getSnapshot(userA);
+      expect(liveSnap.fx.source).toBe("live");
+
+      failFetch = true;
+      const staleSnap = await service.getSnapshot(userA);
+      expect(staleSnap.fx).toEqual({
+        source: "stale",
+        asOf: "2026-12-07",
+        missingCurrencies: [],
+      });
+      expect(staleSnap.totals.marketValueEur).toBeCloseTo(1000, 6);
+    } finally {
+      console.warn = originalWarn;
+    }
+  });
 });

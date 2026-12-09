@@ -1,4 +1,4 @@
-import { PekuloRootProvider } from "@pekulo/ui";
+import { PekuloHoldingRow, PekuloRootProvider } from "@pekulo/ui";
 import { render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 
@@ -33,12 +33,14 @@ describe("FxFallbackBanner (mobile, 13-5 AC-3)", () => {
     await staleView.unmount();
   });
 
-  it("renders accessible banner listing missing currencies on fallback", async () => {
+  it("renders accessible banner listing missing currencies on fallback without overriding child text", async () => {
     const view = await renderBanner(
       <FxFallbackBanner source="fallback" missingCurrencies={["USD", "GBP"]} />,
     );
     const banner = screen.getByTestId("fx-fallback-banner");
     expect(banner).toBeTruthy();
+    expect(banner.props.accessibilityLabel).toBeUndefined();
+    expect(banner.props.accessibilityLiveRegion).toBe("polite");
     expect(screen.getByText(/USD, GBP/)).toBeTruthy();
     expect(screen.getByText(/1:1/)).toBeTruthy();
     await view.unmount();
@@ -51,6 +53,32 @@ describe("FxFallbackBanner (mobile, 13-5 AC-3)", () => {
     const banner = screen.getByTestId("fx-fallback-banner");
     expect(banner).toBeTruthy();
     expect(screen.getByText(/1:1/)).toBeTruthy();
+    await view.unmount();
+  });
+});
+
+// AC-2 (verbatim from docs/stories/13-5-fx-accuracy-and-ui-badges.md:24):
+//   unit prices display in each holding's native currency while totals and P&L reflect EUR.
+describe("PekuloHoldingRow native currency formatting (mobile, 13-5 AC-2)", () => {
+  it("formats USD unit price in native USD while displaying EUR market value and P&L", async () => {
+    const view = await renderBanner(
+      <PekuloHoldingRow
+        holding={{
+          ticker: "AAPL",
+          label: "Apple",
+          account: "CTO",
+          kind: "action",
+          currency: "USD",
+          quantity: 10,
+          pricePerUnit: 120,
+          marketValueEur: 1000,
+          pnlEur: 167,
+          pnlPct: 20,
+        }}
+      />,
+    );
+    expect(screen.getByText(/10 × 120,00\s*\$US/, { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText(/1[\s\u202f]000\s*€/)).toBeTruthy();
     await view.unmount();
   });
 });

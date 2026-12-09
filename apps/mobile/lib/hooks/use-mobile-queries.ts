@@ -716,14 +716,14 @@ export function useMobilePortfolioData() {
 
       const holdings: HoldingCardItem[] = snapshot.holdings.map((item) => {
         const h = item.holding;
-        const unitPrice = h.lastPrice > 0 ? h.lastPrice : h.avgCost;
         return {
           ticker: h.ticker ?? h.label.slice(0, 8).toUpperCase(),
           label: h.label,
           account: accountLabelById.get(h.accountId) ?? t("common.fallback.portfolio"),
           kind: h.kind,
+          currency: h.currency,
           quantity: h.quantity,
-          pricePerUnit: unitPrice,
+          pricePerUnit: h.lastPrice,
           marketValueEur: item.marketValueEur,
           pnlEur: item.pnl.eur.pnl,
           pnlPct: item.pnl.eur.pnlPct * 100,

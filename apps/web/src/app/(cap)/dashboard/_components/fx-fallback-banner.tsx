@@ -24,8 +24,6 @@ export function FxFallbackBanner({ source, missingCurrencies }: FxFallbackBanner
   return (
     <View
       role="status"
-      aria-live="polite"
-      aria-label={t("fallbackAria")}
       data-testid="fx-fallback-banner"
       flexDirection="row"
       gap="$2"

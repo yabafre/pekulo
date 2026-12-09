@@ -1,18 +1,26 @@
 "use client";
 
 import { Text, View } from "tamagui";
-import type { HoldingCardItem, HoldingKind } from "@pekulo/types";
+import type { HoldingCardItem, HoldingCurrency, HoldingKind } from "@pekulo/types";
 
 const eur0 = new Intl.NumberFormat("fr-FR", {
   style: "currency",
   currency: "EUR",
   maximumFractionDigits: 0,
 });
-const eur2 = new Intl.NumberFormat("fr-FR", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 2,
-});
+const nativePriceFormatters = new Map<HoldingCurrency, Intl.NumberFormat>();
+function formatNativePrice(amount: number, currency: HoldingCurrency = "EUR"): string {
+  let fmt = nativePriceFormatters.get(currency);
+  if (!fmt) {
+    fmt = new Intl.NumberFormat("fr-FR", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 2,
+    });
+    nativePriceFormatters.set(currency, fmt);
+  }
+  return fmt.format(amount);
+}
 const KIND_LABEL: Record<HoldingKind, string> = {
   etf: "ETF",
   action: "Action",
@@ -51,7 +59,7 @@ export function PekuloHoldingRow({ holding, kindLabel }: PekuloHoldingRowProps) 
           {holding.label} · {holding.account}
         </Text>
         <Text color="$colorTertiary" fontSize="$11" display="none" $lg={{ display: "flex" }}>
-          {holding.quantity} × {eur2.format(holding.pricePerUnit)}
+          {holding.quantity} × {formatNativePrice(holding.pricePerUnit, holding.currency ?? "EUR")}
         </Text>
       </View>
       <View alignItems="flex-end">

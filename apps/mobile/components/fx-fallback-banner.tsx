@@ -27,9 +27,7 @@ export function FxFallbackBanner({ source, missingCurrencies }: FxFallbackBanner
   return (
     <View
       testID="fx-fallback-banner"
-      accessibilityRole="alert"
       accessibilityLiveRegion="polite"
-      accessibilityLabel={t("common.fx.fallbackAria")}
       backgroundColor="$backgroundMuted"
       borderRadius="$md"
       padding="$3"

@@ -31,8 +31,8 @@ export function CapView() {
     <AddMilestoneDialogProvider horizonAbsoluteYearMax={horizonMax}>
       <View flexDirection="column" gap="$4" width="100%">
         <FxFallbackBanner
-          source={overview?.fx.source}
-          missingCurrencies={overview?.fx.missingCurrencies}
+          source={overview?.fx?.source}
+          missingCurrencies={overview?.fx?.missingCurrencies}
         />
         <WidgetGrid widgets={resolved} editing={editing} />
       </View>

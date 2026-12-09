@@ -28,7 +28,7 @@ import type {
 export function convertToBase(amount: number, from: HoldingCurrency, rates: FxRates): number {
   if (from === rates.base) return amount;
   const r = rates.rates[from];
-  if (!r || r <= 0) return amount; // unknown rate → identity (best-effort, mirrors brownfield)
+  if (typeof r !== "number" || !Number.isFinite(r) || r <= 0) return amount; // unknown/invalid rate → identity (best-effort, mirrors brownfield)
   return amount / r;
 }
 
@@ -59,7 +59,7 @@ export function computeSnapshotFx(
       return amount;
     }
     const r = rates.rates[from];
-    if (!r || r <= 0) {
+    if (typeof r !== "number" || !Number.isFinite(r) || r <= 0) {
       missingSet.add(from);
       return amount;
     }

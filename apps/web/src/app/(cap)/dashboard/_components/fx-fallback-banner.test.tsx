@@ -30,6 +30,7 @@ describe("FxFallbackBanner (13-5 AC-3)", () => {
     );
     const banner = screen.getByRole("status");
     expect(banner).toBeTruthy();
+    expect(banner.getAttribute("aria-label")).toBeNull();
     expect(banner.textContent).toContain("USD, GBP");
     expect(banner.textContent).toContain("1:1");
     expect(await axe(container)).toHaveNoViolations();
