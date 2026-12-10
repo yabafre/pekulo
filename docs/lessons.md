@@ -13,6 +13,8 @@ Patterns from user corrections — so the same mistake isn't made twice.
 
 <!-- Add new entries at the top -->
 
+### 2026-12-09 — Real-euros engine extracted to `@pekulo/finance` (14-1). The projection/gap/compass math is now a single zero-dependency source of truth; when changing formulas, update `packages/finance/src/*` + its vitest suite first, then re-run `apps/api` tests. Nominal is derived from real by `×(1+inflation)^year`, so AC-1 parity is structural — never recompute nominal independently.
+
 ### 2026-07-29 — A fixed banner that OFFSETS the page must also PAINT the band it opens, and must size that offset from its own measured height. `html` and `body` are both `rgba(0,0,0,0)` in apps/web — the only opaque surface is bento's `.shell` — so story 9-2's `body { padding-top: 62px }` slid that surface down and uncovered the browser's default WHITE canvas: a full-width white band above a dark app, seam contrast 21:1, on every viewport and both locales. The `62px` was also a CONSTANT measured against the one-line ENGLISH copy; the French copy wraps at 375px and the banner's bottom (64px) crossed the header's top (62px). Both were invisible to typecheck, lint, 349 unit tests and three code-reading auditors — only the live visual pass caught them. (Scope: aped-dev, aped-review — every `position: fixed` element that pushes page content out of its way)
 
 - **Date:** 2026-07-29
