@@ -22,7 +22,7 @@ import { mountOrpc, type PekuloRpcRouter } from "../../platform/http/orpc-mount"
 import { createJwtVerifier } from "../../platform/security";
 import { extractRequestId } from "../../common/errors";
 import { hashUserId } from "../../common/security-primitives/hash-user-id";
-import { computeProjectionCurve } from "../../common/derive/projection-curve";
+import { computeProjection } from "@pekulo/finance";
 import { createHypothesisRouter } from "./hypothesis.routes";
 import type { HypothesisService } from "./hypothesis.service";
 import type { HypothesisProjection } from "@pekulo/types";
@@ -63,7 +63,7 @@ function inMemoryHypothesisService(): HypothesisService {
       // Mirrors the real service's fallback: no recorded projection → 0
       // contribution + the default rate/horizon (the curve never reads a clock).
       const p = projectionStore.get(userId);
-      return computeProjectionCurve({
+      return computeProjection({
         currentWealthEur,
         monthlyContribution: p?.monthlyContribution ?? 0,
         annualRate: p?.perfEtfAnnuelle ?? defaultHypotheses.perfEtfAnnuelle,
@@ -255,6 +255,15 @@ describe("hypothesis bridge (integration)", () => {
       monthlyContribution: 1_000,
       perfEtfAnnuelle: 0.05,
     };
+    // AC-6: a legacy 4-field write is accepted; the schema applies the real-euros
+    // defaults, and the echo is a strict superset of the old shape.
+    const expectedRecorded = {
+      ...projectionInput,
+      annualFeeDrag: 0,
+      inflationRate: 0.02,
+      scenarioSpread: 0.02,
+      displayMode: "real",
+    };
 
     // FR-57: record the four projection inputs — the write echoes them back.
     const recRes = await fetch(`${baseUrl}/rpc/v1/hypothesis/recordProjection`, {
@@ -263,8 +272,8 @@ describe("hypothesis bridge (integration)", () => {
       body: JSON.stringify({ json: projectionInput }),
     });
     expect(recRes.status).toBe(200);
-    const recorded = (await recRes.json()) as { json: typeof projectionInput };
-    expect(recorded.json).toEqual(projectionInput);
+    const recorded = (await recRes.json()) as { json: typeof expectedRecorded };
+    expect(recorded.json).toEqual(expectedRecorded);
 
     // FR-58: project the curve from current wealth + the recorded inputs. The
     // egress hypothesisProjectionSchema validates the payload on the way out.

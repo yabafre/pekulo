@@ -130,8 +130,8 @@ describe("hypothesis.service", () => {
   });
 });
 
-describe("hypothesis.service — projection (story 7-3)", () => {
-  test("recordProjection upserts only the four projection columns", async () => {
+describe("hypothesis.service — projection (story 7-3 + 14-1)", () => {
+  test("recordProjection upserts the four projection columns + real-euros fields", async () => {
     const { client, mocks } = fakeClient({ upsertResult: {} });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const service = createHypothesisService({ client: client as any });
@@ -140,6 +140,10 @@ describe("hypothesis.service — projection (story 7-3)", () => {
       horizonYears: 30,
       monthlyContribution: 1_000,
       perfEtfAnnuelle: 0.05,
+      annualFeeDrag: 0,
+      inflationRate: 0.02,
+      scenarioSpread: 0.02,
+      displayMode: "real" as const,
     };
     const result = await service.recordProjection("user-uuid", input);
     expect(result).toEqual(input);
@@ -149,11 +153,11 @@ describe("hypothesis.service — projection (story 7-3)", () => {
     expect(call?.update).toEqual(input);
     expect(call?.create.userId).toBe("user-uuid");
     expect(call?.create.monthlyContribution).toBe(1_000);
-    // Budget columns are NOT in the write payload — only the 4 projection fields.
-    expect(Object.keys(call?.update ?? {}).sort()).toEqual(
-      ["horizonYears", "monthlyContribution", "objectif", "perfEtfAnnuelle"].sort(),
-    );
+    expect(Object.keys(call?.update ?? {}).sort()).toEqual(Object.keys(input).sort());
   });
+
+  // The `getProjection` assertions below are unchanged: points[0] === wealth,
+  // annualRate/monthlyContribution/horizon are still surfaced, length = H + 1.
 
   test("getProjection reads Decimal columns and returns the curve", async () => {
     const row = {
