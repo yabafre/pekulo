@@ -6,6 +6,10 @@ export interface PekuloProjectionChartProps {
   years: number[];
   actual: number[];
   required: number[];
+  /** Optional pessimistic band edge (same length as `years`). */
+  pessimistic?: number[];
+  /** Optional optimistic band edge (same length as `years`). */
+  optimistic?: number[];
   /** Filled marker year value (where the user is now). */
   nowMarker?: { year: number; value: number };
   /** Outlined marker at horizon (the cap). */
@@ -22,6 +26,8 @@ export function PekuloProjectionChart({
   years,
   actual,
   required,
+  pessimistic,
+  optimistic,
   nowMarker,
   capMarker,
   ariaLabel = "Projection par rapport au cap requis",
@@ -35,6 +41,8 @@ export function PekuloProjectionChart({
   const all = [
     ...actual,
     ...required,
+    ...(pessimistic ?? []),
+    ...(optimistic ?? []),
     ...(nowMarker ? [nowMarker.value] : []),
     ...(capMarker ? [capMarker.value] : []),
   ];
@@ -46,6 +54,21 @@ export function PekuloProjectionChart({
   const toY = (v: number) => padding + (height - 2 * padding) * (1 - (v - min) / range);
   const toPath = (d: number[]) =>
     d.map((v, i) => `${i === 0 ? "M" : "L"} ${toX(i)} ${toY(v)}`).join(" ");
+  const hasBand =
+    pessimistic != null &&
+    optimistic != null &&
+    pessimistic.length === years.length &&
+    optimistic.length === years.length;
+  const bandPath = hasBand
+    ? [
+        ...pessimistic!.map((v, i) => `${i === 0 ? "M" : "L"} ${toX(i)} ${toY(v)}`),
+        ...[...optimistic!].reverse().map((v, ri) => {
+          const i = optimistic!.length - 1 - ri;
+          return `L ${toX(i)} ${toY(v)}`;
+        }),
+        "Z",
+      ].join(" ")
+    : undefined;
   const idxOf = (y: number) => Math.max(0, years.indexOf(y));
   return (
     // Story 8-2 — the chart FILLS its card on desktop (the bento cell has a
@@ -64,6 +87,7 @@ export function PekuloProjectionChart({
           aria-label={ariaLabel}
           style={{ display: "block" }}
         >
+          {bandPath && <path d={bandPath} fill="var(--chartActual)" opacity={0.12} stroke="none" />}
           <path
             d={toPath(required)}
             stroke="var(--chartPlan)"

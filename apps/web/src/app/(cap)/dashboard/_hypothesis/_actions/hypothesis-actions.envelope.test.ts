@@ -39,6 +39,10 @@ const validInput = {
   horizonYears: 30,
   monthlyContribution: 1_000,
   perfEtfAnnuelle: 0.05,
+  annualFeeDrag: 0,
+  inflationRate: 0.02,
+  scenarioSpread: 0.02,
+  displayMode: "real" as const,
 };
 
 beforeEach(() => {
