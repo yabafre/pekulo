@@ -20,7 +20,8 @@
 // + architecture.md).
 
 import { computeSnapshotFx } from "../../common/derive/portfolio-fx";
-import { computeMonthlyGap, computeRequiredCurve } from "../../common/derive/hypothesis-gap";
+import { computeMonthlyGap, computeRequiredCurve } from "@pekulo/finance";
+import { toHypothesisError } from "../../common/finance-error";
 import { createFxRatesReader, type FxRatesReader } from "../../common/market-data/fx-rates-reader";
 import { priceHoldings } from "../../common/market-data/price-holdings";
 import type { HypothesisGap, HypothesisProjection } from "@pekulo/types";
@@ -162,23 +163,30 @@ export function createDashboardService(deps: DashboardPorts): DashboardService {
       ]);
       if (!compassRow || !projection) return null;
       const { objectif } = compassRow;
-      const { finalEur: projectedFinalEur, horizonYears, annualRate } = projection;
-      const requiredPoints = computeRequiredCurve({ currentWealthEur, objectif, horizonYears });
-      const { gapEurPerMonth, reachesCap } = computeMonthlyGap({
-        projectedFinalEur,
-        objectif,
-        horizonYears,
-        annualRate,
-      });
-      return {
-        gapEurPerMonth,
-        reachesCap,
-        projectedFinalEur,
-        requiredFinalEur: objectif,
-        deltaAtCapEur: projectedFinalEur - objectif,
-        horizonYears,
-        requiredPoints,
-      };
+      // Gap + verdict are anchored in REAL euros (today's purchasing power),
+      // regardless of the display mode — so the toggle never flips reachesCap.
+      const { realFinalEur: projectedFinalEur, horizonYears, realRate } = projection;
+
+      try {
+        const requiredPoints = computeRequiredCurve({ currentWealthEur, objectif, horizonYears });
+        const { gapEurPerMonth, reachesCap } = computeMonthlyGap({
+          projectedFinalEur,
+          objectif,
+          horizonYears,
+          realAnnualRate: realRate,
+        });
+        return {
+          gapEurPerMonth,
+          reachesCap,
+          projectedFinalEur,
+          requiredFinalEur: objectif,
+          deltaAtCapEur: projectedFinalEur - objectif,
+          horizonYears,
+          requiredPoints,
+        };
+      } catch (error) {
+        return toHypothesisError(error);
+      }
     },
   };
 }
