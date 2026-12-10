@@ -37,7 +37,7 @@ stepsCompleted: [1, 2, 3, 4, 5]
 
 ---
 
-- [ ] **Task 1: Scaffold the zero-dependency `@pekulo/finance` package** [AC: AC-1, AC-4, AC-8, AC-10]
+- [x] **Task 1: Scaffold the zero-dependency `@pekulo/finance` package** [AC: AC-1, AC-4, AC-8, AC-10]
 
 Create the package shell mirroring `packages/observability` (source-only, consumed via `main`/`types` → `src/index.ts`).
 
@@ -179,7 +179,7 @@ git commit -m "feat(#176): scaffold @pekulo/finance package"
 
 ---
 
-- [ ] **Task 2: Implement the real-euros projection engine** [AC: AC-1, AC-2, AC-3, AC-4, AC-5, AC-9, AC-10]
+- [x] **Task 2: Implement the real-euros projection engine** [AC: AC-1, AC-2, AC-3, AC-4, AC-5, AC-9, AC-10]
 
 **`packages/finance/src/projection.ts`**
 
@@ -415,7 +415,7 @@ git commit -m "feat(#176): add real-euros projection engine"
 
 ---
 
-- [ ] **Task 3: Migrate the gap helpers to real-euros semantics** [AC: AC-2, AC-3]
+- [x] **Task 3: Migrate the gap helpers to real-euros semantics** [AC: AC-2, AC-3]
 
 **`packages/finance/src/gap.ts`**
 
@@ -529,7 +529,7 @@ git commit -m "feat(#176): migrate gap helpers to real-euros semantics"
 
 ---
 
-- [ ] **Task 4: Migrate the compass curve helper into the package** [AC: AC-6, AC-8]
+- [x] **Task 4: Migrate the compass curve helper into the package** [AC: AC-6, AC-8]
 
 Faithful move of `apps/api/src/common/derive/compass-curve.ts`, with local structural input types (zero dependency on `@pekulo/types`) and `FinanceError` instead of `CompassError`. The math and dedup order are **unchanged** so existing compass tests stay green.
 
@@ -628,7 +628,7 @@ git commit -m "refactor(#176): migrate compass curve into @pekulo/finance"
 
 ---
 
-- [ ] **Task 5: Package unit tests (vitest)** [AC: AC-1, AC-2, AC-3, AC-4, AC-5, AC-10]
+- [x] **Task 5: Package unit tests (vitest)** [AC: AC-1, AC-2, AC-3, AC-4, AC-5, AC-10]
 
 **`packages/finance/src/math.test.ts`**
 
@@ -889,7 +889,7 @@ git commit -m "test(#176): vitest coverage for @pekulo/finance"
 
 ---
 
-- [ ] **Task 6: Extend validators (schemas, bounds, scenario metadata)** [AC: AC-5, AC-6, AC-7, AC-9]
+- [x] **Task 6: Extend validators (schemas, bounds, scenario metadata)** [AC: AC-5, AC-6, AC-7, AC-9]
 
 Edit `packages/validators/src/hypothesis/hypothesis.schemas.ts`. Replace everything from the `// ── Story 7-3` marker to the end of the file with:
 
@@ -996,7 +996,7 @@ git commit -m "feat(#176): extend projection schemas with real-euros metadata"
 
 ---
 
-- [ ] **Task 7: Extend `@pekulo/types` additively** [AC: AC-6, AC-9]
+- [x] **Task 7: Extend `@pekulo/types` additively** [AC: AC-6, AC-9]
 
 Edit `packages/types/src/hypothesis/hypothesis.types.ts`. Replace the `HypothesisProjection` interface with:
 
@@ -1066,7 +1066,7 @@ git commit -m "feat(#176): extend HypothesisProjection type with scenarios"
 
 ---
 
-- [ ] **Task 8: Prisma schema + forward-only migration** [AC: AC-6]
+- [x] **Task 8: Prisma schema + forward-only migration** [AC: AC-6]
 
 Edit `apps/api/prisma/schema/hypothesis.prisma` — add after `monthlyContribution`:
 
@@ -1108,7 +1108,7 @@ git commit -m "feat(#176): add real-projection columns to hypotheses"
 
 ---
 
-- [ ] **Task 9: API error translation helper** [AC: AC-6, AC-7]
+- [x] **Task 9: API error translation helper** [AC: AC-6, AC-7]
 
 **`apps/api/src/common/finance-error.ts`**
 
@@ -1154,7 +1154,7 @@ git commit -m "feat(#176): map FinanceError to module errors"
 
 ---
 
-- [ ] **Task 10: Rewire `HypothesisService` to the package engine** [AC: AC-5, AC-6, AC-9]
+- [x] **Task 10: Rewire `HypothesisService` to the package engine** [AC: AC-5, AC-6, AC-9]
 
 Edit `apps/api/src/modules/hypothesis/hypothesis.service.ts`:
 
@@ -1251,7 +1251,7 @@ git commit -m "feat(#176): serve real-euros projection from HypothesisService"
 
 ---
 
-- [ ] **Task 11: Real-basis gap + compass wiring** [AC: AC-2, AC-3, AC-6]
+- [x] **Task 11: Real-basis gap + compass wiring** [AC: AC-2, AC-3, AC-6]
 
 Edit `apps/api/src/modules/dashboard/dashboard.service.ts`:
 
@@ -1334,7 +1334,7 @@ git commit -m "feat(#176): compute real-basis gap and wire compass to @pekulo/fi
 
 ---
 
-- [ ] **Task 12: Delete the old derives + update affected API tests** [AC: AC-6, AC-8]
+- [x] **Task 12: Delete the old derives + update affected API tests** [AC: AC-6, AC-8]
 
 Delete the superseded pure helpers and their API-local tests (now covered by the package tests):
 
@@ -1460,7 +1460,7 @@ git commit -m "refactor(#176): remove legacy derives and update API tests"
 
 ---
 
-- [ ] **Task 13: Chart band + real/nominal toggle + transparency copy (web)** [AC: AC-3, AC-8]
+- [x] **Task 13: Chart band + real/nominal toggle + transparency copy (web)** [AC: AC-3, AC-8]
 
 **`packages/ui/src/components/PekuloProjectionChart/PekuloProjectionChart.tsx`** — add optional band props and render them:
 
@@ -1937,7 +1937,7 @@ git commit -m "feat(#176): real/nominal toggle, scenario band, transparency copy
 
 ---
 
-- [ ] **Task 14: Surface the real-projection inputs in Paramètres** [AC: AC-3, AC-9]
+- [x] **Task 14: Surface the real-projection inputs in Paramètres** [AC: AC-3, AC-9]
 
 **`apps/web/src/app/(cap)/dashboard/_hypothesis/_components/hypothesis-settings.tsx`** — full replacement:
 
@@ -2014,7 +2014,7 @@ git commit -m "feat(#176): show fee/inflation/spread/display-mode settings"
 
 ---
 
-- [ ] **Task 15: Wire workspace deps, run full gates, doc-sync** [AC: AC-8, AC-10]
+- [x] **Task 15: Wire workspace deps, run full gates, doc-sync** [AC: AC-8, AC-10]
 
 Add `"@pekulo/finance": "workspace:*"` to the `dependencies` of:
 
@@ -2191,3 +2191,77 @@ _None planned. Record any divergence here (notably: if a compass numeric fixture
 ### Test output
 
 _Pending implementation — paste the final `bun run typecheck`, `bun run lint`, and per-package test summaries._
+
+## Dev Agent Record
+
+### Summary
+
+Extracted the projection/gap/compass math into a zero-dependency `@pekulo/finance` package using exact Fisher real rates, effective monthly compounding, net-of-fees, and three deterministic scenarios; wired the API and web to it and added the real/nominal toggle, scenario band, and transparency copy. All 15 story tasks shipped with per-task commits and green gates.
+
+### Files changed
+
+- apps/api/package.json
+- apps/api/prisma/migrations/20261209120000_add_hypothesis_real_projection/migration.sql
+- apps/api/prisma/schema/hypothesis.prisma
+- apps/api/src/common/derive/compass-curve.test.ts (deleted)
+- apps/api/src/common/derive/compass-curve.ts (deleted)
+- apps/api/src/common/derive/hypothesis-gap.test.ts (deleted)
+- apps/api/src/common/derive/hypothesis-gap.ts (deleted)
+- apps/api/src/common/derive/projection-curve.test.ts (deleted)
+- apps/api/src/common/derive/projection-curve.ts (deleted)
+- apps/api/src/common/finance-error.ts
+- apps/api/src/modules/compass/compass.service.ts
+- apps/api/src/modules/dashboard/dashboard.integration.test.ts
+- apps/api/src/modules/dashboard/dashboard.module.test.ts
+- apps/api/src/modules/dashboard/dashboard.service.test.ts
+- apps/api/src/modules/dashboard/dashboard.service.ts
+- apps/api/src/modules/hypothesis/hypothesis.integration.test.ts
+- apps/api/src/modules/hypothesis/hypothesis.service.test.ts
+- apps/api/src/modules/hypothesis/hypothesis.service.ts
+- apps/mobile/package.json
+- apps/web/messages/en.json
+- apps/web/messages/fr.json
+- apps/web/package.json
+- apps/web/src/app/(cap)/dashboard/_hypothesis/_actions/hypothesis-actions.envelope.test.ts
+- apps/web/src/app/(cap)/dashboard/_hypothesis/_components/hypothesis-card.tsx
+- apps/web/src/app/(cap)/dashboard/_hypothesis/_components/hypothesis-settings.tsx
+- apps/web/src/app/(cap)/dashboard/_hypothesis/_lib/build-chart-model.test.ts
+- apps/web/src/app/(cap)/dashboard/_hypothesis/_lib/build-chart-model.ts
+- bun.lock
+- docs/epics-context/epic-14-context.md
+- docs/lessons.md
+- docs/state.yaml
+- docs/stories/14-1-shared-finance-real-projection.md
+- packages/finance/package.json
+- packages/finance/src/compass-curve.test.ts
+- packages/finance/src/compass-curve.ts
+- packages/finance/src/errors.ts
+- packages/finance/src/gap.test.ts
+- packages/finance/src/gap.ts
+- packages/finance/src/index.ts
+- packages/finance/src/math.test.ts
+- packages/finance/src/math.ts
+- packages/finance/src/projection.test.ts
+- packages/finance/src/projection.ts
+- packages/finance/tsconfig.json
+- packages/types/src/hypothesis/hypothesis.types.ts
+- packages/ui/src/components/PekuloProjectionChart/PekuloProjectionChart.tsx
+- packages/validators/src/hypothesis/hypothesis.schemas.ts
+
+### Deviations
+
+- Task 9/10 needed `@pekulo/finance` in `apps/api/package.json` at runtime before Task 15; wired that dep (and lockfile) forward. Web/mobile deps still landed in Task 15 as specified.
+- Story task order left global API typecheck red between Tasks 7 and 12 (widened types vs. old fixtures); resolved within Task 12 and the final pass is clean.
+- Beyond the story's listed test edits, three fixtures needed the extended shape for typecheck: `dashboard.module.test.ts`, `dashboard.integration.test.ts`, and `hypothesis-actions.envelope.test.ts`; the integration round-trip assertion was updated to expect AC-6 schema defaults.
+- React Grab MCP unavailable in this session — visual verification of the chart/card deferred to `aped-review`.
+- AC-7 (widened bounds) and AC-8 (shared-source/web compile) are covered structurally (schema `.gt(-0.5).max(1)` + shared package import) rather than by dedicated AC-citing unit tests, matching the story's test plan.
+
+### Test output
+
+- `bun run typecheck` → 11 successful, 11 total (exit 0)
+- `bun run lint` → 0 errors, 3 pre-existing warnings (exit 0)
+- `bun --filter='@pekulo/finance' run test` → 21 passed (4 files)
+- `bun --filter='@pekulo/api' run test` → 1262 pass, 0 fail (146 files)
+- `bun --filter='@pekulo/web' run test` → 458 passed (128 files)
+- `bun --filter='@pekulo/ui' run test` → 352 passed, 1 skipped (162 files)
+
