@@ -10,19 +10,49 @@ export interface HypothesisProjectionPoint {
   eur: number;
 }
 
+export type HypothesisDisplayMode = "real" | "nominal";
+
 /**
- * Output of `computeProjectionCurve` (apps/api/src/common/derive/projection-curve.ts).
- * `points` has length `horizonYears + 1`; `points[0].eur === currentWealthEur`;
- * `finalEur === points[horizonYears].eur`. Iso with `hypothesisProjectionSchema`
- * in @pekulo/validators (kept in lock-step by hand, like CompassCurve).
+ * One deterministic scenario curve (pessimistic / realistic / optimistic).
+ * Iso with `hypothesisScenarioCurveSchema`.
+ */
+export interface HypothesisScenarioCurve {
+  /** Gross nominal annual return for this scenario (netRate + fee drag). */
+  annualRate: number;
+  /** Net-of-fees nominal annual rate. */
+  netRate: number;
+  /** Fisher real annual rate. */
+  realRate: number;
+  points: HypothesisProjectionPoint[];
+  finalEur: number;
+  realFinalEur: number;
+}
+
+/**
+ * Output of `computeProjection` (@pekulo/finance). `points` is the REALISTIC
+ * curve in `displayMode`; `points[0].eur === currentWealthEur`.
+ * `scenarios` carries all three deterministic bands. Iso with
+ * `hypothesisProjectionSchema` in @pekulo/validators.
  */
 export interface HypothesisProjection {
   currentWealthEur: number;
   monthlyContribution: number;
   annualRate: number;
+  annualFeeDrag: number;
+  inflationRate: number;
+  scenarioSpread: number;
+  displayMode: HypothesisDisplayMode;
+  netRate: number;
+  realRate: number;
   horizonYears: number;
   points: HypothesisProjectionPoint[];
   finalEur: number;
+  realFinalEur: number;
+  scenarios: {
+    pessimistic: HypothesisScenarioCurve;
+    realistic: HypothesisScenarioCurve;
+    optimistic: HypothesisScenarioCurve;
+  };
 }
 
 /**
