@@ -11,16 +11,18 @@ const eur0 = new Intl.NumberFormat("fr-FR", {
   maximumFractionDigits: 0,
 });
 
-// Story 7-4 (FR-57) — READ-ONLY hypothesis inputs in Paramètres. Reads the
-// stored projection inputs (monthlyContribution + assumed annual rate) via the
-// 7-3 projection read; currentWealthEur is irrelevant to these two fields, so
-// it passes 0. Editing is OUT of scope for 7-4 (a later story may add a form
-// using useRecordHypothesisProjection — decision D2).
+// Story 7-4 (FR-57) + Story 14-1 — READ-ONLY real-projection inputs.
 export function HypothesisSettings() {
   const t = useTranslations("hypothesis");
   const projection = useHypothesisProjection(0);
-  const monthly = projection.data?.monthlyContribution ?? 0;
-  const ratePct = ((projection.data?.annualRate ?? 0) * 100).toFixed(2);
+  const data = projection.data;
+  const monthly = data?.monthlyContribution ?? 0;
+  const ratePct = ((data?.annualRate ?? 0) * 100).toFixed(2);
+  const feePct = ((data?.annualFeeDrag ?? 0) * 100).toFixed(2);
+  const inflationPct = ((data?.inflationRate ?? 0.02) * 100).toFixed(2);
+  const spreadPct = ((data?.scenarioSpread ?? 0.02) * 100).toFixed(2);
+  const mode = data?.displayMode ?? "real";
+
   return (
     <Section title={t("settings.title")} ariaLabel={t("settings.ariaLabel")}>
       <View flexDirection="column">
@@ -28,6 +30,22 @@ export function HypothesisSettings() {
         <PekuloSettingRow
           label={t("settings.annualRate")}
           value={t("settings.rateValue", { rate: ratePct })}
+        />
+        <PekuloSettingRow
+          label={t("settings.annualFeeDrag")}
+          value={t("settings.rateValue", { rate: feePct })}
+        />
+        <PekuloSettingRow
+          label={t("settings.inflationRate")}
+          value={t("settings.rateValue", { rate: inflationPct })}
+        />
+        <PekuloSettingRow
+          label={t("settings.scenarioSpread")}
+          value={t("settings.rateValue", { rate: spreadPct })}
+        />
+        <PekuloSettingRow
+          label={t("settings.displayMode")}
+          value={t(mode === "real" ? "settings.displayModeReal" : "settings.displayModeNominal")}
         />
       </View>
     </Section>
