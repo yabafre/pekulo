@@ -73,22 +73,28 @@ export const defaultHypotheses: Hypotheses = {
 
 // ── Story 7-3 (FR-57/FR-58) — projection hypothesis ──────────────────────
 // Narrow projection-input write surface, separate from the 25-field brownfield
-// budget `hypothesesSchema` above. The four fields map to columns on the same
-// `hypotheses` row: objectif (capital cible), horizonYears (horizon),
-// monthlyContribution (versement mensuel — new column, story 7-3 T1),
-// perfEtfAnnuelle (taux annuel supposé).
+// budget `hypothesesSchema` above.
+export const hypothesisDisplayModeSchema = z.enum(["real", "nominal"]);
+export type HypothesisDisplayMode = z.infer<typeof hypothesisDisplayModeSchema>;
+
 export const recordProjectionSchema = z.object({
   objectif: positive,
   horizonYears: z.number().int().min(1).max(50),
   monthlyContribution: positive,
-  perfEtfAnnuelle: ratio,
+  // ADR-0023: widened from [0, 1] to (-0.5, 1] to support negative nominal
+  // returns, strictly > -1 so `1 + r > 0` for compounding.
+  perfEtfAnnuelle: z.number().gt(-0.5).max(1),
+  // Additive real-projection inputs — optional on the wire, defaulted so old
+  // 4-field clients and rows keep working (AC-6).
+  annualFeeDrag: z.number().min(0).max(0.1).default(0),
+  inflationRate: z.number().min(0).max(0.15).default(0.02),
+  scenarioSpread: z.number().min(0).max(0.1).default(0.02),
+  displayMode: hypothesisDisplayModeSchema.default("real"),
 });
 export type RecordProjectionInput = z.infer<typeof recordProjectionSchema>;
 
 // Input to the getProjection read. currentWealthEur is supplied by the caller
-// (the 7-1 dashboard overview total) — NOT clamped: net wealth can be negative
-// (underwater real-estate, 7-1 lesson 2026-06-04), and the annuity formula is
-// defined for negative P. Only finiteness is enforced (the derive guards it).
+// (the dashboard overview total) — NOT clamped: net wealth can be negative.
 export const getProjectionInputSchema = z.object({
   currentWealthEur: z.number(),
 });
@@ -99,21 +105,42 @@ export const hypothesisProjectionPointSchema = z.object({
   year: z.number().int().min(0),
   eur: z.number(),
 });
+
+export const hypothesisScenarioCurveSchema = z.object({
+  annualRate: z.number().gt(-1).max(1.2),
+  netRate: z.number().gt(-1).max(1.2),
+  realRate: z.number().gt(-1),
+  points: z.array(hypothesisProjectionPointSchema),
+  finalEur: z.number(),
+  realFinalEur: z.number(),
+});
+export type HypothesisScenarioCurveDto = z.infer<typeof hypothesisScenarioCurveSchema>;
+
 export const hypothesisProjectionSchema = z.object({
   currentWealthEur: z.number(),
   monthlyContribution: positive,
-  annualRate: ratio,
+  annualRate: z.number().gt(-0.5).max(1),
+  annualFeeDrag: z.number().min(0).max(0.1),
+  inflationRate: z.number().min(0).max(0.15),
+  scenarioSpread: z.number().min(0).max(0.1),
+  displayMode: hypothesisDisplayModeSchema,
+  netRate: z.number().gt(-1).max(1.2),
+  realRate: z.number().gt(-1),
   horizonYears: z.number().int().min(1).max(50),
   points: z.array(hypothesisProjectionPointSchema),
   finalEur: z.number(),
+  realFinalEur: z.number(),
+  scenarios: z.object({
+    pessimistic: hypothesisScenarioCurveSchema,
+    realistic: hypothesisScenarioCurveSchema,
+    optimistic: hypothesisScenarioCurveSchema,
+  }),
 });
 export type HypothesisProjectionDto = z.infer<typeof hypothesisProjectionSchema>;
 
 // ── Story 7-4 (FR-59) — projection-vs-compass gap ─────────────────────────
 // Iso with @pekulo/types#HypothesisGap (kept in lock-step by hand). The read
-// input is the SAME { currentWealthEur } shape as getProjection (the caller
-// passes the 7-1 dashboard overview investable wealth) — reuse
-// getProjectionInputSchema rather than declaring a second identical schema.
+// input is the SAME { currentWealthEur } shape as getProjection.
 export const hypothesisGapSchema = z.object({
   gapEurPerMonth: positive,
   reachesCap: z.boolean(),
