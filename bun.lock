@@ -190,6 +190,14 @@
         "@pekulo/tsconfig": "workspace:*",
       },
     },
+    "packages/finance": {
+      "name": "@pekulo/finance",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@pekulo/tsconfig": "workspace:*",
+        "vitest": "^3.2.6",
+      },
+    },
     "packages/observability": {
       "name": "@pekulo/observability",
       "version": "0.0.0",
@@ -1207,6 +1215,8 @@
     "@pekulo/api": ["@pekulo/api@workspace:apps/api"],
 
     "@pekulo/contracts": ["@pekulo/contracts@workspace:packages/contracts"],
+
+    "@pekulo/finance": ["@pekulo/finance@workspace:packages/finance"],
 
     "@pekulo/mobile": ["@pekulo/mobile@workspace:apps/mobile"],
 
