@@ -1,32 +1,59 @@
-import type { HypothesisGapDto, HypothesisProjectionDto } from "@pekulo/validators";
+import type {
+  HypothesisDisplayMode,
+  HypothesisGapDto,
+  HypothesisProjectionDto,
+} from "@pekulo/validators";
 
 export interface ProjectionChartModel {
   years: number[];
   actual: number[];
   required: number[];
+  pessimistic: number[];
+  optimistic: number[];
   nowMarker: { year: number; value: number };
   capMarker: { year: number; value: number };
 }
 
-// Story 7-4 (AC-9) — map the offset-indexed 7-3 projection + the FR-59 required
-// ramp onto a calendar-year axis. baseYear is the current calendar year (the
-// ONLY clock read, in the web layer; the api derives stay clock-free). actual
-// = projected curve; required = compass ramp. Both are length horizonYears + 1.
+function toMode(
+  points: { year: number; eur: number }[],
+  from: HypothesisDisplayMode,
+  to: HypothesisDisplayMode,
+  inflationRate: number,
+): number[] {
+  if (from === to) return points.map((p) => p.eur);
+  return points.map((p) => {
+    const factor = (1 + inflationRate) ** p.year;
+    return to === "nominal" ? p.eur * factor : p.eur / factor;
+  });
+}
+
+// Story 7-4 (AC-9) + Story 14-1: map offset-indexed curves onto a calendar
+// axis and resolve the requested display basis client-side (no refetch). The
+// `required` ramp is always derived in real euros, then converted to `target`.
 export function buildChartModel(
   projection: HypothesisProjectionDto,
   gap: HypothesisGapDto,
   baseYear: number,
   currentWealthEur: number,
+  targetMode: HypothesisDisplayMode = projection.displayMode,
 ): ProjectionChartModel {
   const years = gap.requiredPoints.map((p) => baseYear + p.year);
-  // Defensive: `actual` comes from a SEPARATE projection read; clamp it to the
-  // required-ramp length so a transient horizon-edit race between the two reads
-  // can't misalign the two series on the shared x-axis (aped-review F2, 7-4).
+  const length = years.length;
+  const convert = (points: { year: number; eur: number }[], from: HypothesisDisplayMode) =>
+    toMode(points, from, targetMode, projection.inflationRate).slice(0, length);
+
+  const required = toMode(gap.requiredPoints, "real", targetMode, projection.inflationRate);
+
   return {
     years,
-    actual: projection.points.slice(0, years.length).map((p) => p.eur),
-    required: gap.requiredPoints.map((p) => p.eur),
+    actual: convert(projection.scenarios.realistic.points, projection.displayMode),
+    pessimistic: convert(projection.scenarios.pessimistic.points, projection.displayMode),
+    optimistic: convert(projection.scenarios.optimistic.points, projection.displayMode),
+    required,
     nowMarker: { year: baseYear, value: currentWealthEur },
-    capMarker: { year: baseYear + gap.horizonYears, value: gap.requiredFinalEur },
+    capMarker: {
+      year: baseYear + gap.horizonYears,
+      value: required[required.length - 1] ?? gap.requiredFinalEur,
+    },
   };
 }

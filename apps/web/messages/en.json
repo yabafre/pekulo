@@ -590,17 +590,32 @@
       "action": "{monthly} / month · {rate}% / year",
       "chartAria": "Projection vs required cap"
     },
+    "displayMode": {
+      "ariaLabel": "Projection display basis",
+      "real": "Constant euros",
+      "nominal": "Current euros"
+    },
     "verdict": {
       "reaches": "You reach your cap in {year}.",
       "misses": "You won't reach your cap in {year}.",
       "delta": "{delta} vs required cap",
       "gap": "Short {amount} / month to reach the cap."
     },
+    "realBasis": {
+      "formula": "Real basis: inflation {inflation}% / year · fees {fees}% / year · 3 scenarios ± {spread} pts. Contributions are expressed in today's euros; the verdict and gap stay in constant euros.",
+      "disclaimer": "User-defined hypotheses — not investment advice, no guaranteed return, excludes taxes and market volatility."
+    },
     "settings": {
       "title": "Projection hypothesis",
       "ariaLabel": "Projection hypothesis",
       "monthlyContribution": "Monthly contribution",
       "annualRate": "Assumed annual return",
+      "annualFeeDrag": "Annual fees",
+      "inflationRate": "Annual inflation",
+      "scenarioSpread": "Scenario spread",
+      "displayMode": "Display",
+      "displayModeReal": "Constant euros",
+      "displayModeNominal": "Current euros",
       "rateValue": "{rate}%"
     }
   },
