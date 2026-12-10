@@ -24,7 +24,8 @@ import {
   type ComputeProgressInput,
   type ComputeProgressOutput,
 } from "../../common/derive/compass-progress";
-import { computeCompassCurve } from "../../common/derive/compass-curve";
+import { computeCompassCurve } from "@pekulo/finance";
+import { toCompassError } from "../../common/finance-error";
 import { CompassError } from "./compass.errors";
 import type { CompassRepository } from "./compass.repository";
 
@@ -84,12 +85,16 @@ export function createCompassService(deps: {
         );
       }
       const snapshots = await deps.wealthHistoryProvider.read(userId);
-      return computeCompassCurve({
-        compass,
-        startDate,
-        today: clock(),
-        snapshots,
-      });
+      try {
+        return computeCompassCurve({
+          compass,
+          startDate,
+          today: clock(),
+          snapshots,
+        });
+      } catch (error) {
+        return toCompassError(error);
+      }
     },
 
     async getCurrentProgress(userId) {
