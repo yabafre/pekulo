@@ -49,9 +49,9 @@ describe("ExportDataRow a11y (story 11-1)", () => {
     expect(results.violations).toEqual([]);
   });
 
-  it("has no axe violations inside the « Vos données » landmark", async () => {
+  it("has no axe violations inside the « Tes données » landmark", async () => {
     const { container } = renderWithTamagui(
-      <Section ariaLabel="Vos données" title="Vos données">
+      <Section ariaLabel="Tes données" title="Tes données">
         <ExportDataRow
           label="Exporter mes données"
           sub="JSON complet · conforme RGPD"

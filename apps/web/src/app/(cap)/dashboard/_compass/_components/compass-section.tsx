@@ -156,7 +156,7 @@ export function CompassSection() {
         <View alignItems="center" gap="$2">
           <PekuloDonut pct={pct} size={208} stroke={6} centered ariaLabel={`Cap ${pctLabel}`} />
           <Text color="$colorTertiary" fontSize="$caption">
-            de votre cap
+            de ton cap
           </Text>
         </View>
         <View alignItems="center" gap="$1">

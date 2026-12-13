@@ -43,7 +43,14 @@ describe("DeleteAccountRow a11y (story 11-2)", () => {
     expect(results.violations).toEqual([]);
   });
 
-  it("has no axe violations in the two-row « Vos données » landmark", async () => {
+  it("has no axe violations in the two-row « Tes données » landmark", async () => {
+    // AC-5 (verbatim from story 14-2-landing-pricing-and-waitlist:18):
+    //   Given a French user viewing Settings → "Tes données" or the Cap donut,
+    //   When the UI renders, Then every string uses consistent informal French
+    //   tutoiement ("Tes données", "Saisis {email} pour confirmer.", "de ton cap",
+    //   etc.) and all unit and accessibility tests pass.
+    expect(fr.settings.data.title).toBe("Tes données");
+    expect(fr.settings.data.deleteConfirmPrompt).toBe("Saisis {email} pour confirmer.");
     const { container } = renderWithTamagui(
       <Section ariaLabel={fr.settings.data.title} title={fr.settings.data.title}>
         <ExportDataRow
