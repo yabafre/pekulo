@@ -10,12 +10,14 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@pekulo/zod": "workspace:*"
   },
   "devDependencies": {
-    "@pekulo/tsconfig": "workspace:*"
+    "@pekulo/tsconfig": "workspace:*",
+    "vitest": "^3.2.6"
   }
 }
