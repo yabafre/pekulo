@@ -13,6 +13,7 @@
 //   AC-4: GET /v1/logos enforces Caddy-pinned IP cap and ignores X-Forwarded-For.
 import { describe, expect, test } from "bun:test";
 import { createHmac } from "node:crypto";
+import { Elysia } from "elysia";
 import { implement } from "@orpc/server";
 import { hypothesisContract } from "@pekulo/contracts";
 import { defaultHypotheses } from "@pekulo/validators";
@@ -136,6 +137,10 @@ function buildPerimeterApp() {
     }),
   };
 
+  const waitlistRoutes = new Elysia({ name: "waitlist-stub" }).post("/v1/waitlist", () => ({
+    status: "created",
+  }));
+
   const app = createApp({
     nodeEnv: "production",
     corsOrigins: new Set(["https://pekulo.app"]),
@@ -144,6 +149,7 @@ function buildPerimeterApp() {
     attestRouter,
     logoRoutes,
     exportRoutes,
+    waitlistRoutes,
     jwtVerifier,
     orpcRouter,
     userRateLimiter,
@@ -331,5 +337,21 @@ describe("apps/api full perimeter (story 13-3)", () => {
     const blocked = await send("10.0.0.3");
     expect(blocked.status).toBe(429);
     expect(Number(blocked.headers.get("retry-after"))).toBeGreaterThanOrEqual(1);
+  });
+
+  // AC-3 (verbatim from story 14-2-landing-pricing-and-waitlist:16):
+  //   Given a visitor submitting a valid email with explicit consent (`consent: true`) on `/`,
+  //   When `POST /v1/waitlist` runs, Then the entry persists idempotently in Postgres...
+  test("story 14-2 AC-3: POST /v1/waitlist is mounted before oRPC in createApp", async () => {
+    const { app } = buildPerimeterApp();
+    const res = await app.handle(
+      new Request("http://localhost/v1/waitlist", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: "alex@pekulo.app", consent: true }),
+      }),
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ status: "created" });
   });
 });
