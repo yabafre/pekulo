@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
-import { POST, resetWaitlistWebRateLimiterForTests } from "./route";
+import { resetWaitlistWebRateLimiterForTests } from "@/lib/security/waitlist-rate-limit";
+import { POST } from "./route";
 
 describe("POST /v1/waitlist web proxy (story 14-2, AC-3)", () => {
   const originalApiBase = process.env.API_BASE_URL;
