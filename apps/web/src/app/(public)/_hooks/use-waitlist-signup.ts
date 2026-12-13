@@ -1,7 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { joinWaitlistSchema, type WaitlistSource } from "@pekulo/validators";
+import { useRef, useState } from "react";
+import {
+  joinWaitlistResponseSchema,
+  joinWaitlistSchema,
+  type WaitlistSource,
+} from "@pekulo/validators";
 
 export type WaitlistUiState =
   | { kind: "idle" }
@@ -11,8 +15,11 @@ export type WaitlistUiState =
 
 export function useWaitlistSignup() {
   const [state, setState] = useState<WaitlistUiState>({ kind: "idle" });
+  const submittingRef = useRef(false);
 
   async function submit(input: { email: string; consent: boolean; source: WaitlistSource }) {
+    if (submittingRef.current) return;
+
     const parsed = joinWaitlistSchema.safeParse(input);
     if (!parsed.success) {
       setState({
@@ -23,6 +30,7 @@ export function useWaitlistSignup() {
       return;
     }
 
+    submittingRef.current = true;
     setState({ kind: "submitting" });
     try {
       const res = await fetch("/v1/waitlist", {
@@ -32,9 +40,15 @@ export function useWaitlistSignup() {
       });
 
       if (res.status === 429) {
+        const retryAfterRaw = res.headers.get("retry-after");
+        const retryAfterSeconds = retryAfterRaw ? Number.parseInt(retryAfterRaw, 10) : Number.NaN;
+        const waitCopy =
+          Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+            ? `dans ${retryAfterSeconds} s`
+            : "dans une minute";
         setState({
           kind: "error",
-          message: "Trop de tentatives. Réessaie dans une minute.",
+          message: `Trop de tentatives. Réessaie ${waitCopy}.`,
         });
         return;
       }
@@ -48,16 +62,27 @@ export function useWaitlistSignup() {
         return;
       }
 
-      const data = (await res.json().catch(() => ({}))) as { status?: string };
+      const raw = await res.json().catch(() => null);
+      const validated = joinWaitlistResponseSchema.safeParse(raw);
+      if (!validated.success) {
+        setState({
+          kind: "error",
+          message: "Réponse inattendue du serveur. Réessaie dans quelques instants.",
+        });
+        return;
+      }
+
       setState({
         kind: "success",
-        alreadyRegistered: data.status === "already_registered",
+        alreadyRegistered: validated.data.status === "already_registered",
       });
     } catch {
       setState({
         kind: "error",
         message: "Erreur réseau. Vérifie ta connexion et réessaie.",
       });
+    } finally {
+      submittingRef.current = false;
     }
   }
 

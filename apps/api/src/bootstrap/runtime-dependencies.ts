@@ -102,6 +102,9 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
     maxRequests: 15,
     windowMs: 60_000,
     trustedIpHeader: input.env.TRUSTED_CLIENT_IP_HEADER,
+    ...(input.env.WAITLIST_PROXY_SECRET
+      ? { trustedProxy: { secret: input.env.WAITLIST_PROXY_SECRET } }
+      : {}),
   });
   const prismaService = createPrismaService({ databaseUrl: input.env.DATABASE_URL });
 

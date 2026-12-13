@@ -10,6 +10,7 @@
 // if apps/api ever scales to >= 2 replicas, swap the backing store for shared
 // Redis/Valkey behind these exact interfaces.
 
+import { timingSafeEqual } from "node:crypto";
 import { PekuloError } from "../../common/errors";
 
 const DEFAULT_RATE_LIMIT_MAX_ENTRIES = 10_000;
@@ -212,7 +213,37 @@ export function createUserRateLimiter(options?: {
  * `x-forwarded-for`. Falls back to `"direct"` in local dev / tests where no
  * reverse proxy sets the header.
  */
-export function extractTrustedClientIp(headers: Headers, trustedIpHeader: string): string {
+function timingSafeStringEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, "utf8");
+  const bufB = Buffer.from(b, "utf8");
+  if (bufA.length !== bufB.length) return false;
+  return timingSafeEqual(bufA, bufB);
+}
+
+export interface TrustedProxyIpConfig {
+  secret: string;
+  secretHeader?: string;
+  clientIpHeader?: string;
+}
+
+export function extractTrustedClientIp(
+  headers: Headers,
+  trustedIpHeader: string,
+  trustedProxy?: TrustedProxyIpConfig,
+): string {
+  if (trustedProxy?.secret) {
+    const secretHeader = trustedProxy.secretHeader ?? "x-pekulo-proxy-secret";
+    const clientIpHeader = trustedProxy.clientIpHeader ?? "x-pekulo-client-ip";
+    const providedSecret = headers.get(secretHeader)?.trim();
+    const forwardedIp = headers.get(clientIpHeader)?.trim();
+    if (
+      providedSecret &&
+      forwardedIp &&
+      timingSafeStringEqual(providedSecret, trustedProxy.secret)
+    ) {
+      return forwardedIp;
+    }
+  }
   const raw = headers.get(trustedIpHeader)?.trim();
   if (!raw) return "direct";
   return raw;
@@ -227,6 +258,7 @@ export function createPublicIpRateLimiter(config: {
   maxRequests: number;
   windowMs: number;
   trustedIpHeader: string;
+  trustedProxy?: TrustedProxyIpConfig;
   maxEntries?: number;
   now?: () => number;
 }): PublicIpRateLimiter {
@@ -239,7 +271,11 @@ export function createPublicIpRateLimiter(config: {
 
   return {
     checkRequest(request: Request): RateLimitDecision {
-      const ip = extractTrustedClientIp(request.headers, config.trustedIpHeader);
+      const ip = extractTrustedClientIp(
+        request.headers,
+        config.trustedIpHeader,
+        config.trustedProxy,
+      );
       return limiter.check(ip);
     },
     reset(): void {
