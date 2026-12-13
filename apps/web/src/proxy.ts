@@ -6,10 +6,18 @@ import {
   CSP_ENFORCED_HEADER,
 } from "@/lib/security/headers";
 
-// Story 10-7 (AC-1) — public legal and account-deletion pages required by
-// Apple App Store 5.1.1 / Google Play Data Safety / EAA Annex V. Exact path
-// match only so sibling prefixes stay auth-protected.
-const PUBLIC_LEGAL_PATHS = new Set(["/privacy", "/terms", "/support", "/account-deletion"]);
+// Story 10-7 (AC-1) + Story 14-2 (AC-1, AC-2, AC-4) — public marketing,
+// security, and legal pages. Exact path match only so sibling prefixes stay
+// auth-protected. Skipping getUser() here keeps TTFB/Lighthouse >= 90 (NFR-3).
+const PUBLIC_MARKETING_AND_LEGAL_PATHS = new Set([
+  "/",
+  "/securite",
+  "/privacy",
+  "/terms",
+  "/support",
+  "/account-deletion",
+]);
+const PUBLIC_API_PROXY_PATHS = new Set(["/v1/logos", "/v1/waitlist"]);
 
 export async function proxy(request: NextRequest) {
   // One nonce per request. Next extracts it from the CSP header on the REQUEST
@@ -67,12 +75,15 @@ export async function proxy(request: NextRequest) {
   // match only (plus canonical 308 for a single trailing slash) so sibling
   // prefixes such as `/privacy-internal` or `/privacy/extra` stay protected.
   const requestPathname = request.nextUrl.pathname;
-  if (requestPathname === "/v1/logos" || PUBLIC_LEGAL_PATHS.has(requestPathname)) {
+  if (
+    PUBLIC_API_PROXY_PATHS.has(requestPathname) ||
+    PUBLIC_MARKETING_AND_LEGAL_PATHS.has(requestPathname)
+  ) {
     return withSecurity(response);
   }
   if (requestPathname.length > 1 && requestPathname.endsWith("/")) {
     const withoutTrailingSlash = requestPathname.slice(0, -1);
-    if (PUBLIC_LEGAL_PATHS.has(withoutTrailingSlash)) {
+    if (PUBLIC_MARKETING_AND_LEGAL_PATHS.has(withoutTrailingSlash)) {
       const canonicalUrl = new URL(`${withoutTrailingSlash}${request.nextUrl.search}`, request.url);
       return withSecurity(NextResponse.redirect(canonicalUrl, 308));
     }

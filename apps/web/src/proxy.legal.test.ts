@@ -62,3 +62,57 @@ describe("proxy public legal routes (story 10-7, AC-1)", () => {
     },
   );
 });
+
+// AC-4 (verbatim from story 14-2-landing-pricing-and-waitlist:17):
+//   Given an unauthenticated request to `/`, `/securite`, or `/v1/waitlist`,
+//   When the edge auth gate evaluates the request, Then those exact paths are
+//   served without an auth redirect or session lookup, `/securite/` redirects
+//   canonically with HTTP 308 to `/securite`, non-exact sibling paths
+//   (`/securite-internal`, `/securite/extra`, `/v1/waitlist/extra`) remain
+//   auth-protected, and every response carries full edge security headers
+//   (enforced nonce CSP, HSTS, X-Frame-Options, X-Content-Type-Options).
+describe("proxy public landing, security, and waitlist routes (story 14-2, AC-4)", () => {
+  it.each(["/", "/securite", "/v1/waitlist"])(
+    "allows anonymous access to %s with security/CSP headers and zero Supabase round-trip",
+    async (pathname) => {
+      createServerClientMock.mockClear();
+      const request = new NextRequest(`https://pekulo.app${pathname}`);
+      const response = await proxy(request);
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get("location")).toBeNull();
+      expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+      expect(response.headers.get("x-frame-options")).toBe("DENY");
+      expect(response.headers.get("strict-transport-security")).toBeTruthy();
+      expect(response.headers.get("content-security-policy")).toContain("default-src");
+      expect(createServerClientMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it("canonically redirects /securite/ with 308 without calling Supabase", async () => {
+    createServerClientMock.mockClear();
+    const request = new NextRequest("https://pekulo.app/securite/");
+    const response = await proxy(request);
+
+    expect(response.status).toBe(308);
+    expect(response.headers.get("location")).toBe("https://pekulo.app/securite");
+    expect(response.headers.get("content-security-policy")).toContain("default-src");
+    expect(createServerClientMock).not.toHaveBeenCalled();
+  });
+
+  it.each(["/securite-internal", "/securite/extra", "/v1/waitlist/extra"])(
+    "keeps non-exact sibling path %s auth-protected",
+    async (pathname) => {
+      createServerClientMock.mockReset();
+      createServerClientMock.mockReturnValue({
+        auth: { getUser: vi.fn().mockResolvedValue({ data: { user: null } }) },
+      });
+      const request = new NextRequest(`https://pekulo.app${pathname}`);
+      const response = await proxy(request);
+
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toBe("https://pekulo.app/login");
+      expect(createServerClientMock).toHaveBeenCalledTimes(1);
+    },
+  );
+});
