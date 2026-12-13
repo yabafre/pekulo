@@ -27,7 +27,9 @@ describe("proxy public legal routes (story 10-7, AC-1)", () => {
       expect(response.headers.get("location")).toBeNull();
       expect(response.headers.get("x-content-type-options")).toBe("nosniff");
       expect(response.headers.get("x-frame-options")).toBe("DENY");
-      expect(response.headers.get("content-security-policy")).toContain("default-src");
+      const csp = response.headers.get("content-security-policy");
+      expect(csp).toContain("default-src");
+      expect(csp).toMatch(/'nonce-[^']+'/);
       expect(createServerClientMock).not.toHaveBeenCalled();
     },
   );
@@ -41,7 +43,9 @@ describe("proxy public legal routes (story 10-7, AC-1)", () => {
 
       expect(response.status).toBe(308);
       expect(response.headers.get("location")).toBe(`https://pekulo.app${pathname.slice(0, -1)}`);
-      expect(response.headers.get("content-security-policy")).toContain("default-src");
+      const csp = response.headers.get("content-security-policy");
+      expect(csp).toContain("default-src");
+      expect(csp).toMatch(/'nonce-[^']+'/);
       expect(createServerClientMock).not.toHaveBeenCalled();
     },
   );
@@ -84,7 +88,9 @@ describe("proxy public landing, security, and waitlist routes (story 14-2, AC-4)
       expect(response.headers.get("x-content-type-options")).toBe("nosniff");
       expect(response.headers.get("x-frame-options")).toBe("DENY");
       expect(response.headers.get("strict-transport-security")).toBeTruthy();
-      expect(response.headers.get("content-security-policy")).toContain("default-src");
+      const csp = response.headers.get("content-security-policy");
+      expect(csp).toContain("default-src");
+      expect(csp).toMatch(/'nonce-[^']+'/);
       expect(createServerClientMock).not.toHaveBeenCalled();
     },
   );

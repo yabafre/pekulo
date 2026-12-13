@@ -141,7 +141,7 @@ export async function proxy(request: NextRequest) {
     if (!user && pathname === "/v1/export") {
       return withSecurity(new NextResponse("unauthorized", { status: 401 }));
     }
-    if (!user && !isPublicAuthPath && !isApi && pathname !== "/") {
+    if (!user && !isPublicAuthPath && !isApi) {
       return withSecurity(NextResponse.redirect(new URL("/login", request.url)));
     }
     // Bounce signed-in users off login/signup ONLY. NOT `/recover` — a
