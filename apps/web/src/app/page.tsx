@@ -307,7 +307,7 @@ export default function LandingPage() {
           ))}
         </div>
         <p style={{ marginTop: 20, fontSize: 14 }}>
-          <Link href="/securite" className={styles.navLink} style={{ textDecoration: "underline" }}>
+          <Link href="/securite" className={styles.inlineLink}>
             Lire la page Sécurité, neutralité et réversibilité →
           </Link>
         </p>
@@ -323,11 +323,7 @@ export default function LandingPage() {
             Je m&apos;appelle Alex, développeur indépendant en France. J&apos;ai construit Pekulo
             d&apos;abord pour suivre mon propre cap financier sans tableur bricolé et sans me faire
             démarcher des placements. Si tu as une question ou un retour, écris-moi directement à{" "}
-            <a
-              href="mailto:contact@pekulo.app"
-              className={styles.navLink}
-              style={{ textDecoration: "underline" }}
-            >
+            <a href="mailto:contact@pekulo.app" className={styles.inlineLink}>
               contact@pekulo.app
             </a>
             .

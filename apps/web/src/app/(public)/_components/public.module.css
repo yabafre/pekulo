@@ -4,6 +4,38 @@
   color: var(--color);
 }
 
+/* Restore block/list layout stripped by @pekulo/ui/reset.css (`all: unset`). */
+.page p {
+  display: block;
+}
+
+.page ul {
+  display: block;
+  list-style: disc;
+}
+
+.page li {
+  display: list-item;
+}
+
+.skipLink {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 50;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--color);
+  color: var(--background);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skipLink:focus-visible {
+  left: 16px;
+}
+
 .container {
   width: 100%;
   max-width: 1040px;
@@ -23,6 +55,8 @@
 .brand {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
   gap: 8px;
   color: var(--color);
   font-size: 18px;
@@ -40,16 +74,31 @@
 }
 
 .navLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--colorSecondary);
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
-  padding: 6px 2px;
+  padding: 0 4px;
   border-radius: 6px;
   transition: color 150ms ease;
 }
 
 .navLink:hover {
+  color: var(--color);
+}
+
+.inlineLink {
+  color: var(--colorSecondary);
+  font-weight: 500;
+  text-decoration: underline;
+  border-radius: 4px;
+  transition: color 150ms ease;
+}
+
+.inlineLink:hover {
   color: var(--color);
 }
 
@@ -114,6 +163,10 @@
   background: var(--backgroundElevated);
   border-radius: 16px;
   padding: 24px;
+}
+
+:global([data-theme="pekulo-light"]) .cardElevated {
+  background: var(--backgroundMuted);
 }
 
 .gridTwo {
@@ -198,6 +251,10 @@
   font-size: 15px;
 }
 
+.inputInvalid {
+  border-color: var(--danger);
+}
+
 .input::placeholder {
   color: var(--colorTertiary);
 }
@@ -213,10 +270,13 @@
 }
 
 .checkbox {
+  appearance: auto;
+  -webkit-appearance: checkbox;
   margin-top: 2px;
   width: 18px;
   height: 18px;
   flex-shrink: 0;
+  cursor: pointer;
   accent-color: var(--color);
 }
 
@@ -239,11 +299,14 @@
 }
 
 .focusable:focus-visible,
+.skipLink:focus-visible,
 .brand:focus-visible,
 .navLink:focus-visible,
+.inlineLink:focus-visible,
 .primaryPill:focus-visible,
 .secondaryPill:focus-visible,
-.input:focus-visible {
+.input:focus-visible,
+.checkbox:focus-visible {
   outline: 2px solid var(--borderFocus);
   outline-offset: 2px;
 }

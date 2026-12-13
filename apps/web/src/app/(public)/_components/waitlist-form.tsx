@@ -16,9 +16,11 @@ export function WaitlistForm({
 }: WaitlistFormProps) {
   const emailId = useId();
   const consentId = useId();
+  const errorId = useId();
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const { state, submit } = useWaitlistSignup();
+  const hasError = state.kind === "error";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -50,10 +52,12 @@ export function WaitlistForm({
             type="email"
             autoComplete="email"
             required
+            aria-invalid={hasError || undefined}
+            aria-describedby={hasError ? errorId : undefined}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="toi@exemple.fr"
-            className={styles.input}
+            className={`${styles.input}${hasError ? ` ${styles.inputInvalid}` : ""}`}
             style={{ flex: "1 1 240px" }}
           />
           <button
@@ -71,6 +75,8 @@ export function WaitlistForm({
           id={consentId}
           name="consent"
           type="checkbox"
+          aria-invalid={hasError && !consent ? true : undefined}
+          aria-describedby={hasError ? errorId : undefined}
           checked={consent}
           onChange={(e) => setConsent(e.target.checked)}
           className={styles.checkbox}
@@ -82,7 +88,7 @@ export function WaitlistForm({
       </label>
 
       {state.kind === "error" && (
-        <p role="alert" className={styles.loss} style={{ margin: 0, fontSize: 13 }}>
+        <p id={errorId} role="alert" className={styles.loss} style={{ margin: 0, fontSize: 13 }}>
           {state.message}
         </p>
       )}

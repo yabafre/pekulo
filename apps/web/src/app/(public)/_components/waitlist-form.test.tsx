@@ -16,16 +16,21 @@ describe("WaitlistForm (story 14-2, AC-3)", () => {
     vi.restoreAllMocks();
   });
 
-  it("blocks submission when consent is unchecked", async () => {
+  it("blocks submission when consent is unchecked and links aria-invalid / aria-describedby", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     render(<WaitlistForm />);
 
-    fireEvent.change(screen.getByLabelText("Adresse e-mail"), {
-      target: { value: "alex@pekulo.app" },
-    });
+    const emailInput = screen.getByLabelText("Adresse e-mail");
+    const checkbox = screen.getByRole("checkbox");
+    fireEvent.change(emailInput, { target: { value: "alex@pekulo.app" } });
     fireEvent.click(screen.getByRole("button", { name: /Rejoindre la liste/i }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(/consentement/i);
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(/consentement/i);
+    expect(emailInput).toHaveAttribute("aria-invalid", "true");
+    expect(emailInput).toHaveAttribute("aria-describedby", alert.id);
+    expect(checkbox).toHaveAttribute("aria-invalid", "true");
+    expect(checkbox).toHaveAttribute("aria-describedby", alert.id);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
@@ -49,9 +54,12 @@ describe("WaitlistForm (story 14-2, AC-3)", () => {
     });
   });
 
-  it("surfaces rate-limit 429 cleanly", async () => {
+  it("surfaces rate-limit 429 cleanly with Retry-After duration", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
-      new Response(JSON.stringify({ code: "RATE_LIMITED" }), { status: 429 }),
+      new Response(JSON.stringify({ code: "RATE_LIMITED" }), {
+        status: 429,
+        headers: { "retry-after": "37" },
+      }),
     );
     render(<WaitlistForm />);
 
@@ -61,6 +69,24 @@ describe("WaitlistForm (story 14-2, AC-3)", () => {
     fireEvent.click(screen.getByRole("checkbox"));
     fireEvent.click(screen.getByRole("button", { name: /Rejoindre la liste/i }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(/Trop de tentatives/i);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Trop de tentatives.*37 s/i);
+  });
+
+  it("shows an error instead of fake success when a 2xx response has an invalid contract", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(JSON.stringify({ unexpected: true }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    render(<WaitlistForm />);
+
+    fireEvent.change(screen.getByLabelText("Adresse e-mail"), {
+      target: { value: "alex@pekulo.app" },
+    });
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: /Rejoindre la liste/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Réponse inattendue/i);
   });
 });

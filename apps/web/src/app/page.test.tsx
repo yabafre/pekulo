@@ -13,15 +13,40 @@ import LandingPage from "./page";
 //   while active, no fake countdown), FAQ (security, neutrality), founder section,
 //   and waitlist signup form.
 describe("Public landing page / (story 14-2, AC-1)", () => {
-  it("renders the French promise, 3 tiers, founder block, and waitlist form without redirecting", () => {
-    render(<LandingPage />);
+  it("renders the French promise, old vs new way, 3 differentiators (zero AI), verdict preview, 3 tiers, FAQ, founder block, and waitlist form", () => {
+    const { container } = render(<LandingPage />);
 
+    // Promise & Hero
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Fixe ton cap/i);
+    // Old vs New way
+    expect(screen.getByText(/Avant Pekulo/i)).toBeInTheDocument();
+    expect(screen.getByText(/Avec Pekulo/i)).toBeInTheDocument();
+    // 3 Differentiators
+    expect(screen.getByText(/Un vrai verdict mensuel/i)).toBeInTheDocument();
+    expect(screen.getByText(/Neutre par construction/i)).toBeInTheDocument();
+    expect(screen.getByText(/Tout ton patrimoine compte/i)).toBeInTheDocument();
+    // Illustrative verdict preview + DR-1..DR-3 disclaimer
+    expect(screen.getByText(/Exemple illustratif/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/sans conseil en investissement/i).length).toBeGreaterThanOrEqual(1);
+    // Pricing tiers (Free, Plus, Founder — 100 spots locked while active)
     expect(screen.getAllByText(/49 €/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/69 €/)).toBeInTheDocument();
     expect(screen.getByText(/7,99 €/)).toBeInTheDocument();
     expect(screen.getAllByText(/100 places/i).length).toBeGreaterThanOrEqual(1);
+    // FAQ (security & neutrality)
+    expect(screen.getByText(/Questions fréquentes/i)).toBeInTheDocument();
+    expect(screen.getByText(/Comment Pekulo gagne-t-il sa vie/i)).toBeInTheDocument();
+    // Founder & Waitlist form
     expect(screen.getByText(/Qui est derrière Pekulo/i)).toBeInTheDocument();
     expect(screen.getByLabelText("Adresse e-mail")).toBeInTheDocument();
+    // Skip-to-main accessibility link
+    expect(screen.getByRole("link", { name: /Aller au contenu principal/i })).toHaveAttribute(
+      "href",
+      "#main-content",
+    );
+    // Zero "IA" / "AI" marketing buzzword anywhere on the landing page
+    // (case-sensitive for acronyms so French "j'ai" does not false-positive)
+    expect(container.textContent).not.toMatch(/\b(IA|AI)\b/);
+    expect(container.textContent).not.toMatch(/intelligence artificielle/i);
   });
 });

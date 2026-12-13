@@ -9,6 +9,9 @@ export interface PublicShellProps {
 export function PublicShell({ children }: PublicShellProps) {
   return (
     <div className={`${styles.page} font_body`}>
+      <a href="#main-content" className={styles.skipLink}>
+        Aller au contenu principal
+      </a>
       <div className={styles.container}>
         <header className={styles.header}>
           <Link href="/" className={styles.brand}>
