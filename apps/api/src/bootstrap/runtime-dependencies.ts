@@ -39,6 +39,7 @@ import { createRealestateModule } from "../modules/realestate/realestate.module"
 import { createDashboardModule } from "../modules/dashboard/dashboard.module";
 import { createSettingsModule } from "../modules/settings/settings.module";
 import { createTransactionsModule } from "../modules/transactions/transactions.module";
+import { createWaitlistModule } from "../modules/waitlist/waitlist.module";
 import { parseAdvisoryOwnerUserIds } from "../config/advisory-owner-ids";
 import { createAdvisoryEncryptor } from "../modules/advisory/advisory-encryption";
 import { createAdvisoryModule } from "../modules/advisory/advisory.module";
@@ -66,6 +67,7 @@ export interface RuntimeDeps {
   logosModule: ReturnType<typeof createLogosModule>;
   settingsModule: ReturnType<typeof createSettingsModule>;
   advisoryModule: ReturnType<typeof createAdvisoryModule>;
+  waitlistModule: ReturnType<typeof createWaitlistModule>;
   suggestionBackfillTask: SuggestionBackfillScheduler;
   webhookInboxRepository: WebhookInboxRepository;
   webhookInboxDrainer: WebhookInboxDrainer;
@@ -95,6 +97,14 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
     maxRequests: 120,
     windowMs: 60_000,
     trustedIpHeader: input.env.TRUSTED_CLIENT_IP_HEADER,
+  });
+  const waitlistIpRateLimiter = createPublicIpRateLimiter({
+    maxRequests: 15,
+    windowMs: 60_000,
+    trustedIpHeader: input.env.TRUSTED_CLIENT_IP_HEADER,
+    ...(input.env.WAITLIST_PROXY_SECRET
+      ? { trustedProxy: { secret: input.env.WAITLIST_PROXY_SECRET } }
+      : {}),
   });
   const prismaService = createPrismaService({ databaseUrl: input.env.DATABASE_URL });
 
@@ -415,6 +425,11 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
     getMonthly: (userId, period) => monthlyModule.service.getMonthly(userId, period),
   });
 
+  const waitlistModule = createWaitlistModule({
+    prismaService,
+    ipRateLimiter: waitlistIpRateLimiter,
+  });
+
   const orpcRouter: PekuloRpcRouter = {
     hypothesis: hypothesisModule.router,
     compass: compassModule.router,
@@ -444,6 +459,7 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
     logosModule,
     settingsModule,
     advisoryModule,
+    waitlistModule,
     suggestionBackfillTask,
     webhookInboxRepository,
     webhookInboxDrainer,

@@ -29,7 +29,7 @@
       "en": "English"
     },
     "data": {
-      "title": "Vos données",
+      "title": "Tes données",
       "exportLabel": "Exporter mes données",
       "exportSub": "JSON complet · conforme RGPD",
       "exportAction": "Exporter",
@@ -37,14 +37,14 @@
       "deleteSub": "Cascade sur toutes les tables · irréversible",
       "deleteAction": "Supprimer",
       "deleteTitle": "Supprimer définitivement ce compte ?",
-      "deleteDescription": "Toutes vos données seront effacées : comptes, transactions, portefeuille, immobilier, objectifs et préférences. Vos connexions bancaires seront révoquées chez notre prestataire. Cette action est irréversible.",
-      "deleteConfirmPrompt": "Saisissez {email} pour confirmer.",
+      "deleteDescription": "Toutes tes données seront effacées : comptes, transactions, portefeuille, immobilier, objectifs et préférences. Tes connexions bancaires seront révoquées chez notre prestataire. Cette action est irréversible.",
+      "deleteConfirmPrompt": "Saisis {email} pour confirmer.",
       "deleteConfirmLabel": "Adresse e-mail du compte",
       "deleteConfirm": "Supprimer définitivement",
       "deleteLoading": "Suppression…",
-      "deleteProviderError": "Impossible de joindre notre prestataire bancaire. Aucune donnée n'a été supprimée — réessayez dans quelques minutes.",
-      "deletePartialError": "Vos données ont été effacées, mais le compte n'a pas pu être fermé. Réessayez dans quelques instants ou contactez le support.",
-      "deleteGenericError": "La suppression a échoué avant l'effacement de vos données. Rien n'a été supprimé — réessayez dans quelques instants."
+      "deleteProviderError": "Impossible de joindre notre prestataire bancaire. Aucune donnée n'a été supprimée — réessaie dans quelques minutes.",
+      "deletePartialError": "Tes données ont été effacées, mais le compte n'a pas pu être fermé. Réessaie dans quelques instants ou contacte le support.",
+      "deleteGenericError": "La suppression a échoué avant l'effacement de tes données. Rien n'a été supprimé — réessaie dans quelques instants."
     }
   },
   "auth": {

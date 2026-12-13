@@ -25,6 +25,7 @@ import { createHealthModule } from "./modules/health/health.module";
 import { createLlmAttestRouter } from "./modules/llm/llm.attest-router";
 import type { LlmService } from "./modules/llm/llm.service";
 import { registerLogoRoutes } from "./modules/logos/logos.routes";
+import { registerWaitlistRoutes } from "./modules/waitlist/waitlist.routes";
 import type { LogosService } from "./modules/logos/logos.service";
 import { registerSettingsExportRoutes } from "./modules/settings/settings.export-routes";
 import type { PekuloRpcRouter } from "./platform/http/orpc-mount";
@@ -136,6 +137,23 @@ function buildPerimeterApp() {
     }),
   };
 
+  const waitlistEmails = new Set<string>();
+  const waitlistIpRateLimiter = createPublicIpRateLimiter({
+    maxRequests: 2,
+    windowMs: 60_000,
+    trustedIpHeader: "x-real-ip",
+  });
+  const waitlistRoutes = registerWaitlistRoutes({
+    repository: {
+      async register(input) {
+        if (waitlistEmails.has(input.email)) return { status: "already_registered" };
+        waitlistEmails.add(input.email);
+        return { status: "created" };
+      },
+    },
+    ipRateLimiter: waitlistIpRateLimiter,
+  });
+
   const app = createApp({
     nodeEnv: "production",
     corsOrigins: new Set(["https://pekulo.app"]),
@@ -144,6 +162,7 @@ function buildPerimeterApp() {
     attestRouter,
     logoRoutes,
     exportRoutes,
+    waitlistRoutes,
     jwtVerifier,
     orpcRouter,
     userRateLimiter,
@@ -329,6 +348,45 @@ describe("apps/api full perimeter (story 13-3)", () => {
     expect((await send("10.0.0.1")).status).toBe(404);
     expect((await send("10.0.0.2")).status).toBe(404);
     const blocked = await send("10.0.0.3");
+    expect(blocked.status).toBe(429);
+    expect(Number(blocked.headers.get("retry-after"))).toBeGreaterThanOrEqual(1);
+  });
+
+  // AC-3 (verbatim from story 14-2-landing-pricing-and-waitlist:16):
+  //   Given a visitor submitting a valid email with explicit consent (`consent: true`) on `/`,
+  //   When `POST /v1/waitlist` runs, Then the entry persists idempotently in Postgres...
+  test("story 14-2 AC-3: POST /v1/waitlist enforces validation and Caddy-pinned IP rate limit in createApp", async () => {
+    const { app } = buildPerimeterApp();
+    const post = (body: unknown, ip: string, spoofedXff?: string) =>
+      app.handle(
+        new Request("http://localhost/v1/waitlist", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-real-ip": ip,
+            ...(spoofedXff ? { "x-forwarded-for": spoofedXff } : {}),
+          },
+          body: JSON.stringify(body),
+        }),
+      );
+
+    const created = await post(
+      { email: "alex@pekulo.app", consent: true },
+      "203.0.113.10",
+      "10.0.0.1",
+    );
+    expect(created.status).toBe(201);
+    expect(await created.json()).toEqual({ status: "created" });
+
+    const invalid = await post({ email: "bad", consent: false }, "203.0.113.10", "10.0.0.2");
+    expect(invalid.status).toBe(400);
+
+    // 3rd request from same x-real-ip hits rate limit (x-forwarded-for rotation ignored)
+    const blocked = await post(
+      { email: "other@pekulo.app", consent: true },
+      "203.0.113.10",
+      "10.0.0.3",
+    );
     expect(blocked.status).toBe(429);
     expect(Number(blocked.headers.get("retry-after"))).toBeGreaterThanOrEqual(1);
   });

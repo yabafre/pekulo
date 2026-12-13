@@ -82,7 +82,12 @@
           "error",
           {
             "prismaIdentifier": ["prisma", "tx", "client"],
-            "unscopedModels": ["merchantLogoCache", "providerLogoCache", "webhookInbox"]
+            "unscopedModels": [
+              "merchantLogoCache",
+              "providerLogoCache",
+              "webhookInbox",
+              "waitlistEntry"
+            ]
           }
         ]
       }

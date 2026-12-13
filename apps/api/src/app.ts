@@ -31,6 +31,7 @@ export interface CreateAppDeps {
   attestRouter: AnyElysia;
   logoRoutes: AnyElysia;
   exportRoutes: AnyElysia;
+  waitlistRoutes: AnyElysia;
   jwtVerifier: JwtVerifier;
   orpcRouter: PekuloRpcRouter;
   userRateLimiter: UserRateLimiter;
@@ -108,7 +109,8 @@ export function createApp(deps: CreateAppDeps) {
     .use(deps.webhookRouter)
     .use(deps.attestRouter)
     .use(deps.logoRoutes)
-    .use(deps.exportRoutes);
+    .use(deps.exportRoutes)
+    .use(deps.waitlistRoutes);
 
   mountOrpc(app, {
     jwtVerifier: deps.jwtVerifier,
@@ -135,6 +137,7 @@ export async function startServer(): Promise<ServerHandle> {
     attestRouter: deps.llmModule.attestRouter,
     logoRoutes: deps.logosModule.routes,
     exportRoutes: deps.settingsModule.exportRoutes,
+    waitlistRoutes: deps.waitlistModule.routes,
     jwtVerifier: deps.jwtVerifier,
     orpcRouter: deps.orpcRouter,
     userRateLimiter: deps.userRateLimiter,
