@@ -1,7 +1,7 @@
 # Story: 14-2-landing-pricing-and-waitlist — Build public landing page, pricing tiers, security/neutrality page, and rate-limited waitlist capture
 
 **Epic:** Epic 14 — Web pre-sale, Stripe billing, real-euros projection & launch security
-**Status:** review
+**Status:** done
 **Ticket:** #177
 **Branch:** `feature/177-14-2-landing-pricing-and-waitlist`
 
@@ -2035,4 +2035,60 @@ Implemented story `14-2-landing-pricing-and-waitlist` (#177) end-to-end across `
 - `(cd apps/api && bun test) && bun --filter=@pekulo/api run db:rls-migration-audit && bun --filter=@pekulo/api run typecheck`: `1308 pass, 0 fail` across 150 files; `[rls-migration-audit] OK — 23 user-data tables, all RLS-guarded and all reachable by the auth.users cascade.`; typecheck exit 0.
 - `bun --filter=@pekulo/web run test && bun --filter=@pekulo/web run typecheck && bun --filter=@pekulo/web run lint`: `Test Files 132 passed (132) — Tests 472 passed (472)`; typecheck exit 0; lint 0 errors.
 - `bun run format:check`: `All matched files use the correct format.`
+
+## Review Record
+
+**Date:** 2026-12-13
+**Auditors:** Spec, Code, Edge & Hallucination, Aria
+**Verdict:** done
+- **Override:** AC gap accepted — reason: "Fix all findings directly inside the aped-review session (user: fix tout ici)"
+
+### Findings
+
+#### Resolved
+- [CRITICAL] Per-IP rate limiting on `POST /v1/waitlist` collapsed into a single shared bucket through `apps/web/src/app/v1/waitlist/route.ts` [apps/web/src/app/v1/waitlist/route.ts:36-43]
+  - Source: Code, Edge & Hallucination
+  - Resolution: `b46f28e8` & `27a3c24f` — Added bounded-LRU per-IP rate limiter in `apps/web/src/lib/security/waitlist-rate-limit.ts` (15 req / 60 s, `x-real-ip`/`x-vercel-forwarded-for`, ignores `x-forwarded-for`) and authenticated `x-pekulo-proxy-secret` + `x-pekulo-client-ip` forwarding verified via `timingSafeEqual` in `apps/api/src/platform/http/rate-limit.ts`.
+- [CRITICAL] `@pekulo/ui/reset.css` (`all: unset`) collapsed `<p>`, `<ul>`, `<li>` to `display: inline` and rendered the GDPR consent `<input type="checkbox">` invisible [apps/web/src/app/(public)/_components/public.module.css:1-249]
+  - Source: Aria, Code
+  - Resolution: `c009f5d3` — Restored `.page p`, `.page ul`, `.page li` block/list layout and `.checkbox` `appearance: auto; -webkit-appearance: checkbox; cursor: pointer;`.
+- [HIGH] `createWaitlistRepository` had zero test coverage (`prefixed-ids` `wle_`, `P2002` race, lesson 2026-06-05) [apps/api/src/modules/waitlist/waitlist.repository.ts:16-57]
+  - Source: Spec, Code
+  - Resolution: `b46f28e8` — Added `apps/api/src/modules/waitlist/waitlist.repository.test.ts` exercising real `prefixedIdsHandlers.create`, duplicate idempotency, concurrent `P2002` catch, and error rethrow.
+- [HIGH] Illegal non-route export `resetWaitlistWebRateLimiterForTests` in Next.js App Router `route.ts` (caught during Code re-verification) [apps/web/src/app/v1/waitlist/route.ts:61-63]
+  - Source: Code
+  - Resolution: `27a3c24f` — Extracted web rate limiter into `apps/web/src/lib/security/waitlist-rate-limit.ts`; `route.ts` exports only `POST`.
+- [MAJOR] Missing `.checkbox:focus-visible`, `aria-invalid`/`aria-describedby`, `<44px` touch targets on `.brand`/`.navLink`, light-mode `.cardElevated` contrast, and skip-to-main link [apps/web/src/app/(public)/_components/]
+  - Source: Aria
+  - Resolution: `c009f5d3` — Added `.checkbox:focus-visible`, `errorId` + `aria-invalid`/`aria-describedby` + `.inputInvalid`, 44px touch targets + `.inlineLink`, light-mode `.cardElevated` override, and `#main-content` skip link.
+- [MAJOR] `page.test.tsx` missing full AC-1 section and zero-AI assertions [apps/web/src/app/page.test.tsx:16-26]
+  - Source: Spec
+  - Resolution: `c009f5d3` — Expanded `page.test.tsx` to assert all AC-1 sections, DR-1..DR-3 disclaimer, skip link, and zero `IA`/`AI`/`intelligence artificielle` copy.
+- [MEDIUM] `app.perimeter.test.ts` stubbed `/v1/waitlist` instead of mounting `registerWaitlistRoutes` [apps/api/src/app.perimeter.test.ts:140-142]
+  - Source: Code
+  - Resolution: `b46f28e8` — Mounted real `registerWaitlistRoutes` + `createPublicIpRateLimiter`, verifying 201, 400, and 429 + `Retry-After`.
+- [MEDIUM] Non-JSON / malformed 2xx upstream response silently showed success, rapid double-submit race, ignored `Retry-After`, untrimmed `API_BASE_URL`, missing error-path tests [apps/web/src/app/v1/waitlist/route.ts:45, apps/web/src/app/(public)/_hooks/use-waitlist-signup.ts:15-55]
+  - Source: Edge & Hallucination, Code
+  - Resolution: `b46f28e8` — Validated 2xx payloads against `joinWaitlistResponseSchema` (502 on mismatch), added `submittingRef` guard, parsed `Retry-After` on 429, trimmed `API_BASE_URL`, and added full error-path tests in `route.test.ts`.
+- [MEDIUM] Doc-debt in `docs/architecture.md` + dead `pathname !== "/"` in `proxy.ts` + `'nonce-'` CSP assertion + `@pekulo/types` waitlist mirror [docs/architecture.md:136,160,184]
+  - Source: Spec, Edge & Hallucination, Code
+  - Resolution: `4c362ae5` — Updated `docs/architecture.md`, cleaned `proxy.ts:144`, asserted `'nonce-'` in `proxy.legal.test.ts`, and exported waitlist types from `packages/types/src/waitlist/`.
+
+#### Dismissed
+- [HIGH] Live Lighthouse Performance ≥ 90 (NFR-3), React Grab MCP live visual pass, and live `prisma migrate deploy` smoke check [docs/stories/14-2-landing-pricing-and-waitlist.md:14]
+  - Source: Spec, Aria
+  - Rationale: Deferred to preview/CI verification with explicit user waiver (React Grab MCP unavailable in this session; static visual & CSS audit approved by Aria).
+
+### Verification
+- Test commands:
+  - `bun --filter=@pekulo/types run typecheck && bun --filter=@pekulo/validators run test && bun --filter=@pekulo/validators run typecheck`
+  - `(cd apps/api && bun test) && bun --filter=@pekulo/api run db:rls-migration-audit && bun --filter=@pekulo/api run typecheck`
+  - `bun --filter=@pekulo/web run test -- src/app/page.test.tsx src/app/(public)/securite/page.test.tsx src/app/(public)/_components/waitlist-form.test.tsx src/app/v1/waitlist/route.test.ts src/proxy.legal.test.ts && bun --filter=@pekulo/web run typecheck`
+  - `bun run format:check && bun run lint`
+- Test output (final pass): `@pekulo/validators` 3/3 passed; `@pekulo/api` 1312 pass / 0 fail (151 files) + RLS audit OK (23 tables); `@pekulo/web` 31/31 passed on modified suites; all typechecks exit 0; `oxfmt --check` clean; `oxlint` 0 errors.
+- Visual verification: Visual Review: deferred — React Grab MCP unavailable at 2026-12-13T15:37:00Z (static CSS/a11y/design-system audit APPROVED by Aria after `c009f5d3`; waived by user).
+
+### Ticket sync
+- Ticket comment posted: https://github.com/yabafre/pekulo/issues/177#issuecomment-7675151331
+- PR opened/updated: https://github.com/yabafre/pekulo/pull/204
 
