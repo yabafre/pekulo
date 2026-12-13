@@ -100,6 +100,7 @@ describe("settings export map (story 11-1)", () => {
     "MerchantLogoCache",
     "ProviderLogoCache",
     "WebhookInbox",
+    "WaitlistEntry",
   ]);
 
   it("exports no scalar whose name reads like a credential", () => {

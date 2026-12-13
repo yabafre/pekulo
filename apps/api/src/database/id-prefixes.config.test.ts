@@ -14,11 +14,11 @@ import { Prisma } from "@generated/prisma/client";
 import { ID_PREFIXES, MissingPrefixError, getPrefix } from "./id-prefixes.config";
 
 describe("id-prefixes.config", () => {
-  // AC-5 (verbatim from story 13-4-durable-webhook-inbox:28):
-  //   the model is registered across the prefix registry (whk), static RLS audit,
-  //   export/deletion model guards, and unscoped-model lint configuration.
-  it("exposes exactly 26 model entries (25 existing + 13-4 WebhookInbox:whk)", () => {
-    expect(Object.keys(ID_PREFIXES)).toHaveLength(26);
+  // AC-3 (verbatim from story 14-2-landing-pricing-and-waitlist:16):
+  //   the waitlist table enforces deny-all RLS for public PostgREST roles while
+  //   passing all repository schema, RLS, GDPR, and lint gates.
+  it("exposes exactly 27 model entries (26 existing + 14-2 WaitlistEntry:wle)", () => {
+    expect(Object.keys(ID_PREFIXES)).toHaveLength(27);
   });
 
   it("every prefix matches /^[a-z]{2,4}$/ (or is null for brownfield models)", () => {
@@ -67,6 +67,7 @@ describe("id-prefixes.config", () => {
       "ProviderLogoCache",
       "DashboardLayout",
       "UserPref",
+      "WaitlistEntry",
       "WebhookInbox",
     ].sort();
     expect(Object.keys(ID_PREFIXES).sort()).toEqual(expected);
@@ -153,5 +154,10 @@ describe("id-prefixes.config", () => {
   // Story 13-4 (ADR-0022): webhook_inbox table with synthetic id prefixed by whk.
   it("WebhookInbox prefix resolves to whk (story 13-4)", () => {
     expect(getPrefix("WebhookInbox")).toBe("whk");
+  });
+
+  // Story 14-2 (#177): waitlist_entries table with synthetic id prefixed by wle.
+  it("WaitlistEntry prefix resolves to wle (story 14-2)", () => {
+    expect(getPrefix("WaitlistEntry")).toBe("wle");
   });
 });

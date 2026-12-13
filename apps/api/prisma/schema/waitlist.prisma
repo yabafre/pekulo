@@ -1,0 +1,14 @@
+// Story 14-2 (#177) — public pre-sale waitlist entries.
+// Non-user table (no user_id, no FK to auth.users): RLS is ENABLED with
+// 0 policies (deny-all to PostgREST anon/authenticated; apps/api service-role
+// bypasses RLS). Registered in ID_PREFIXES ("wle"), NON_USER_MODELS,
+// rls-migration-audit.ts#NON_USER_TABLES, and .oxlintrc.json#unscopedModels.
+model WaitlistEntry {
+  id          String   @id
+  email       String   @unique
+  consentedAt DateTime @map("consented_at") @db.Timestamptz(6)
+  source      String   @default("landing_waitlist")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("waitlist_entries")
+}

@@ -88,6 +88,9 @@ export const ID_PREFIXES = {
   // WebhookInbox (story 13-4, ADR-0022) — durable Postgres webhook inbox
   // shared by Bridge (13-4), Stripe (14-4), and RevenueCat (15-4).
   WebhookInbox: "whk",
+
+  // WaitlistEntry (story 14-2, #177) — public pre-sale waitlist signups.
+  WaitlistEntry: "wle",
 } as const satisfies Record<string, string | null>;
 
 export type ModelName = keyof typeof ID_PREFIXES;
