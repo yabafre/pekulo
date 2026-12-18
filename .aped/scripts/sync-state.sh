@@ -30,7 +30,19 @@ STALE_LOCK_SECONDS=${APED_STALE_LOCK_SECONDS:-300}
 LOCK_TIMEOUT_SECONDS=${APED_LOCK_TIMEOUT_SECONDS:-5}
 
 PROJECT_ROOT="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
-STATE_FILE="$PROJECT_ROOT/docs/state.yaml"
+if [[ -f "$PROJECT_ROOT/.aped/scripts/lib-output-path.sh" ]]; then
+  # shellcheck disable=SC1091
+  source "$PROJECT_ROOT/.aped/scripts/lib-output-path.sh"
+  OUTPUT_PATH=$(aped_resolve_output_path "$PROJECT_ROOT" "docs")
+else
+  OUTPUT_PATH="docs"
+  if [[ -f "$PROJECT_ROOT/.aped/config.yaml" ]]; then
+    _aped_op=$(sed -n 's/^[[:space:]]*output_path:[[:space:]]*//p' "$PROJECT_ROOT/.aped/config.yaml" 2>/dev/null | head -n 1 | sed 's/[[:space:]]*#.*$//' | tr -d "\"'[:space:]")
+    _aped_op="${_aped_op%/}"
+    [[ -n "$_aped_op" ]] && OUTPUT_PATH="$_aped_op"
+  fi
+fi
+STATE_FILE="$PROJECT_ROOT/$OUTPUT_PATH/state.yaml"
 LOCK_DIR="$PROJECT_ROOT/.aped/.state.lock"
 BACKUP_FILE="$PROJECT_ROOT/.aped/state.yaml.backup"
 
@@ -269,7 +281,7 @@ append_correction() {
   local schema_v
   schema_v=$(yq eval '.schema_version // 1' "$STATE_FILE" 2>/dev/null || echo 1)
   schema_v=${schema_v%.0}
-  if [[ "$schema_v" == "1" ]]; then
+  if ! [[ "$schema_v" =~ ^[0-9]+$ ]] || (( schema_v < 2 )); then
     echo "ERROR: append-correction requires state.yaml schema v2 or later (current: v$schema_v). Run \`bash $(dirname "$0")/migrate-state.sh\` to migrate first, or — on legacy 3.x scaffolds — append directly to the top-level \`corrections:\` array in state.yaml until you upgrade." >&2
     return 3
   fi
@@ -329,7 +341,7 @@ append_correction() {
         }
       ' "$cfg" 2>/dev/null)
     fi
-    [[ -z "$corrections_path" ]] && corrections_path="docs/state-corrections.yaml"
+    [[ -z "$corrections_path" ]] && corrections_path="$OUTPUT_PATH/state-corrections.yaml"
   fi
 
   local corrections_abs="$PROJECT_ROOT/$corrections_path"

@@ -79,21 +79,21 @@
       "heading": "Phase 6 — Watch Items",
       "level": 2,
       "required": true,
-      "_note": "W-items: assumptions, risks, monitoring obligations. Counted by aped-arch/step-09-finalize.md into state.yaml watch_items.",
+      "_note": "W-items: assumptions, risks, monitoring obligations. Recorded as an ID array by aped-arch/step-09-finalize.md into state.yaml watch_items.",
       "forbid_invented_sub_headings": true
     },
     {
       "heading": "Phase 7 — Residual Gaps",
       "level": 2,
       "required": true,
-      "_note": "G-items: open questions blocking nothing but needing follow-up. Counted by aped-arch/step-09-finalize.md into state.yaml residual_gaps.",
+      "_note": "G-items: open questions blocking nothing but needing follow-up. Recorded as an ID array by aped-arch/step-09-finalize.md into state.yaml residual_gaps.",
       "forbid_invented_sub_headings": true
     },
     {
       "heading": "Phase 8 — Epic Zero",
       "level": 2,
       "required": true,
-      "_note": "E0.x stories: foundation work surfaced by the arch process. Counted by aped-arch/step-09-finalize.md into state.yaml epic_zero_stories.",
+      "_note": "E0.x stories: foundation work surfaced by the arch process. Recorded as an ID array by aped-arch/step-09-finalize.md into state.yaml epic_zero_stories.",
       "forbid_invented_sub_headings": true
     }
   ]

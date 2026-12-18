@@ -55,9 +55,21 @@ PROJECT_ROOT="${CLAUDE_PROJECT_DIR:-}"
 if [[ -z "$PROJECT_ROOT" ]]; then
   PROJECT_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
 fi
-STATE_FILE="$PROJECT_ROOT/docs/state.yaml"
 CONFIG_FILE="$PROJECT_ROOT/.aped/config.yaml"
-OUTPUT_DIR="$PROJECT_ROOT/docs"
+if [[ -f "$PROJECT_ROOT/.aped/scripts/lib-output-path.sh" ]]; then
+  # shellcheck disable=SC1091
+  source "$PROJECT_ROOT/.aped/scripts/lib-output-path.sh"
+  OUTPUT_PATH=$(aped_resolve_output_path "$PROJECT_ROOT" "docs")
+else
+  OUTPUT_PATH="docs"
+  if [[ -f "$CONFIG_FILE" ]]; then
+    _aped_op=$(sed -n 's/^[[:space:]]*output_path:[[:space:]]*//p' "$CONFIG_FILE" 2>/dev/null | head -n 1 | sed 's/[[:space:]]*#.*$//' | tr -d "\"'[:space:]")
+    _aped_op="${_aped_op%/}"
+    [[ -n "$_aped_op" ]] && OUTPUT_PATH="$_aped_op"
+  fi
+fi
+STATE_FILE="$PROJECT_ROOT/$OUTPUT_PATH/state.yaml"
+OUTPUT_DIR="$PROJECT_ROOT/$OUTPUT_PATH"
 
 # ── Read + validate current phase ──────────────────────────────────────────
 # Whitelist guards against garbage (or injected) values in state.yaml flowing

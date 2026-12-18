@@ -33,22 +33,22 @@ for file in "${REQUIRED_FILES[@]}"; do
   fi
 done
 
-# Check design-spec.md has required sections
+# Check design-spec.md has required content (tokens, typography, UI library, breakpoints)
 if [[ -f "$UX_DIR/design-spec.md" ]]; then
-  SPEC_SECTIONS=(
-    "## Tech Stack"
-    "## Architecture"
-    "## Conventions"
-    "## Dependencies"
-  )
-
-  # Reuse pattern: check for sections about design tokens and UI library
-  if ! grep -q "color\|Color\|palette\|token" "$UX_DIR/design-spec.md" 2>/dev/null; then
+  if ! grep -qiE "color|colour|palette|token" "$UX_DIR/design-spec.md" 2>/dev/null; then
     ISSUES+=("MISSING CONTENT: design-spec.md has no color/token definitions")
   fi
 
-  if ! grep -q "typography\|Typography\|font\|Font" "$UX_DIR/design-spec.md" 2>/dev/null; then
+  if ! grep -qiE "typography|font|police" "$UX_DIR/design-spec.md" 2>/dev/null; then
     ISSUES+=("MISSING CONTENT: design-spec.md has no typography definitions")
+  fi
+
+  if ! grep -qiE "ui library|component library|shadcn|radix|mui|chakra|mantine|ant design|custom|biblioth" "$UX_DIR/design-spec.md" 2>/dev/null; then
+    ISSUES+=("MISSING CONTENT: design-spec.md does not declare a UI library (or custom)")
+  fi
+
+  if ! grep -qiE "breakpoint|responsive|viewport|375|768|1440" "$UX_DIR/design-spec.md" 2>/dev/null; then
+    ISSUES+=("MISSING CONTENT: design-spec.md has no responsive breakpoint definitions")
   fi
 fi
 

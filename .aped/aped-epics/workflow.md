@@ -25,6 +25,7 @@ This skill uses **micro-file architecture**:
 - **Epics describe USER VALUE, not technical layers** — *"User Authentication"* not *"Database Setup"*.
 - **This skill creates the PLAN, not the story files** — `aped-story` creates one story file at a time.
 - **Quality > speed** — coverage validation is mandatory.
+- **Schema-pinned headings stay verbatim in English** — keep every `##` / `###` heading from `epics.schema.json` verbatim in English; write all section bodies in `{document_output_language}`.
 
 > Setup pointer: integrates with `ticket_system` in `.aped/config.yaml`. With `ticket_system: none`, the internal markdown plan is the only output.
 

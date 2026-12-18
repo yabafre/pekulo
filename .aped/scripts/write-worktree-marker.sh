@@ -36,7 +36,7 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: $0 --worktree <path> --story <key> --ticket <id> --branch <ref> [--mode parallel|sequential] [--project-root <path>]" >&2
+  echo "Usage: $0 --worktree <path> --story <key> --ticket <id> --branch <ref> [--mode parallel|sequential] [--project-root <path>] [--umbrella <ref>]" >&2
 }
 
 WORKTREE=""
@@ -45,15 +45,17 @@ TICKET_ID=""
 BRANCH_NAME=""
 SPRINT_MODE="parallel"
 PROJECT_ROOT=""
+UMBRELLA_BRANCH=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --worktree)     WORKTREE="${2:-}";     shift 2 ;;
-    --story)        STORY_KEY="${2:-}";    shift 2 ;;
-    --ticket)       TICKET_ID="${2:-}";    shift 2 ;;
-    --branch)       BRANCH_NAME="${2:-}";  shift 2 ;;
-    --mode)         SPRINT_MODE="${2:-}";  shift 2 ;;
-    --project-root) PROJECT_ROOT="${2:-}"; shift 2 ;;
+    --worktree)     WORKTREE="${2:-}";        shift 2 ;;
+    --story)        STORY_KEY="${2:-}";       shift 2 ;;
+    --ticket)       TICKET_ID="${2:-}";       shift 2 ;;
+    --branch)       BRANCH_NAME="${2:-}";     shift 2 ;;
+    --mode)         SPRINT_MODE="${2:-}";     shift 2 ;;
+    --project-root) PROJECT_ROOT="${2:-}";    shift 2 ;;
+    --umbrella)     UMBRELLA_BRANCH="${2:-}"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "ERROR: unknown arg: $1" >&2; usage; exit 1 ;;
   esac
@@ -110,7 +112,8 @@ ticket: $TICKET_ID
 branch: $BRANCH_NAME
 project_root: $PROJECT_ROOT
 sprint_mode: $SPRINT_MODE
-created_at: $(date -u +%Y-%m-%dT%H:%M:%SZ)
+${UMBRELLA_BRANCH:+umbrella_branch: $UMBRELLA_BRANCH
+}created_at: $(date -u +%Y-%m-%dT%H:%M:%SZ)
 EOF
 
 printf '%s\n' "$MARKER_PATH"

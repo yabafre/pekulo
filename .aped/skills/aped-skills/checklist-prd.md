@@ -5,5 +5,5 @@
 - [ ] **oracle-prd.sh** passed (0 ERROR lines)
 - [ ] **FR count** ≥ 10 (per validate-prd.sh)
 - [ ] **No anti-pattern words** (easy, intuitive, fast, simple, etc.)
-- [ ] **state.yaml updated** (pipeline.phases.prd.status = complete)
+- [ ] **state.yaml updated** (pipeline.phases.prd.status = done)
 - [ ] **NFRs** have measurable thresholds (not "should be performant")

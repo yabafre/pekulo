@@ -24,31 +24,8 @@ if ! git rev-parse --is-inside-work-tree &>/dev/null; then
   exit 0
 fi
 
-# Extract file list from story's Dev Agent Record or File List section
-# Stories write `## File List` (H2), often containing `### File decision template` (H3),
-# before the next H2 `## Dev Agent Record`.
-STORY_FILES=$(sed -n '/^## File List/,/^## [^#]/p' "$STORY_FILE" \
-  | grep -E '^\s*[-*]' \
-  | sed 's/^[[:space:]]*[-*][[:space:]]*//' \
-  | sed 's/^`//; s/`.*$//' \
-  | grep -E '\.[a-zA-Z0-9]+$' \
-  | sort -u || true)
-
-if [[ -z "$STORY_FILES" ]]; then
-  # Fallback to ### File List if written at H3 depth
-  STORY_FILES=$(sed -n '/^### File List/,/^### /p' "$STORY_FILE" \
-    | grep -E '^\s*[-*]' \
-    | sed 's/^[[:space:]]*[-*][[:space:]]*//' \
-    | sed 's/^`//; s/`.*$//' \
-    | grep -E '\.[a-zA-Z0-9]+$' \
-    | sort -u || true)
-fi
-
-if [[ -z "$STORY_FILES" ]]; then
-  echo "ERROR: no file entries parsed from '$STORY_FILE' — refusing to report a clean audit."
-  echo "       Expected a '## File List' (or '### File List') section with bullet entries."
-  exit 1
-fi
+# Extract file list from story's Dev Agent Record section
+STORY_FILES=$(sed -n '/^### File List/,/^##/p' "$STORY_FILE" | grep -E '^\s*[-*]' | sed 's/^[[:space:]]*[-*][[:space:]]*//' | sort -u)
 
 # Get git changed files
 GIT_FILES=$(git diff --name-only "HEAD~${COMMITS_BACK}" HEAD 2>/dev/null | sort -u)

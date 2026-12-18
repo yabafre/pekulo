@@ -5,4 +5,4 @@
 - [ ] **Every PRD FR** referenced in at least one component
 - [ ] **Every component** has Owner + Tech stack
 - [ ] **ADR section** present with at least one decision
-- [ ] **state.yaml updated** (pipeline.phases.arch.status = complete)
+- [ ] **state.yaml updated** (pipeline.phases.architecture.status = done)

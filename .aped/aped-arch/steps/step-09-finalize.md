@@ -64,9 +64,9 @@ pipeline:
           subject: "<one-line subject>"
           path: "docs/adr/001-<slug>.md"
           author: "<persona/specialist or human>"
-      watch_items: <int>
-      residual_gaps: <int>
-      epic_zero_stories: <int>
+      watch_items: ["W-1", "W-2"]
+      residual_gaps: ["G-1"]
+      epic_zero_stories: ["E0.1", "E0.2"]
 ```
 
 `completed_subphases` includes `council-dispatches` only if at least one major decision ran through Council.
@@ -76,11 +76,11 @@ pipeline:
 - **`mode`** — `interactive` (default) or `headless` if a `--headless` flag was passed.
 - **`councils_dispatched`** — populated incrementally by step 05's gate; just verify the list at finalisation. NEVER rewrite past entries.
 - **`adrs`** — populated as ADRs are written. NEVER rewrite past entries.
-- **`watch_items`** — count of W-items in `architecture.md` §6 (Watch Items / risks).
-- **`residual_gaps`** — count of G-items in `architecture.md` §7 (Residual Gaps).
-- **`epic_zero_stories`** — count of E0.x stories in `architecture.md` §8 (Epic Zero / foundation stories).
+- **`watch_items`** — string array of W-item IDs from `architecture.md` §6 (Watch Items / risks), e.g. `["W-1", "W-2"]`.
+- **`residual_gaps`** — string array of G-item IDs from `architecture.md` §7 (Residual Gaps), e.g. `["G-1"]`.
+- **`epic_zero_stories`** — string array of E0.x story keys from `architecture.md` §8 (Epic Zero / foundation stories), e.g. `["E0.1", "E0.2"]`.
 
-If §6 / §7 / §8 don't exist, set the corresponding field to `0` — the field is mandatory but the value can be zero.
+If §6 / §7 / §8 are empty (or have no items), set the corresponding field to `[]` — the field is mandatory and MUST be an array of strings (schema v4; counts are derived via `.length`).
 
 ## SUCCESS METRICS
 

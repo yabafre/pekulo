@@ -4,5 +4,5 @@
 - [ ] **oracle-epics.sh** passed (0 ERROR lines)
 - [ ] **Every PRD FR** covered by at least one epic
 - [ ] **Every epic** has ≥ 1 story with a key
-- [ ] **state.yaml updated** (pipeline.phases.epics.status = complete)
+- [ ] **state.yaml updated** (pipeline.phases.epics.status = done)
 - [ ] **Story keys** follow format: epicN-storyN-slug

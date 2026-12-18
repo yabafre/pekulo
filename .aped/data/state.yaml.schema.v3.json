@@ -115,7 +115,8 @@
       "properties": {
         "project":         { "type": "string" },
         "active_epic":     { "type": ["integer", "null"], "minimum": 0 },
-        "umbrella_branch": { "type": ["string", "null"] },
+        "umbrella_branch":     { "type": ["string", "null"] },
+        "scope_change_active": { "type": "boolean" },
         "stories": {
           "type": "object",
           "additionalProperties": { "$ref": "#/$defs/story" }
