@@ -23,7 +23,19 @@
 set -uo pipefail
 
 PROJECT_ROOT="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
-STATE_FILE="$PROJECT_ROOT/docs/state.yaml"
+if [[ -f "$PROJECT_ROOT/.aped/scripts/lib-output-path.sh" ]]; then
+  # shellcheck disable=SC1091
+  source "$PROJECT_ROOT/.aped/scripts/lib-output-path.sh"
+  OUTPUT_PATH=$(aped_resolve_output_path "$PROJECT_ROOT" "docs")
+else
+  OUTPUT_PATH="docs"
+  if [[ -f "$PROJECT_ROOT/.aped/config.yaml" ]]; then
+    _aped_op=$(sed -n 's/^[[:space:]]*output_path:[[:space:]]*//p' "$PROJECT_ROOT/.aped/config.yaml" 2>/dev/null | head -n 1 | sed 's/[[:space:]]*#.*$//' | tr -d "\"'[:space:]")
+    _aped_op="${_aped_op%/}"
+    [[ -n "$_aped_op" ]] && OUTPUT_PATH="$_aped_op"
+  fi
+fi
+STATE_FILE="$PROJECT_ROOT/$OUTPUT_PATH/state.yaml"
 APED_DIR_ABS="$PROJECT_ROOT/.aped"
 
 if [[ ! -f "$STATE_FILE" ]]; then
@@ -50,7 +62,7 @@ fi
 
 # Read state.corrections_path from config.yaml — returns default if absent.
 read_corrections_path() {
-  local default="docs/state-corrections.yaml"
+  local default="$OUTPUT_PATH/state-corrections.yaml"
   local cfg=""
   for candidate in "$APED_DIR_ABS/config.yaml" "$PROJECT_ROOT/.aped/config.yaml"; do
     if [[ -f "$candidate" ]]; then cfg="$candidate"; break; fi
@@ -80,7 +92,7 @@ migrate_v1_to_v2() {
   local corrections_path
   corrections_path=$(read_corrections_path)
   local corrections_abs="$PROJECT_ROOT/$corrections_path"
-  local backup="$PROJECT_ROOT/docs/state.yaml.pre-v2-migration.bak"
+  local backup="$PROJECT_ROOT/$OUTPUT_PATH/state.yaml.pre-v2-migration.bak"
 
   echo "Migrating state.yaml schema 1 → 2 (extracting corrections to $corrections_path)..." >&2
 
@@ -225,7 +237,7 @@ migrate_v2_to_v3() {
     return 4
   fi
 
-  local backup="$PROJECT_ROOT/docs/state.yaml.pre-v3-migration.bak"
+  local backup="$PROJECT_ROOT/$OUTPUT_PATH/state.yaml.pre-v3-migration.bak"
   echo "Migrating state.yaml schema 2 → 3 (extracting sprint.parallel_limit / sprint.review_limit to config.yaml)..." >&2
 
   # 1. Backup before any mutation.
@@ -302,7 +314,7 @@ migrate_v3_to_v4() {
     return 3
   fi
 
-  local backup="$PROJECT_ROOT/docs/state.yaml.pre-v4-migration.bak"
+  local backup="$PROJECT_ROOT/$OUTPUT_PATH/state.yaml.pre-v4-migration.bak"
   echo "Migrating state.yaml schema 3 → 4 (seeding sprint.mode, sprint.stack_order)..." >&2
 
   if ! cp -f "$STATE_FILE" "$backup"; then

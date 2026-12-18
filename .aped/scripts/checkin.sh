@@ -66,7 +66,19 @@ acquire_lock() {
 }
 
 CONFIG_FILE="$MAIN_ROOT/.aped/config.yaml"
-STATE_FILE="$MAIN_ROOT/docs/state.yaml"
+if [[ -f "$MAIN_ROOT/.aped/scripts/lib-output-path.sh" ]]; then
+  # shellcheck disable=SC1091
+  source "$MAIN_ROOT/.aped/scripts/lib-output-path.sh"
+  OUTPUT_PATH=$(aped_resolve_output_path "$MAIN_ROOT" "docs")
+else
+  OUTPUT_PATH="docs"
+  if [[ -f "$MAIN_ROOT/.aped/config.yaml" ]]; then
+    _aped_op=$(sed -n 's/^[[:space:]]*output_path:[[:space:]]*//p' "$MAIN_ROOT/.aped/config.yaml" 2>/dev/null | head -n 1 | sed 's/[[:space:]]*#.*$//' | tr -d "\"'[:space:]")
+    _aped_op="${_aped_op%/}"
+    [[ -n "$_aped_op" ]] && OUTPUT_PATH="$_aped_op"
+  fi
+fi
+STATE_FILE="$MAIN_ROOT/$OUTPUT_PATH/state.yaml"
 INBOX_DIR="$MAIN_ROOT/.aped/checkins"
 LOCK_FILE="$INBOX_DIR/.lock"
 

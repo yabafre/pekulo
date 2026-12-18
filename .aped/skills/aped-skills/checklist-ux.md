@@ -4,4 +4,4 @@
 - [ ] **Screen inventory** present with ≥ 3 screens
 - [ ] **Components list** present with ≥ 3 components
 - [ ] **User flows** documented for each critical path
-- [ ] **state.yaml updated** (pipeline.phases.ux.status = complete)
+- [ ] **state.yaml updated** (pipeline.phases.ux.status = done)

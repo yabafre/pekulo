@@ -4,5 +4,5 @@
 - [ ] **Umbrella PR created** (if sprint mode)
 - [ ] **CI green** on umbrella/main
 - [ ] **Tickets closed** (all sprint tickets → Done)
-- [ ] **state.yaml updated** (pipeline.phases.ship.status = complete)
+- [ ] **state.yaml updated** (pipeline.phases.ship.status = done)
 - [ ] **CHANGELOG updated** (if applicable)

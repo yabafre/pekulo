@@ -52,7 +52,7 @@ Before any other action, read `.aped/config.yaml` and resolve:
 
 ## Integration Check
 
-Verify every `done` story of the active epic is actually merged into the umbrella. Both signals must agree:
+Verify every `done` story of the active epic is merged into the umbrella. Because `aped-lead` merges story PRs with `--squash` and tears down local branches, `git branch --merged` alone produces false negatives (a squash commit has a new SHA and deleted local branches are absent). Trust `merged_into_umbrella: true` recorded by `aped-lead` after confirmed PR merge, and verify via merged-PR / git history when the flag is missing or the branch still exists locally:
 
 ```bash
 EPIC_N=$(yq '.sprint.active_epic' docs/state.yaml)
@@ -63,12 +63,24 @@ for key in $DONE_KEYS; do
   ticket=$(yq ".sprint.stories.\"$key\".ticket" docs/state.yaml)
   branch="feature/${ticket}-${key}"
   merged_flag=$(yq ".sprint.stories.\"$key\".merged_into_umbrella // false" docs/state.yaml)
-  if ! git branch --merged "$UMBRELLA" | grep -q "^[[:space:]]*$branch$"; then
-    unmerged+=("$key|state=$merged_flag|git=NO")
-  elif [[ "$merged_flag" != "true" ]]; then
-    # Git says merged but state.yaml says no — usually a manual merge by the
-    # user that bypassed aped-lead. Surface as a soft inconsistency.
+  in_git="NO"
+  if git branch --merged "$UMBRELLA" | grep -q "^[[:space:]]*$branch$"; then
+    in_git="YES"
+  elif command -v gh >/dev/null && [[ "$(gh pr list --base "$UMBRELLA" --head "$branch" --state merged --json number --jq 'length')" -gt 0 ]]; then
+    in_git="YES"
+  fi
+  if [[ "$merged_flag" == "true" ]]; then
+    # aped-lead sets merged_into_umbrella: true only after confirming PR MERGED.
+    # If the local branch still exists and is NOT merged (neither ancestor nor merged PR), flag it.
+    if [[ "$in_git" == "NO" ]] && git show-ref --verify --quiet "refs/heads/$branch"; then
+      unmerged+=("$key|state=true|git=NO")
+    fi
+  elif [[ "$in_git" == "YES" ]]; then
+    # Git/PR says merged but state.yaml says no — usually a manual merge that
+    # bypassed aped-lead. Surface as a soft inconsistency.
     unmerged+=("$key|state=$merged_flag|git=YES")
+  else
+    unmerged+=("$key|state=$merged_flag|git=NO")
   fi
 done
 ```

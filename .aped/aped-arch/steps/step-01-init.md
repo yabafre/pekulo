@@ -40,6 +40,8 @@ Read `docs/state.yaml`:
 
 ### 1. Write `architecture.md` skeleton
 
+> **Heading language rule:** Keep every `##` and `###` heading in the skeleton below **verbatim in English** — they are structural identifiers validated by `architecture.schema.json` and parsed by downstream skills. Write all section **bodies** in `{document_output_language}`.
+
 If `docs/architecture.md` does NOT already exist, write the skeleton:
 
 ```markdown
@@ -110,15 +112,15 @@ phases_planned:
 
 ## Phase 6 — Watch Items
 
-<!-- W-items: assumptions, risks, monitoring obligations surfaced during arch. Counted into state.yaml `watch_items` by step-09. -->
+<!-- W-items: assumptions, risks, monitoring obligations surfaced during arch. Recorded as ID array in state.yaml `watch_items` by step-09. -->
 
 ## Phase 7 — Residual Gaps
 
-<!-- G-items: open questions blocking nothing but needing follow-up. Counted into state.yaml `residual_gaps` by step-09. -->
+<!-- G-items: open questions blocking nothing but needing follow-up. Recorded as ID array in state.yaml `residual_gaps` by step-09. -->
 
 ## Phase 8 — Epic Zero
 
-<!-- E0.x stories: foundation work surfaced by the arch process. Counted into state.yaml `epic_zero_stories` by step-09. -->
+<!-- E0.x stories: foundation work surfaced by the arch process. Recorded as ID array in state.yaml `epic_zero_stories` by step-09. -->
 ```
 
 ### 2. Advance state

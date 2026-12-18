@@ -27,6 +27,7 @@ This skill uses **micro-file architecture** for disciplined execution:
 - **NEVER skip a step** — the order is load-bearing.
 - **One story at a time** — never draft two stories in one invocation.
 - **Branch-per-story is inviolable** — `aped-story` creates the feature branch *before* the story file exists. The dev agent never works on `main` / `master` / `prod` / `develop` / `release/*`.
+- **Schema-pinned headings stay verbatim in English** — keep every `##` / `###` heading from `story.schema.json` verbatim in English; write all section bodies in `{document_output_language}`.
 
 ### Iron Law
 

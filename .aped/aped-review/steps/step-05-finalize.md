@@ -39,14 +39,25 @@ If `ticket_system` ≠ `none`, post a comment summarising the verdict + open fin
 
 If story → `done`:
 
-- Read `sprint.umbrella_branch` from state.yaml; that's the PR base.
+- Resolve `sprint.umbrella_branch` from the worktree marker (`.aped/WORKTREE`) or the **main** worktree's `state.yaml` (not the worktree-local committed copy, where `umbrella_branch` may still be `null`); HALT if empty/null so the PR never defaults to the base branch.
 - Title: `feat({ticket}): {story-key} — {short-title}` (writing discipline applies).
 - Body: short, links to the Review Record at `docs/stories/{story-key}.md`. Closes `{ticket}`.
 
 The block must be **idempotent** — probe before create, edit if the PR already exists:
 
 ```bash
-UMBRELLA=$(yq '.sprint.umbrella_branch' ${project_root}/docs/state.yaml)
+MAIN_ROOT=$(git worktree list --porcelain | awk '/^worktree /{print $2; exit}')
+UMBRELLA=""
+if [[ -f ".aped/WORKTREE" ]]; then
+  UMBRELLA=$(sed -n 's/^umbrella_branch:[[:space:]]*//p' ".aped/WORKTREE" | head -n 1)
+fi
+if [[ -z "$UMBRELLA" || "$UMBRELLA" == "null" ]]; then
+  UMBRELLA=$(yq '.sprint.umbrella_branch // ""' "${MAIN_ROOT}/docs/state.yaml")
+fi
+if [[ -z "$UMBRELLA" || "$UMBRELLA" == "null" ]]; then
+  echo "ERROR: sprint.umbrella_branch is empty/null — refusing to open PR against default base branch."
+  exit 1
+fi
 HEAD_BRANCH=$(git symbolic-ref --short HEAD)
 TITLE="feat({ticket}): {story-key} — {short-title}"
 BODY="Closes {ticket}. Review Record in docs/stories/{story-key}.md."

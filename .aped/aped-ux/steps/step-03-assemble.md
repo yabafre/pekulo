@@ -56,11 +56,13 @@ npm install
 If UI library chosen:
 
 ```bash
-# shadcn/ui
-npx shadcn@latest init
+# shadcn/ui (non-interactive for Vite — avoids hanging on shadcn 4.x prompts)
+npx shadcn@latest init -y -t vite -b radix -p nova --no-monorepo < /dev/null
 # MUI
 npm install @mui/material @emotion/react @emotion/styled
 ```
+
+> **shadcn/ui note:** check generated components for `import { cn } from "cn"` (a known upstream shadcn 4.x quirk) and rewrite it to `@/lib/utils` if present.
 
 Create design token files:
 

@@ -59,7 +59,7 @@ Analyze loaded documents for architectural implications:
 
 After validation:
 
-1. **Append validated content** under `## Phase 1 — Context Analysis` in `docs/architecture.md`. Use Edit (do not regenerate the file).
+1. **Append validated content** under `## Phase 1 — Context Analysis` in `docs/architecture.md`. Use Edit (do not regenerate the file). Format the content as prose/bullet lists with **bold labels** (`**Functional drivers:**`, `**Non-functional drivers:**`, `**Scale:**`, `**Integration points:**`, `**Compliance:**`, `**Tensions to resolve:**`) — do **NOT** add `###` sub-headings under Phase 1 (`architecture.schema.json` forbids invented sub-headings in Phase 1).
 2. **Update frontmatter**: `current_subphase: technology-decisions`, push `context-analysis` onto `completed_subphases`, bump `last_updated`.
 3. **Mirror in `state.yaml`**: same `current_subphase` + `completed_subphases`, bump `last_updated`. Keep `status: in-progress`.
 

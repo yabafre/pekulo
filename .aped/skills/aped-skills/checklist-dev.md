@@ -13,7 +13,7 @@ Read this checklist BEFORE declaring dev complete. Every unchecked item is a blo
 - [ ] **last-test-exit cache** updated (.aped/.last-test-exit = 0)
 - [ ] **Story file Dev Agent Record** filled (NO Review Record — that's aped-review's territory)
 - [ ] **Story file status** updated to review (not still ready-for-dev)
-- [ ] **state.yaml updated** (pipeline.phases.dev.status = complete)
+- [ ] **state.yaml updated** (pipeline.phases.dev.status = done)
 - [ ] **Ticket synced** (if ticket_system != none: status → In Review, comment with summary)
 - [ ] **PR created** with link to story (only in classic solo mode without sprint umbrella)
 - [ ] **dev-done check-in posted** (worktree/parallel-sprint mode only)

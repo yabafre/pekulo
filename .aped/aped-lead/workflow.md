@@ -25,7 +25,7 @@ Before any other action, read `.aped/config.yaml` and resolve:
 - NEVER approve a check-in whose auto-approve criteria (below) aren't all satisfied. Escalate instead.
 - NEVER silently change state.yaml or ticket status — every mutation is mirrored by a `.aped/scripts/checkin.sh` call so the audit trail stays in one place.
 - Auto-approve is **programmatic**, not vibes. Run the checks, compute the verdict, don't hallucinate.
-- **You are the only writer of main's state.yaml.** Worktrees write their own local state.yaml on their feature branches — that copy is intentionally divergent (see aped-dev.md § State.yaml authority). When you mutate, mutate `docs/state.yaml` here in main; never reach into a worktree to edit its copy. aped-ship discards worktree state.yaml at merge with `--ours`.
+- **You are the only writer of main's state.yaml.** Worktrees write their own local state.yaml on their feature branches — that copy is intentionally divergent (see aped-dev.md § State.yaml authority). When you mutate, mutate `docs/state.yaml` here in main; never reach into a worktree to edit its copy. Before squash-merging a story PR into the umbrella, strip any divergent `docs/state.yaml` diff from the story branch (restore from `origin/$UMBRELLA`) so stale worktree state never lands on the umbrella or base branch (local merges also discard worktree state.yaml with `--ours`).
 - When in doubt: escalate.
 
 > **Setup pointer.** Coordinates the worktrees produced by `aped-sprint` — requires `state.yaml.sprint` populated and worktrees actively running. Reads `ticket_system` and `git_provider` from `.aped/config.yaml` for status sync and PR routing. Standalone invocation has no worktrees to lead. Hard-dep matrix: `docs/skills-classification.md`.
@@ -173,7 +173,21 @@ For each approved check-in:
 
         If `$WORKTREE` is empty/null, fall back to the captured worktree path the dispatch step recorded — but the runtime field is the source of truth here. A blank worktree with `status: review` means aped-sprint never recorded the dispatch; that is its own escalation.
 
-     b. **Trigger the merge and wait for actual completion.** `gh pr merge --auto` returns success after *enqueueing* the merge — not after the merge happens — so a fire-and-forget call followed by teardown can destroy the worktree while the merge is still pending review/checks. Use the explicit `--squash` (no `--auto`) and poll until the PR state is `MERGED` or the configured timeout elapses (default `120s`, configurable via `sprint.merge_poll_timeout_seconds` in `config.yaml`).
+     b. **Strip divergent worktree `state.yaml` before merging.** Because `gh pr merge --squash` merges on the remote (local `--ours` never runs), any worktree-local edits to `docs/state.yaml` on the story branch would overwrite the umbrella's state and later propagate to the base branch. Restore `docs/state.yaml` to match `origin/$UMBRELLA` (or remove it from the branch diff if untracked on umbrella) before merging:
+
+        ```bash
+        (
+          cd "$WORKTREE"
+          git fetch origin "$UMBRELLA" --quiet
+          if git diff --name-only "origin/$UMBRELLA...HEAD" -- "docs/state.yaml" | grep -q .; then
+            git checkout "origin/$UMBRELLA" -- "docs/state.yaml"
+            git commit -m "chore: strip worktree state.yaml before umbrella merge" -- "docs/state.yaml"
+            git push
+          fi
+        )
+        ```
+
+     c. **Trigger the merge and wait for actual completion.** `gh pr merge --auto` returns success after *enqueueing* the merge — not after the merge happens — so a fire-and-forget call followed by teardown can destroy the worktree while the merge is still pending review/checks. Use the explicit `--squash` (no `--auto`) and poll until the PR state is `MERGED` or the configured timeout elapses (default `120s`, configurable via `sprint.merge_poll_timeout_seconds` in `config.yaml`).
 
         ```bash
         # github

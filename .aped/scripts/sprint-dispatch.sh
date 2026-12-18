@@ -42,13 +42,31 @@ if [[ ! -d "$PROJECT_ROOT/.git" ]] && ! git -C "$PROJECT_ROOT" rev-parse --git-d
   exit 2
 fi
 
+if [[ -f "$PROJECT_ROOT/.aped/scripts/lib-output-path.sh" ]]; then
+  # shellcheck disable=SC1091
+  source "$PROJECT_ROOT/.aped/scripts/lib-output-path.sh"
+  OUTPUT_PATH=$(aped_resolve_output_path "$PROJECT_ROOT" "docs")
+else
+  OUTPUT_PATH="docs"
+  if [[ -f "$PROJECT_ROOT/.aped/config.yaml" ]]; then
+    _aped_op=$(sed -n 's/^[[:space:]]*output_path:[[:space:]]*//p' "$PROJECT_ROOT/.aped/config.yaml" 2>/dev/null | head -n 1 | sed 's/[[:space:]]*#.*$//' | tr -d "\"'[:space:]")
+    _aped_op="${_aped_op%/}"
+    [[ -n "$_aped_op" ]] && OUTPUT_PATH="$_aped_op"
+  fi
+fi
+STATE_FILE_TMP="$PROJECT_ROOT/$OUTPUT_PATH/state.yaml"
+CONFIG_FILE_TMP="$PROJECT_ROOT/.aped/config.yaml"
+UMBRELLA_BRANCH=""
+if command -v yq >/dev/null 2>&1 && [[ -f "$STATE_FILE_TMP" ]]; then
+  UMBRELLA_BRANCH=$(yq eval '.sprint.umbrella_branch // ""' "$STATE_FILE_TMP" 2>/dev/null || echo "")
+  [[ "$UMBRELLA_BRANCH" == "null" ]] && UMBRELLA_BRANCH=""
+fi
+
 # Resolve BASE_REF when not given on the command line. Read state.yaml first
 # (sprint umbrella wins) then config.yaml.base_branch, then HEAD.
 if [[ -z "$BASE_REF" ]]; then
-  STATE_FILE_TMP="$PROJECT_ROOT/docs/state.yaml"
-  CONFIG_FILE_TMP="$PROJECT_ROOT/.aped/config.yaml"
-  if command -v yq >/dev/null 2>&1 && [[ -f "$STATE_FILE_TMP" ]]; then
-    BASE_REF=$(yq eval '.sprint.umbrella_branch // ""' "$STATE_FILE_TMP" 2>/dev/null || echo "")
+  if [[ -n "$UMBRELLA_BRANCH" ]]; then
+    BASE_REF="$UMBRELLA_BRANCH"
   fi
   if [[ -z "$BASE_REF" || "$BASE_REF" == "null" ]]; then
     if command -v yq >/dev/null 2>&1 && [[ -f "$CONFIG_FILE_TMP" ]]; then
@@ -77,8 +95,6 @@ BRANCH_NAME="feature/${TICKET_ID}-${STORY_KEY}"
 SPRINT_MODE="parallel"
 SHARED_WORKTREE=""
 if command -v yq >/dev/null 2>&1; then
-  STATE_FILE_TMP="$PROJECT_ROOT/docs/state.yaml"
-  CONFIG_FILE_TMP="$PROJECT_ROOT/.aped/config.yaml"
   if [[ -f "$STATE_FILE_TMP" ]]; then
     m=$(yq eval '.sprint.mode // ""' "$STATE_FILE_TMP" 2>/dev/null || echo "")
     [[ -n "$m" && "$m" != "null" ]] && SPRINT_MODE="$m"
@@ -193,6 +209,7 @@ bash "$PROJECT_ROOT/.aped/scripts/write-worktree-marker.sh" \
   --branch       "$BRANCH_NAME" \
   --mode         "$SPRINT_MODE" \
   --project-root "$PROJECT_ROOT" \
+  ${UMBRELLA_BRANCH:+--umbrella "$UMBRELLA_BRANCH"} \
   >/dev/null
 
 bash "$PROJECT_ROOT/.aped/scripts/log.sh" worktree_created \

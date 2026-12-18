@@ -28,7 +28,19 @@ KEY="${2:-}"
 }
 
 PROJECT_ROOT="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
-STATE_FILE="$PROJECT_ROOT/docs/state.yaml"
+if [[ -f "$PROJECT_ROOT/.aped/scripts/lib-output-path.sh" ]]; then
+  # shellcheck disable=SC1091
+  source "$PROJECT_ROOT/.aped/scripts/lib-output-path.sh"
+  OUTPUT_PATH=$(aped_resolve_output_path "$PROJECT_ROOT" "docs")
+else
+  OUTPUT_PATH="docs"
+  if [[ -f "$PROJECT_ROOT/.aped/config.yaml" ]]; then
+    _aped_op=$(sed -n 's/^[[:space:]]*output_path:[[:space:]]*//p' "$PROJECT_ROOT/.aped/config.yaml" 2>/dev/null | head -n 1 | sed 's/[[:space:]]*#.*$//' | tr -d "\"'[:space:]")
+    _aped_op="${_aped_op%/}"
+    [[ -n "$_aped_op" ]] && OUTPUT_PATH="$_aped_op"
+  fi
+fi
+STATE_FILE="$PROJECT_ROOT/$OUTPUT_PATH/state.yaml"
 APED_DIR="$PROJECT_ROOT/.aped"
 CONFIG_FILE="$APED_DIR/config.yaml"
 
@@ -56,7 +68,7 @@ WORKTREE=$(field_for_story "$KEY" "worktree" || true)
   exit 3
 }
 
-STORY_FILE="$WORKTREE/docs/stories/${KEY}.md"
+STORY_FILE="$WORKTREE/$OUTPUT_PATH/stories/${KEY}.md"
 
 check_story_ready() {
   [[ -f "$STORY_FILE" ]] || { fail "story file missing at $STORY_FILE"; return; }
@@ -73,7 +85,7 @@ check_story_ready() {
   fi
 
   # Story file must be committed on the worktree's branch.
-  if ! git -C "$WORKTREE" log --oneline -- "docs/stories/${KEY}.md" 2>/dev/null | grep -q .; then
+  if ! git -C "$WORKTREE" log --oneline -- "$OUTPUT_PATH/stories/${KEY}.md" 2>/dev/null | grep -q .; then
     fail "story file is not committed on the feature branch"
   fi
 

@@ -11,7 +11,7 @@ disable-model-invocation: true
 license: MIT
 metadata:
   author: yabafre
-  version: 6.14.0
+  version: 6.14.1
 ---
 
 Follow the instructions in `.aped/aped-arch-audit/workflow.md`.

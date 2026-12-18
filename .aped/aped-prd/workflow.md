@@ -23,6 +23,7 @@ This skill uses **micro-file architecture**:
 - **Domain detection** determines mandatory sections.
 - **Validate before writing** — quality > speed.
 - **Interactive mode is the default.** Generate ONE section, present it, ⏸ HALT with the A/P/C menu. Headless is opt-in.
+- **Schema-pinned headings stay verbatim in English** — keep every `##` / `###` heading from `prd.schema.json` verbatim in English; write all section bodies in `{document_output_language}`.
 
 ### Iron Law
 

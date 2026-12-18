@@ -37,8 +37,20 @@ PROJECT_ROOT="${CLAUDE_PROJECT_DIR:-}"
 if [[ -z "$PROJECT_ROOT" ]]; then
   PROJECT_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
 fi
-STATE_FILE="$PROJECT_ROOT/docs/state.yaml"
-OUTPUT_DIR="$PROJECT_ROOT/docs"
+if [[ -f "$PROJECT_ROOT/.aped/scripts/lib-output-path.sh" ]]; then
+  # shellcheck disable=SC1091
+  source "$PROJECT_ROOT/.aped/scripts/lib-output-path.sh"
+  OUTPUT_PATH=$(aped_resolve_output_path "$PROJECT_ROOT" "docs")
+else
+  OUTPUT_PATH="docs"
+  if [[ -f "$PROJECT_ROOT/.aped/config.yaml" ]]; then
+    _aped_op=$(sed -n 's/^[[:space:]]*output_path:[[:space:]]*//p' "$PROJECT_ROOT/.aped/config.yaml" 2>/dev/null | head -n 1 | sed 's/[[:space:]]*#.*$//' | tr -d "\"'[:space:]")
+    _aped_op="${_aped_op%/}"
+    [[ -n "$_aped_op" ]] && OUTPUT_PATH="$_aped_op"
+  fi
+fi
+STATE_FILE="$PROJECT_ROOT/$OUTPUT_PATH/state.yaml"
+OUTPUT_DIR="$PROJECT_ROOT/$OUTPUT_PATH"
 
 # Normalise FILE_PATH to absolute (defensive — tool usually passes absolute already).
 case "$FILE_PATH" in
@@ -60,13 +72,40 @@ esac
 # No state.yaml → no sprint → allow.
 [[ -f "$STATE_FILE" ]] || exit 0
 
-# Any story in-progress?
-if ! grep -q 'status:[[:space:]]*"*in-progress"*' "$STATE_FILE" 2>/dev/null; then
+# Any story under sprint.stories in-progress?
+# Scope strictly to sprint.stories (ignore comment lines and pipeline.phases.*
+# so fresh scaffolds and in-progress phases like aped-arch never self-lock).
+HAS_STORY_IN_PROGRESS=false
+if command -v yq >/dev/null 2>&1; then
+  IN_PROG_COUNT=$(yq eval '[.sprint.stories // {} | to_entries[] | select(.value.status == "in-progress")] | length' "$STATE_FILE" 2>/dev/null || echo "0")
+  if [[ "$IN_PROG_COUNT" =~ ^[0-9]+$ ]] && (( IN_PROG_COUNT > 0 )); then
+    HAS_STORY_IN_PROGRESS=true
+  fi
+else
+  if awk '
+    /^[[:space:]]*#/ { next }
+    /^sprint:[[:space:]]*$/ { in_sprint=1; in_stories=0; next }
+    /^[^[:space:]#]/ { in_sprint=0; in_stories=0; next }
+    in_sprint && /^  stories:[[:space:]]*(\{\})?[[:space:]]*(#.*)?$/ {
+      in_stories = ($0 ~ /\{\}/) ? 0 : 1
+      next
+    }
+    in_sprint && /^  [^[:space:]#]/ { in_stories=0; next }
+    in_stories && /^[[:space:]]+status:[[:space:]]*["\047]?in-progress["\047]?[[:space:]]*(#.*)?$/ {
+      found=1; exit 0
+    }
+    END { exit (found ? 0 : 1) }
+  ' "$STATE_FILE" 2>/dev/null; then
+    HAS_STORY_IN_PROGRESS=true
+  fi
+fi
+
+if [[ "$HAS_STORY_IN_PROGRESS" != "true" ]]; then
   exit 0
 fi
 
-# aped-course unlocked writes?
-if grep -q 'scope_change_active:[[:space:]]*true' "$STATE_FILE" 2>/dev/null; then
+# aped-course unlocked writes? (ignore comment lines)
+if grep -v '^[[:space:]]*#' "$STATE_FILE" 2>/dev/null | grep -q 'scope_change_active:[[:space:]]*true'; then
   exit 0
 fi
 
