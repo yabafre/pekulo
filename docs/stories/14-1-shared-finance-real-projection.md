@@ -3,7 +3,7 @@ story_key: 14-1-shared-finance-real-projection
 epic: 14
 ticket: "#176"
 branch: feature/176-14-1-shared-finance-real-projection
-status: review
+status: done
 stepsCompleted: [1, 2, 3, 4, 5]
 ---
 
@@ -2278,7 +2278,7 @@ Extracted the projection/gap/compass math into a zero-dependency `@pekulo/financ
 
 **Date:** 2026-12-19
 **Auditors:** Spec, Code, Edge & Hallucination, Aria
-**Verdict:** APPROVED (pending user confirmation to flip story status `review` → `done`)
+**Verdict:** done
 
 ### Findings
 
@@ -2348,5 +2348,6 @@ Extracted the projection/gap/compass math into a zero-dependency `@pekulo/financ
 
 ### Ticket sync
 
-- Pending user approval before flipping `state.yaml` to `done`, commenting on ticket `#176`, pushing branch, or opening draft PR.
+- Ticket comment posted: https://github.com/yabafre/pekulo/issues/176#issuecomment-7860539261
+- PR opened/updated: https://github.com/yabafre/pekulo/pull/208 (draft → `main`)
 
