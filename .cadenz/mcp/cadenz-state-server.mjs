@@ -1,77 +1,109 @@
 #!/usr/bin/env node
-// Cadenz state MCP server (opt-in via `cadenz enable-mcp`).
-//
-// Vanilla Node implementation of the MCP protocol over stdio (JSON-RPC 2.0
-// framed by Content-Length headers, like LSP). No external SDK dependency —
-// the protocol surface is small enough to implement directly: initialize +
-// tools/list + tools/call. Future tools join by extending the TOOLS map.
-//
-// Tools exposed:
-//   cadenz_state.get(path?)         → typed read of a state.yaml subtree
-//   cadenz_state.update(path,value) → atomic mutation; returns sha_before/after
-//   cadenz_validate.phase(name)     → wraps oracle-{phase}.sh, returns violations
-//
-// Why these three first: each closes a documented hallucination class.
-//   - get: replaces 5-7 round-trip Reads in skill Setup blocks
-//   - update: prevents lost sibling keys + invented YAML paths
-//   - validate.phase: deterministic oracle gate accessible as a typed call
-//
-// Storage:
-//   - state.yaml at <projectRoot>/<output_path>/state.yaml (per config.yaml).
-//   - YAML manipulation via `yq` subprocess (already a hard-required Cadenz dep
-//     for migrate-state.sh / sync-state.sh — re-using keeps the dep surface
-//     unchanged).
-//   - Concurrency: mkdir-as-mutex lock at <cadenzDir>/.mcp.lock with a 30 s
-//     TTL. Every mutation acquires + releases. Stale lock (mtime > TTL) is
-//     reaped on next acquire attempt.
-//
-// Failure modes (all return MCP errors with structured messages):
-//   - state.yaml missing → tool error (not server crash)
-//   - yq missing on host → tool error with install hint
-//   - lock contention → tool error with retry-after suggestion
-//   - schema validation failure (update with wrong shape) → tool error
-//
-// IMPORTANT: server NEVER spawns an llm. It is a pure structured-ops layer.
-// The caller (the agent) decides what to do with the results. This matches
-// the Anthropic "code-execution-with-mcp" article's anti-pattern warning
-// that MCP servers must not become Turing-complete code-eval endpoints.
 
-import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync, statSync, rmdirSync } from "node:fs";
-import { join, dirname } from "node:path";
-import { createHash } from "node:crypto";
+// src/templates/mcp/cadenz-state-server.ts
+import { spawnSync } from "child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync, statSync, rmdirSync } from "fs";
+import { join } from "path";
+import { createHash } from "crypto";
 
-// ── Configuration discovery ────────────────────────────────────────────────
-// CLAUDE_PROJECT_DIR is set by Claude Code when an MCP server runs in a
-// project context. Fall back to PWD when invoked directly (tests / dev).
-const PROJECT_ROOT = process.env.CLAUDE_PROJECT_DIR || process.cwd();
-const CADENZ_DIR = process.env.CADENZ_DIR || ".cadenz";
-const CONFIG_PATH = join(PROJECT_ROOT, CADENZ_DIR, "config.yaml");
+// src/templates/mcp/state-schema.ts
+var TOP_LEVEL_KEYS = [
+  "schema_version",
+  "project_name",
+  "pipeline",
+  "sprint",
+  "corrections_pointer",
+  "corrections_count",
+  "ticket_sync",
+  "backlog_future_scope",
+  "lead",
+  "mcp"
+];
+var PHASES = [
+  "none",
+  "brainstorm",
+  "analyze",
+  "context",
+  "prd",
+  "ux",
+  "arch",
+  "architecture",
+  "epics",
+  "stories",
+  "sprint",
+  "dev",
+  "review",
+  "ship",
+  "retro"
+];
+var STATUSES = [
+  "not-started",
+  "in-progress",
+  "ready-for-dev",
+  "review",
+  "complete",
+  "done",
+  "blocked"
+];
+var LEGAL_TRANSITIONS = [
+  "not-started\u2192in-progress",
+  "not-started\u2192not-started",
+  "in-progress\u2192complete",
+  "in-progress\u2192done",
+  "in-progress\u2192ready-for-dev",
+  "in-progress\u2192review",
+  "in-progress\u2192blocked",
+  "ready-for-dev\u2192in-progress",
+  "ready-for-dev\u2192complete",
+  "ready-for-dev\u2192done",
+  "ready-for-dev\u2192review",
+  "review\u2192in-progress",
+  "review\u2192complete",
+  "review\u2192done",
+  "review\u2192blocked",
+  "complete\u2192complete",
+  "complete\u2192done",
+  "done\u2192complete",
+  "done\u2192done",
+  "done\u2192blocked",
+  "complete\u2192blocked",
+  "blocked\u2192in-progress",
+  "blocked\u2192blocked"
+];
+var PHASE_ARTEFACTS = {
+  brainstorm: ["brainstorm.md"],
+  prd: ["project-context.md", "prd.md"],
+  arch: ["prd.md", "project-context.md", "architecture.md"],
+  epics: ["prd.md", "architecture.md", "epics.md"],
+  stories: ["prd.md", "architecture.md", "epics.md"],
+  dev: ["story.md", "prd.md", "architecture.md"],
+  review: ["prd.md", "architecture.md", "story.md"],
+  ship: ["prd.md", "epics.md"],
+  retro: ["prd.md", "epics.md"]
+};
 
+// src/templates/mcp/cadenz-state-server.ts
+var PROJECT_ROOT = process.env.CLAUDE_PROJECT_DIR || process.cwd();
+var CADENZ_DIR = process.env.CADENZ_DIR || ".cadenz";
+var CONFIG_PATH = join(PROJECT_ROOT, CADENZ_DIR, "config.yaml");
 function readConfigField(key, fallback = "") {
   try {
     const raw = readFileSync(CONFIG_PATH, "utf-8");
     const m = raw.match(new RegExp(`^${key}:\\s*['"]?([^'"\\n#]+?)['"]?\\s*(?:#.*)?$`, "m"));
-    return m ? m[1].trim() : fallback;
+    return m && m[1] ? m[1].trim() : fallback;
   } catch {
     return fallback;
   }
 }
-
-const OUTPUT_DIR = readConfigField("output_path", "docs/cadenz");
-const STATE_FILE = join(PROJECT_ROOT, OUTPUT_DIR, "state.yaml");
-const LOCK_DIR = join(PROJECT_ROOT, CADENZ_DIR, ".state.lock");
-const LOCK_TTL_MS = 30_000;
-
-// ── yq shell helpers ───────────────────────────────────────────────────────
+var OUTPUT_DIR = readConfigField("output_path", "docs/cadenz");
+var STATE_FILE = join(PROJECT_ROOT, OUTPUT_DIR, "state.yaml");
+var LOCK_DIR = join(PROJECT_ROOT, CADENZ_DIR, ".state.lock");
+var LOCK_TTL_MS = 3e4;
 function yqAvailable() {
   const r = spawnSync("yq", ["--version"], { encoding: "utf-8" });
   return r.status === 0;
 }
-
 function yqRead(yamlPath) {
-  // Convert dot-path to yq selector. `pipeline.phases.architecture.status`
-  // → `.pipeline.phases.architecture.status`. Empty path = whole doc.
   const selector = yamlPath ? "." + yamlPath : ".";
   const r = spawnSync("yq", ["eval", selector, STATE_FILE], { encoding: "utf-8" });
   if (r.status !== 0) {
@@ -79,36 +111,25 @@ function yqRead(yamlPath) {
   }
   return r.stdout.trimEnd();
 }
-
 function yqWrite(yamlPath, value) {
   const selector = "." + yamlPath;
-  // yq strict eval-in-place. Coerce value to YAML literal:
-  //   - strings → '"value"'
-  //   - numbers/bool → bare
-  //   - objects/arrays → JSON stringify (yq parses JSON inside YAML)
   let yamlValue;
   if (value === null) yamlValue = "null";
   else if (typeof value === "string") yamlValue = JSON.stringify(value);
   else if (typeof value === "number" || typeof value === "boolean") yamlValue = String(value);
   else yamlValue = JSON.stringify(value);
-
   const expr = `${selector} = ${yamlValue}`;
   const r = spawnSync("yq", ["eval", "-i", expr, STATE_FILE], { encoding: "utf-8" });
   if (r.status !== 0) {
     throw new ToolError(`yq write failed: ${r.stderr.trim() || "unknown error"}`, "YQ_WRITE");
   }
 }
-
 function fileSha() {
   if (!existsSync(STATE_FILE)) return null;
   const buf = readFileSync(STATE_FILE);
   return createHash("sha256").update(buf).digest("hex").slice(0, 16);
 }
-
-// ── Lock helpers ───────────────────────────────────────────────────────────
 function tryLock(scope = "state-update", ttlMs = LOCK_TTL_MS) {
-  // Check for stale lock first. mkdirSync is atomic — wins exactly one
-  // concurrent acquirer.
   if (existsSync(LOCK_DIR)) {
     try {
       const age = Date.now() - statSync(LOCK_DIR).mtimeMs;
@@ -116,86 +137,59 @@ function tryLock(scope = "state-update", ttlMs = LOCK_TTL_MS) {
         rmdirSync(LOCK_DIR);
       }
     } catch {
-      // race: another process reaped it; try anyway
     }
   }
   try {
     mkdirSync(LOCK_DIR, { recursive: false });
     return { ok: true, scope };
   } catch (e) {
-    if (e.code === "EEXIST") {
+    if (e?.code === "EEXIST") {
       return { ok: false, error: "lock-contention", retry_after_ms: 250 };
     }
     throw e;
   }
 }
-
 function unlock() {
   try {
     rmdirSync(LOCK_DIR);
   } catch {
-    // missing lock is benign — never fail an unlock.
   }
 }
-
-// ── Tool error envelope ────────────────────────────────────────────────────
-class ToolError extends Error {
+var ToolError = class extends Error {
+  code;
+  details;
   constructor(message, code = "INTERNAL", details = {}) {
     super(message);
     this.code = code;
     this.details = details;
   }
-}
-
-// ── Schema constants (5.2.0: single source of truth in state-schema.mjs) ──
-import {
-  TOP_LEVEL_KEYS as _TOP_LEVEL_KEYS_ARR,
-  PHASES,
-  STATUSES,
-  LEGAL_TRANSITIONS as _LEGAL_TRANSITIONS_ARR,
-  PHASE_ARTEFACTS,
-} from "./state-schema.mjs";
-const TOP_LEVEL_KEYS = new Set(_TOP_LEVEL_KEYS_ARR);
-const LEGAL_TRANSITIONS = new Set(_LEGAL_TRANSITIONS_ARR);
-
-// ── Tool implementations ───────────────────────────────────────────────────
-const TOOLS = {
+};
+var TOP_LEVEL_KEYS2 = new Set(TOP_LEVEL_KEYS);
+var LEGAL_TRANSITIONS2 = new Set(LEGAL_TRANSITIONS);
+var TOOLS = {
   "cadenz_state.get": {
-    description:
-      "Read a sub-tree of state.yaml by dot-path. Empty path returns the full document. " +
-      "Returns { value, sha, schema_version } where sha is a content hash the caller " +
-      "can pass back as expect_sha to detect concurrent modification.",
+    description: "Read a sub-tree of state.yaml by dot-path. Empty path returns the full document. Returns { value, sha, schema_version } where sha is a content hash the caller can pass back as expect_sha to detect concurrent modification.",
     inputSchema: {
       type: "object",
       properties: {
         path: {
           type: "string",
-          description:
-            'Dot-path into state.yaml (e.g. "pipeline.phases.architecture"). Empty = full doc.',
-        },
+          description: 'Dot-path into state.yaml (e.g. "pipeline.phases.architecture"). Empty = full doc.'
+        }
       },
-      required: [],
+      required: []
     },
     handler: ({ path = "" }) => {
       if (!yqAvailable()) {
-        throw new ToolError(
-          "yq not installed on this host. Install via `brew install yq` (macOS) or `npm i -g yq`.",
-          "NO_YQ",
-        );
+        throw new ToolError("yq not installed on this host. Install via `brew install yq` (macOS) or `npm i -g yq`.", "NO_YQ");
       }
       if (!existsSync(STATE_FILE)) {
-        throw new ToolError(
-          `state.yaml not found at ${STATE_FILE}. Run cadenz scaffold first.`,
-          "NO_STATE",
-        );
+        throw new ToolError(`state.yaml not found at ${STATE_FILE}. Run cadenz scaffold first.`, "NO_STATE");
       }
       const raw = yqRead(path);
-      // yq returns "null" for missing keys. Surface that explicitly.
       if (raw === "null") {
         return { value: null, sha: fileSha(), schema_version: parseSchemaVersion() };
       }
-      // Try to JSON-parse if yq output looks JSON-ish (objects/arrays).
-      // For scalars yq emits the bare value.
       let parsed = raw;
       try {
         if (raw.startsWith("{") || raw.startsWith("[")) {
@@ -207,81 +201,55 @@ const TOOLS = {
       return {
         value: parsed,
         sha: fileSha(),
-        schema_version: parseSchemaVersion(),
+        schema_version: parseSchemaVersion()
       };
-    },
+    }
   },
-
   "cadenz_state.update": {
-    description:
-      "Atomic mutation of state.yaml by dot-path. Acquires the MCP lock, validates " +
-      "the path exists (top-level keys are allow-listed against the canonical schema), " +
-      "writes via yq, returns sha_before/sha_after. Pass expect_sha to fail-fast on " +
-      "concurrent modification.",
+    description: "Atomic mutation of state.yaml by dot-path. Acquires the MCP lock, validates the path exists (top-level keys are allow-listed against the canonical schema), writes via yq, returns sha_before/sha_after. Pass expect_sha to fail-fast on concurrent modification.",
     inputSchema: {
       type: "object",
       properties: {
-        path: {
-          type: "string",
-          description: "Dot-path of the field to update (must be non-empty).",
-        },
-        value: {
-          description:
-            "New value. Strings, numbers, booleans, objects, arrays, null all supported.",
-        },
+        path: { type: "string", description: "Dot-path of the field to update (must be non-empty)." },
+        value: { description: "New value. Strings, numbers, booleans, objects, arrays, null all supported." },
         expect_sha: {
           type: "string",
-          description:
-            "Optional: the sha returned by a prior cadenz_state.get. If present and the file has changed, the update is refused with CONFLICT.",
-        },
+          description: "Optional: the sha returned by a prior cadenz_state.get. If present and the file has changed, the update is refused with CONFLICT."
+        }
       },
-      required: ["path"],
+      required: ["path"]
     },
     handler: ({ path, value, expect_sha = null }) => {
       if (!path) throw new ToolError("path is required for update", "BAD_INPUT");
       if (!yqAvailable()) {
-        throw new ToolError(
-          "yq not installed on this host. Install via `brew install yq` (macOS) or `npm i -g yq`.",
-          "NO_YQ",
-        );
+        throw new ToolError("yq not installed on this host. Install via `brew install yq` (macOS) or `npm i -g yq`.", "NO_YQ");
       }
       if (!existsSync(STATE_FILE)) {
         throw new ToolError(`state.yaml not found at ${STATE_FILE}.`, "NO_STATE");
       }
-
       const top = path.split(".")[0];
-      if (!TOP_LEVEL_KEYS.has(top)) {
+      if (!TOP_LEVEL_KEYS2.has(top)) {
         throw new ToolError(
-          `top-level key '${top}' is not in the canonical state.yaml schema. ` +
-            `Allowed: ${[...TOP_LEVEL_KEYS].join(", ")}. ` +
-            `If this is a new schema field, update the allowlist in cadenz-state-server.mjs and bump schema_version.`,
-          "SCHEMA_REJECT",
+          `top-level key '${top}' is not in the canonical state.yaml schema. Allowed: ${[...TOP_LEVEL_KEYS2].join(", ")}. If this is a new schema field, update the allowlist in cadenz-state-server.mjs and bump schema_version.`,
+          "SCHEMA_REJECT"
         );
       }
-
-      // Concurrency check via expect_sha BEFORE acquiring the lock.
       const shaBefore = fileSha();
       if (expect_sha && expect_sha !== shaBefore) {
         throw new ToolError(
-          `expect_sha mismatch — state.yaml changed since you read it. ` +
-            `Re-read with cadenz_state.get and retry with the new sha. ` +
-            `(expected ${expect_sha}, got ${shaBefore})`,
+          `expect_sha mismatch \u2014 state.yaml changed since you read it. Re-read with cadenz_state.get and retry with the new sha. (expected ${expect_sha}, got ${shaBefore})`,
           "CONFLICT",
-          { expect_sha, actual_sha: shaBefore },
+          { expect_sha, actual_sha: shaBefore }
         );
       }
-
-      // Acquire lock. On contention, surface to the caller — never block
-      // the MCP request loop indefinitely.
       const lock = tryLock();
       if (!lock.ok) {
         throw new ToolError(
           "state.yaml lock held by another process. Retry in a moment.",
           "LOCK_CONTENTION",
-          { retry_after_ms: lock.retry_after_ms },
+          { retry_after_ms: lock.retry_after_ms }
         );
       }
-
       try {
         yqWrite(path, value);
         const shaAfter = fileSha();
@@ -290,55 +258,41 @@ const TOOLS = {
           sha_before: shaBefore,
           sha_after: shaAfter,
           path,
-          value,
+          value
         };
       } finally {
         unlock();
       }
-    },
+    }
   },
-
   "cadenz_validate.phase": {
-    description:
-      "Run the canonical oracle for a phase. Wraps oracle-{phase}.sh in a " +
-      "typed MCP call. Returns { ok, violations[] } where each violation is the " +
-      "parsed `ERROR <code>: <reason>` line. Supported: prd, arch, epics (4.12.0), dev, qa, state (4.16.0).",
+    description: "Run the canonical oracle for a phase. Wraps oracle-{phase}.sh in a typed MCP call. Returns { ok, violations[] } where each violation is the parsed `ERROR <code>: <reason>` line. Supported: prd, arch, epics (4.12.0), dev, qa, state (4.16.0).",
     inputSchema: {
       type: "object",
       properties: {
         phase: {
           type: "string",
           enum: ["prd", "arch", "epics", "dev", "qa", "state"],
-          description:
-            "Phase to validate. Maps to <cadenzDir>/cadenz-{phase}/scripts/oracle-{phase}.sh.",
-        },
+          description: "Phase to validate. Maps to <cadenzDir>/cadenz-{phase}/scripts/oracle-{phase}.sh."
+        }
       },
-      required: ["phase"],
+      required: ["phase"]
     },
     handler: ({ phase }) => {
       const SUPPORTED = ["prd", "arch", "epics", "dev", "qa", "state"];
       if (!SUPPORTED.includes(phase)) {
-        throw new ToolError(
-          `unsupported phase: ${phase}. Supported: ${SUPPORTED.join(", ")}`,
-          "BAD_INPUT",
-        );
+        throw new ToolError(`unsupported phase: ${phase}. Supported: ${SUPPORTED.join(", ")}`, "BAD_INPUT");
       }
-
       const oracleDir = phase === "state" ? "cadenz-state" : `cadenz-${phase}`;
       const oracle = join(PROJECT_ROOT, CADENZ_DIR, oracleDir, "scripts", `oracle-${phase}.sh`);
       if (!existsSync(oracle)) {
-        throw new ToolError(
-          `oracle script missing at ${oracle}. Re-scaffold with cadenz to install it.`,
-          "NO_ORACLE",
-        );
+        throw new ToolError(`oracle script missing at ${oracle}. Re-scaffold with cadenz to install it.`, "NO_ORACLE");
       }
-
       const prdFile = join(PROJECT_ROOT, OUTPUT_DIR, "prd.md");
       const archFile = join(PROJECT_ROOT, OUTPUT_DIR, "architecture.md");
       const epicsFile = join(PROJECT_ROOT, OUTPUT_DIR, "epics.md");
       const storyFile = join(PROJECT_ROOT, OUTPUT_DIR, "story.md");
       const cadenzDirAbs = join(PROJECT_ROOT, CADENZ_DIR);
-
       let args;
       if (phase === "prd") args = [oracle, prdFile];
       else if (phase === "arch") args = [oracle, archFile, prdFile];
@@ -346,42 +300,35 @@ const TOOLS = {
       else if (phase === "dev") args = [oracle, storyFile, cadenzDirAbs];
       else if (phase === "qa") args = [oracle, "default-key", cadenzDirAbs];
       else args = [oracle, cadenzDirAbs];
-
       const r = spawnSync("bash", args, { encoding: "utf-8" });
       const stdout = r.stdout || "";
-      const violations = stdout
-        .split("\n")
-        .filter((l) => l.startsWith("ERROR "))
-        .map((l) => {
-          const m = l.match(/^ERROR (E\d+):\s*(.*)$/);
-          if (!m) return { code: "E_UNKNOWN", message: l };
-          return { code: m[1], message: m[2] };
-        });
-
+      const violations = stdout.split("\n").filter((l) => l.startsWith("ERROR ")).map((l) => {
+        const m = l.match(/^ERROR (E\d+):\s*(.*)$/);
+        if (!m) return { code: "E_UNKNOWN", message: l };
+        return { code: m[1], message: m[2] };
+      });
       return {
         ok: r.status === 0,
         phase,
         oracle: `<cadenzDir>/cadenz-${phase}/scripts/oracle-${phase}.sh`,
         violations,
         // Pass through OK summary line for human consumption.
-        summary: stdout.split("\n").find((l) => l.startsWith("OK ")) || null,
+        summary: stdout.split("\n").find((l) => l.startsWith("OK ")) || null
       };
-    },
+    }
   },
   "cadenz_context.load": {
-    description:
-      "Load the artefact bundle for a pipeline phase. Returns file paths, sizes, and " +
-      "existence status. Replaces 5-7 round-trip Read calls in skill Setup blocks.",
+    description: "Load the artefact bundle for a pipeline phase. Returns file paths, sizes, and existence status. Replaces 5-7 round-trip Read calls in skill Setup blocks.",
     inputSchema: {
       type: "object",
       properties: {
         phase: {
           type: "string",
           enum: Object.keys(PHASE_ARTEFACTS),
-          description: "Pipeline phase whose artefacts to load.",
-        },
+          description: "Pipeline phase whose artefacts to load."
+        }
       },
-      required: ["phase"],
+      required: ["phase"]
     },
     handler: ({ phase }) => {
       if (!PHASE_ARTEFACTS[phase]) {
@@ -400,78 +347,58 @@ const TOOLS = {
         }
       }
       return { phase, artefacts, missing };
-    },
+    }
   },
-
   "cadenz_state.advance": {
-    description:
-      "Composed phase transition. Updates pipeline.current_phase + pipeline.phases.<phase>.status " +
-      "atomically under one lock. Validates the transition against the canonical state machine.",
+    description: "Composed phase transition. Updates pipeline.current_phase + pipeline.phases.<phase>.status atomically under one lock. Validates the transition against the canonical state machine.",
     inputSchema: {
       type: "object",
       properties: {
         phase: {
           type: "string",
           enum: PHASES,
-          description: "Pipeline phase to transition.",
+          description: "Pipeline phase to transition."
         },
         status: {
           type: "string",
           enum: STATUSES,
-          description: "Target status for the phase.",
+          description: "Target status for the phase."
         },
         completed_subphase: {
           type: "string",
-          description: 'Optional: mark a subphase as completed (e.g. "self-review").',
+          description: 'Optional: mark a subphase as completed (e.g. "self-review").'
         },
         expect_sha: {
           type: "string",
-          description: "Optional: sha from a prior get. Fails with CONFLICT if state.yaml changed.",
-        },
+          description: "Optional: sha from a prior get. Fails with CONFLICT if state.yaml changed."
+        }
       },
-      required: ["phase", "status"],
+      required: ["phase", "status"]
     },
     handler: ({ phase, status, completed_subphase, expect_sha }) => {
       if (!PHASES.includes(phase)) {
-        throw new ToolError(
-          `Unknown phase '${phase}'. Legal: ${PHASES.join(", ")}`,
-          "INVALID_PHASE",
-        );
+        throw new ToolError(`Unknown phase '${phase}'. Legal: ${PHASES.join(", ")}`, "INVALID_PHASE");
       }
       if (!STATUSES.includes(status)) {
-        throw new ToolError(
-          `Unknown status '${status}'. Legal: ${STATUSES.join(", ")}`,
-          "INVALID_STATUS",
-        );
+        throw new ToolError(`Unknown status '${status}'. Legal: ${STATUSES.join(", ")}`, "INVALID_STATUS");
       }
       if (!yqAvailable()) throw new ToolError("yq not installed.", "NO_YQ");
       if (!existsSync(STATE_FILE)) throw new ToolError("state.yaml not found.", "NO_STATE");
-
       const rawStatus = yqRead(`pipeline.phases.${phase}.status`);
       const currentStatus = !rawStatus || rawStatus === "null" ? "not-started" : rawStatus;
-      const transKey = `${currentStatus}→${status}`;
-      if (!LEGAL_TRANSITIONS.has(transKey)) {
+      const transKey = `${currentStatus}\u2192${status}`;
+      if (!LEGAL_TRANSITIONS2.has(transKey)) {
         throw new ToolError(
-          `Illegal transition: ${phase} ${currentStatus} → ${status}. ` +
-            `Legal from '${currentStatus}': ${
-              [...LEGAL_TRANSITIONS]
-                .filter((t) => t.startsWith(currentStatus + "→"))
-                .map((t) => t.split("→")[1])
-                .join(", ") || "none"
-            }`,
-          "ILLEGAL_TRANSITION",
+          `Illegal transition: ${phase} ${currentStatus} \u2192 ${status}. Legal from '${currentStatus}': ${[...LEGAL_TRANSITIONS2].filter((t) => t.startsWith(currentStatus + "\u2192")).map((t) => t.split("\u2192")[1]).join(", ") || "none"}`,
+          "ILLEGAL_TRANSITION"
         );
       }
-
       const lock = tryLock();
       if (!lock.ok) throw new ToolError("Lock held by another process.", "LOCK_CONTENTION", lock);
       try {
         const shaBefore = fileSha();
         if (expect_sha && expect_sha !== shaBefore) {
-          throw new ToolError(
-            `expect_sha mismatch (expected ${expect_sha}, got ${shaBefore})`,
-            "CONFLICT",
-          );
+          throw new ToolError(`expect_sha mismatch (expected ${expect_sha}, got ${shaBefore})`, "CONFLICT");
         }
         yqWrite("pipeline.current_phase", phase);
         yqWrite(`pipeline.phases.${phase}.status`, status);
@@ -482,61 +409,49 @@ const TOOLS = {
           ok: true,
           sha_before: shaBefore,
           sha_after: fileSha(),
-          transitioned: { phase, from: currentStatus, to: status },
+          transitioned: { phase, from: currentStatus, to: status }
         };
       } finally {
         unlock();
       }
-    },
+    }
   },
-
   "cadenz_state.lock": {
-    description:
-      "Acquire an explicit cross-call mutex on state.yaml. Returns a token the caller " +
-      "must pass to cadenz_state.unlock. Use for multi-step operations (e.g. cadenz-ship " +
-      "Integration Check) that need exclusive access across multiple tool calls.",
+    description: "Acquire an explicit cross-call mutex on state.yaml. Returns a token the caller must pass to cadenz_state.unlock. Use for multi-step operations (e.g. cadenz-ship Integration Check) that need exclusive access across multiple tool calls.",
     inputSchema: {
       type: "object",
       properties: {
         scope: { type: "string", description: 'Label for observability (e.g. "ship-pr").' },
-        ttl_ms: { type: "number", description: "Lock TTL in ms (default 30000, max 300000)." },
+        ttl_ms: { type: "number", description: "Lock TTL in ms (default 30000, max 300000)." }
       },
-      required: [],
+      required: []
     },
     handler: ({ scope = "default", ttl_ms = LOCK_TTL_MS }) => {
-      if (ttl_ms > 300_000) {
+      if (ttl_ms > 3e5) {
         throw new ToolError("TTL exceeds 5 minutes (300000ms).", "TTL_TOO_LONG");
       }
       const lock = tryLock(scope, ttl_ms);
       if (!lock.ok) {
         throw new ToolError("Lock held by another process.", "LOCK_CONTENTION", lock);
       }
-      const token = createHash("sha256")
-        .update(`${process.pid}-${Date.now()}-${Math.random()}`)
-        .digest("hex")
-        .slice(0, 16);
+      const token = createHash("sha256").update(`${process.pid}-${Date.now()}-${Math.random()}`).digest("hex").slice(0, 16);
       try {
-        writeFileSync(
-          join(LOCK_DIR, "owner.json"),
-          JSON.stringify({ token, scope, pid: process.pid }),
-        );
+        writeFileSync(join(LOCK_DIR, "owner.json"), JSON.stringify({ token, scope, pid: process.pid }));
       } catch {
         unlock();
         throw new ToolError("Failed to write lock owner.", "INTERNAL");
       }
       return { token, scope, expires_at: Date.now() + ttl_ms };
-    },
+    }
   },
-
   "cadenz_state.unlock": {
-    description:
-      "Release a lock acquired via cadenz_state.lock. Requires the token from the lock response.",
+    description: "Release a lock acquired via cadenz_state.lock. Requires the token from the lock response.",
     inputSchema: {
       type: "object",
       properties: {
-        token: { type: "string", description: "Token from the cadenz_state.lock response." },
+        token: { type: "string", description: "Token from the cadenz_state.lock response." }
       },
-      required: ["token"],
+      required: ["token"]
     },
     handler: ({ token }) => {
       if (!token) throw new ToolError("Token is required.", "BAD_INPUT");
@@ -547,8 +462,8 @@ const TOOLS = {
           const owner = JSON.parse(readFileSync(ownerFile, "utf-8"));
           if (owner.token !== token) {
             throw new ToolError(
-              `Token mismatch — lock owned by another caller (scope: ${owner.scope}).`,
-              "LOCK_NOT_OWNED",
+              `Token mismatch \u2014 lock owned by another caller (scope: ${owner.scope}).`,
+              "LOCK_NOT_OWNED"
             );
           }
         } catch (e) {
@@ -557,30 +472,25 @@ const TOOLS = {
       }
       unlock();
       return { ok: true, released: true };
-    },
+    }
   },
-
   "cadenz_state.describe": {
-    description:
-      "Returns the canonical state.yaml schema: top-level keys, pipeline phases, " +
-      "legal status values, and the transition table. Use this to introspect what " +
-      "cadenz_state.advance accepts before calling it.",
+    description: "Returns the canonical state.yaml schema: top-level keys, pipeline phases, legal status values, and the transition table. Use this to introspect what cadenz_state.advance accepts before calling it.",
     inputSchema: { type: "object", properties: {}, required: [] },
     handler: () => {
       return {
         schema_version: existsSync(STATE_FILE) ? parseSchemaVersion() : null,
-        top_level_keys: [...TOP_LEVEL_KEYS],
+        top_level_keys: [...TOP_LEVEL_KEYS2],
         phases: PHASES,
         statuses: STATUSES,
-        legal_transitions: [...LEGAL_TRANSITIONS].map((t) => {
-          const [from, to] = t.split("→");
+        legal_transitions: [...LEGAL_TRANSITIONS2].map((t) => {
+          const [from, to] = t.split("\u2192");
           return { from, to };
-        }),
+        })
       };
-    },
-  },
+    }
+  }
 };
-
 function parseSchemaVersion() {
   try {
     return parseInt(yqRead("schema_version"), 10) || 1;
@@ -588,76 +498,54 @@ function parseSchemaVersion() {
     return 1;
   }
 }
-
-// ── MCP protocol implementation (JSON-RPC 2.0 over stdio) ──────────────────
-//
-// Spec: https://spec.modelcontextprotocol.io/specification/
-// Minimal surface for tools-only servers:
-//   1. initialize → returns protocol + capabilities
-//   2. tools/list → returns descriptors
-//   3. tools/call → invokes a tool by name
-//
-// Errors are returned in the standard JSON-RPC error envelope with the MCP
-// `data` field carrying the structured error code + details.
-
-const PROTOCOL_VERSION = "2024-11-05";
-const SERVER_INFO = { name: "cadenz-state", version: "1.0.0" };
-
+var PROTOCOL_VERSION = "2024-11-05";
+var SERVER_INFO = { name: "cadenz-state", version: "1.0.0" };
 function handleInitialize() {
   return {
     protocolVersion: PROTOCOL_VERSION,
     capabilities: { tools: {} },
-    serverInfo: SERVER_INFO,
+    serverInfo: SERVER_INFO
   };
 }
-
 function handleToolsList() {
   return {
     tools: Object.entries(TOOLS).map(([name, def]) => ({
       name,
       description: def.description,
-      inputSchema: def.inputSchema,
-    })),
+      inputSchema: def.inputSchema
+    }))
   };
 }
-
 function handleToolsCall(params) {
   const { name, arguments: args = {} } = params;
-  const tool = TOOLS[name];
+  const tool = TOOLS[String(name)];
   if (!tool) {
     return {
       isError: true,
-      content: [{ type: "text", text: `Unknown tool: ${name}` }],
+      content: [{ type: "text", text: `Unknown tool: ${name}` }]
     };
   }
   try {
     const result = tool.handler(args);
     return {
-      content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+      content: [{ type: "text", text: JSON.stringify(result, null, 2) }]
     };
   } catch (e) {
     if (e instanceof ToolError) {
       return {
         isError: true,
-        content: [
-          {
-            type: "text",
-            text: JSON.stringify(
-              { error: e.code, message: e.message, details: e.details },
-              null,
-              2,
-            ),
-          },
-        ],
+        content: [{
+          type: "text",
+          text: JSON.stringify({ error: e.code, message: e.message, details: e.details }, null, 2)
+        }]
       };
     }
     return {
       isError: true,
-      content: [{ type: "text", text: `Internal error: ${e.message}` }],
+      content: [{ type: "text", text: `Internal error: ${e instanceof Error ? e.message : String(e)}` }]
     };
   }
 }
-
 function dispatch(request) {
   const { id, method, params = {} } = request;
   let result;
@@ -665,14 +553,13 @@ function dispatch(request) {
     if (method === "initialize") result = handleInitialize();
     else if (method === "tools/list") result = handleToolsList();
     else if (method === "tools/call") result = handleToolsCall(params);
-    else if (method === "notifications/initialized")
-      return null; // no response
+    else if (method === "notifications/initialized") return null;
     else if (method === "ping") result = {};
     else {
       return {
         jsonrpc: "2.0",
         id,
-        error: { code: -32601, message: `Method not found: ${method}` },
+        error: { code: -32601, message: `Method not found: ${method}` }
       };
     }
     return { jsonrpc: "2.0", id, result };
@@ -680,17 +567,10 @@ function dispatch(request) {
     return {
       jsonrpc: "2.0",
       id,
-      error: { code: -32603, message: "Internal error", data: { message: e.message } },
+      error: { code: -32603, message: "Internal error", data: { message: e instanceof Error ? e.message : String(e) } }
     };
   }
 }
-
-// ── stdio transport ────────────────────────────────────────────────────────
-//
-// MCP over stdio uses newline-delimited JSON (NOT Content-Length framing —
-// that's LSP). Each message is one JSON object on a single line, terminated
-// by \n. We read line-by-line.
-
 function setupStdio() {
   let buffer = "";
   process.stdin.setEncoding("utf-8");
@@ -705,7 +585,8 @@ function setupStdio() {
       try {
         req = JSON.parse(line);
       } catch (e) {
-        process.stderr.write(`[cadenz-state] parse error: ${e.message}\n`);
+        process.stderr.write(`[cadenz-state] parse error: ${e instanceof Error ? e.message : String(e)}
+`);
         continue;
       }
       const res = dispatch(req);
@@ -716,22 +597,25 @@ function setupStdio() {
   });
   process.stdin.on("end", () => process.exit(0));
 }
-
-// Crash safety: any uncaught error in handlers should be logged but never
-// kill the MCP server (the parent agent loses tools entirely if we die).
 process.on("uncaughtException", (e) => {
-  process.stderr.write(`[cadenz-state] uncaught: ${e.message}\n${e.stack}\n`);
+  process.stderr.write(`[cadenz-state] uncaught: ${e.message}
+${e.stack}
+`);
 });
 process.on("unhandledRejection", (r) => {
-  process.stderr.write(`[cadenz-state] unhandled rejection: ${r}\n`);
+  process.stderr.write(`[cadenz-state] unhandled rejection: ${r}
+`);
 });
-
-// Allow the server to be imported (for tests) without auto-starting.
-const isMain = import.meta.url === `file://${process.argv[1]}`;
+var isMain = import.meta.url === `file://${process.argv[1]}`;
 if (isMain) {
   setupStdio();
 }
-
-// Test surface — exported so tests/mcp-state-server.test.js can dispatch
-// requests directly without spawning a subprocess.
-export { dispatch, TOOLS, ToolError, PHASES, STATUSES, LEGAL_TRANSITIONS, PHASE_ARTEFACTS };
+export {
+  LEGAL_TRANSITIONS2 as LEGAL_TRANSITIONS,
+  PHASES,
+  PHASE_ARTEFACTS,
+  STATUSES,
+  TOOLS,
+  ToolError,
+  dispatch
+};

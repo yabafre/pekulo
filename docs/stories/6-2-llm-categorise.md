@@ -11,7 +11,7 @@
 
 **As a** Pekulo user, **I want** my non-transfer transactions to receive an LLM-suggested category and a confidence score, **so that** the boring categorisation work is done for me.
 
-> **Scope guard (locked at aped-story step 04):** this story ships FR-32 only — the `llm.service.categorise(intent) → {category, confidence}` method, its per-call **outcome** audit row, and the wiring that produces + **persists a pending suggestion** on a freshly-created non-transfer transaction. It does NOT ship: the suggestion confirmation/override UI (FR-33 → story 6-4), the third-party opt-in toggle (FR-34 → 6-3), the activity-log view (FR-36 → 6-5), bulk-import categorisation (deferred — see *Out of scope*), the ollama→third_party low-confidence escalation (deferred — see *Out of scope*), or the on-device FoundationModels client (V1.5 mobile, story 10-2).
+> **Scope guard (locked at cadenz-story step 04):** this story ships FR-32 only — the `llm.service.categorise(intent) → {category, confidence}` method, its per-call **outcome** audit row, and the wiring that produces + **persists a pending suggestion** on a freshly-created non-transfer transaction. It does NOT ship: the suggestion confirmation/override UI (FR-33 → story 6-4), the third-party opt-in toggle (FR-34 → 6-3), the activity-log view (FR-36 → 6-5), bulk-import categorisation (deferred — see *Out of scope*), the ollama→third_party low-confidence escalation (deferred — see *Out of scope*), or the on-device FoundationModels client (V1.5 mobile, story 10-2).
 
 ## Acceptance Criteria
 
@@ -59,7 +59,7 @@
 - **`@pekulo/zod` is the SOLE zod entry point (R1):** in `transactions.schemas.ts` keep `import { z } from "@pekulo/zod"`.
 - **Zero `*.types.ts` inside `apps/api/src/modules/**`:** `LlmCategorisation` lives in `@pekulo/types/llm`. The `TransactionCategoriser` port and the `ParsedCategorisation` shape are local interfaces (a narrow cross-module port + a pure-function return), not domain DTOs — they stay in their module files, mirroring `AccountOwnershipProbe`.
 - **Test commands:** `bun --filter='@pekulo/api'` (NEVER `bun --filter=api`; NEVER `bun --cwd <relative>`). `apps/api` tests import from `"bun:test"`.
-- **Commit prefix:** `feat(#33): …`. The PR (after `aped-review`) carries `Fixes #33` in the body.
+- **Commit prefix:** `feat(#33): …`. The PR (after `cadenz-review`) carries `Fixes #33` in the body.
 
 ### Inherited from story 6-1 (done 2026-05-30)
 
@@ -1691,7 +1691,7 @@ Then push:
 git push -u origin feature/33-6-2-llm-categorise
 ```
 
-Expected: branch pushed; no `Fixes #33` yet (that lands in the PR body opened by `aped-review`).
+Expected: branch pushed; no `Fixes #33` yet (that lands in the PR body opened by `cadenz-review`).
 Commit: (no new commit — this task is the gate + push. If lint/format rewrote anything, `git add -A && git commit -m "chore(#33): lint/format sweep"` then re-push.)
 
 ## File List
@@ -1715,7 +1715,7 @@ Commit: (no new commit — this task is the gate + push. If lint/format rewrote 
 - `apps/api/src/modules/llm/llm.attest-router.test.ts` (6-1 mock widened for the `labelHash` + `categorise` additions — see Deviations T5)
 - `apps/api/prisma/schema/transactions.prisma`
 - `packages/validators/src/transactions/transactions.schemas.ts`
-- `apps/api/src/modules/transactions/transactions.repository.ts` (+ `transactions.repository.test.ts` — `saveSuggestion` guard, added at aped-review)
+- `apps/api/src/modules/transactions/transactions.repository.ts` (+ `transactions.repository.test.ts` — `saveSuggestion` guard, added at cadenz-review)
 - `apps/api/src/modules/transactions/transactions.service.ts`
 - `apps/api/src/modules/transactions/transactions.module.ts`
 - `apps/api/src/bootstrap/runtime-dependencies.ts`

@@ -12,7 +12,7 @@ mutates_state: false
 
 ## MANDATORY EXECUTION RULES (READ FIRST):
 
-- 🛑 The Iron Law for marking the story `review` is _no completion claim without fresh evidence in this message_
+- 🛑 The Iron Law for marking the story `review` is *no completion claim without fresh evidence in this message*
 - 🛑 If none of the 3 evidence forms is captured, HALT and re-run
 - 🚫 Forbidden phrases alone are NOT evidence
 
@@ -24,7 +24,7 @@ mutates_state: false
 
 ## YOUR TASK
 
-Walk the verification gate. The Iron Law for `cadenz-dev` is _NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST_; the Iron Law for marking the story `review` is _no completion claim without fresh evidence in this message_. This step operationalises that.
+Walk the verification gate. The Iron Law for `cadenz-dev` is *NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST*; the Iron Law for marking the story `review` is *no completion claim without fresh evidence in this message*. This step operationalises that.
 
 ## FORBIDDEN PHRASES
 
@@ -92,7 +92,7 @@ If none of the three is present, **HALT** and re-run the verification, capturing
 ## FAILURE MODES
 
 ❌ Marking `review` while a forbidden phrase appears alone in the message.
-❌ Treating the dev session's earlier test runs as "still valid" — the verification gate requires _fresh_ evidence in _this_ message.
+❌ Treating the dev session's earlier test runs as "still valid" — the verification gate requires *fresh* evidence in *this* message.
 ❌ Skipping the AC-to-test trace — partial coverage gets discovered at review time, costing a round trip.
 
 ## NEXT STEP

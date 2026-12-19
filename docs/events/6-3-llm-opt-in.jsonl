@@ -1,0 +1,1 @@
+{"id": "evt_mig_aa0488", "ts": "2026-05-31T00:56:42Z", "story": "6-3-llm-opt-in", "kind": "status", "status": "done", "ticket": "#34", "depends_on": ["6-1-llm-routing-and-providers", "0-10-pekulo-ui-migration"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 6}

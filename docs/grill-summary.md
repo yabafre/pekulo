@@ -1,5 +1,5 @@
 ---
-generated_by: aped-grill
+generated_by: cadenz-grill
 generated_at: 2026-05-03T10:00:00+02:00
 question_count: 14
 decided_count: 12
@@ -30,11 +30,11 @@ stop_reason: no-new-question
 
 ## Deferred (still need a real-world answer)
 
-- **Lots migration thread (placements-lots qs-04d)** (Q2-Q4) — was the original grill subject before the product-vision reframe. FIFO method and synthetic-lot bootstrap were tentatively chosen but should be re-confirmed when this thread is resumed. Recommended next: pick this back up via a scoped `aped-grill` after the product vision lands in PRD form.
+- **Lots migration thread (placements-lots qs-04d)** (Q2-Q4) — was the original grill subject before the product-vision reframe. FIFO method and synthetic-lot bootstrap were tentatively chosen but should be re-confirmed when this thread is resumed. Recommended next: pick this back up via a scoped `cadenz-grill` after the product vision lands in PRD form.
 - **Bank / wallet connectivity** (Powens, Bridge, exchange APIs) — explicitly tagged "later" by user; depends on the (a)→(b) ramp triggering. Recommended next: revisit at the moment of public-launch decision.
-- **Crypto module depth** — manual entry vs. exchange API vs. cold-wallet xpub tracking. Not grilled. Recommended next: scoped `aped-grill crypto-depth` once the V1 core is stable.
-- **What "spéculer" concretely means** — user mentioned it but only LLM auto-categorisation was nailed down. What-if scenarios on hypothèses, multi-scenario projections (optimistic / realistic / pessimistic), and LLM-backed optimisation suggestions all remain unspecified. Recommended next: this belongs in `aped-prd` problem-statement section.
-- **Supabase RLS posture and at-rest encryption** — current state unverified by this grill. Becomes load-bearing the moment the (b) public ramp triggers. Recommended next: `aped-arch` security review before opening signup.
+- **Crypto module depth** — manual entry vs. exchange API vs. cold-wallet xpub tracking. Not grilled. Recommended next: scoped `cadenz-grill crypto-depth` once the V1 core is stable.
+- **What "spéculer" concretely means** — user mentioned it but only LLM auto-categorisation was nailed down. What-if scenarios on hypothèses, multi-scenario projections (optimistic / realistic / pessimistic), and LLM-backed optimisation suggestions all remain unspecified. Recommended next: this belongs in `cadenz-prd` problem-statement section.
+- **Supabase RLS posture and at-rest encryption** — current state unverified by this grill. Becomes load-bearing the moment the (b) public ramp triggers. Recommended next: `cadenz-arch` security review before opening signup.
 - **Pricing model for the eventual (c) freemium ramp** — no decision needed today. Recommended next: defer until usage signal exists.
 - **AV-détail and PER modules** — explicitly tagged V2. Recommended next: revisit after V1 ships.
 - **Hygiene cleanup of `docs/quick-specs/2026-04-27-placements-holdings.md`** (status: draft while qs-04a foundation is `done`) — likely superseded; either delete or mark `superseded`.
@@ -50,11 +50,11 @@ stop_reason: no-new-question
 - **Trade Republic = UX/style reference (dark mode flawless, light mode also offered); Finary = scope reference (full personal-wealth aggregation); Pekulo = goal-based approach as the differentiator.**
 - **The Bun + Turborepo monorepo (qs-monorepo) is the assumed delivery substrate** for splitting `apps/web` (Next.js PWA), `apps/mobile` (Expo RN), and `packages/ui` (Tamagui DS).
 - **The existing Dokploy VPS already running `prices-service` is reused for the Ollama LLM endpoint** — no new infra commitment.
-- **The user-mentioned UI/UX skills (`ui-ux-pro-max`, `frontend-design`, `frontend-design-system`, `web-design-guidelines`) were not verified to exist in the local skill registry during this grill.** When the design-system phase starts, either install them or substitute with `aped-ux` + an explicit DS spec.
+- **The user-mentioned UI/UX skills (`ui-ux-pro-max`, `frontend-design`, `frontend-design-system`, `web-design-guidelines`) were not verified to exist in the local skill registry during this grill.** When the design-system phase starts, either install them or substitute with `cadenz-ux` + an explicit DS spec.
 - **The current `hypotheses` table schema with single `objectif` and `horizon` columns is preserved**; the milestones structure is added alongside, not in replacement.
 - **Apple `FoundationModels` framework is assumed available and fit for transaction categorisation** at implementation time. Should be fact-checked against current iOS API limits (prompt size, allowed task types) when the iOS app work starts.
 
 ## Suggested next skill
 
-- **`aped-prd`** — the grill shaped a clear problem statement, target audience, scope boundary, central verb, V1 perimeter, and ramp strategy. PRD is the right next artefact to anchor everything decided here.
-- After PRD: `aped-arch` to commit the design-system and Tamagui setup, the LLM routing topology, and the security posture; `aped-ux` for the dark/light DS work; then standard `aped-epics`/`aped-story` flow.
+- **`cadenz-prd`** — the grill shaped a clear problem statement, target audience, scope boundary, central verb, V1 perimeter, and ramp strategy. PRD is the right next artefact to anchor everything decided here.
+- After PRD: `cadenz-arch` to commit the design-system and Tamagui setup, the LLM routing topology, and the security posture; `cadenz-ux` for the dark/light DS work; then standard `cadenz-epics`/`cadenz-story` flow.

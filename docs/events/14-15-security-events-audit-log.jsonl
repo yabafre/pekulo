@@ -1,0 +1,1 @@
+{"id": "evt_mig_aace09", "ts": "2026-12-19T13:25:37.000Z", "story": "14-15-security-events-audit-log", "kind": "status", "status": "pending", "ticket": "#190", "depends_on": ["14-13-totp-mfa-enrollment", "14-14-jwt-revocation-and-401-fix"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 14}

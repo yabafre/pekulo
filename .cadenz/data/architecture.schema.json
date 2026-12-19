@@ -13,7 +13,9 @@
     "Phase 7 — Residual Gaps",
     "Phase 8 — Epic Zero"
   ],
-  "top_level_patterns": ["^ADR-\\d+:\\s+.+$"],
+  "top_level_patterns": [
+    "^ADR-\\d+:\\s+.+$"
+  ],
   "sections": [
     {
       "heading": "Phase 1 — Context Analysis",

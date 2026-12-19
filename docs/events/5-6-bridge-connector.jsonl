@@ -1,0 +1,1 @@
+{"id": "evt_mig_f14492", "ts": "2026-05-28T00:02:00Z", "story": "5-6-bridge-connector", "kind": "status", "status": "done", "ticket": "#93", "depends_on": ["5-1-transactions-record", "0-4-prisma-setup", "0-5-orpc-contracts-scaffold", "0-6-zapaction-orpc-bridge"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 5}

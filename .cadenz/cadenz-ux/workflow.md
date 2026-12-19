@@ -7,7 +7,6 @@
 **Goal:** Produce a validated, interactive React prototype from the PRD. The prototype becomes the UX spec that `cadenz-epics` consumes as the visual source of truth.
 
 **ANF = Assemble → Normalize → Fill**:
-
 - **A**ssemble: design DNA (inspirations, UI library, tokens, branding) + scaffold preview app.
 - **N**ormalize: layout + navigation + screens with REAL content (no lorem ipsum).
 - **F**ill: complete states (loading, error, empty), responsive, dark mode, accessibility, user review.
@@ -26,16 +25,15 @@ This skill uses **micro-file architecture**:
 
 ### Critical rules
 
-- **NEVER use lorem ipsum** — every text element must reflect the actual product from the PRD.
+- **Never use lorem ipsum** — every text element must reflect the actual product from the PRD.
 - **LOCK the 5-line Direction** (Product, Character, World, Moments, Signature) before generating screens.
-- **ALWAYS run `ui-lint` and the pre-delivery checklist** before presenting to the user.
+- **Always run `ui-lint` and the pre-delivery checklist** before presenting to the user.
 - **Take time per screen** — quality > speed.
-- **Do NOT skip the user review cycle** — the prototype MUST be approved before proceeding.
+- **Do NOT skip the user review cycle** — the prototype must be approved before proceeding.
 
 ## Activation
 
 Before any other action, read `.cadenz/config.yaml` and resolve:
-
 - `{user_name}` — for greeting and direct address
 - `{communication_language}` — for ALL conversation with the user
 - `{document_output_language}` — for artefacts written under `docs/`

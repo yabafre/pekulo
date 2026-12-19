@@ -16,7 +16,7 @@
 
 - **AC-1 (FR-37, FR-38 — derive returns the four aggregates):** **Given** user A has 30 categorised transactions for May 2026 across two accounts — an `inflow` of 3 700 € (`category=salaire`), an `inflow` of 243 € (`category=bonus`), several `outflow`s totalling 2 100 € across `category ∈ {loyer, courses, transport, sorties, voyage, sante, imprevu, autre}`, AND ONE paired transfer (500 € `outflow` from `acc_aaa…` + 500 € `inflow` on `acc_bbb…`, both `category=transfer` with the same `transferPairId`), **When** A calls `getMonthly({year: 2026, monthNum: 5})` on a user **without** any persisted `MonthlyRecord` for that month, **Then** the response is `{ source: "derived", record: { year: 2026, monthNum: 5, incomeEur: 3943, spendingEur: 2100, transfersEur: 500, netChangeEur: 1843, signedOffAt: null } }`. Derive contract — `incomeEur = Σ(type='inflow' ∧ category != 'transfer')`, `spendingEur = Σ(type='outflow' ∧ category != 'transfer')`, `transfersEur = Σ(type='outflow' ∧ category='transfer')` (outflow leg only, no double-count), `netChangeEur = incomeEur - spendingEur`.
 
-- **AC-2 (FR-38 — `upsertMonthly` API persists, re-read returns persisted) — V1 scope: API-ready for 5-5.** **Given** the user is at the derived defaults (AC-1), **When** the `upsertMonthly` endpoint is called server-side with `{year: 2026, monthNum: 5, incomeEur: 3943, spendingEur: 2500, transfersEur: 500, netChangeEur: 1443}`, **Then** a row is created in `monthly_records` with `id=mr_<21-char-base62>, userId=<A>, year=2026, monthNum=5, incomeEur=3943, spendingEur=2500, transfersEur=500, netChangeEur=1443, signedOffAt=null`. The subsequent `getMonthly({year: 2026, monthNum: 5})` returns `{ source: "persisted", record: <the row above> }` — the derive does NOT run. **5-4 V1 scope (aped-review 2026-05-26 — recadrage AC-2 / Alex sign-off).** The `/mensuel` proto is **read-only** during the in-progress month. The user-facing override path (`MonthlyForm` + `useUpsertMonthly` hook + `upsertMonthly` server action) is **descoped to story 5-5** where it lands inside the close-of-month flow (the override is the value the user signs off on at close, not a free-form edit on the in-progress month). 5-4 ships the endpoint + integration coverage only — see "Spinoff into 5-5" in the Dev Agent Record.
+- **AC-2 (FR-38 — `upsertMonthly` API persists, re-read returns persisted) — V1 scope: API-ready for 5-5.** **Given** the user is at the derived defaults (AC-1), **When** the `upsertMonthly` endpoint is called server-side with `{year: 2026, monthNum: 5, incomeEur: 3943, spendingEur: 2500, transfersEur: 500, netChangeEur: 1443}`, **Then** a row is created in `monthly_records` with `id=mr_<21-char-base62>, userId=<A>, year=2026, monthNum=5, incomeEur=3943, spendingEur=2500, transfersEur=500, netChangeEur=1443, signedOffAt=null`. The subsequent `getMonthly({year: 2026, monthNum: 5})` returns `{ source: "persisted", record: <the row above> }` — the derive does NOT run. **5-4 V1 scope (cadenz-review 2026-05-26 — recadrage AC-2 / Alex sign-off).** The `/mensuel` proto is **read-only** during the in-progress month. The user-facing override path (`MonthlyForm` + `useUpsertMonthly` hook + `upsertMonthly` server action) is **descoped to story 5-5** where it lands inside the close-of-month flow (the override is the value the user signs off on at close, not a free-form edit on the in-progress month). 5-4 ships the endpoint + integration coverage only — see "Spinoff into 5-5" in the Dev Agent Record.
 
 - **AC-3 (NFR-8, DR-4 — per-row RLS):** **Given** user A has a `MonthlyRecord` row for May 2026 (`spendingEur=2500`), AND user B (a separate authenticated user) has 0 transactions and no `MonthlyRecord`, **When** B calls `getMonthly({year: 2026, monthNum: 5})`, **Then** B receives `{ source: "derived", record: { ..., incomeEur: 0, spendingEur: 0, transfersEur: 0, netChangeEur: 0, signedOffAt: null } }` — A's persisted row is invisible to B (4 RLS policies on `monthly_records.user_id` + explicit `where: { userId }` in the repository belt-and-braces).
 
@@ -24,7 +24,7 @@
 
 - **AC-5 (R12 + leçon 2026-05-24 — cross-domain invalidation):** **Given** the `/mensuel` page is mounted and `useMonthly(2026, 5)` has populated the cache, **When** ANY transactions mutation hook (`use-create-transaction`, `use-update-transaction`, `use-delete-transaction`, `use-import-transactions-csv-form`) resolves successfully — each carrying `useActionMutation(action, { invalidateWithTags: [transactionsTags.list()] })` — **Then** the new tag-registry edge `transactionsTags.list() → [..., [MONTHLY_KEY]]` invalidates every cache entry under the `monthly` prefix. The next read of `/mensuel` re-derives from the updated transactions. Vitest test in `apps/web/src/lib/zapaction/__tests__/monthly-registry.test.ts` covers the edge.
 
-- **AC-6 (NFR-22, R13 — a11y + hydration) — V1 scope: read-only screen.** **Given** the `/mensuel` page is rendered, **When** `useMonthly` is in `isLoading` (first mount or post-invalidate), **Then** the loading branch is gated by `!isHydrated || isLoading` (lesson 2026-05-24 — no hydration mismatch warning ; the formula was corrected on commit `0fb20b4` after R13's initial inverted form crashed React 19). The read-only "Mois en cours" carries `<Section ariaLabel="Mois en cours">` ; the Clôture placeholder carries `<Section ariaLabel="Action">` ; the Historique carries `<Section ariaLabel="Historique">`. `bun --filter='@pekulo/ui' run test:axe` returns 0 violations across the DS surface. **5-4 V1 scope (aped-review 2026-05-26).** The form-specific clauses (form aria-label per input via `<PekuloField>`, submit focus ring, Enter/Space keyboard activation) are **descoped to 5-5** — they re-land inside the close-of-month modal alongside AC-2's UI override path. 5-4 ships the section-level a11y + hydration guard only.
+- **AC-6 (NFR-22, R13 — a11y + hydration) — V1 scope: read-only screen.** **Given** the `/mensuel` page is rendered, **When** `useMonthly` is in `isLoading` (first mount or post-invalidate), **Then** the loading branch is gated by `!isHydrated || isLoading` (lesson 2026-05-24 — no hydration mismatch warning ; the formula was corrected on commit `0fb20b4` after R13's initial inverted form crashed React 19). The read-only "Mois en cours" carries `<Section ariaLabel="Mois en cours">` ; the Clôture placeholder carries `<Section ariaLabel="Action">` ; the Historique carries `<Section ariaLabel="Historique">`. `bun --filter='@pekulo/ui' run test:axe` returns 0 violations across the DS surface. **5-4 V1 scope (cadenz-review 2026-05-26).** The form-specific clauses (form aria-label per input via `<PekuloField>`, submit focus ring, Enter/Space keyboard activation) are **descoped to 5-5** — they re-land inside the close-of-month modal alongside AC-2's UI override path. 5-4 ships the section-level a11y + hydration guard only.
 
 - **AC-7 (forward-prep 5-5 — signedOffAt column shipped):** **Given** the manual SQL migration `<TS>_create_monthly_records/migration.sql` runs, **Then** the `monthly_records` table carries a `signed_off_at TIMESTAMPTZ NULL DEFAULT NULL` column out of the box. Story 5-5 (`signOff` / `reopen`) ships behaviour over this column without a schema migration.
 
@@ -45,7 +45,7 @@
 - [x] **T11** — Extend `apps/web/src/lib/zapaction/keys.ts` with `MONTHLY_KEY`, `monthlyKeys`, `monthlyTags` ; add the registry edges `monthlyTags.get(...) → monthlyKeys.get(...)` AND extend `transactionsTags.list()` edge to also include the bare `[MONTHLY_KEY]` prefix. Co-located vitest covers the edge. [AC: AC-5]
 - [~] **T12** — Server actions `apps/web/src/app/(cap)/dashboard/mensuel/_actions/monthly-actions.ts` — ships `getMonthly` + `listMonthly` (post-T16 addition for Historique). **`upsertMonthly` server action descoped to story 5-5** (see Spinoff into 5-5 below). `defineAction` omits `output:` per lesson 2026-05-20. [AC: AC-1]
 - [~] **T13** — Hooks `apps/web/src/app/(cap)/dashboard/mensuel/_hooks/use-monthly.ts` (useActionQuery) **shipped** ; `use-monthly-history.ts` added post-T16 for Historique. **`use-upsert-monthly.ts` descoped to story 5-5** (no V1 mutation surface). [AC: AC-1, AC-5]
-- [ ] **T14 — DESCOPED to 5-5** (aped-review 2026-05-26). `monthly-form.tsx` + `monthly-form.test.tsx` were drafted, then dropped in commit `16e7279` when the proto pivoted to read-only (post-T16 visual-parity refactor). They re-land in story 5-5 inside the close-of-month modal — the override + sign-off flow consumes the same shape (4 numeric fields + submit + hydration guard). AC-2 / AC-6 form clauses moved to 5-5 in lock-step. See Spinoff into 5-5 below. [AC moved to 5-5]
+- [ ] **T14 — DESCOPED to 5-5** (cadenz-review 2026-05-26). `monthly-form.tsx` + `monthly-form.test.tsx` were drafted, then dropped in commit `16e7279` when the proto pivoted to read-only (post-T16 visual-parity refactor). They re-land in story 5-5 inside the close-of-month modal — the override + sign-off flow consumes the same shape (4 numeric fields + submit + hydration guard). AC-2 / AC-6 form clauses moved to 5-5 in lock-step. See Spinoff into 5-5 below. [AC moved to 5-5]
 - [x] **T15** — `apps/web/src/app/(cap)/dashboard/mensuel/_components/mois-en-cours-section.tsx` (read-only — 3 PekuloStat over `<Section ariaLabel="Mois en cours">`) + `cloture-section.tsx` (5-5 placeholder) + `historique-section.tsx` (post-T16) + `loading.tsx` (post-T16 skeleton) + `mensuel-top-row.module.css` (CSS-selector layout) + `apps/web/src/app/(cap)/dashboard/mensuel/page.tsx` (Server Component computes current `year/monthNum`). [AC: AC-1, AC-6]
 - [x] **T16** — Full Iron Law quality gates : `bun --filter='@pekulo/api' run lint`, `… typecheck`, `… test`, `… db:rls-audit`, `bun --filter='@pekulo/web' run typecheck`, `bun --filter='@pekulo/web' run test:run`, `bun --filter='@pekulo/ui' run test:axe`, `git diff --exit-code packages/ui/public/tamagui.generated.css`. Visual sanity (React Grab MCP on `/mensuel`) skipped per user choice — replaced by Alex's manual visual sign-off on commit `5c8d2ad`. Push the branch. [AC: AC-6, AC-8]
 
@@ -92,26 +92,26 @@
 
 ### Lessons re-applied (verbatim scope-list from `docs/lessons.md`)
 
-- **2026-05-25 (Scope: aped-arch, aped-dev, aped-review) — Optimistic `onMutate` is opt-in.** 5-4 uses registry-SSOT only — `useActionMutation(action, { invalidateWithTags: [monthlyTags.get(year, monthNum)] })`. No optimistic `setQueryData` recipe. AC-2 deliberately describes "the next read returns the persisted shape" — NO wall-clock promise.
-- **2026-05-24 (Scope: aped-arch, aped-dev, aped-review) — Hydration mismatch on `useActionQuery.isLoading`.** T15's `mois-en-cours-section.tsx` carries the `isHydrated && isLoading` guard. AC-6 contract.
-- **2026-05-24 (Scope: aped-arch, aped-dev, aped-review) — `defineAction({ tags })` is server-only.** T13 passes `invalidateWithTags` on the hook. AC-5 contract.
-- **2026-05-24 (Scope: aped-arch, aped-dev, aped-review, aped-debug) — Tamagui CSS regen guard.** T16 asserts `git diff --exit-code packages/ui/public/tamagui.generated.css` (clean — no new styled primitives).
-- **2026-05-20 (Scope: aped-arch, aped-dev, aped-review) — Hooks under `apps/web/src/app/**/_hooks/` MUST consume ZapAction (R3/R4).** T13's hooks use `useActionQuery` + `useActionMutation` from `@zapaction/query`. NEVER raw `useQuery`/`useMutation`.
-- **2026-05-20 (Scope: aped-arch, aped-dev, aped-review) — `defineAction` with discriminated-union output: OMIT `output:`.** T12's `getMonthly` action returns the discriminated `{ source: 'derived' | 'persisted', record: ... }` envelope ; the action OMITs the `output:` slot.
-- **2026-05-20 (Scope: aped-dev, aped-qa, aped-review) — Vitest `vi.mock` factory is HOISTED ; use `vi.hoisted`.** T14's `monthly-form.test.tsx` uses `const { getMonthlyMock, upsertMonthlyMock } = vi.hoisted(() => ({ getMonthlyMock: vi.fn(), upsertMonthlyMock: vi.fn() }));`.
-- **2026-05-20 (Scope: aped-dev, aped-qa, aped-review) — `fireEvent.submit(form)` over `fireEvent.click(button)`.** T14's submit test queries the form by `getByRole("form", { name: /Mois en cours/i })` then `fireEvent.submit(form)`.
-- **2026-05-19 (Scope: aped-story, aped-dev, aped-review) — `bun --filter='@pekulo/api'` (NOT `bun --filter=api`).** Every command in this story uses the full quoted namespace.
-- **2026-05-17 (Scope: aped-story, aped-arch, aped-dev) — Story-spec UX placement MUST be cross-checked against `docs/ux-preview/src/App.tsx`.** Cross-checked : `MonthlyScreen` at `docs/ux-preview/src/App.tsx:1551`. The proto ships 3 `Stat` (Entrées / Sorties / Net) inside a `<Section ariaLabel="Mois en cours">` + an "Action" section (the disabled "Clôturer mai" button is 5-5's). 5-4 ports the 3 `Stat` and the section ; adds a "Modifier" affordance that reveals the override form. 5-5 wires the `Clôturer mai` button.
-- **2026-05-17 (Scope: aped-dev, aped-review) — Per-row CRUD actions on mobile hide behind a kebab menu.** N/A — 5-4 has no per-row actions.
-- **2026-05-17 (Scope: aped-dev, aped-arch, aped-review) — Tamagui v5 media keys = sm:640 md:768 lg:1024 xl:1280.** The form layout is single-column on mobile, two-column at `$lg` for the override grid. NO `$md` usage.
-- **2026-05-13 (Scope: aped-dev, aped-review, aped-arch) — Never mix Tamagui `$lg / $md` with a CSS module driven by Tailwind breakpoints.** T14/T15 use Tamagui responsive props only — no CSS module breakpoints.
-- **2026-05-09 (Scope: aped-arch, aped-dev, aped-review) — Zero `*.types.ts` files inside `apps/api/src/modules/**`.** All monthly module interfaces co-located in their `.service.ts` / `.repository.ts` files. AC-8 grep guard.
-- **2026-05-07 (Scope: aped-dev, aped-review) — `bun test` (apps/api) ≠ `vitest run` (apps/web).** New api tests import from `"bun:test"` ; web tests use `vitest`.
-- **2026-05-07 (Scope: aped-dev, aped-arch, aped-review) — Domain types in `@pekulo/types` ; `@pekulo/ui` for component code only.** The new `MonthlyRecord` DTO surfaces from `@pekulo/validators` ; re-exported via `@pekulo/types/monthly/`.
-- **2026-05-05 (Scope: aped-dev) — `bun --cwd <relative>` silently fails.** Every command uses `bun --filter='@pekulo/<name>' run …`.
-- **2026-05-05 (Scope: aped-dev, aped-arch) — Manual SQL migrations preferred over `prisma migrate dev`.** T2 hand-writes the SQL ; applied via `prisma:migrate:deploy`.
-- **2026-05-04 (Scope: aped-arch, aped-dev, aped-review) — Elysia 1.4 `Elysia` type is invariant.** `monthly.routes.ts` returns inferred `impl.router({...})` — no `Elysia` annotation.
-- **2026-05-04 (Scope: aped-arch, aped-dev, aped-review) — `Number(decimal)` silently truncates.** `toDto` in `monthly.repository.ts` calls `decimalToNumber(value, 0)` on every NUMERIC column.
+- **2026-05-25 (Scope: cadenz-arch, cadenz-dev, cadenz-review) — Optimistic `onMutate` is opt-in.** 5-4 uses registry-SSOT only — `useActionMutation(action, { invalidateWithTags: [monthlyTags.get(year, monthNum)] })`. No optimistic `setQueryData` recipe. AC-2 deliberately describes "the next read returns the persisted shape" — NO wall-clock promise.
+- **2026-05-24 (Scope: cadenz-arch, cadenz-dev, cadenz-review) — Hydration mismatch on `useActionQuery.isLoading`.** T15's `mois-en-cours-section.tsx` carries the `isHydrated && isLoading` guard. AC-6 contract.
+- **2026-05-24 (Scope: cadenz-arch, cadenz-dev, cadenz-review) — `defineAction({ tags })` is server-only.** T13 passes `invalidateWithTags` on the hook. AC-5 contract.
+- **2026-05-24 (Scope: cadenz-arch, cadenz-dev, cadenz-review, cadenz-debug) — Tamagui CSS regen guard.** T16 asserts `git diff --exit-code packages/ui/public/tamagui.generated.css` (clean — no new styled primitives).
+- **2026-05-20 (Scope: cadenz-arch, cadenz-dev, cadenz-review) — Hooks under `apps/web/src/app/**/_hooks/` MUST consume ZapAction (R3/R4).** T13's hooks use `useActionQuery` + `useActionMutation` from `@zapaction/query`. NEVER raw `useQuery`/`useMutation`.
+- **2026-05-20 (Scope: cadenz-arch, cadenz-dev, cadenz-review) — `defineAction` with discriminated-union output: OMIT `output:`.** T12's `getMonthly` action returns the discriminated `{ source: 'derived' | 'persisted', record: ... }` envelope ; the action OMITs the `output:` slot.
+- **2026-05-20 (Scope: cadenz-dev, cadenz-qa, cadenz-review) — Vitest `vi.mock` factory is HOISTED ; use `vi.hoisted`.** T14's `monthly-form.test.tsx` uses `const { getMonthlyMock, upsertMonthlyMock } = vi.hoisted(() => ({ getMonthlyMock: vi.fn(), upsertMonthlyMock: vi.fn() }));`.
+- **2026-05-20 (Scope: cadenz-dev, cadenz-qa, cadenz-review) — `fireEvent.submit(form)` over `fireEvent.click(button)`.** T14's submit test queries the form by `getByRole("form", { name: /Mois en cours/i })` then `fireEvent.submit(form)`.
+- **2026-05-19 (Scope: cadenz-story, cadenz-dev, cadenz-review) — `bun --filter='@pekulo/api'` (NOT `bun --filter=api`).** Every command in this story uses the full quoted namespace.
+- **2026-05-17 (Scope: cadenz-story, cadenz-arch, cadenz-dev) — Story-spec UX placement MUST be cross-checked against `docs/ux-preview/src/App.tsx`.** Cross-checked : `MonthlyScreen` at `docs/ux-preview/src/App.tsx:1551`. The proto ships 3 `Stat` (Entrées / Sorties / Net) inside a `<Section ariaLabel="Mois en cours">` + an "Action" section (the disabled "Clôturer mai" button is 5-5's). 5-4 ports the 3 `Stat` and the section ; adds a "Modifier" affordance that reveals the override form. 5-5 wires the `Clôturer mai` button.
+- **2026-05-17 (Scope: cadenz-dev, cadenz-review) — Per-row CRUD actions on mobile hide behind a kebab menu.** N/A — 5-4 has no per-row actions.
+- **2026-05-17 (Scope: cadenz-dev, cadenz-arch, cadenz-review) — Tamagui v5 media keys = sm:640 md:768 lg:1024 xl:1280.** The form layout is single-column on mobile, two-column at `$lg` for the override grid. NO `$md` usage.
+- **2026-05-13 (Scope: cadenz-dev, cadenz-review, cadenz-arch) — Never mix Tamagui `$lg / $md` with a CSS module driven by Tailwind breakpoints.** T14/T15 use Tamagui responsive props only — no CSS module breakpoints.
+- **2026-05-09 (Scope: cadenz-arch, cadenz-dev, cadenz-review) — Zero `*.types.ts` files inside `apps/api/src/modules/**`.** All monthly module interfaces co-located in their `.service.ts` / `.repository.ts` files. AC-8 grep guard.
+- **2026-05-07 (Scope: cadenz-dev, cadenz-review) — `bun test` (apps/api) ≠ `vitest run` (apps/web).** New api tests import from `"bun:test"` ; web tests use `vitest`.
+- **2026-05-07 (Scope: cadenz-dev, cadenz-arch, cadenz-review) — Domain types in `@pekulo/types` ; `@pekulo/ui` for component code only.** The new `MonthlyRecord` DTO surfaces from `@pekulo/validators` ; re-exported via `@pekulo/types/monthly/`.
+- **2026-05-05 (Scope: cadenz-dev) — `bun --cwd <relative>` silently fails.** Every command uses `bun --filter='@pekulo/<name>' run …`.
+- **2026-05-05 (Scope: cadenz-dev, cadenz-arch) — Manual SQL migrations preferred over `prisma migrate dev`.** T2 hand-writes the SQL ; applied via `prisma:migrate:deploy`.
+- **2026-05-04 (Scope: cadenz-arch, cadenz-dev, cadenz-review) — Elysia 1.4 `Elysia` type is invariant.** `monthly.routes.ts` returns inferred `impl.router({...})` — no `Elysia` annotation.
+- **2026-05-04 (Scope: cadenz-arch, cadenz-dev, cadenz-review) — `Number(decimal)` silently truncates.** `toDto` in `monthly.repository.ts` calls `decimalToNumber(value, 0)` on every NUMERIC column.
 - **Story 5-1 outcome — `useActionMutation(action, { invalidateWithTags: […] })` is the canonical mutation-hook shape.** T13's `use-upsert-monthly.ts` mirrors.
 - **Story 5-2 outcome — UI flow with preview→confirm requires `lastPreviewedText` invariant.** N/A — 5-4 has no preview→confirm pattern (the form is single-step : edit → submit).
 - **Story 5-3 outcome — `categoriseAfterCreate` entry-point.** N/A here — the derive operates on already-categorised rows ; transfer rows have `category="transfer"` set by 5-3.
@@ -699,7 +699,7 @@ Create `apps/api/src/common/derive/monthly-aggregates.ts`:
 // apps/api/src/common/derive/monthly-aggregates.ts
 // Pure derive for FR-38 — monthly aggregates from categorised transactions.
 //
-// Contract (Q2 from aped-story discussion):
+// Contract (Q2 from cadenz-story discussion):
 //   - incomeEur     = Σ amount where type='inflow' AND category != 'transfer'
 //   - spendingEur   = Σ amount where type='outflow' AND category != 'transfer'
 //   - transfersEur  = Σ amount where category='transfer' AND type='outflow'
@@ -2467,11 +2467,11 @@ Files this story creates or modifies. Each carries the 3-bullet decision templat
     - **Single responsibility** — nav shell that hosts every (cap)/dashboard route.
     - **Inputs/outputs** — adds `monthly → Mensuel` to `screenTitle` ; adds `pathname.startsWith("/dashboard/mensuel") → "monthly"` to `navActiveKey` resolver ; replaces the `toast.info("Bientôt", …)` stub with `router.push("/dashboard/mensuel")`.
 
-28. `apps/api/prisma/migrations/20260526150000_relax_monthly_year_check/migration.sql` *(create — aped-review fix 2026-05-26)*
+28. `apps/api/prisma/migrations/20260526150000_relax_monthly_year_check/migration.sql` *(create — cadenz-review fix 2026-05-26)*
     - **Single responsibility** — relax the `monthly_records.year` CHECK from `BETWEEN 2026 AND 2099` to `BETWEEN 2020 AND 2099` so the validator (`upsertMonthlyInputSchema.year`) and the DB match. Surfaced by the Edge auditor as a BLOCKER (validator allowed 2020-2099, DB rejected < 2026 with a CHECK violation that would surface as 500 INTERNAL once 5-5 wires the close UI).
     - **Inputs/outputs** — DO block locates the anonymous original CHECK by definition substring, DROPs it, then ADDs a named replacement (`monthly_records_year_range_check`).
 
-> **Descoped to story 5-5** (aped-review 2026-05-26): `apps/web/src/app/(cap)/dashboard/mensuel/_hooks/use-upsert-monthly.ts`, `apps/web/src/app/(cap)/dashboard/mensuel/_components/{monthly-form,monthly-form.test}.tsx`, and the `upsertMonthly` server action inside `monthly-actions.ts`. See Spinoff into 5-5 below.
+> **Descoped to story 5-5** (cadenz-review 2026-05-26): `apps/web/src/app/(cap)/dashboard/mensuel/_hooks/use-upsert-monthly.ts`, `apps/web/src/app/(cap)/dashboard/mensuel/_components/{monthly-form,monthly-form.test}.tsx`, and the `upsertMonthly` server action inside `monthly-actions.ts`. See Spinoff into 5-5 below.
 
 ## Dev Agent Record
 
@@ -2481,7 +2481,7 @@ Files this story creates or modifies. Each carries the 3-bullet decision templat
 
 ### Summary
 
-T1–T12 + T15–T16 landed RED→GREEN→COMMIT through `aped-dev`. T13 ships partially
+T1–T12 + T15–T16 landed RED→GREEN→COMMIT through `cadenz-dev`. T13 ships partially
 (`use-monthly.ts` + `use-monthly-history.ts` only — `use-upsert-monthly.ts`
 descoped to 5-5). T14 descoped entirely (the `MonthlyForm` re-lands in 5-5
 inside the close-of-month modal). New module `apps/api/src/modules/monthly/`
@@ -2494,14 +2494,14 @@ for 5-5. `/dashboard/mensuel` page renders **read-only** : 3 PekuloStat
 placeholder Clôture section + a full-width Historique. Tag-registry edge
 `transactionsTags.list() → [MONTHLY_KEY]` carries AC-5: every transaction
 mutation re-derives the monthly view. Year-CHECK constraint relaxed to
-2020-2099 via follow-up migration (aped-review fix).
+2020-2099 via follow-up migration (cadenz-review fix).
 
 Iron Law gates: api lint 0 errors, api typecheck 0 errors, bun:test 523+ pass
 (see Test output for the post-fix re-run), db:rls-audit `monthly_records
 (4 policies)`, web lint 0 errors, web typecheck 0 errors, vitest 99+ pass,
 ui axe 95 pass / 0 violations, tamagui.generated.css clean.
 
-Visual sign-off by Alex on commit `5c8d2ad` (post-T16 layout fix saga). aped-review
+Visual sign-off by Alex on commit `5c8d2ad` (post-T16 layout fix saga). cadenz-review
 2026-05-26: Spec auditor flagged AC-2 / AC-6 drift and the false `monthly-form.test.tsx`
 claim in the original Test output ; Edge auditor flagged the year-validator vs
 SQL-CHECK mismatch as BLOCKER ; Code + Aria APPROVED. Fix path agreed with Alex :
@@ -2514,7 +2514,7 @@ HEAD reality, document Spinoff into 5-5.
 - `apps/api/src/database/id-prefixes.config.test.ts` (bump 16 → 17 + add `MonthlyRecord` to key list)
 - `apps/api/prisma/schema/monthly.prisma` (append `model MonthlyRecord`)
 - `apps/api/prisma/migrations/20260525190000_create_monthly_records/migration.sql` (new — table + UNIQUE + index + FK CASCADE + 4 RLS policies)
-- `apps/api/prisma/migrations/20260526150000_relax_monthly_year_check/migration.sql` (new — aped-review fix: relax year CHECK 2026-2099 → 2020-2099)
+- `apps/api/prisma/migrations/20260526150000_relax_monthly_year_check/migration.sql` (new — cadenz-review fix: relax year CHECK 2026-2099 → 2020-2099)
 - `apps/api/scripts/rls-audit.ts` (add `monthly_records: 4`)
 - `apps/api/src/common/derive/monthly-aggregates.{ts,test.ts}` (new — pure derive + 7 bun:test cases)
 - `apps/api/src/modules/monthly/monthly.{errors,repository,service,routes,module}.ts` (new module ; `listMonthly` added on service+routes post-T16)
@@ -2572,11 +2572,11 @@ HEAD reality, document Spinoff into 5-5.
   95 pass / 0 violations — 64 files
 ```
 
-> aped-review 2026-05-26 correction : the earlier "(incl. `monthly-form.test.tsx: 4/4`)" line in this block was inaccurate — the test file never existed in HEAD (the form + its test were dropped in commit `16e7279` ; the original Test output table was authored from the pre-drop draft and not reconciled). Struck. Lesson 2026-05-13 (aped-review claims must match `git show HEAD:`) re-applied — see `docs/lessons.md` for the codified rule. Post-fix re-run of the gates is captured in the Review Record below.
+> cadenz-review 2026-05-26 correction : the earlier "(incl. `monthly-form.test.tsx: 4/4`)" line in this block was inaccurate — the test file never existed in HEAD (the form + its test were dropped in commit `16e7279` ; the original Test output table was authored from the pre-drop draft and not reconciled). Struck. Lesson 2026-05-13 (cadenz-review claims must match `git show HEAD:`) re-applied — see `docs/lessons.md` for the codified rule. Post-fix re-run of the gates is captured in the Review Record below.
 
 ### Spinoff into 5-5
 
-aped-review 2026-05-26 (Alex sign-off) — the AC-2 / AC-6 UI override clauses
+cadenz-review 2026-05-26 (Alex sign-off) — the AC-2 / AC-6 UI override clauses
 were not authored cleanly for an in-progress month. They re-land in story 5-5
 inside the **close-of-month flow** with the following contract :
 
@@ -2696,7 +2696,7 @@ flow consumes — no schema change in 5-5.
   - `bun --filter='@pekulo/api' run test` → **527 pass / 0 fail / 1297 expect() calls across 57 files** ✓
   - `bun --filter='@pekulo/web' run typecheck` → exit 0 ✓
   - `bun --filter='@pekulo/web' run test` → **95 pass / 0 fail across 51 files** ✓ (matches reality, not the previously claimed 99/52)
-- **Visual verification:** Aria APPROVED (static code review fallback at 2026-05-26 — React Grab MCP not used). Alex's manual visual sign-off remains on commit `5c8d2ad`. No layout change introduced by the aped-review fixes (only docs + one migration file).
+- **Visual verification:** Aria APPROVED (static code review fallback at 2026-05-26 — React Grab MCP not used). Alex's manual visual sign-off remains on commit `5c8d2ad`. No layout change introduced by the cadenz-review fixes (only docs + one migration file).
 
 ### Auditor verdicts
 

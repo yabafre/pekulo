@@ -1,0 +1,1 @@
+{"id": "evt_mig_84cfa5", "ts": "2026-05-20T14:45:00Z", "story": "3-4-portfolio-ui", "kind": "status", "status": "done", "ticket": "#23", "depends_on": ["3-1-holdings-orpc-port", "3-2-prices-fallback-chain", "3-3-portfolio-fx", "0-10-pekulo-ui-migration"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 3}

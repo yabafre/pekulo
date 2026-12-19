@@ -77,7 +77,7 @@ If `ticket_system` ≠ `none`:
 
 If solo mode AND not in a sprint umbrella context, push the branch and create a PR/MR.
 
-> **Writing discipline.** Before drafting the PR title, body, or commit message, read `.cadenz/cadenz-skills/writing-discipline.md`. Iron Law: short, sharp, slightly human — the diff proves the work; prose adds the _why_. No file lists, no test counts, no boundary checkboxes.
+> **Writing discipline.** Before drafting the PR title, body, or commit message, read `.cadenz/cadenz-skills/writing-discipline.md`. Iron Law: short, sharp, slightly human — the diff proves the work; prose adds the *why*. No file lists, no test counts, no boundary checkboxes.
 
 - `github`: `gh pr create --draft --title "feat({ticket}): {story-key}" --body "Fixes {ticket}"`.
 - `gitlab`: `glab mr create --draft --title "feat({ticket}): {story-key}" --description "Closes {ticket}"`.
@@ -113,7 +113,7 @@ If this is NOT a parallel-sprint worktree session, tell the user:
 2. Walk every item; flip each to `[x]` only when satisfied.
 3. If any item is unchecked, you are NOT done — return to the relevant step.
 
-The completion gate is the anti-rationalization check — it exists exactly to catch what the rest of the skill normalised away (e.g. _"the story has 2 ACs and only 1 has a citing test, but it was a small AC"_ — no, return to step 06).
+The completion gate is the anti-rationalization check — it exists exactly to catch what the rest of the skill normalised away (e.g. *"the story has 2 ACs and only 1 has a citing test, but it was a small AC"* — no, return to step 06).
 
 ## SUCCESS METRICS
 

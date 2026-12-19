@@ -2262,7 +2262,7 @@ Push the branch:
 git push -u origin feature/28-5-2-csv-import
 ```
 
-Expected: branch created on the remote with all 12 commits ; subsequent PR creation flows through aped-review.
+Expected: branch created on the remote with all 12 commits ; subsequent PR creation flows through cadenz-review.
 
 ## File List
 
@@ -2273,20 +2273,20 @@ Expected: branch created on the remote with all 12 commits ; subsequent PR creat
 - `packages/types/src/transaction/transaction.types.ts` — re-export 7 inferred CSV types (T9).
 - `apps/api/src/common/errors/pekulo-error.ts` — add `INVALID_CSV`, `NO_VALID_ROWS`, `PAYLOAD_TOO_LARGE` to union + Set (T2).
 - `apps/api/src/platform/http/error-mapper.ts` — add 400 / 422 / 413 entries (T2).
-- `apps/api/src/modules/accounts/accounts.repository.ts` — add `findAccountIdByLabelForUser` (T5) ; add `accountsExistForUser` (aped-review N2).
-- `apps/api/src/modules/accounts/accounts.service.ts` — add `findAccountIdByLabel` (T5) ; add `accountsExist` (aped-review N2).
-- `apps/api/src/modules/accounts/accounts.service.test.ts` — extend stubRepo with `accountsExistForUser` (aped-review N2).
-- `apps/api/src/modules/accounts/accounts.integration.test.ts` — extend in-memory service with `accountsExist` (aped-review N2).
-- `apps/api/src/modules/accounts/accounts.repository.test.ts` — add 3 cases for label resolution (T5) + 2 cases for bulk ownership probe (aped-review N2).
+- `apps/api/src/modules/accounts/accounts.repository.ts` — add `findAccountIdByLabelForUser` (T5) ; add `accountsExistForUser` (cadenz-review N2).
+- `apps/api/src/modules/accounts/accounts.service.ts` — add `findAccountIdByLabel` (T5) ; add `accountsExist` (cadenz-review N2).
+- `apps/api/src/modules/accounts/accounts.service.test.ts` — extend stubRepo with `accountsExistForUser` (cadenz-review N2).
+- `apps/api/src/modules/accounts/accounts.integration.test.ts` — extend in-memory service with `accountsExist` (cadenz-review N2).
+- `apps/api/src/modules/accounts/accounts.repository.test.ts` — add 3 cases for label resolution (T5) + 2 cases for bulk ownership probe (cadenz-review N2).
 - `apps/api/src/modules/transactions/transactions.repository.ts` — add `bulkCreate` via `prisma.$transaction` (T6).
 - `apps/api/src/modules/transactions/transactions.repository.test.ts` — add 2 cases for bulk happy path + rollback (T6).
-- `apps/api/src/modules/transactions/transactions.service.ts` — add `previewImportCsv` + `importCsv` ; extend DI with `AccountResolver` (T7) ; extend `AccountOwnershipProbe` with `existsMany` for bulk pre-flight (aped-review N2).
-- `apps/api/src/modules/transactions/transactions.service.test.ts` — add 3 cases for preview + import + ownership re-check (T7) ; update probe fakes with `existsMany` (aped-review N2).
+- `apps/api/src/modules/transactions/transactions.service.ts` — add `previewImportCsv` + `importCsv` ; extend DI with `AccountResolver` (T7) ; extend `AccountOwnershipProbe` with `existsMany` for bulk pre-flight (cadenz-review N2).
+- `apps/api/src/modules/transactions/transactions.service.test.ts` — add 3 cases for preview + import + ownership re-check (T7) ; update probe fakes with `existsMany` (cadenz-review N2).
 - `apps/api/src/modules/transactions/transactions.routes.ts` — add 2 handlers with typed-error remap (T8).
 - `apps/api/src/modules/transactions/transactions.module.ts` — accept `accountResolver` dep (T8).
-- `apps/api/src/modules/transactions/transactions.module.test.ts` — update probe fake with `existsMany` (aped-review N2).
-- `apps/api/src/modules/transactions/transactions.integration.test.ts` — add 6 oRPC HTTP boundary cases (T8) + 1001-row overflow boundary (aped-review N5).
-- `apps/api/src/bootstrap/runtime-dependencies.ts` — wire `accountResolver` into the transactions module (T8) ; wire `accountOwnershipProbe.existsMany` adapter (aped-review N2).
+- `apps/api/src/modules/transactions/transactions.module.test.ts` — update probe fake with `existsMany` (cadenz-review N2).
+- `apps/api/src/modules/transactions/transactions.integration.test.ts` — add 6 oRPC HTTP boundary cases (T8) + 1001-row overflow boundary (cadenz-review N5).
+- `apps/api/src/bootstrap/runtime-dependencies.ts` — wire `accountResolver` into the transactions module (T8) ; wire `accountOwnershipProbe.existsMany` adapter (cadenz-review N2).
 - `apps/api/package.json` — add `csv-parse@^5.5.6` runtime dep (T4).
 - `apps/web/src/app/(cap)/dashboard/transactions/_actions/transactions-actions.ts` — add `previewImportCsv` + `importCsv` server actions (T10).
 - `apps/web/src/app/(cap)/dashboard/transactions/_components/transactions-recent-section.tsx` — wrap header in `<View>` with TWO `HeaderAction`s + render `<CsvImportForm>` (T12).
@@ -2302,12 +2302,12 @@ Expected: branch created on the remote with all 12 commits ; subsequent PR creat
 - `apps/web/src/app/(cap)/dashboard/transactions/_components/csv-preview-table.tsx` — responsive table (T11).
 - `apps/web/src/app/(cap)/dashboard/transactions/_components/csv-import-form.tsx` — Dialog with 2-step flow (T12).
 - `apps/web/src/app/(cap)/dashboard/transactions/_components/csv-import-form.a11y.test.tsx` — axe-clean check (T12).
-- `apps/web/src/app/(cap)/dashboard/transactions/_components/csv-import-form.envelope.test.tsx` — envelope narrowing for INVALID_CSV / PAYLOAD_TOO_LARGE paths (T12) + stale-preview guard (aped-review M1).
-- `apps/web/src/app/(cap)/dashboard/transactions/_components/csv-import-form.module.css` — `:focus-visible` ring on the native CSV textarea per WCAG 2.4.11 (aped-review N6).
+- `apps/web/src/app/(cap)/dashboard/transactions/_components/csv-import-form.envelope.test.tsx` — envelope narrowing for INVALID_CSV / PAYLOAD_TOO_LARGE paths (T12) + stale-preview guard (cadenz-review M1).
+- `apps/web/src/app/(cap)/dashboard/transactions/_components/csv-import-form.module.css` — `:focus-visible` ring on the native CSV textarea per WCAG 2.4.11 (cadenz-review N6).
 
 ### Refreshed
 
-- `docs/epics-context/epic-5-context.md` — regenerated by aped-story step 02 (sources updated by commit `3e32bf0` ; cache mtime drifted).
+- `docs/epics-context/epic-5-context.md` — regenerated by cadenz-story step 02 (sources updated by commit `3e32bf0` ; cache mtime drifted).
 
 ## Dev Agent Record
 
@@ -2360,7 +2360,7 @@ CSV bulk-import shipped end-to-end across 12 task-commits. Scope honoured: 2 new
 - **T4 parser test count.** Story specified 11 cases; shipped 12. The extra is `does not leak across users — resolver is the boundary`, which exercises AC-4's RLS claim at the resolver seam with the same fake setup.
 - **T11 preview table — no CSS grid.** Story's snippet used `display: "grid"` inside Tamagui's `$lg={{}}`, which the typed `display` prop rejects ("flex" | "inline" | … only). The 2026-05-17 lesson directs to use inline `style={{}}`, but a typed grid was not load-bearing for AC-12 (which only requires per-row validity badges + values + inline error). Rewrote the component using pure flex layout — mobile column-stack, desktop `$lg`-keyed flex-row with allocated widths. Identical visual outcome, no typed-display hack.
 - **`bun --filter='@pekulo/web'` not `@pekulo/web` shorthand.** Story T10/T11/T12 wrote `bun --filter=web run …`. The actual package is `@pekulo/web` per `apps/web/package.json#name` — the unscoped form errors `No packages matched the filter` (re-confirmation of the 2026-05-19 lesson). Every commit used the namespaced form.
-- **Visual verification deferred.** `react-grab-mcp` was not connected this session (per the session-start tool listing). Per the step-05 fallback policy, dev proceeded without the visual check; `aped-review`'s Aria persona will audit AC-11 (second HeaderAction in Récentes header — Upload icon → "Importer") and AC-12 (responsive preview table at 390px / 1440px) visually.
+- **Visual verification deferred.** `react-grab-mcp` was not connected this session (per the session-start tool listing). Per the step-05 fallback policy, dev proceeded without the visual check; `cadenz-review`'s Aria persona will audit AC-11 (second HeaderAction in Récentes header — Upload icon → "Importer") and AC-12 (responsive preview table at 390px / 1440px) visually.
 - **Test scoping quirk.** `bun --filter='@pekulo/api' test` from the project root walks beyond `apps/api`, finding `@pekulo/ui` vitest files (which fail under bun:test). Running `bun test` from inside `apps/api` is clean (474/474). This is a pre-existing test-runner scoping issue, not 5-2-introduced.
 
 ### Test output
@@ -2447,7 +2447,7 @@ $ bun run generate:tamagui-css && git diff --exit-code packages/ui/public/tamagu
 
 - **[NIT] T1 — File List incomplet (5 fichiers de plumbing)** [`docs/stories/5-2-csv-import.md` `## File List`]
   - Source: Spec auditor
-  - Resolution: `c57f0ba` — appendices `accounts.{integration,service}.test.ts`, `transactions.module.test.ts`, `transactions-recent-section.{a11y,envelope}.test.tsx`, plus les fichiers nouveaux de l'aped-review (csv-import-form.module.css).
+  - Resolution: `c57f0ba` — appendices `accounts.{integration,service}.test.ts`, `transactions.module.test.ts`, `transactions-recent-section.{a11y,envelope}.test.tsx`, plus les fichiers nouveaux de l'cadenz-review (csv-import-form.module.css).
 
 - **[NIT] T2 — Asymétrie sémantique green check / red cross** [`apps/web/.../csv-preview-table.tsx:55`]
   - Source: Aria

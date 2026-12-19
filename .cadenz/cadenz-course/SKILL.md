@@ -10,10 +10,12 @@ disable-model-invocation: true
 license: MIT
 metadata:
   author: yabafre
-  version: 7.3.2
+  version: 7.6.1
+superseded-by: cadenz-retro
 ---
-
 <!-- AUTO-GENERATED from SKILL.md.tmpl. Edits will be overwritten. Run: npm run gen:skill-docs -->
+
+> **Compatibility alias (v7.5):** Superseded by `cadenz-retro`. Automatic model routing is disabled (`disable-model-invocation: true`); explicit `/cadenz-course` invocation remains supported through v7.x and is scheduled for retirement in v8.0 (see `.cadenz/retired.toml`).
 
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
 
@@ -24,7 +26,6 @@ Use when requirements change, priorities shift, or the current approach needs re
 ## On Activation
 
 Before any other action, read `.cadenz/config.yaml` and resolve:
-
 - `{user_name}` — for greeting and direct address
 - `{communication_language}` — for ALL conversation with the user
 - `{document_output_language}` — for artefacts written under `docs/`
@@ -49,7 +50,6 @@ Before touching any artifact, identify stories whose `status` is in `{in-progres
 Source of truth: `state.yaml`. Cross-check: if `command -v workmux` succeeds, also run `workmux list --format json` (or the plain `workmux list` if json isn't supported) to confirm each state.yaml worktree is actually open. If a worktree is in state.yaml but workmux doesn't know about it, the session was likely closed without marking the story `done` — flag it to the user as a stale entry and ask whether to drop the `worktree` field.
 
 If any exist:
-
 1. List them to the user with their branches + tickets.
 2. ⏸ **GATE:** "Continuing will invalidate epic context caches used by those worktrees. Proceed?"
 3. On confirmation, post a notification comment on each active ticket (via `gh`/`glab`/linear per `ticket_system`). Read `.cadenz/cadenz-skills/writing-discipline.md` first — short, sharp, no padding:
@@ -61,7 +61,6 @@ If no active worktrees: skip this section entirely.
 ## Impact Assessment
 
 Ask the user:
-
 1. **What changed?** — New requirement, removed feature, architectural pivot, priority shift
 2. **Why?** — User feedback, market shift, technical limitation, stakeholder decision
 
@@ -69,13 +68,13 @@ Then analyze impact:
 
 ### Scope Change Matrix
 
-| What changed        | Artifacts affected    | Action required                    |
-| ------------------- | --------------------- | ---------------------------------- |
-| New feature added   | PRD, Epics            | Add FRs → create new stories       |
-| Feature removed     | PRD, Epics            | Remove FRs → archive stories       |
+| What changed | Artifacts affected | Action required |
+|---|---|---|
+| New feature added | PRD, Epics | Add FRs → create new stories |
+| Feature removed | PRD, Epics | Remove FRs → archive stories |
 | Architecture change | PRD NFRs, All stories | Update NFRs → review all Dev Notes |
-| Priority reorder    | Epics, Sprint         | Reorder stories → update sprint    |
-| Complete pivot      | Everything            | Reset to cadenz-analyze            |
+| Priority reorder | Epics, Sprint | Reorder stories → update sprint |
+| Complete pivot | Everything | Reset to cadenz-analyze |
 
 ## Open the sync log (when scope change touches tickets)
 
@@ -104,7 +103,6 @@ Values must be valid JSON — strings need outer double-quotes, objects use the 
 ## Change Execution
 
 ### Minor change (new/removed feature)
-
 1. Update PRD: add/remove FRs, update scope
 2. Re-run validation: `bash .cadenz/cadenz-prd/scripts/validate-prd.sh docs/prd.md`
 3. Update epics: add/archive affected stories
@@ -139,7 +137,6 @@ bash .cadenz/scripts/sync-log.sh end $LOG
 ```
 
 ### Major change (architecture/pivot)
-
 1. Confirm with user: "This invalidates in-progress work. Proceed?"
 2. Archive current artifacts to `docs/archive/{date}/`
 3. Update PRD or restart from `cadenz-analyze`
@@ -148,7 +145,6 @@ bash .cadenz/scripts/sync-log.sh end $LOG
 ## Story Impact Report
 
 For each in-progress or completed story:
-
 - **Safe**: story not affected by change
 - **Needs update**: story Dev Notes or ACs need modification
 - **Invalidated**: story no longer relevant — archive it
@@ -156,7 +152,6 @@ For each in-progress or completed story:
 ## State Update
 
 Update `docs/state.yaml`:
-
 - Reset affected stories to `backlog` or `ready-for-dev`
 - If major change: reset `current_phase` to appropriate earlier phase
 
@@ -201,7 +196,6 @@ If you skip step 2, upstream writes remain unlocked — a real security issue, n
 ## Guard Against Scope Creep
 
 After applying changes, verify:
-
 - Total FR count still within 10-80 range
 - No epic became too large (>8 stories)
 - No story became too large (>8 tasks)
@@ -210,7 +204,6 @@ After applying changes, verify:
 ## Example
 
 User says "We need to add OAuth — the client changed requirements":
-
 1. Impact: minor change — add FRs to PRD, create new stories
 2. Update PRD: add FR-26 to FR-28 for OAuth
 3. Re-validate PRD

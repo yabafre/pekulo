@@ -41,7 +41,7 @@ not the last transaction.
 6. `apps/web/src/app/(cap)/dashboard/_bank/_components/bank-connection-row.tsx` — read `connection.lastSyncedAt` instead of `lastRefreshedAt`.
 7. `apps/api/src/modules/bank-aggregator/bank-aggregator.service.test.ts` — **regression test** (AC-2/AC-3/AC-4).
 
-> **Scope note:** 6 source files + 1 test — just over the aped-quick 5-file guideline. It is a single cohesive DB→API→web change (one column, no new patterns, no new deps, one session). If you'd rather route it through aped-story, say so; otherwise I treat it as a quick fix.
+> **Scope note:** 6 source files + 1 test — just over the cadenz-quick 5-file guideline. It is a single cohesive DB→API→web change (one column, no new patterns, no new deps, one session). If you'd rather route it through cadenz-story, say so; otherwise I treat it as a quick fix.
 
 ## Test Plan
 

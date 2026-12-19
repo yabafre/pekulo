@@ -1,0 +1,1 @@
+{"id": "evt_mig_54367c", "ts": "2026-08-25T18:35:00Z", "story": "10-1-visual-snapshot-suite", "kind": "status", "status": "done", "ticket": "#46", "depends_on": ["0-10-pekulo-ui-migration", "0-12-custom-oxlint-rules"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 10}

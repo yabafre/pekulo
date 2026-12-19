@@ -11,7 +11,7 @@
 
 **As a** Pekulo user, **I want** the LLM router to choose the right endpoint per request (Apple FoundationModels on iOS-capable clients, Ollama on the Dokploy VPS by default, third-party only when I've opted in) and to record every call's routing decision, latency and outcome **without persisting prompt content**, **so that** my categorisation is fast, private and auditable.
 
-> **Scope guard (locked at aped-story step 04):** this story ships FR-31 + FR-35 only. It does NOT ship the live `categorise(tx) → {category, confidence}` call (FR-32 → story 6-2), the opt-in toggle UI/write (FR-34 → story 6-3), or the suggestion/activity-log UI (FR-33/36 → 6-4/6-5). It ships the routing policy, the per-call audit authority, the two server provider clients, the zero-PII prompt builder, the third-party opt-in **read** + guard, and the `/internal/llm/attest` listener.
+> **Scope guard (locked at cadenz-story step 04):** this story ships FR-31 + FR-35 only. It does NOT ship the live `categorise(tx) → {category, confidence}` call (FR-32 → story 6-2), the opt-in toggle UI/write (FR-34 → story 6-3), or the suggestion/activity-log UI (FR-33/36 → 6-4/6-5). It ships the routing policy, the per-call audit authority, the two server provider clients, the zero-PII prompt builder, the third-party opt-in **read** + guard, and the `/internal/llm/attest` listener.
 
 ## Acceptance Criteria
 
@@ -51,7 +51,7 @@
 - **Audit model (ADR-0008 / NFR-26):** `llm_call_log` is append-only — two rows per logical call (`phase: intent | outcome`) correlated by `call_id`. NEVER the prompt body; only a `label_hash` digest. `recordLlmCall` is the sole writer; `llmCallLog.create` appears only in `llm.repository.ts` (grep gate in T9).
 - **Routing policy (FR-31):** iOS-capable → `foundation_models`; else `ollama` (default). `third_party` is never auto-selected at V1 (a); the opt-in guard (`requireThirdPartyOptIn`, DR-7) is the second line of defence on the third-party providerCall path. AC-2 is satisfied by the policy returning `ollama`.
 - **Defense-in-depth (ADR-0013):** `apps/api` runs the service-role connection that BYPASSES RLS, so per-user isolation on the api path is the `where: { userId }` clause + the `no-prisma-query-without-user-id` lint rule. RLS on `llm_call_log` / `llm_opt_in` is the safety net for the `apps/web` anon path. Every repository query carries `where: { userId }`.
-- **Commit prefix:** `feat(#32): …`. The PR (after `aped-review`) carries `Fixes #32` in the body.
+- **Commit prefix:** `feat(#32): …`. The PR (after `cadenz-review`) carries `Fixes #32` in the body.
 
 ### Step-0 quotes (verbatim current state at story-write time)
 
@@ -1673,7 +1673,7 @@ Commit (only if the gate produced format/lint fixups): `git add -A && git commit
 
 ## File List
 
-_Populated by aped-dev at implementation time. Expected creates/modifies:_
+_Populated by cadenz-dev at implementation time. Expected creates/modifies:_
 
 - **NEW** `packages/types/src/llm/llm.types.ts`, `packages/types/src/llm/index.ts`
 - **NEW** `packages/validators/src/llm/llm.schemas.ts`, `packages/validators/src/llm/index.ts`
@@ -1701,7 +1701,7 @@ auto-selected and opt-in-gated server-side), the sole append-only `llm_call_log`
 audit writer, the two server provider clients (Ollama, third-party), the
 zero-PII prompt builder (≤2 kb), the third-party opt-in read + DR-7 guard, and
 the JWT-verified `/internal/llm/attest` listener. No client-facing oRPC
-procedure and no UI — scope held exactly as locked at aped-story step 04.
+procedure and no UI — scope held exactly as locked at cadenz-story step 04.
 
 ### Files changed
 
@@ -1779,7 +1779,7 @@ $ bun --filter='@pekulo/api' run db:rls-audit  → exit 0; llm_call_log:2, llm_o
 
 ### Findings
 
-#### Resolved (commit `d7bbcb7` — `fix(#32): harden /internal/llm/attest + LLM review findings [aped-review]`)
+#### Resolved (commit `d7bbcb7` — `fix(#32): harden /internal/llm/attest + LLM review findings [cadenz-review]`)
 
 - **[MAJOR] Forged route on `/internal/llm/attest`** — the attest body accepted the full `LlmRoute` enum, so an authenticated client could POST `route:"ollama"|"third_party"` and inject forged rows into the append-only audit, defeating ADR-0008 / architecture L307 ("client cannot forge FoundationModels to hide a 3rd-party call"). [`packages/validators/src/llm/llm.schemas.ts:60`, `apps/api/src/modules/llm/llm.attest-router.ts:28`]
   - Source: Code + Edge (independent convergence)
@@ -1835,4 +1835,4 @@ $ bun --filter='@pekulo/api' run db:rls-audit  → exit 0; llm_call_log:2, llm_o
 ### Ticket sync
 
 - Ticket comment (#32): posted — https://github.com/yabafre/pekulo/issues/32#issuecomment-4583235204
-- PR: draft #108 → base `main` (sprint `umbrella_branch`) — https://github.com/yabafre/pekulo/pull/108. `aped-lead` owns the merge; mark ready after the human-validation gate re-runs green.
+- PR: draft #108 → base `main` (sprint `umbrella_branch`) — https://github.com/yabafre/pekulo/pull/108. `cadenz-lead` owns the merge; mark ready after the human-validation gate re-runs green.

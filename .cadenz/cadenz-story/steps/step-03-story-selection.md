@@ -11,7 +11,7 @@ mutates_state: false
 
 # Step 3: Story Selection, Ticket Fetch, Feature Branch Creation
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 The ticket is the source of truth — fetch fresh, never trust cached comments
 - 🚫 Solo mode + `[A]` deferred from step 01 → branch is created HERE, before any file is written
@@ -40,7 +40,7 @@ The story key is the marker's. Skip selection. Read the story's row in `sprint.s
 Scan `sprint.stories` in `state.yaml` for the first story with status `pending` (no story file yet).
 
 - If the user passed `[story-key]` as argument: use that one.
-- If all stories have files: report _"All stories are prepared. Run `cadenz-dev` to implement."_ and STOP.
+- If all stories have files: report *"All stories are prepared. Run `cadenz-dev` to implement."* and STOP.
 - Show the selected story's summary from `epics.md`.
 
 ## TICKET FETCH (source of truth)
@@ -48,6 +48,7 @@ Scan `sprint.stories` in `state.yaml` for the first story with status `pending` 
 If `ticket_system` ≠ `none` and the story has a ticket id in `sprint.stories.{key}.ticket`:
 
 1. **Prefer the MCP `cadenz_ticket` adapter** — `mcp__cadenz_ticket__get_status(ticket_id)` returns the ticket's title, body, labels, comments, and assignees. Falls back to provider CLI when MCP is unavailable:
+
    - `github-issues`: `gh issue view {id} --json title,body,labels,comments,assignees,state`
    - `gitlab-issues`: `glab issue view {id}`
    - `linear`: linear CLI or API
@@ -82,7 +83,7 @@ The branch name follows the Cadenz/workmux convention `feature/{ticket}-{slug}`:
 git status --porcelain | grep -v '^??' && echo DIRTY || echo CLEAN
 ```
 
-If `DIRTY`, HALT: _"Working tree has uncommitted changes. Stash or commit them before starting a new story."_
+If `DIRTY`, HALT: *"Working tree has uncommitted changes. Stash or commit them before starting a new story."*
 
 ### 3. Create + checkout
 

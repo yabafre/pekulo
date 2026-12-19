@@ -10,7 +10,7 @@ disable-model-invocation: true
 license: MIT
 metadata:
   author: yabafre
-  version: 7.3.2
+  version: 7.6.1
 ---
 
 Follow the instructions in `.cadenz/cadenz-arch/workflow.md`.

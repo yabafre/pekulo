@@ -1,0 +1,1 @@
+{"id": "evt_mig_728303", "ts": "2026-10-16T21:35:00Z", "story": "11-4-axe-and-wcag-gates", "kind": "status", "status": "done", "ticket": "#51", "depends_on": ["0-8-github-actions-pr", "0-10-pekulo-ui-migration"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 11}

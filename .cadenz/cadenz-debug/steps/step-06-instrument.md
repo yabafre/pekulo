@@ -12,7 +12,7 @@ mutates_state: false
 
 # Step 6: Phase 4 — Instrument (one variable at a time)
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 Each probe maps to a specific prediction from step 05
 - 🛑 Change ONE variable at a time
@@ -34,7 +34,7 @@ Every temporary log added during instrumentation gets a unique tag, e.g. `[DEBUG
 
 ```typescript
 // Phase 4 instrumentation — removed at step 08.
-console.error("[DEBUG-a4f2] git init", { directory, cwd: process.cwd() });
+console.error('[DEBUG-a4f2] git init', { directory, cwd: process.cwd() });
 ```
 
 ```python
@@ -51,7 +51,6 @@ Bugs often manifest deep in the call stack. Your instinct is to fix where the er
 **Trace backward through the call chain until you find the original trigger; then fix at the source.**
 
 Decision flow:
-
 1. **Observe the symptom** verbatim (`Error: git init failed in /Users/...`).
 2. **Find the immediate cause** — what code directly produces this?
 3. **Walk one level up** — what called this? What value was passed at this frame?
@@ -77,7 +76,7 @@ Pass (1) a path that should NOT exist before any test runs, and (2) a glob of te
 
 ## END OF PHASE 4
 
-⏸ **HALT — Phase 4 ends with a confirmed cause statement of the form** _"the failure happens because &lt;specific code path&gt; does &lt;specific behaviour&gt; when &lt;specific condition&gt;"_, with the exact `file:line` reference.
+⏸ **HALT — Phase 4 ends with a confirmed cause statement of the form** *"the failure happens because &lt;specific code path&gt; does &lt;specific behaviour&gt; when &lt;specific condition&gt;"*, with the exact `file:line` reference.
 
 ## NEXT STEP
 

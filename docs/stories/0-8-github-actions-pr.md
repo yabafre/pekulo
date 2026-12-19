@@ -48,7 +48,7 @@ This story modifies two existing files (`package.json` at repo root, `apps/api/p
 
 #### Root `package.json` (current — modified by Task 4)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```json
 {
   "name": "test",
@@ -78,13 +78,13 @@ This story modifies two existing files (`package.json` at repo root, `apps/api/p
   "packageManager": "bun@1.3.13"
 }
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 T4 inserts two new entries inside the `"scripts"` object: `"prisma:check"` and `"db:rls-audit"`. The rest of the file is preserved byte-for-byte. **Note (L7, applied on dev pickup 2026-05-05):** the proxy uses the `cd <path> && bun run <script>` form (matches the existing `dev:prices` pattern) — the originally-drafted `bun --cwd apps/api run <script>` form silently fails on relative paths (Bun expects absolute) and W3 in the architecture watch list explicitly bans it.
 
 #### `apps/api/package.json` (current — modified by Task 5)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```json
 {
   "name": "@pekulo/api",
@@ -110,18 +110,18 @@ T4 inserts two new entries inside the `"scripts"` object: `"prisma:check"` and `
   "devDependencies": { "...": "preserved verbatim by T5 — see file" }
 }
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 T5 inserts a single new entry inside `"scripts"`: `"prisma:check": "prisma format --check && prisma validate"`. The full `dependencies` and `devDependencies` blocks are preserved (the abbreviated `"..."` placeholders above are documentation aids, NOT a license to drop deps).
 
 #### `.github/` directory (current state)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```
 $ ls -la .github/
 ls: .github/: No such file or directory
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 This is a greenfield directory creation. The first commit on this story creates `.github/` along with `.github/workflows/` and `.github/actions/setup-bun/`. No existing CI to reconcile.
 
@@ -220,7 +220,7 @@ _Preserved verbatim from the pre-6.3.0 Tasks section._
 
   Create the directory structure (`mkdir -p .github/actions/setup-bun`) then write the file below verbatim:
 
-  <!-- aped-lint-disable -->
+  <!-- cadenz-lint-disable -->
   ```yaml
   name: setup-bun
   description: "Pekulo CI shared setup — checkout, install Bun 1.3.13, frozen install. Reused by every job in pr.yml and deploy.yml."
@@ -235,7 +235,7 @@ _Preserved verbatim from the pre-6.3.0 Tasks section._
         shell: bash
         run: bun install --frozen-lockfile
   ```
-  <!-- aped-lint-enable -->
+  <!-- cadenz-lint-enable -->
 
   **Note:** the composite action does NOT include `actions/checkout` — composite actions cannot call other actions in their first stable release; calling workflows must `uses: actions/checkout@v5` themselves before `uses: ./.github/actions/setup-bun`. This is by design.
 
@@ -258,7 +258,7 @@ _Preserved verbatim from the pre-6.3.0 Tasks section._
 
   Create `mkdir -p .github/workflows` then write the file below verbatim:
 
-  <!-- aped-lint-disable -->
+  <!-- cadenz-lint-disable -->
   ```yaml
   name: pr
   on:
@@ -397,7 +397,7 @@ _Preserved verbatim from the pre-6.3.0 Tasks section._
             fi
             bunx vitest run --grep axe
   ```
-  <!-- aped-lint-enable -->
+  <!-- cadenz-lint-enable -->
 
   Validate locally:
 
@@ -418,7 +418,7 @@ _Preserved verbatim from the pre-6.3.0 Tasks section._
 
   Write the file below verbatim:
 
-  <!-- aped-lint-disable -->
+  <!-- cadenz-lint-disable -->
   ```yaml
   name: deploy
   on:
@@ -461,7 +461,7 @@ _Preserved verbatim from the pre-6.3.0 Tasks section._
                  --write-out "\n[deploy] prices status: %{http_code}\n" \
                  "$DOKPLOY_PRICES_DEPLOY_HOOK"
   ```
-  <!-- aped-lint-enable -->
+  <!-- cadenz-lint-enable -->
 
   Validate locally:
 
@@ -482,7 +482,7 @@ _Preserved verbatim from the pre-6.3.0 Tasks section._
 
   Open `package.json` (repo root) and replace the entire `"scripts"` block with the version below. Every existing key is preserved verbatim; two new keys (`prisma:check`, `db:rls-audit`) are appended after `format:check`:
 
-  <!-- aped-lint-disable -->
+  <!-- cadenz-lint-disable -->
   ```json
   "scripts": {
     "dev": "dotenv -c -e .env -e .env.local -- turbo run dev",
@@ -498,7 +498,7 @@ _Preserved verbatim from the pre-6.3.0 Tasks section._
     "db:rls-audit": "cd apps/api && bun run db:rls-audit"
   },
   ```
-  <!-- aped-lint-enable -->
+  <!-- cadenz-lint-enable -->
 
   Validate:
 
@@ -519,7 +519,7 @@ _Preserved verbatim from the pre-6.3.0 Tasks section._
 
   Open `apps/api/package.json` and append a single new key (`prisma:check`) inside the `"scripts"` block, after `prisma:validate`. The full target shape of the `"scripts"` block is:
 
-  <!-- aped-lint-disable -->
+  <!-- cadenz-lint-disable -->
   ```json
   "scripts": {
     "dev": "bun --hot src/main.ts",
@@ -536,7 +536,7 @@ _Preserved verbatim from the pre-6.3.0 Tasks section._
     "db:rls-audit": "bun run scripts/rls-audit.ts"
   },
   ```
-  <!-- aped-lint-enable -->
+  <!-- cadenz-lint-enable -->
 
   Do NOT modify `dependencies` or `devDependencies` (T5 scope is scripts only).
 
@@ -559,7 +559,7 @@ _Preserved verbatim from the pre-6.3.0 Tasks section._
 
   Create the directory if absent (`mkdir -p docs/ci`) then write the file below verbatim:
 
-  <!-- aped-lint-disable -->
+  <!-- cadenz-lint-disable -->
   ````markdown
   # CI — GitHub Actions Reference
 
@@ -631,7 +631,7 @@ _Preserved verbatim from the pre-6.3.0 Tasks section._
   - **`actions/checkout@v5` precedes `setup-bun`.** Composite actions cannot embed `actions/checkout` — calling workflows must run it first or `bun install --frozen-lockfile` errors with "no package.json found".
   - **Forward-compat jobs MUST be branch-protection-required.** The skip-if-absent pattern keeps them green today AND turns them into hard gates the moment their artefact lands. If they're not required, the auto-activation is meaningless.
   ````
-  <!-- aped-lint-enable -->
+  <!-- cadenz-lint-enable -->
 
   Validate (the doc itself is unstructured prose; the validation is just that the file exists and renders):
 
@@ -692,7 +692,7 @@ _Preserved verbatim from the pre-6.3.0 Tasks section._
   # git add <file> && git commit -m "fix(#8): T7 — <one-line>"
   ```
 
-  Then mark the PR ready for review (`gh pr ready` once all checks are green) and signal handover for `aped-review`.
+  Then mark the PR ready for review (`gh pr ready` once all checks are green) and signal handover for `cadenz-review`.
 
 ---
 
@@ -766,7 +766,7 @@ CI run #25383719691 (commit 558889d) — 11/11 checks pass. Forward-compat job l
 
 ### Review skipped (judgement call by Alex, 2026-05-05)
 
-`aped-review` (Kai persona) was deliberately skipped on this story. Rationale: (1) zero production runtime code — only YAML, doc, and 2 proxy scripts ; (2) the live GitHub runner exercising 9 jobs on real code is a stronger validation than YAML inspection ; (3) the 4 fix iterations on T7 (L6 → L9) functioned as review-as-you-go — every drift the reviewer might have flagged was caught and patched against the actual toolchain ; (4) lessons + Pitfalls already inline in `docs/ci/README.md` and `docs/lessons.md` (which is the artefact a Kai pass would have produced). The reflex `aped-review` resumes from story 0-9 onward where domain code lands.
+`cadenz-review` (Kai persona) was deliberately skipped on this story. Rationale: (1) zero production runtime code — only YAML, doc, and 2 proxy scripts ; (2) the live GitHub runner exercising 9 jobs on real code is a stronger validation than YAML inspection ; (3) the 4 fix iterations on T7 (L6 → L9) functioned as review-as-you-go — every drift the reviewer might have flagged was caught and patched against the actual toolchain ; (4) lessons + Pitfalls already inline in `docs/ci/README.md` and `docs/lessons.md` (which is the artefact a Kai pass would have produced). The reflex `cadenz-review` resumes from story 0-9 onward where domain code lands.
 
 ### Manual setup deferred to Alex (one-time, post-merge)
 

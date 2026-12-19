@@ -1,6 +1,6 @@
 # Epic 0 — Foundations Context Cache
 
-> Compiled at 2026-05-04. Reused by aped-dev for all Epic 0 stories. Re-aligned to v3 schema 2026-05-07 (numbered headings collapsed into the canonical six top-level sections).
+> Compiled at 2026-05-04. Reused by cadenz-dev for all Epic 0 stories. Re-aligned to v3 schema 2026-05-07 (numbered headings collapsed into the canonical six top-level sections).
 
 ## Scope from PRD
 
@@ -42,7 +42,7 @@
 
 **Architecture Watch Items (W1, W6)**
 
-- **W1 — Prisma version pinning**: Prisma is `7.8.0` exact-pinned. Minor/patch bumps via `bun add -u prisma`. Major bumps require an `aped-course` correction (deferred)
+- **W1 — Prisma version pinning**: Prisma is `7.8.0` exact-pinned. Minor/patch bumps via `bun add -u prisma`. Major bumps require an `cadenz-course` correction (deferred)
 - **W6 — `prismaSchemaFolder` preview feature**: Prisma 6+ preview feature. If removed/breaking-changed before stable, fall back to single `schema.prisma` with stricter file ordering discipline (ADR-0012, story 0-4 note)
 
 **ADR-0009 — Domain API on Bun + Elysia + oRPC**
@@ -171,7 +171,7 @@ export const prisma = new PrismaClient().$extends(idExtension);
 
 | Item                                  | Risk                                                                                                                       | Status                                                      | Action by story                                                                                                         |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| **W1 — Prisma version pinning**       | Upgrade path (minor OK, major deferred)                                                                                    | pinned 7.8.0                                                | Check changelogs before minor bumps; major requires `aped-course` correction                                            |
+| **W1 — Prisma version pinning**       | Upgrade path (minor OK, major deferred)                                                                                    | pinned 7.8.0                                                | Check changelogs before minor bumps; major requires `cadenz-course` correction                                          |
 | **W6 — `prismaSchemaFolder` preview** | If removed/breaking-changed before stable, fall back to single `schema.prisma` + stricter ordering                         | enabled as preview                                          | Story 0-4 to test stability; fallback documented in ADR-0012                                                            |
 | **Bun `--cwd` form post-`run`**       | L1 fix: `bun --cwd <path> run <script>` was silently breaking; only works as global flag before subcommand                 | fixed in story 0-3 Dockerfile + 0-1 verified commands       | Always use `(cd <path> && bun run <script>)` form in shell invocations; Dockerfile uses `WORKDIR /app/apps/api` instead |
 | **oxlint/oxfmt stability**            | L3–L5 teach-back from story 0-2: no `--staged`, no `_reason` on simple rules, SemVer-only React version                    | resolved                                                    | Story 0-11 lefthook + 0-12 oxlint-config must apply lessons; story 0-8 CI must validate                                 |
@@ -208,27 +208,27 @@ _(No UX bindings for Epic 0 — foundations layer ships without user-visible sur
 
 **L1 (2026-05-04, all) — Bun `--frozen-lockfile` in Docker requires every workspace member's package.json**
 
-- **Scope**: aped-arch, aped-story, aped-dev — stories 0-3, 0-8, every apps/\* Dockerfile
+- **Scope**: cadenz-arch, cadenz-story, cadenz-dev — stories 0-3, 0-8, every apps/\* Dockerfile
 - **Lesson**: Bun's frozen install reads the root `package.json` `workspaces` glob and requires every member's manifest to be present in the install root — otherwise the lockfile is out-of-sync. Two fixes: (1) copy every workspace manifest before `bun install --frozen-lockfile` (`COPY apps/api/package.json apps/api/`, `COPY apps/web/package.json apps/web/`, `COPY packages packages`), (2) `.dockerignore` exception for foreign manifests (`apps/web` exclusion stays, but add `!apps/web/package.json` immediately after to re-include just the manifest)
 
-**L2 (2026-05-04, aped-arch, aped-story, aped-dev) — Elysia 1.4 `Elysia` type is invariant**
+**L2 (2026-05-04, cadenz-arch, cadenz-story, cadenz-dev) — Elysia 1.4 `Elysia` type is invariant**
 
-- **Scope**: aped-arch, aped-story, aped-dev — stories 0-3, 0-5, 0-6, 1-1, 2-1, 3-1, 4-1, 5-1, 6-1, 7-1, 7-3, 8-1
+- **Scope**: cadenz-arch, cadenz-story, cadenz-dev — stories 0-3, 0-5, 0-6, 1-1, 2-1, 3-1, 4-1, 5-1, 6-1, 7-1, 7-3, 8-1
 - **Lesson**: Elysia 1.4.4's `Elysia` type has invariant generic parameters (Singleton, Definitions, Metadata, Routes, Ephemeral, Volatile). Module factories return inferred chains (no `: Elysia` return annotations); boundaries that accept any Elysia use `AnyElysia` (import from elysia). Never bare `Elysia` on any variable or parameter
 
-**L3 (2026-05-04, aped-dev) — oxlint + oxfmt have no `--staged` flag**
+**L3 (2026-05-04, cadenz-dev) — oxlint + oxfmt have no `--staged` flag**
 
-- **Scope**: aped-dev, aped-story — story 0-2 + 0-12
+- **Scope**: cadenz-dev, cadenz-story — story 0-2 + 0-12
 - **Lesson**: neither `oxlint@1.62.0` nor `oxfmt@0.47.0` exposes a `--staged` flag. Use lefthook's variable expansion (`{staged_files}`) and pass file paths as positional arguments: `oxlint --fix {staged_files}` and `oxfmt {staged_files}`
 
-**L4 (2026-05-04, aped-dev) — oxlint rejects `_reason` annotation on rules without options-schema**
+**L4 (2026-05-04, cadenz-dev) — oxlint rejects `_reason` annotation on rules without options-schema**
 
-- **Scope**: aped-dev, aped-story — story 0-2 + 0-12
+- **Scope**: cadenz-dev, cadenz-story — story 0-2 + 0-12
 - **Lesson**: oxlint validates rule-option payloads against each rule's own option-schema. Rules without options (e.g. `react/react-in-jsx-scope`, `import/no-unassigned-import`) reject the `{ _reason: ... }` payload. For rules WITHOUT options-schema, use simple-string severity (`"off"` / `"error"` / `"warn"`); for rules WITH options, use the array-with-\_reason form
 
-**L5 (2026-05-04, aped-dev) — oxlint `settings.react.version` requires SemVer string, no `"detect"`**
+**L5 (2026-05-04, cadenz-dev) — oxlint `settings.react.version` requires SemVer string, no `"detect"`**
 
-- **Scope**: aped-dev — story 0-12
+- **Scope**: cadenz-dev — story 0-12
 - **Lesson**: oxlint's schema constrains `settings.react.version` with regex `^[1-9]\d*(\.(0|[1-9]\d*))?(\.(0|[1-9]\d*))?$` (SemVer-only, no `"detect"` like eslint-plugin-react). Hard-code the React version in `.oxlintrc.json` and update it in lockstep with `apps/web/package.json` on every React bump
 
 ## Previous stories — outcomes
@@ -281,4 +281,4 @@ _(No UX bindings for Epic 0 — foundations layer ships without user-visible sur
 
 ---
 
-**Generated by aped-dev context compiler on 2026-05-04 for Epic 0 story sequencing (0-5 onward); re-aligned to v3 schema 2026-05-07.**
+**Generated by cadenz-dev context compiler on 2026-05-04 for Epic 0 story sequencing (0-5 onward); re-aligned to v3 schema 2026-05-07.**

@@ -5,7 +5,7 @@
 **Source:** ticket
 **Ticket ID:** #104
 **Ticket URL:** https://github.com/yabafre/pekulo/issues/104
-**Origin:** aped-from-ticket
+**Origin:** cadenz-from-ticket
 **Branch:** feature/104-11-7-auth-hardening-httponly-csp
 
 ## Origin
@@ -342,7 +342,7 @@ test("CSP ships Report-Only first — never enforced yet", () => {
 
 ### Risk / overlap flags
 
-- **Overlaps `8-1-supabase-auth-flows` (#42, `pending`).** Both touch the login path: 8-1 reaffirms the broader brownfield lifecycle (signup, login, logout, password-reset) + adds rate-limit; **11-7 hardens the login mechanism** (server-action httpOnly cookies). They are not duplicates, but they must not regress each other. **Recommendation:** when 8-1 is drafted via `aped-story`, scope it to **build on** 11-7's server-action login path (do not reintroduce the browser-client `signInWithPassword`). Not edited here — flag only.
+- **Overlaps `8-1-supabase-auth-flows` (#42, `pending`).** Both touch the login path: 8-1 reaffirms the broader brownfield lifecycle (signup, login, logout, password-reset) + adds rate-limit; **11-7 hardens the login mechanism** (server-action httpOnly cookies). They are not duplicates, but they must not regress each other. **Recommendation:** when 8-1 is drafted via `cadenz-story`, scope it to **build on** 11-7's server-action login path (do not reintroduce the browser-client `signInWithPassword`). Not edited here — flag only.
 - **No blocking `depends_on`.** The #102 CSP groundwork is merged to `main`; `auth-form`/`proxy`/`headers`/`layout` are all shipped. `depends_on: []`.
 
 ## Dev Agent Record
@@ -401,4 +401,4 @@ AC→test trace: AC-1 → `server.test.ts` (httpOnly wiring, witnessed RED on fl
 
 1. **AC-1 (live):** log in, DevTools → Application → Cookies — the `sb-*` cookie shows **HttpOnly ✓**; Console `document.cookie` does **not** contain it.
 2. **AC-4 (live):** inject `<script>alert(1)</script>` via DevTools — the browser reports a CSP violation and does not execute it.
-   (react-grab MCP was unavailable this session, so the visual capture is deferred to review — Aria/`aped-review` will catch it.)
+   (react-grab MCP was unavailable this session, so the visual capture is deferred to review — Aria/`cadenz-review` will catch it.)

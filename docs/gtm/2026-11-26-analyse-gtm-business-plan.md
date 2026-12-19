@@ -223,7 +223,7 @@ Recruit **100 beta testers by hand** (`r/vosfinances`, FIRE Discords): goal = fe
 
 `product-marketing` → `customer-research` → `competitors` → `pricing` → `free-tools` → `copywriting` + `cro` (landing) → `analytics` → `onboarding` + `paywalls` → `launch` + `aso` → `referrals` → `churn-prevention` → `marketing-plan` (12-month consolidation).
 
-On the APED side: every engineering deliverable (landing, calculator, paywall, Stripe/RevenueCat) goes through a story. Formalize an **Epic 13 "Go-to-market"** via `aped-course`/`aped-epics`.
+On the Cadenz side: every engineering deliverable (landing, calculator, paywall, Stripe/RevenueCat) goes through a story. Formalize an **Epic 13 "Go-to-market"** via `cadenz-course`/`cadenz-epics`.
 
 ---
 

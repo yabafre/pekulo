@@ -1,6 +1,6 @@
 # Spike — Encryption, Hardened Security, Rust, and E2EE
 
-**Date:** 2026-11-26 · **Status:** proposal. Retained decisions will become ADRs via `aped-arch` (ADR-0019 onward).
+**Date:** 2026-11-26 · **Status:** proposal. Retained decisions will become ADRs via `cadenz-arch` (ADR-0019 onward).
 **Read:** `docs/security.md`, `docs/architecture.md`, ADR-0003, ADR-0013, ADR-0015, ADR-0018, `apps/api/src/common/derive/*`.
 
 ---
@@ -186,7 +186,7 @@ Custom cryptography. Use `node:crypto` / WebCrypto / libsodium, which are native
 
 **Total Epic 13 load:** ~18 stories, ~30 dev days [H] over 9 weeks, in parallel with acquisition. If schedule slips, cut order is: 13-18, 13-8 (shareable card), 13-6 (public calculator). P0 security and 13-15 do not slip.
 
-**Next APED step:** `aped-arch` to formalize ADR-0019 (per-user encryption) and the Rust adoption rule, then `aped-epics` for Epic 13.
+**Next Cadenz step:** `cadenz-arch` to formalize ADR-0019 (per-user encryption) and the Rust adoption rule, then `cadenz-epics` for Epic 13.
 
 ---
 

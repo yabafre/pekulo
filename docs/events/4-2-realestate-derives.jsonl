@@ -1,0 +1,1 @@
+{"id": "evt_mig_12ff98", "ts": "2026-05-21T14:10:00Z", "story": "4-2-realestate-derives", "kind": "status", "status": "done", "ticket": "#25", "depends_on": ["4-1-realestate-domain"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 4}

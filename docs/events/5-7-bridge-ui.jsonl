@@ -1,0 +1,1 @@
+{"id": "evt_mig_1ce962", "ts": "2026-05-28T15:05:00Z", "story": "5-7-bridge-ui", "kind": "status", "status": "done", "ticket": "#94", "depends_on": ["5-6-bridge-connector", "0-10-pekulo-ui-migration"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 5}

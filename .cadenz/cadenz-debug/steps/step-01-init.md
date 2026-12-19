@@ -1,10 +1,10 @@
 ---
 step: 1
-reads:
+reads: 
   - ".cadenz/WORKTREE"
   - "git/HEAD"
   - "state.yaml#pipeline.current_phase"
-writes:
+writes: 
   - "tasks"
 mutates_state: false
 ---
@@ -31,21 +31,21 @@ User invokes `cadenz-debug` directly with a failure description. Step 03 starts 
 
 ## RED FLAGS — STOP IF YOU CATCH YOURSELF THINKING THESE
 
-| Phrase                                  | Why it's wrong                                                      |
-| --------------------------------------- | ------------------------------------------------------------------- |
-| "The test is flaky, I'll just retry"    | Flaky tests have causes; retry hides the cause without removing it. |
-| "This works on my machine"              | The CI / other-machine difference _is_ the bug. Find it.            |
-| "Let me just adjust the timeout"        | Timeouts hide real performance regressions.                         |
-| "It's probably an env thing"            | "Probably" is not a diagnosis. Reproduce + hypothesise.             |
-| "I'll skip Phase 1, the bug is obvious" | The "obvious" cause is the agent's pattern-match. Patterns lie.     |
+| Phrase | Why it's wrong |
+|--------|----------------|
+| "The test is flaky, I'll just retry" | Flaky tests have causes; retry hides the cause without removing it. |
+| "This works on my machine" | The CI / other-machine difference *is* the bug. Find it. |
+| "Let me just adjust the timeout" | Timeouts hide real performance regressions. |
+| "It's probably an env thing" | "Probably" is not a diagnosis. Reproduce + hypothesise. |
+| "I'll skip Phase 1, the bug is obvious" | The "obvious" cause is the agent's pattern-match. Patterns lie. |
 
 ## RATIONALIZATIONS — RECOGNIZE AND REJECT
 
-| Excuse                                             | Reality                                             |
-| -------------------------------------------------- | --------------------------------------------------- |
+| Excuse | Reality |
+|--------|---------|
 | "The fix is obvious, investigation is wasted time" | The "obvious fix" is a pattern-match. Patterns lie. |
-| "Tracing 3 levels deep is too slow"                | One bad fix costs days. Tracing costs minutes.      |
-| "Just this once, I'll patch and move on"           | "Just this once" compounds. Run the discipline.     |
+| "Tracing 3 levels deep is too slow" | One bad fix costs days. Tracing costs minutes. |
+| "Just this once, I'll patch and move on" | "Just this once" compounds. Run the discipline. |
 
 ## NEXT STEP
 

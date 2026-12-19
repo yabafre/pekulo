@@ -7,7 +7,7 @@
 # Side effect: writes the exit code to .cadenz/.last-test-exit (relative to
 # cwd) so /cadenz-lead's check-auto-approve.sh dev-done can verify the most
 # recent run passed without re-executing the suite. Skipped silently if
-# .cadenz/ doesn't exist (running outside an Cadenz project).
+# .cadenz/ doesn't exist (running outside a Cadenz project).
 
 # Note: -e intentionally OMITTED so a failing test runner doesn't bypass
 # the cache write below. -u and pipefail still apply.

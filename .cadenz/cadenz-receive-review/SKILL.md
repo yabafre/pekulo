@@ -9,7 +9,11 @@ allowed-paths:
 license: MIT
 metadata:
   author: yabafre
-  version: 7.3.2
+  version: 7.6.1
+disable-model-invocation: true
+superseded-by: cadenz-review
 ---
+
+> **Compatibility alias (v7.5):** Superseded by `cadenz-review`. Automatic model routing is disabled (`disable-model-invocation: true`); explicit `/cadenz-receive-review` invocation remains supported through v7.x and is scheduled for retirement in v8.0 (see `.cadenz/retired.toml`).
 
 Follow the instructions in `.cadenz/cadenz-receive-review/workflow.md`.

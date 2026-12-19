@@ -6,13 +6,13 @@
 **Branch:** feature/35-6-4-llm-suggestion-ui
 **Covered FRs:** FR-33 (accept or override the suggested category before persistence; override persisted as final category)
 **Binds:** DR-12 (AI transparency notice on first user-visible suggestion) · NFR-1 (dashboard p95 unaffected) · NFR-5 (suggestion latency — display only, no blocking) · NFR-22/23/24 (WCAG 2.2 AA, contrast, keyboard) · NFR-26 (audit, no prompt content, ≤ 90 days)
-**Commit prefix:** `feat(#35): …` — the PR (after `aped-review`) carries `Fixes #35` in the body.
+**Commit prefix:** `feat(#35): …` — the PR (after `cadenz-review`) carries `Fixes #35` in the body.
 
 ## User Story
 
 **As a** Pekulo user, **I want** to confirm or correct the LLM-suggested category on each pending transaction in one gesture (with the confidence and route badge visible), and to be informed once that an AI produced the suggestion, **so that** I clear each imported transaction in under 30 seconds (PRD U3) while staying in control and transparently informed (DR-12).
 
-> **Scope guard (locked at aped-story step 04):** this story ships FR-33 only — (1) a server **`confirmCategorisation`** write that sets the final category and clears the `suggested_*` columns, recording an **`outcome: "overridden"`** audit row when the final category differs from the suggestion; (2) a server **`listPendingSuggestions`** read backed by the `transactions_user_suggestion_idx` index 6-2 provisioned; (3) the **Suggestions IA** section on `/dashboard/transactions` wiring `PekuloSuggestionRow` (already built in 0-10) to the confirm/override flow; (4) a shared **`CategoryPicker`** DS component for the override; (5) a **minimal AI transparency notice** shown once, backed by a server `ai_notice_seen_at` flag. It does **NOT** ship: the full EU-AI-Act transparency-notice component or the opt-out→opt-in re-trigger (→ story **11-5**); the `ollama → third_party` escalation policy (deferred since 6-1); the LLM activity-log view (FR-36 → story **6-5**); any new `PekuloSuggestionRow` DS work (it already exists — this story consumes it).
+> **Scope guard (locked at cadenz-story step 04):** this story ships FR-33 only — (1) a server **`confirmCategorisation`** write that sets the final category and clears the `suggested_*` columns, recording an **`outcome: "overridden"`** audit row when the final category differs from the suggestion; (2) a server **`listPendingSuggestions`** read backed by the `transactions_user_suggestion_idx` index 6-2 provisioned; (3) the **Suggestions IA** section on `/dashboard/transactions` wiring `PekuloSuggestionRow` (already built in 0-10) to the confirm/override flow; (4) a shared **`CategoryPicker`** DS component for the override; (5) a **minimal AI transparency notice** shown once, backed by a server `ai_notice_seen_at` flag. It does **NOT** ship: the full EU-AI-Act transparency-notice component or the opt-out→opt-in re-trigger (→ story **11-5**); the `ollama → third_party` escalation policy (deferred since 6-1); the LLM activity-log view (FR-36 → story **6-5**); any new `PekuloSuggestionRow` DS work (it already exists — this story consumes it).
 
 ## Acceptance Criteria
 
@@ -1719,7 +1719,7 @@ _Modified_
 - `docs/architecture.md` · `docs/adr/0008-llm-routing-server-audit-authority-async-attest.md` · `docs/epics-context/epic-6-context.md` · `docs/lessons.md`
 - Widened test fakes: `llm.attest-router.test.ts` · `llm.service.test.ts` · `llm-categorise.test.ts` · `otel-sdk.test.ts`
 
-**aped-review files (2026-06-01 — fixes applied during review)**
+**cadenz-review files (2026-06-01 — fixes applied during review)**
 
 - `apps/api/src/bootstrap/schedulers.ts` (+ `schedulers.test.ts`) — extracted, unit-tested scheduler wiring (BLOCKER fix)
 - `apps/api/src/app.ts` — boot both crons via the helper
@@ -1756,7 +1756,7 @@ Per the **File List** above. Net additions beyond it: three inherited LLM test f
 
 **Flagged for review (not fixed — out of 6-4 scope, "consumes PekuloSuggestionRow as-is"):** (1) PekuloSuggestionRow's confirm/edit pill `aria-label`s reach the DOM but RTL name-matching is flaky on them under happy-dom; (2) AC-4 says the route badge hides "< 640 px" but the shipped row hides it via `$md` (~768 px) — inherited 0-10 behaviour.
 
-**Visual verification (T16a) DEFERRED to aped-review (Aria):** `react-grab-mcp` is unavailable this session (same as 6-3). The Suggestions IA surface, route badge, `$warning` confidence colour, and the notice's once-only appearance need a live React-Grab/visual pass.
+**Visual verification (T16a) DEFERRED to cadenz-review (Aria):** `react-grab-mcp` is unavailable this session (same as 6-3). The Suggestions IA surface, route badge, `$warning` confidence colour, and the notice's once-only appearance need a live React-Grab/visual pass.
 
 ### Test output
 
@@ -1981,8 +1981,8 @@ avoid per-tx LLM cost/latency on thousands of rows.
   - Source: Edge. Unreachable in practice (`saveSuggestion` always co-writes route+category) but silent.
   - Resolution: `1f2a474` — `console.warn` makes the anomaly observable.
 - **[MINOR] Story `## File List` stale — ~30 post-scope-lock Extension files unlisted** (lesson 2026-05-31 traceability)
-  - Source: Lead (manual git-audit; `git-audit.sh` itself failed — it greps `### File List` but the story uses `## File List`, a level-2 heading → silent `set -e` exit. Flagged to aped-claude.)
-  - Resolution: this commit — File List extended with the Extension + aped-review files + a branch-lineage note.
+  - Source: Lead (manual git-audit; `git-audit.sh` itself failed — it greps `### File List` but the story uses `## File List`, a level-2 heading → silent `set -e` exit. Flagged to cadenz-claude.)
+  - Resolution: this commit — File List extended with the Extension + cadenz-review files + a branch-lineage note.
 
 #### Dismissed
 

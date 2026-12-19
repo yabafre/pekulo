@@ -52,35 +52,29 @@
 # Project Context: {name}
 
 ## Tech Stack
-
 - Language: {lang} {version}
 - Framework: {framework} {version}
 - Database: {db}
 - Test Framework: {test_fw}
 
 ## Architecture
-
 - Pattern: {pattern}
 - Entry: {entry_point}
 - Modules: {key_modules}
 
 ## Conventions
-
 - Files: {naming}
 - Code style: {linter}
 - Error handling: {pattern}
 
 ## Dependencies ({count} total)
-
 | Package | Version | Purpose | Status |
-| ------- | ------- | ------- | ------ |
+|---------|---------|---------|--------|
 
 ## Integration Points
-
 | Service | Purpose | Protocol |
-| ------- | ------- | -------- |
+|---------|---------|----------|
 
 ## Notes
-
 - {important_context_for_dev}
 ```

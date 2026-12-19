@@ -26,10 +26,10 @@ Walk inline self-review, dispatch spec-reviewer, run validation, present to user
 ## INLINE SELF-REVIEW
 
 1. **Placeholder lint** — `bash .cadenz/scripts/lint-placeholders.sh docs/product-brief.md`. Exit 0 = pass.
-2. **Market/domain/tech findings consistent** — three subagent outputs do not contradict each other (_"low competition"_ + _"saturated tooling"_ = contradiction).
-3. **Evidence quality** — every claim backed by a cited source from research, or labelled _"no evidence found — assumption to validate"_.
-4. **Scope of product unambiguous** — one Executive Summary sentence answers _"what is it?"_ without hedging.
-5. **Non-falsifiable claims removed** — _"users will love it"_ / _"scales effortlessly"_ deleted or reframed as falsifiable hypotheses.
+2. **Market/domain/tech findings consistent** — three subagent outputs do not contradict each other (*"low competition"* + *"saturated tooling"* = contradiction).
+3. **Evidence quality** — every claim backed by a cited source from research, or labelled *"no evidence found — assumption to validate"*.
+4. **Scope of product unambiguous** — one Executive Summary sentence answers *"what is it?"* without hedging.
+5. **Non-falsifiable claims removed** — *"users will love it"* / *"scales effortlessly"* deleted or reframed as falsifiable hypotheses.
 
 Fix inline; no re-review.
 
@@ -51,8 +51,8 @@ If validation fails: fix missing sections and re-validate.
 
 Summarize every section. Ask:
 
-- _"Does this accurately capture your project?"_
-- _"Anything to add, remove, or change?"_
+- *"Does this accurately capture your project?"*
+- *"Anything to add, remove, or change?"*
 
 ⏸ **GATE: Do NOT update state until user explicitly approves.**
 
@@ -63,7 +63,7 @@ If user requests changes: apply, re-validate, re-present.
 - [ ] **Placeholder lint** — exit 0.
 - [ ] **All 3 research outputs cited** — Mary, Derek, Tom each appear in the brief with attribution.
 - [ ] **Required sections present** — Executive Summary, Core Vision (Goals), Target Users, Success Metrics, MVP Scope (Constraints) populated.
-- [ ] **User-facing summary written** — Executive Summary answers _"what is it"_ + _"why now"_ in one sentence each.
+- [ ] **User-facing summary written** — Executive Summary answers *"what is it"* + *"why now"* in one sentence each.
 - [ ] **Spec-reviewer dispatched** — Approved (or `[O]verride` recorded).
 
 ## STATE UPDATE (only after user approval)

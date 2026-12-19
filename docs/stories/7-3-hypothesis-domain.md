@@ -694,7 +694,7 @@
 
 ## Dev Notes
 
-- **Commit prefix:** `feat(#40): …` / `docs(#40): …` (github-issues, see `.aped/aped-dev/references/ticket-git-workflow.md`).
+- **Commit prefix:** `feat(#40): …` / `docs(#40): …` (github-issues, see `.cadenz/cadenz-dev/references/ticket-git-workflow.md`).
 - **Architecture:** Domain API on `apps/api` (Elysia + oRPC), web keeps the zapaction bridge (ADR-0009). Component → Hook → Server Action boundary (ADR-0010). Hooks consume `useActionQuery`/`useActionMutation` only — never raw `@tanstack/react-query` (R3/R4/R9). Registry-SSOT cache invalidation via `setTagRegistry` (R4/R12). Decimal → number via `.toNumber()` (lesson 2026-05-04, names 7-3). Domain types live in `@pekulo/types`, never a module `*.types.ts` (lesson 2026-05-09). Elysia type is invariant — infer, never annotate the concrete generic (lesson 2026-05-04, names 7-3).
 - **Testing:** `bun:test` for apps/api (the existing `hypothesis.service.test.ts` / `compass-curve.test.ts` are the idiom — `mock(...)` fakes, real `Prisma.Decimal` fixtures, inline formula re-derivation, no magic numbers). Targeted: the package test script is `bun test`; run the whole api suite via `bun --filter='@pekulo/api' run test`. `tsc` is NOT in the commit gate — run `typecheck` manually before every commit; after the T1 schema change, `prisma:generate && typecheck` is one inseparable step (lesson 2026-06-01).
 - **Dependencies:** no new external libs. Reuses `@orpc/contract`, `@orpc/server`, `@zapaction/core`, `@zapaction/query`, `@pekulo/{zod,types,validators,contracts}`.
@@ -767,7 +767,7 @@
 
 ## Dev Agent Record
 
-_Populated by aped-dev during implementation (Summary / Files changed / Deviations / Test output)._
+_Populated by cadenz-dev during implementation (Summary / Files changed / Deviations / Test output)._
 
 - **Agent model:** claude-opus-4-8[1m]
 - **Mode:** classic single-session (no worktree)
@@ -800,11 +800,11 @@ These correct inaccuracies in the story's verbatim code/instructions; none chang
 1. **T2 location.** The story said to append the interfaces to the file that "already exports `CompassCurve` / `HypothesisProjection` placeholder". No `HypothesisProjection` placeholder exists, and `@pekulo/types` is organised folder-by-domain (`<domain>/<domain>.types.ts` + `index.ts`). Created a new `hypothesis/` subdir mirroring `compass/` + wired the barrel — not appended to `compass.types.ts`.
 2. **T6 integration test.** Extending the `HypothesisService` interface breaks the integration test's in-memory double (type error). Added the two methods to `inMemoryHypothesisService` in T6 (keeps `tsc` green); the HTTP round-trip assertion still landed in T8 as planned.
 3. **T9 handler signature.** The story's verbatim `handler: async (input) =>` is wrong against this codebase's `defineAction` API, which passes `{ input, ctx }`. Changed both handlers to `async ({ input }) =>`, matching `realestate-actions.ts`.
-4. **Prep commit.** Committed the aped-story prep (story spec + epic-7 cache + state) in `de047e6` so each task commit stays surgical; T10's cache portion is therefore already committed.
-5. **T10 architecture.md DEFERRED to review.** The upstream-doc write guard blocks `docs/architecture.md` while the story is in-progress (7-1 T11 / 7-2 precedent, lesson 2026-05-31/06-05). The epic-7 cache is already synced. The exact Group J edit is queued below for `aped-review` to apply.
+4. **Prep commit.** Committed the cadenz-story prep (story spec + epic-7 cache + state) in `de047e6` so each task commit stays surgical; T10's cache portion is therefore already committed.
+5. **T10 architecture.md DEFERRED to review.** The upstream-doc write guard blocks `docs/architecture.md` while the story is in-progress (7-1 T11 / 7-2 precedent, lesson 2026-05-31/06-05). The epic-7 cache is already synced. The exact Group J edit is queued below for `cadenz-review` to apply.
 6. **AC-7 coverage.** T9's literal gate was typecheck-only, but the step-07 AC-to-test trace needs a citing test for AC-7. Added `hypotheses-registry.test.ts` (mirrors `dashboard-registry.test.ts`, the 7-1/7-2 registry-test precedent) asserting the projection invalidation edge — the envelope/`output`-omitted half of AC-7 stays compile-verified.
 
-#### Queued architecture.md edit (apply at aped-review — Group J, FR-57/FR-58 rows)
+#### Queued architecture.md edit (apply at cadenz-review — Group J, FR-57/FR-58 rows)
 
 Replace the FR-57 / FR-58 API-module cells so the realized surface matches the code:
 
@@ -825,7 +825,7 @@ No new ADR (a column + two procedures on an existing module).
 **Date:** 2026-06-12
 **Auditors:** Spec, Code, Edge & Hallucination (Aria not dispatched — backend-pure, no UI)
 **Verdict:** done
-- **Override:** AC gap accepted — reason: "T10 doc-sync was an intentional deferral (upstream-doc write-guard); aped-review is the designated applier — 7-1 T11 / 7-2 precedent"
+- **Override:** AC gap accepted — reason: "T10 doc-sync was an intentional deferral (upstream-doc write-guard); cadenz-review is the designated applier — 7-1 T11 / 7-2 precedent"
 
 ### Findings
 

@@ -18,12 +18,12 @@ mutates_state: false
 
 **One method = one persona.** Three reviewers cover the surface. Aria is conditional.
 
-| Auditor                          | Method                         | Scope                                                                                                                                                                                             |
-| -------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Spec auditor**                 | AC verbatim + task evidence    | Every AC has at least one test asserting it; every `[x]` task has code evidence at file:line.                                                                                                     |
-| **Code auditor**                 | File-surface aware code review | Security, performance, reliability, test quality, the 5 testing anti-patterns. Lens adapts to backend / frontend / infra detected in step 01.                                                     |
+| Auditor | Method | Scope |
+|---|---|---|
+| **Spec auditor** | AC verbatim + task evidence | Every AC has at least one test asserting it; every `[x]` task has code evidence at file:line. |
+| **Code auditor** | File-surface aware code review | Security, performance, reliability, test quality, the 5 testing anti-patterns. Lens adapts to backend / frontend / infra detected in step 01. |
 | **Edge & hallucination auditor** | Boundary + identifier presence | Off-by-ones, empty inputs, nil propagation, concurrent access, locale; flags any production identifier (function, type, table, column) absent from the diff context as a potential hallucination. |
-| **Aria** _(conditional)_         | Visual & UI craft review       | Frontend stories with a preview app only. **Validates** rendered UI, design tokens, a11y, and anti-slop craft.                                                                                    |
+| **Aria** *(conditional)* | Visual & UI craft review | Frontend stories with a preview app only. **Validates** rendered UI, design tokens, a11y, and anti-slop craft. |
 
 Send a SINGLE `Agent` message with three (or four) parallel tool calls. No `TeamCreate` — these are plain subagents. If `docs/REVIEW.md` exists, pass its path to every auditor so project-specific priorities and nit caps apply.
 
@@ -34,7 +34,7 @@ The Lead also runs `bash .cadenz/cadenz-review/scripts/git-audit.sh` inline (no 
 ### Spec auditor
 
 - `subagent_type: "general-purpose"`
-- _"Show me the AC in the test, verbatim."_
+- *"Show me the AC in the test, verbatim."*
 
 ```
 You are the Spec auditor. "I trust nothing without proof in the code."
@@ -64,7 +64,7 @@ Output:
 ### Code auditor
 
 - `subagent_type: "general-purpose"`
-- _"Security and performance are non-negotiable."_
+- *"Security and performance are non-negotiable."*
 
 ```
 You are the Code auditor. The story's file surface is {backend|frontend|infra|cross-layer}.
@@ -105,7 +105,7 @@ Output:
 ### Edge & hallucination auditor
 
 - `subagent_type: "general-purpose"`
-- _"What happens at the boundary? And does this identifier even exist?"_
+- *"What happens at the boundary? And does this identifier even exist?"*
 
 ```
 You are the Edge & hallucination auditor.
@@ -125,10 +125,10 @@ Output:
 - Confidence: HIGH | MEDIUM | LOW
 ```
 
-### Aria _(conditional — frontend + preview app only)_
+### Aria *(conditional — frontend + preview app only)*
 
 - `subagent_type: "general-purpose"`
-- _"Pixel-perfect or nothing."_
+- *"Pixel-perfect or nothing."*
 
 Aria validates dev's visual verification pass — does not redo it from scratch. She runs `node .cadenz/scripts/cadenz-rt.mjs ui-lint <changed-ui-files>` first, then re-inspects rendered UI when dev flagged an unresolved visual issue, a design-spec violation is suspected, or cross-component consistency needs a check.
 

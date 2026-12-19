@@ -13,7 +13,7 @@ mutates_state: false
 
 # Step 7: Phase 5 — Fix + Regression Test (with 3-failed-fixes rule)
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 Write the regression test BEFORE the fix — IF a correct seam exists
 - 🛑 If no correct seam exists, that itself is the finding (handoff to `cadenz-arch-audit` in step 08)
@@ -61,7 +61,7 @@ When this rule fires:
 
 1. Write down the three attempts and what each produced (one line each).
 2. State the assumption each attempt shared.
-3. Surface to the user: _"I have tried three fixes on this failure and none has moved it forward. They share the assumption that &lt;X&gt;. Is that assumption right? Should we look at &lt;architectural alternative&gt; instead?"_
+3. Surface to the user: *"I have tried three fixes on this failure and none has moved it forward. They share the assumption that &lt;X&gt;. Is that assumption right? Should we look at &lt;architectural alternative&gt; instead?"*
 4. ⏸ **HALT** until the user agrees on a new direction.
 
 This rule is the empirical observation that beyond 3 attempts the marginal cost of the 4th vastly exceeds the cost of stepping back.

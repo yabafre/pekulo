@@ -1,0 +1,1 @@
+{"id": "evt_mig_92c3ef", "ts": "2026-05-03T21:00:00Z", "story": "0-2-oxc-toolchain", "kind": "status", "status": "done", "ticket": "#2", "depends_on": ["0-1-packages-reorg"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 0}

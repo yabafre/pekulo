@@ -17,7 +17,7 @@ Check pipeline state. Set up task tracking.
 
 Read `docs/state.yaml` (the file may not exist yet — `cadenz-analyze` is the first phase that creates it):
 
-- If file exists and `pipeline.phases.analyze.status: done` → ask user _"Redo analysis or skip to next phase?"_ If skip, STOP.
+- If file exists and `pipeline.phases.analyze.status: done` → ask user *"Redo analysis or skip to next phase?"* If skip, STOP.
 - Else → continue.
 
 ## NEXT STEP

@@ -7,10 +7,10 @@ mutates_state: false
 
 # Step 4: Collaborative Story Design
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - ✋ HALT for explicit user validation before writing the file (load-bearing gate)
-- 🛑 NEVER finalize the story without the Reader-persona check
+- 🛑 Never finalize the story without the Reader-persona check
 - 🚫 Snippets in tasks = forbidden; full code blocks only
 
 ## CONTEXT BOUNDARIES
@@ -29,32 +29,32 @@ Present a draft story to the user, discuss, refine. Lock in the file structure a
 
 This persona is the canonical reader of every story you produce. When in doubt about whether a detail is necessary, ask: **would the junior produce the right code from this without it?** If no, write it.
 
-| Failure                          | What the junior does                                                             |
-| -------------------------------- | -------------------------------------------------------------------------------- |
-| No file path                     | Creates a new file in the wrong directory.                                       |
-| Snippet instead of full code     | Fills the gap from training-data templates and misses the project's conventions. |
-| No test command                  | Skips testing.                                                                   |
-| "Similar to story X"             | Copies the wrong differences.                                                    |
-| "Add appropriate error handling" | Catches every exception and `console.log`s it.                                   |
+| Failure | What the junior does |
+|---------|---------------------|
+| No file path | Creates a new file in the wrong directory. |
+| Snippet instead of full code | Fills the gap from training-data templates and misses the project's conventions. |
+| No test command | Skips testing. |
+| "Similar to story X" | Copies the wrong differences. |
+| "Add appropriate error handling" | Catches every exception and `console.log`s it. |
 
 ## RED FLAGS — STOP IF YOU CATCH YOURSELF THINKING THESE
 
-| Phrase                                                            | Why it's wrong                                                                 |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| "Implement the validation logic similar to story X"               | "Similar to" loses the differences that matter. Write what _this_ story needs. |
-| "Add appropriate error handling"                                  | "Appropriate" is the agent's escape hatch. Specify the error cases.            |
-| "Follow the existing pattern"                                     | If the pattern is load-bearing, name it and link to one example.               |
-| "The dev will figure it out from the architecture doc"            | The dev has fresh context per task — assume zero memory.                       |
-| "I'll list the files affected, the dev will know which functions" | List the functions. List the line numbers if they exist.                       |
+| Phrase | Why it's wrong |
+|--------|----------------|
+| "Implement the validation logic similar to story X" | "Similar to" loses the differences that matter. Write what *this* story needs. |
+| "Add appropriate error handling" | "Appropriate" is the agent's escape hatch. Specify the error cases. |
+| "Follow the existing pattern" | If the pattern is load-bearing, name it and link to one example. |
+| "The dev will figure it out from the architecture doc" | The dev has fresh context per task — assume zero memory. |
+| "I'll list the files affected, the dev will know which functions" | List the functions. List the line numbers if they exist. |
 
 ## RATIONALIZATIONS — RECOGNIZE AND REJECT
 
-| Excuse                                            | Reality                                                          |
-| ------------------------------------------------- | ---------------------------------------------------------------- |
+| Excuse | Reality |
+|--------|---------|
 | "This would be too verbose if I wrote it all out" | The cost of verbosity is bytes. The cost of ambiguity is rework. |
-| "The dev agent has the project context"           | Fresh subagents per task. No inherited context. None.            |
-| "Tests are obvious from the AC"                   | If they are, write them. If they aren't, write them anyway.      |
-| "I'll add the missing details when the dev asks"  | The dev won't ask — it'll guess and ship.                        |
+| "The dev agent has the project context" | Fresh subagents per task. No inherited context. None. |
+| "Tests are obvious from the AC" | If they are, write them. If they aren't, write them anyway. |
+| "I'll add the missing details when the dev asks" | The dev won't ask — it'll guess and ship. |
 
 ## Step 0 — Quote current symbols (before designing)
 
@@ -64,26 +64,23 @@ For any task that modifies existing code:
 2. Quote the current state of every symbol you intend to change verbatim.
 3. Drop the quoted block into the story's Dev Notes (you'll write it in step 05) — function signature, type definition, exported constant, current return shape, current error path.
 
-The most common plan-vs-reality mismatch is the writer's mental model of the code differing from the actual code at write time. The verbatim quote is the only mechanism that catches this _before_ the dev agent burns three RED cycles.
+The most common plan-vs-reality mismatch is the writer's mental model of the code differing from the actual code at write time. The verbatim quote is the only mechanism that catches this *before* the dev agent burns three RED cycles.
 
 Example block (will go into Dev Notes in step 05):
 
-````markdown
+```markdown
 ### Existing code at write time
 
 `src/auth/jwt.ts:45-58` (current):
-
 ```ts
 export function signToken(payload: Payload): string {
   // current implementation
   ...
 }
 ```
-````
 
 This story modifies the return shape from `string` to `{ token: string; expiresAt: number }`.
-
-````
+```
 
 If the file does not exist yet (greenfield story), say so explicitly: `### Existing code: none — this is a new file.` Do not skip Step 0 silently.
 
@@ -127,7 +124,7 @@ Present a draft to the user (in `communication_language`):
 
 ## TASK GRANULARITY CONTRACT
 
-Every task in the Execution list MUST satisfy all five conditions below.
+Every task in the Execution list must satisfy all five conditions below.
 
 ### Five must-haves per task
 
@@ -162,12 +159,10 @@ A task longer than 5 minutes is too coarse — split it.
     if (Date.now() / 1000 > exp) throw new TokenExpiredError();
     return { sub, exp };
   }
-````
-
-Run: `pnpm vitest run tests/auth/jwt.test.ts`
-Expected: `Tests: 4 passed`, exit 0.
-Commit: `git add src/auth/jwt.ts tests/auth/jwt.test.ts && git commit -m "feat(auth): add validateToken (FR-12)"`
-
+  ```
+  Run: `pnpm vitest run tests/auth/jwt.test.ts`
+  Expected: `Tests: 4 passed`, exit 0.
+  Commit: `git add src/auth/jwt.ts tests/auth/jwt.test.ts && git commit -m "feat(auth): add validateToken (FR-12)"`
 ```
 
 ## SUCCESS METRICS
@@ -188,4 +183,3 @@ Commit: `git add src/auth/jwt.ts tests/auth/jwt.test.ts && git commit -m "feat(a
 ## NEXT STEP
 
 After user validation, load `.cadenz/cadenz-story/steps/step-05-write-story.md` to write the story file.
-```

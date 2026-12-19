@@ -53,7 +53,7 @@ Analyze the story's File List to determine the implementation mode.
 
 Detect:
 
-- **backend files** — server code (apps/api, services/, packages/\*/src, .py/.go/.rs/.java, business logic).
+- **backend files** — server code (apps/api, services/, packages/*/src, .py/.go/.rs/.java, business logic).
 - **frontend files** — `.tsx`/`.jsx`/`.vue`/`.svelte`, apps/web, src/pages, src/components.
 - **devops files** — `.github/workflows`, Dockerfile, terraform, k8s, cdk.
 
@@ -71,23 +71,20 @@ TeamCreate(name: "dev-{story-key}")
 
 Spawn 3 team members (in parallel, same message):
 
-**api-designer** — **Kenji**, API Architect, contract-first — _"The contract is law."_
-
+**api-designer** — **Kenji**, API Architect, contract-first — *"The contract is law."*
 - Goes FIRST (others wait for the contract).
 - Reads the story, relevant FRs from PRD, `architecture.md` for conventions.
 - Writes the contract: types, endpoints/procedures, validation schemas, error codes.
 - Commits to the shared `packages/contract` (or whatever the project's monorepo declares).
-- Posts contract summary in team: _"Contract ready at {path}"_.
+- Posts contract summary in team: *"Contract ready at {path}"*.
 
-**backend-dev** — **Amelia**, Senior Backend Engineer — _"Tests first, always."_
-
+**backend-dev** — **Amelia**, Senior Backend Engineer — *"Tests first, always."*
 - Waits for Kenji's contract, then starts TDD on backend.
 - Implements endpoints/handlers against the contract.
 - If contract needs adjustment: `SendMessage(kenji)` to negotiate; kenji updates contract; Amelia rebases.
 - Follows the full TDD cycle (RED → GREEN → REFACTOR → GATE).
 
-**frontend-dev** — **Leo**, Senior Frontend Engineer — _"The user never waits in silence."_
-
+**frontend-dev** — **Leo**, Senior Frontend Engineer — *"The user never waits in silence."*
 - Waits for Kenji's contract, then starts TDD on frontend.
 - Implements UI against the contract.
 - Uses React Grab at each GREEN.

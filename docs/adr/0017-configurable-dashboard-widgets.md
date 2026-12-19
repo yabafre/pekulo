@@ -6,7 +6,7 @@
 
 ## Context
 
-The epic-7 scope for story 7-2 was a **fixed-order** Cap page (HeroBlock → nav → composition → recent activity), with PRD U1 ("answer 'am I on track?' in under five seconds") guaranteed by that order honouring FR-41 (total wealth → compass % → next-milestone delta). During the `aped-story` design gate, Alex expanded the scope to a **configurable widget system**: the user can drag-reorder and show/hide every widget, with the layout persisted **server-side per user** (cross-device). The expansion was kept inside the single 7-2 story (an XL deliberately wider than the L epic estimate).
+The epic-7 scope for story 7-2 was a **fixed-order** Cap page (HeroBlock → nav → composition → recent activity), with PRD U1 ("answer 'am I on track?' in under five seconds") guaranteed by that order honouring FR-41 (total wealth → compass % → next-milestone delta). During the `cadenz-story` design gate, Alex expanded the scope to a **configurable widget system**: the user can drag-reorder and show/hide every widget, with the layout persisted **server-side per user** (cross-device). The expansion was kept inside the single 7-2 story (an XL deliberately wider than the L epic estimate).
 
 This trades the U1 guarantee for customisation flexibility, introduces a drag-and-drop dependency on a Lighthouse-gated route (NFR-3 ≥ 90), and adds a new persistence surface — all of which need an explicit decision record.
 

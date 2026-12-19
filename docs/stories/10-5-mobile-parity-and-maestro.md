@@ -1074,7 +1074,7 @@ Task order is load-bearing: the pure model (T1) and the catalog (T2–T3) come b
   // Key format (exactly what divergenceKey() prints in a failure):
   //   `<caseId>|<theme>|<text>#<occurrence>|<prop>`
   // Every entry is a reviewed decision with a reason that must survive
-  // aped-review. A divergence caused by a native bug is FIXED in the
+  // cadenz-review. A divergence caused by a native bug is FIXED in the
   // `.native.tsx` sibling, never listed here. Stale entries fail the suite.
   import type { ParityTheme, TextStyleDiff } from "@pekulo/ui/parity";
 

@@ -9,7 +9,7 @@ stepsCompleted: [1, 2, 3, 4, 5]
 **Source:** ticket
 **Ticket:** #171
 **Ticket URL:** https://github.com/yabafre/pekulo/issues/171
-**Origin:** aped-story
+**Origin:** cadenz-story
 **Branch:** feature/171-13-1-advisory-crypto-and-consent
 **Complexity:** M
 
@@ -1405,7 +1405,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   - 2026-06-01 — typecheck run by hand before committing.
   - 2026-06-15 — the T6 grep proves the fallback literal is really gone instead of trusting a green run.
 - **Deployment note (not a task):** before deploying, set `ADVISORY_ENCRYPTION_KEY` (new, `openssl rand -hex 32`) and `ADVISORY_LEGACY_DECRYPTION_KEY` (= the current `SUPABASE_SERVICE_ROLE_KEY` value) in Dokploy, deploy, run `db:advisory-reencrypt --apply`, confirm `legacy=0`, then remove `ADVISORY_LEGACY_DECRYPTION_KEY`. The API refuses to boot without the new key, so set it **before** the deploy. Escrow the key offline (losing it loses every advisory session).
-- **Granularity override (aped-story step 06, approved by the user 2026-11-28):** T7 and T9 exceed the 2–5 min guideline but stay one task / one commit each, because each is a signature change (`streamUserDataExport` + `ExportNode.read` + every caller; the `generateAdvisoryAnalysis` envelope + contract + view) that only compiles once every caller is updated together. Splitting them would leave non-compiling intermediate commits.
+- **Granularity override (cadenz-story step 06, approved by the user 2026-11-28):** T7 and T9 exceed the 2–5 min guideline but stay one task / one commit each, because each is a signature change (`streamUserDataExport` + `ExportNode.read` + every caller; the `generateAdvisoryAnalysis` envelope + contract + view) that only compiles once every caller is updated together. Splitting them would leave non-compiling intermediate commits.
 - **Out of scope:** per-user DEK / `pk1.` envelope and crypto-shredding (14-16); IBAN blind index (13-2); rate limiting `advisory.*` (13-3).
 
 ### Existing code at write time

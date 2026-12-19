@@ -8,7 +8,7 @@ mutates_state: false
 
 # Step 8: Completion Gate
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 BEFORE declaring this skill complete, Read `.cadenz/skills/cadenz-skills/checklist-story.md` and verify every item
 - 🚫 Do NOT skip this step

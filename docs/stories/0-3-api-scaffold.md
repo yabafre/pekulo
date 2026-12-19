@@ -222,7 +222,7 @@ The `packages/*` workspaces (notably `@pekulo/tsconfig`) already exist (story 0-
 
 ### Lesson-driven AC fix
 
-The original ticket AC-1 reads: *"When I run `bun --cwd apps/api dev`, Then Elysia binds and `/health` returns 200."* Per **lesson 2026-05-04** (`docs/lessons.md`, scope `aped-arch, aped-story, aped-dev`), the form `bun --cwd <dir> <script>` (where `<script>` resolves to `bun run <script>`) silently dumps `bun run --help` and exits 0 *without* invoking the script under Bun 1.3.13. AC-1 in this story uses the canonical `(cd apps/api && bun run dev)` form, and every Run line in the Tasks below pins the same form. The Dockerfile's `CMD` uses `bun src/main.ts` directly (no `--cwd`), which is the documented Bun pattern for entrypoints.
+The original ticket AC-1 reads: *"When I run `bun --cwd apps/api dev`, Then Elysia binds and `/health` returns 200."* Per **lesson 2026-05-04** (`docs/lessons.md`, scope `cadenz-arch, cadenz-story, cadenz-dev`), the form `bun --cwd <dir> <script>` (where `<script>` resolves to `bun run <script>`) silently dumps `bun run --help` and exits 0 *without* invoking the script under Bun 1.3.13. AC-1 in this story uses the canonical `(cd apps/api && bun run dev)` form, and every Run line in the Tasks below pins the same form. The Dockerfile's `CMD` uses `bun src/main.ts` directly (no `--cwd`), which is the documented Bun pattern for entrypoints.
 
 ### TypeScript pinning
 
@@ -792,7 +792,7 @@ CMD ["bun", "src/main.ts"]
 .github
 .husky
 .turbo
-.aped
+.cadenz
 .agents
 .claude
 .codex
@@ -1182,9 +1182,9 @@ docs/stories/0-3-api-scaffold.md         (this file — Debug Log + Dev Agent Re
 
 - **2026-05-04 (T1/T2)**: Story spec listed `"types": ["bun-types"]` in `apps/api/tsconfig.json` (Task 1b) but the matching `package.json` declared only `@types/bun@1.3.0`. `tsc --noEmit` reported `TS2688: Cannot find type definition file for 'bun-types'`. Fixed in-flight to `"types": ["bun"]` (DefinitelyTyped resolution under `@types/bun`). Story snippet patched in lock-step. Single-character typo, no architectural impact.
 
-- **2026-05-04 (T8/T10)**: Story T8 Dockerfile copied only `packages/tsconfig` + `apps/api/package.json` before `bun install --frozen-lockfile`. The build failed with `error: lockfile had changes, but lockfile is frozen` because Bun's frozen install requires *every* workspace manifest (declared via the root `workspaces` glob `["apps/*", "packages/*"]`) to be present. The story `.dockerignore` also excluded `apps/web` wholesale, so even if Dockerfile asked for `apps/web/package.json` Docker would not have shipped it. Fix: (1) Dockerfile now copies `apps/api/package.json` + `apps/web/package.json` + entire `packages/` (~92 KB, all workspace members), and (2) `.dockerignore` adds the `!apps/web/package.json` exception so the manifest is in the build context. apps/prices has no package.json (Python workspace) so Bun's glob silently skips it. Verified locally with `docker build -t pekulo-api:dev .` + `docker run` — container is `healthy` at t+6 s. Lesson recorded in `docs/lessons.md` (scope `aped-arch, aped-story, aped-dev`) so every future apps/* Dockerfile follows the same pattern.
+- **2026-05-04 (T8/T10)**: Story T8 Dockerfile copied only `packages/tsconfig` + `apps/api/package.json` before `bun install --frozen-lockfile`. The build failed with `error: lockfile had changes, but lockfile is frozen` because Bun's frozen install requires *every* workspace manifest (declared via the root `workspaces` glob `["apps/*", "packages/*"]`) to be present. The story `.dockerignore` also excluded `apps/web` wholesale, so even if Dockerfile asked for `apps/web/package.json` Docker would not have shipped it. Fix: (1) Dockerfile now copies `apps/api/package.json` + `apps/web/package.json` + entire `packages/` (~92 KB, all workspace members), and (2) `.dockerignore` adds the `!apps/web/package.json` exception so the manifest is in the build context. apps/prices has no package.json (Python workspace) so Bun's glob silently skips it. Verified locally with `docker build -t pekulo-api:dev .` + `docker run` — container is `healthy` at t+6 s. Lesson recorded in `docs/lessons.md` (scope `cadenz-arch, cadenz-story, cadenz-dev`) so every future apps/* Dockerfile follows the same pattern.
 
-- **2026-05-04 (T4/T5)**: Elysia 1.4.4 has invariant generic parameters in its `.use(plugin)` boundary. Story snippets annotated `routes: Elysia` (`HealthModule` interface in T4a), `function healthRoutes(...): Elysia` (T4b), and `app: Elysia` (T3c — `registerLifecycle`). Each annotation widens the chained `Elysia<Routes={health: …}, …>` back to the defaults `Elysia<{}, …>`, then TS rejects the assignment at `.use(healthModule.routes)` and at `registerLifecycle(app, deps)` with **TS2345 — Argument of type 'Elysia<…, { health: … }, …>' is not assignable to parameter of type 'Elysia<…, {}, …>'**. Fix: (1) drop `: Elysia` return annotations and let TS infer the chain ; (2) at boundaries that accept any Elysia handle (`registerLifecycle`), import `type { AnyElysia }` from elysia (which is `Elysia<any, …, any>`) and use that. Runtime is unaffected (verified via `(cd apps/api && bun run dev) + curl /health /ready` → 200 OK on both). Lesson recorded in `docs/lessons.md` (scope `aped-arch, aped-story, aped-dev`) so stories 0-5, 1-1, 2-1, 3-1, 6-1, 7-1, 7-3 (every domain module factory) apply the same pattern.
+- **2026-05-04 (T4/T5)**: Elysia 1.4.4 has invariant generic parameters in its `.use(plugin)` boundary. Story snippets annotated `routes: Elysia` (`HealthModule` interface in T4a), `function healthRoutes(...): Elysia` (T4b), and `app: Elysia` (T3c — `registerLifecycle`). Each annotation widens the chained `Elysia<Routes={health: …}, …>` back to the defaults `Elysia<{}, …>`, then TS rejects the assignment at `.use(healthModule.routes)` and at `registerLifecycle(app, deps)` with **TS2345 — Argument of type 'Elysia<…, { health: … }, …>' is not assignable to parameter of type 'Elysia<…, {}, …>'**. Fix: (1) drop `: Elysia` return annotations and let TS infer the chain ; (2) at boundaries that accept any Elysia handle (`registerLifecycle`), import `type { AnyElysia }` from elysia (which is `Elysia<any, …, any>`) and use that. Runtime is unaffected (verified via `(cd apps/api && bun run dev) + curl /health /ready` → 200 OK on both). Lesson recorded in `docs/lessons.md` (scope `cadenz-arch, cadenz-story, cadenz-dev`) so stories 0-5, 1-1, 2-1, 3-1, 6-1, 7-1, 7-3 (every domain module factory) apply the same pattern.
 
 ### Completion Notes
 
@@ -1204,7 +1204,7 @@ All 11 tasks executed in order with one commit per task (8 task commits + 2 in-f
 2. `apps/api/src/modules/health/{health.module,health.routes}.ts` + `apps/api/src/bootstrap/lifecycle.ts` — Elysia 1.4.4's invariant generics force two patterns: factories drop `: Elysia` return annotations (let TS infer the chained `Elysia<Routes={…}, …>`), and parameters that accept any handle use `import type { AnyElysia }`. ADR-0009's module-factory pattern is intact at the architectural level — the change is purely in type signatures.
 3. `apps/api/Dockerfile` + `apps/api/.dockerignore` — `bun install --frozen-lockfile` requires every workspace member's package.json in the install root, so the Dockerfile copies `apps/api` + `apps/web` manifests + the entire `packages/` tree (~92 KB), and `.dockerignore` adds the `!apps/web/package.json` exception so the manifest reaches the build context without shipping the 2 GB Next.js tree.
 
-The two non-trivial deviations (Elysia 1.4 invariance, Bun frozen-lockfile workspace coverage) are recorded in `docs/lessons.md` (scope `aped-arch, aped-story, aped-dev`) so stories 0-4 → 0-12 (Prisma, oRPC, zapaction, OTel, CI matrix), every domain module factory in epics 1–8, and every future apps/* Dockerfile apply the same pattern up-front. The tsconfig `bun-types`→`bun` typo was a single-character fix without architectural import — no lesson recorded. The `bun --cwd` quirk referenced in AC-1 + Tasks pre-existed from story 0-1 and is referenced here, not added.
+The two non-trivial deviations (Elysia 1.4 invariance, Bun frozen-lockfile workspace coverage) are recorded in `docs/lessons.md` (scope `cadenz-arch, cadenz-story, cadenz-dev`) so stories 0-4 → 0-12 (Prisma, oRPC, zapaction, OTel, CI matrix), every domain module factory in epics 1–8, and every future apps/* Dockerfile apply the same pattern up-front. The tsconfig `bun-types`→`bun` typo was a single-character fix without architectural import — no lesson recorded. The `bun --cwd` quirk referenced in AC-1 + Tasks pre-existed from story 0-1 and is referenced here, not added.
 
 **Out of scope (NOT done — owned by downstream stories per the original story spec):**
 
@@ -1219,7 +1219,7 @@ The two non-trivial deviations (Elysia 1.4 invariance, Bun frozen-lockfile works
 ## Review Record
 
 **Date:** 2026-05-04
-**Reviewer:** APED Lead Reviewer (Eva, Marcus, Rex, Diego, Kai)
+**Reviewer:** Cadenz Lead Reviewer (Eva, Marcus, Rex, Diego, Kai)
 **Verdict:** `done` — all findings resolved, 0 dismissed, no regressions
 
 ### Specialists dispatched
@@ -1296,5 +1296,5 @@ None — all 11 findings accepted by Alex via "fix tout".
 ### Ticket sync
 
 - **Ticket comment posted:** [yabafre/pekulo#3 (issue comment)](https://github.com/yabafre/pekulo/issues/3#issuecomment-4369768366)
-- **PR review submitted (COMMENT, not APPROVE — merge owned by aped-lead):** [PR #56](https://github.com/yabafre/pekulo/pull/56)
+- **PR review submitted (COMMENT, not APPROVE — merge owned by cadenz-lead):** [PR #56](https://github.com/yabafre/pekulo/pull/56)
 - **Branch:** `feat/0-3-api-scaffold` — 4 fix commits added on top of dev (`21a9d82`, `f911267`, `c2fc8e3`, `b9a596f`).

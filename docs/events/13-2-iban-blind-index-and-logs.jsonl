@@ -1,0 +1,1 @@
+{"id": "evt_mig_aa3bf8", "ts": "2026-12-02T18:30:41Z", "story": "13-2-iban-blind-index-and-logs", "kind": "status", "status": "done", "ticket": "#172", "depends_on": [], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 13}

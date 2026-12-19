@@ -1,0 +1,1 @@
+{"id": "evt_mig_66d8eb", "ts": "2026-05-23T22:45:53Z", "story": "0-13-pekulofield-migration", "kind": "status", "status": "done", "ticket": null, "depends_on": ["0-10-pekulo-ui-migration"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 0}

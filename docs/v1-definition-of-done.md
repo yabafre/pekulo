@@ -1,6 +1,6 @@
 # Pekulo — V1 (a) Definition of Done → gate to the V1.5 mobile app
 
-**Purpose.** This is the gate that says _"V1 (a) is stabilised → you may run `aped-arch` for `apps/mobile`"_. Running that `aped-arch` re-run clears **gate G1** and unblocks story **`10-2-mobile-app-bootstrap` (#47)**. **Do not run the mobile `aped-arch` before every box below is checked** — designing the native architecture against a moving web surface / unsettled DS produces rework (the plan defers it on purpose — epics.md:1190).
+**Purpose.** This is the gate that says _"V1 (a) is stabilised → you may run `cadenz-arch` for `apps/mobile`"_. Running that `cadenz-arch` re-run clears **gate G1** and unblocks story **`10-2-mobile-app-bootstrap` (#47)**. **Do not run the mobile `cadenz-arch` before every box below is checked** — designing the native architecture against a moving web surface / unsettled DS produces rework (the plan defers it on purpose — epics.md:1190).
 
 Status legend: ✅ done · ⬜ remaining (as of 2026-05-29).
 
@@ -41,10 +41,10 @@ Status legend: ✅ done · ⬜ remaining (as of 2026-05-29).
 Once §1–§3 are ✅:
 
 - ⬜ Acquire the **Apple Developer licence** (App Store) + Play Store account — needed to publish (grill-summary:23).
-- ⬜ **Run `aped-arch`** (the V1.5 re-run) to design `apps/mobile` — Expo + expo-router, Tamagui native consumer, port the `Pekulo*` components, Maestro E2E. This clears **gate G1**.
-- ⬜ Then `aped-story 10-2-mobile-app-bootstrap` → `aped-dev` → `aped-review` → Expo app.
+- ⬜ **Run `cadenz-arch`** (the V1.5 re-run) to design `apps/mobile` — Expo + expo-router, Tamagui native consumer, port the `Pekulo*` components, Maestro E2E. This clears **gate G1**.
+- ⬜ Then `cadenz-story 10-2-mobile-app-bootstrap` → `cadenz-dev` → `cadenz-review` → Expo app.
 
-## When NOT to run `aped-arch`
+## When NOT to run `cadenz-arch`
 
 Any time §1–§3 still have open boxes. The mobile architecture must be designed against a **stable** web surface + a **frozen** DS, or you port a moving target. This is why the plan defers it to the V1 → V1.5 boundary, not earlier.
 

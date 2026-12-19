@@ -1053,7 +1053,7 @@
   ```yaml
   4-2-realestate-derives: {status: review, depends_on: [4-1-realestate-domain], ticket: "#25", worktree: null, started_at: "<ISO timestamp at GREEN>", completed_at: "<ISO timestamp at quality-gate-green>"}
   ```
-  (No commit for state.yaml here — `aped-review` owns the final status flip after PR merge.)
+  (No commit for state.yaml here — `cadenz-review` owns the final status flip after PR merge.)
 
 ## Dev Notes
 
@@ -1220,7 +1220,7 @@ T15 only ADDS a comment block above these two entries — no behavioural change,
 
 - **Model:** claude-opus-4-7[1m]
 - **Started:** 2026-05-21T01:00:00Z
-- **Completed:** _(filled by aped-review at final merge)_
+- **Completed:** _(filled by cadenz-review at final merge)_
 
 ### Summary
 

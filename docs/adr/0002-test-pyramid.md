@@ -6,7 +6,7 @@
 
 ## Context
 
-`docs/project-context.md` flags the absence of any test framework as a known gap. PRD NFRs 1, 2, 4, 5, 6, 7, 8, 18, 21, 22 all require measurable validation. Architecture must prescribe a single coherent toolchain so `aped-qa` and `aped-dev` have an unambiguous target.
+`docs/project-context.md` flags the absence of any test framework as a known gap. PRD NFRs 1, 2, 4, 5, 6, 7, 8, 18, 21, 22 all require measurable validation. Architecture must prescribe a single coherent toolchain so `cadenz-qa` and `cadenz-dev` have an unambiguous target.
 
 ## Decision
 

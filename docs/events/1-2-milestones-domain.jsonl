@@ -1,0 +1,1 @@
+{"id": "evt_mig_44a2d7", "ts": "2026-05-09T17:00:00Z", "story": "1-2-milestones-domain", "kind": "status", "status": "done", "ticket": "#14", "depends_on": ["1-1-compass-domain"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 1}

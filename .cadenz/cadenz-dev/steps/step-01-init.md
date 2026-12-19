@@ -63,11 +63,10 @@ In worktree mode, this HALT is normally unreachable — the worktree was cut fro
 ### 3. State.yaml read
 
 Read `state.yaml` from the **current checkout's** copy:
-
 - Worktree mode → `./docs/state.yaml` on the feature branch (NOT main's).
 - Classic mode → `docs/state.yaml` (main).
 
-If missing, HALT: _"`state.yaml` not found. Run `npx cadenz` first."_
+If missing, HALT: *"`state.yaml` not found. Run `npx cadenz` first."*
 
 ### State.yaml authority
 

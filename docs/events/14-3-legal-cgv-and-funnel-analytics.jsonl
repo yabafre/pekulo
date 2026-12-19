@@ -1,0 +1,1 @@
+{"id": "evt_mig_4f4183", "ts": "2026-12-19T13:25:37.000Z", "story": "14-3-legal-cgv-and-funnel-analytics", "kind": "status", "status": "pending", "ticket": "#178", "depends_on": ["14-2-landing-pricing-and-waitlist"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 14}

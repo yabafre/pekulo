@@ -1,0 +1,1 @@
+{"id": "evt_mig_513abd", "ts": "2026-05-25T17:00:00Z", "story": "5-3-transfer-rule", "kind": "status", "status": "done", "ticket": "#29", "depends_on": ["5-1-transactions-record"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 5}

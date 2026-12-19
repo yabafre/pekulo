@@ -603,7 +603,7 @@
 
 ## File List
 
-_Expected files created/modified by this story (final list confirmed by aped-dev):_
+_Expected files created/modified by this story (final list confirmed by cadenz-dev):_
 
 - `apps/web/src/app/manifest.ts` (new)
 - `apps/web/src/app/manifest.test.ts` (new)
@@ -676,7 +676,7 @@ an authenticated `/dashboard`).
   Same behaviour for this story (perf-only audit; the PWA category stays removed).
 - **Traceability commit.** Added verbatim AC-quote header comments to both test
   files to satisfy the completion-gate item — additive comments, no logic change.
-- **Preparatory commit.** aped-story's artefacts (story file, epic-9 cache, brand
+- **Preparatory commit.** cadenz-story's artefacts (story file, epic-9 cache, brand
   logos, icon source) were uncommitted; committed as one `docs(#44)` prep commit so
   each task commit stayed surgical.
 - **Frontend visual loop.** The banner renders only under an install signal

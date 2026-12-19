@@ -17,7 +17,7 @@ mutates_state: true
 
 # Step 7: Write UX Spec, Lint, Review, Validate, Update State, Completion Gate
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 The preview app stays at `docs/ux-preview/` — it's the live source of truth
 - 🛑 Spec-reviewer dispatched AFTER the 4 spec files are written and self-review passes; HALT on persistent NACK
@@ -91,7 +91,6 @@ Approve unless serious gaps would lead to a flawed implementation.
 ```
 
 When the reviewer returns:
-
 - **Approved** → proceed to `validate-ux.sh` below.
 - **Issues Found** → fix flagged issues inline (or `[O]verride` with reason), then re-dispatch ONCE. If second pass still flags, HALT and present to user.
 

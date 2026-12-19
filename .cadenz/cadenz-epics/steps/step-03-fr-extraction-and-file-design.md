@@ -10,11 +10,11 @@ mutates_state: false
 
 # Step 3: FR Extraction + Epic-level File Structure Design
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
-- 🛑 Every FR ID extracted MUST exist in the loaded PRD — never invent
+- 🛑 Every FR ID extracted must exist in the loaded PRD — never invent
 - 🛑 File design splits by responsibility, NOT by technical layer
-- 🚫 Two stories of the same epic MUST NOT both create the same file from scratch
+- 🚫 Two stories of the same epic must not both create the same file from scratch
 
 ## CONTEXT BOUNDARIES
 
@@ -51,7 +51,7 @@ For each epic, write a 3-bullet decision per major file area:
 
 ## RACE CONDITIONS
 
-Two stories of the same epic MUST NOT both create the same file from scratch (race in the parallel sprint). Two stories MAY both modify the same file, provided the second one's `depends_on:` lists the first.
+Two stories of the same epic must not both create the same file from scratch (race in the parallel sprint). Two stories MAY both modify the same file, provided the second one's `depends_on:` lists the first.
 
 ## SUCCESS METRICS
 

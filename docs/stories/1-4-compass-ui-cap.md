@@ -2225,11 +2225,11 @@ _Phase H — Final sweep (T30 → T31)._
   #             refresh, the donut shows the percentage.
   ```
 
-  No commit — verification only. If any step fails, stop and run aped-debug.
+  No commit — verification only. If any step fails, stop and run cadenz-debug.
 
 - [x] **T31 — Update File List + close ticket reference** [AC: all]
 
-  In the **File List** section below, mark every file `Created` / `Modified` to match the actual diff. The Dev Agent Record's File List must mirror this story's File List exactly (aped-review checks the diff against the stated set).
+  In the **File List** section below, mark every file `Created` / `Modified` to match the actual diff. The Dev Agent Record's File List must mirror this story's File List exactly (cadenz-review checks the diff against the stated set).
 
   Verify the ticket reference: `gh issue view 16 --json state,title` should still be `OPEN`. The issue auto-closes when the PR merges (PR body uses `Closes #16`).
 
@@ -2457,9 +2457,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
 ## File List
 
-> Authoritative set checked by aped-review against the diff. The Dev Agent Record's File List below MUST mirror this list (sub-bullets there carry per-file commit hashes once aped-dev runs).
+> Authoritative set checked by cadenz-review against the diff. The Dev Agent Record's File List below MUST mirror this list (sub-bullets there carry per-file commit hashes once cadenz-dev runs).
 >
-> Updated post-aped-review **pass 2** (2026-05-13) — the pass-1 update was aspirational (files lived only in the working tree). The list below now reflects what is actually in HEAD after the 5 fix-cycle commits.
+> Updated post-cadenz-review **pass 2** (2026-05-13) — the pass-1 update was aspirational (files lived only in the working tree). The list below now reflects what is actually in HEAD after the 5 fix-cycle commits.
 
 **Modified:**
 
@@ -2581,7 +2581,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
 - 17 commits on `feature/16-1-4-compass-ui-cap`, branched from main.
 - Per-task atomicity compromised by the silent lint pre-commit failures during T16–T29; final commit `3d76e98` absorbed the accumulated files alongside the lint-rule fix. Functionality unaffected — every file present, every test green, every gate passing.
-- Manual smoke at `/dashboard` deferred — local env lacks Supabase URL/anon-key, so the prerendering branch fails at build time on `/auth/login` (pre-existing, unrelated to this story). aped-review's Aria persona will surface the visual check at review.
+- Manual smoke at `/dashboard` deferred — local env lacks Supabase URL/anon-key, so the prerendering branch fails at build time on `/auth/login` (pre-existing, unrelated to this story). cadenz-review's Aria persona will surface the visual check at review.
 - React Grab MCP unavailable for visual check at every GREEN — also deferred to review.
 
 ### Deviations from plan
@@ -2594,7 +2594,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 - **T29:** `<View render="form" onSubmit>` rejected by View prop typing — wrapped View with native `<form>` instead.
 - **Lint-rule patch (post-T30):** modified `pekulo/no-server-action-in-component` to exempt files under `_hooks/` and `_actions/` paths. Story 0-12 shipped the rule with `componentRoots: ["apps/web/src/app/"]` which over-matched the route-local hook pattern this story introduces. Architectural intent (Component → Hook → Action) is preserved; rule is now consistent with ADR-0010.
 - **`@pekulo/ui` export `./tamagui-config`:** added to expose the Tamagui config to apps/web tests so `renderWithTamagui` can wrap with `TamaguiProvider` directly (skipping `NextThemeProvider` which pulls `next/script` and crashes in happy-dom). Mirrors the pattern in packages/ui/test/setup.tsx.
-- **Visual verification deferred:** React Grab MCP unavailable; manual `/dashboard` smoke skipped due to missing local Supabase env. Both hand off to aped-review's Aria persona.
+- **Visual verification deferred:** React Grab MCP unavailable; manual `/dashboard` smoke skipped due to missing local Supabase env. Both hand off to cadenz-review's Aria persona.
 
 ### File List
 
@@ -2655,7 +2655,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 ## Review Record
 
 - **Reviewed at:** 2026-05-09T21:45:00Z
-- **Reviewer:** Claude Opus 4.7 (1M context) — aped-review v6.3.3
+- **Reviewer:** Claude Opus 4.7 (1M context) — cadenz-review v6.3.3
 - **Branch:** `feature/16-1-4-compass-ui-cap` (20 commits ahead of `main` at review start; review fixes batched on top).
 - **Auditors dispatched:** Spec, Code, Edge & Hallucination, Aria (visual). Plus inline `git-audit.sh`.
 - **Visual Review:** deferred — React Grab MCP unavailable at 2026-05-09T21:45:00Z. Static-only fidelity / a11y / Tamagui-v2 review by Aria (HIGH confidence). Browser pass MUST happen before merge for full visual sign-off.
@@ -2732,7 +2732,7 @@ Exited with code 0 (×6)
 ## Review Record — Pass 2 (2026-05-13)
 
 - **Reviewed at:** 2026-05-13
-- **Reviewer:** Claude Opus 4.7 (1M context) — aped-review v6.7.6
+- **Reviewer:** Claude Opus 4.7 (1M context) — cadenz-review v6.7.6
 - **Branch start:** `feature/16-1-4-compass-ui-cap` @ `cec9121` (20 commits ahead of `main`).
 - **Branch end:** 5 fix-cycle commits on top, branch sits at 25 commits ahead of `main`.
 - **Auditors dispatched:** Spec, Code, Edge & Hallucination, Aria (static).
@@ -2826,7 +2826,7 @@ Exited with code 0 (×6)
 ## Review Record — Pass 3 (2026-05-13, validation + UX-fidelity sweep)
 
 - **Reviewed at:** 2026-05-13 (same day, after Pass 2 fix-cycle)
-- **Reviewer:** Claude Opus 4.7 (1M context) — aped-review v6.7.6
+- **Reviewer:** Claude Opus 4.7 (1M context) — cadenz-review v6.7.6
 - **Branch:** `feature/16-1-4-compass-ui-cap` @ commit `9ca9012` (26 commits ahead of `main`).
 - **Auditors dispatched:** Spec, Code, Edge & Hallucination, Aria (static). All 4 returned **APPROVED HIGH confidence**. Spec validated 10/10 ACs IMPLEMENTED and 18/18 Pass-2 claims reproducible against HEAD. Edge reported 0 hallucinations across 13 new identifiers. Code raised 3 LOW non-blockers. Aria flagged 2 LOW visual deltas vs ux-preview.
 

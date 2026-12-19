@@ -18,7 +18,7 @@
 - **AC-3** — **Given** an unhandled server error in the web tier (render, route handler or server action), **When** the framework reports it, **Then** one GlitchTip event is sent with route, router-kind and route-type tags, and its request context carries the path with any query string removed. **And given** an unhandled browser error, **When** it fires, **Then** the browser capture sends it to GlitchTip using the public DSN. **And given** either DSN is unset, **Then** the corresponding capture is a no-op. (NFR-27)
 - **AC-4** — **Given** a Sentry event containing an email, IBAN, raw UUID, JWT, Supabase secret key or `Bearer` token in its message, exception value, breadcrumb, `extra` or `contexts`, **When** the event payload is prepared for transmission, **Then** every occurrence is replaced by a typed marker (`[redacted:email]`, `[redacted:iban]`, `[redacted:uuid]`, `[redacted:jwt]`, `[redacted:token]`), `request.headers`, `request.cookies`, `request.query_string` and `request.data` are dropped, the request URL loses its query/fragment, `user.id` survives only when it is the 16-hex hashed user id, and stacktraces are left byte-identical. Sensitive-keyed fields (`password`, `authorization`, `cookie`, `token`, `secret`, `apiKey`, `dsn`, `email`, `iban`, `jwt`) become `[redacted]` even when their value is not string-shaped. (NFR-25/27, architecture § Observability discipline)
 - **AC-5** — **Given** the existing OTel SDK initializes first on both server tiers, **When** the error-capture SDK initializes, **Then** it does not register a second tracer provider, the existing OTel test suite and web trace path stay green, and no span is emitted twice because error capture took over instrumentation. (ADR-0005 amendment)
-- **AC-6** — **Given** the repository after this story, **When** a reader opens `docs/adr/0005-observability-opentelemetry-glitchtip.md`, `docs/architecture.md`, `.env.example` and `docs/security.md`, **Then** all four state the same split: OTel is the trace/log spine, GlitchTip receives **error events through the Sentry SDK** (not OTLP traces), SigNoz remains the trace/APM sink, and the retire/keep decision is explicit. **And** `docs/epics.md` no longer claims 11-5 and 11-6 wait for the (b) decision, issue #53 loses its `tier/backlog` and `aped/backlog` labels, and its title matches the shipped mechanism.
+- **AC-6** — **Given** the repository after this story, **When** a reader opens `docs/adr/0005-observability-opentelemetry-glitchtip.md`, `docs/architecture.md`, `.env.example` and `docs/security.md`, **Then** all four state the same split: OTel is the trace/log spine, GlitchTip receives **error events through the Sentry SDK** (not OTLP traces), SigNoz remains the trace/APM sink, and the retire/keep decision is explicit. **And** `docs/epics.md` no longer claims 11-5 and 11-6 wait for the (b) decision, issue #53 loses its `tier/backlog` and `cadenz/backlog` labels, and its title matches the shipped mechanism.
 
 ## Tasks
 
@@ -1704,7 +1704,7 @@ timestamp, RTO, anomalies and cleanup confirmation.
 
 **T16 — Verify issue #53 stays in sync**
 
-Issue #53 was corrected during story prep on 2026-10-23: title now says "GlitchTip error capture", `tier/backlog` + `aped/backlog` are gone, and the transport-correction comment is posted. Verify nothing drifted before opening the PR; re-apply only if a later edit reintroduced the old claim.
+Issue #53 was corrected during story prep on 2026-10-23: title now says "GlitchTip error capture", `tier/backlog` + `cadenz/backlog` are gone, and the transport-correction comment is posted. Verify nothing drifted before opening the PR; re-apply only if a later edit reintroduced the old claim.
 
 ```bash
 gh issue view 53 --json title,labels --jq '{title, labels: [.labels[].name]}'
@@ -1778,7 +1778,7 @@ gh pr create \
 3. **Drill stays in this story.** It is not split into a follow-up. AC-1 is operator-executed and blocks `done`; everything else can ship first.
 4. **Capture policy.** 5xx only; typed `PekuloError`s are skipped unless `ACCOUNT_PARTIALLY_ERASED`; `BANK_PROVIDER_UNAVAILABLE` stays log/span-only to avoid alert fatigue.
 5. **Staging cleanup.** Delete the restored staging project and rotate credentials after recording the drill.
-6. **Labels/backlog.** `tier/backlog` and `aped/backlog` are removed from #53; `epics.md` stops saying 11-6 waits for (b).
+6. **Labels/backlog.** `tier/backlog` and `cadenz/backlog` are removed from #53; `epics.md` stops saying 11-6 waits for (b).
 
 ### Architecture alignment
 
@@ -1972,7 +1972,7 @@ bun.lock:2
 
 **Ticket-system mutations (no file)**
 
-- Issue #53: title updated, `tier/backlog` + `aped/backlog` removed, transport-correction comment posted.
+- Issue #53: title updated, `tier/backlog` + `cadenz/backlog` removed, transport-correction comment posted.
 
 ## Dev Agent Record
 

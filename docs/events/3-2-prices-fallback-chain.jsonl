@@ -1,0 +1,1 @@
+{"id": "evt_mig_b97d6d", "ts": "2026-05-17T23:30:00Z", "story": "3-2-prices-fallback-chain", "kind": "status", "status": "done", "ticket": "#21", "depends_on": ["3-1-holdings-orpc-port"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 3}

@@ -2,6 +2,7 @@
 
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
 
+
 # Cadenz Receive Review — Receiving Code Review Feedback
 
 Code review reception requires technical evaluation, not emotional performance. Cadenz reviews stories aggressively (`cadenz-review`); this skill is the symmetric discipline for handling reviews — yours, an external reviewer's, or `cadenz-review`'s own findings — without capitulating, rubber-stamping, or guessing.
@@ -11,7 +12,6 @@ Code review reception requires technical evaluation, not emotional performance. 
 ## On Activation
 
 Before any other action, read `.cadenz/config.yaml` and resolve:
-
 - `{user_name}` — for greeting and direct address
 - `{communication_language}` — for ALL conversation with the user
 - `{document_output_language}` — for artefacts written under `docs/`
@@ -38,25 +38,25 @@ Before any other action, read `.cadenz/config.yaml` and resolve:
 
 These responses mean you are about to capitulate or rubber-stamp. If you catch yourself drafting any of them, **stop and run the Response Pattern below**.
 
-| Forbidden response                                    | Why it's wrong                                                               |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------- |
-| "You're absolutely right!"                            | Explicit CLAUDE.md violation. Performative, no evidence.                     |
-| "Great point!" / "Excellent feedback!"                | Performative agreement. Words instead of action.                             |
-| "Let me implement that now" (before verification)     | Skips the VERIFY step. Implements possibly wrong feedback.                   |
+| Forbidden response | Why it's wrong |
+|--------------------|----------------|
+| "You're absolutely right!" | Explicit CLAUDE.md violation. Performative, no evidence. |
+| "Great point!" / "Excellent feedback!" | Performative agreement. Words instead of action. |
+| "Let me implement that now" (before verification) | Skips the VERIFY step. Implements possibly wrong feedback. |
 | "Thanks for catching that!" / "Thanks for [anything]" | Gratitude expressions are decoration. Just fix it; the code shows you heard. |
-| "I'll just batch-fix everything you raised"           | Items may be related; partial understanding = wrong implementation.          |
-| "Yes, the reviewer is senior, I'll just defer"        | Authority is not evidence. Run the verifying command.                        |
-| "It's faster to do what they asked than push back"    | False economy: a wrong fix wastes a re-review and a revert.                  |
+| "I'll just batch-fix everything you raised" | Items may be related; partial understanding = wrong implementation. |
+| "Yes, the reviewer is senior, I'll just defer" | Authority is not evidence. Run the verifying command. |
+| "It's faster to do what they asked than push back" | False economy: a wrong fix wastes a re-review and a revert. |
 
 ### Rationalizations
 
-| Excuse                                              | Reality                                                                                                         |
-| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Excuse | Reality |
+|--------|---------|
 | "The reviewer is senior, they probably know better" | Senior reviewers are wrong about specific code 30% of the time — they can't know every codebase corner. Verify. |
-| "Pushing back will look defensive"                  | Pushing back with evidence looks competent. Pushing back with feelings looks defensive. Different things.       |
-| "I'll implement it; if it breaks I'll revert"       | Implementing possibly-wrong feedback wastes a review cycle and ships a known-bad commit. Verify first.          |
-| "The unclear item probably means X"                 | "Probably" is the rationalization that ships wrong implementations. ASK.                                        |
-| "It's just a small refactor, I'll inline it"        | "Small" refactors of misunderstood feedback compound. Clarify the multi-item scope before touching anything.    |
+| "Pushing back will look defensive" | Pushing back with evidence looks competent. Pushing back with feelings looks defensive. Different things. |
+| "I'll implement it; if it breaks I'll revert" | Implementing possibly-wrong feedback wastes a review cycle and ships a known-bad commit. Verify first. |
+| "The unclear item probably means X" | "Probably" is the rationalization that ships wrong implementations. ASK. |
+| "It's just a small refactor, I'll inline it" | "Small" refactors of misunderstood feedback compound. Clarify the multi-item scope before touching anything. |
 
 ## Response pattern
 
@@ -110,7 +110,6 @@ IF conflicts with prior decisions:
 ### Step 5 — RESPOND
 
 Either:
-
 - **Acknowledge factually** — "Fixed. [brief description of what changed in `file:line`]." (See Acknowledgment templates below.)
 - **Push back with evidence** — restate the technical requirement, paste the output of the verifying command, propose the alternative.
 
@@ -153,7 +152,6 @@ WHY: Items may be related. Partial understanding = wrong implementation.
 ```
 
 **Example:**
-
 ```
 User / reviewer: "Fix 1-6"
 You understand 1, 2, 3, 6. Unclear on 4, 5.
@@ -252,14 +250,14 @@ When replying to inline review comments on GitHub, reply **in the comment thread
 
 ## Common Mistakes
 
-| Mistake                      | Fix                                     |
-| ---------------------------- | --------------------------------------- |
-| Performative agreement       | State requirement or just act           |
-| Blind implementation         | Verify against codebase first           |
-| Batch without testing        | One at a time, test each                |
-| Assuming reviewer is right   | Check if it breaks things               |
-| Avoiding pushback            | Technical correctness > comfort         |
-| Partial implementation       | Clarify all items first                 |
+| Mistake | Fix |
+|---------|-----|
+| Performative agreement | State requirement or just act |
+| Blind implementation | Verify against codebase first |
+| Batch without testing | One at a time, test each |
+| Assuming reviewer is right | Check if it breaks things |
+| Avoiding pushback | Technical correctness > comfort |
+| Partial implementation | Clarify all items first |
 | Can't verify, proceed anyway | State the limitation, ask for direction |
 
 ## What NOT to Do
@@ -281,7 +279,6 @@ No performative agreement. Technical rigor always.
 ## Next Step
 
 After implementing acknowledged fixes:
-
 - Run the test command for the affected story (re-using the Iron Law from `cadenz-dev`: fresh evidence in this message, not "tests should pass").
 - Commit per Cadenz's commit-discipline rules (one logical change per commit, ticket prefix).
 - Hand control back to `cadenz-dev` (if invoked from dev) or report to the user (if standalone).

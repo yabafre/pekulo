@@ -11,7 +11,7 @@ mutates_state: false
 
 # Step 4: N — Normalize (Layout + Screens with Real Content)
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 No lorem ipsum — every text element reflects the actual product
 - 🛑 Read PRD FRs for each screen before building it

@@ -15,6 +15,9 @@ paths = [
   '''apps/web/supabase/\.temp/linked-project\.json$''',
   '''^docs/(adr|stories|spikes|quick-specs|ux|ux-preview)/.*\.md$''',
   '''^docs/(architecture|epics|prd|project-context|lessons|grill-summary|epic-\d+-context)\.md$''',
+  # Cadenz JSONL v5 event logs contain story slugs (e.g. "12-3-advisory-llm-surface")
+  # that trigger gitleaks generic-api-key entropy heuristics.
+  '''^docs/events/.*\.jsonl$''',
   '''bun\.lock$''',
   # Integration tests under apps/api use intentional 32-char fake JWT secrets
   # (e.g. "integration-secret-at-least-32-chars-long-...") to exercise the

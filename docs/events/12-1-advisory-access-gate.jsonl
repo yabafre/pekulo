@@ -1,0 +1,1 @@
+{"id": "evt_mig_45df68", "ts": "2026-10-27T15:09:00Z", "story": "12-1-advisory-access-gate", "kind": "status", "status": "done", "ticket": "#114", "depends_on": [], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 12}

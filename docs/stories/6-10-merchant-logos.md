@@ -1761,7 +1761,7 @@ Commit: `git add docs/stories/6-10-merchant-logos.md && git commit -m "docs(6-10
 
 ## Dev Agent Record
 
-_Emitted by aped-dev/step-08 on completion. Left empty at story-write time._
+_Emitted by cadenz-dev/step-08 on completion. Left empty at story-write time._
 
 ### Summary
 
@@ -1879,7 +1879,7 @@ Three method-driven auditors + Aria ran in parallel against a fresh-read of the 
 ### Ticket / PR
 
 - Ticket: `none` (assigned at ship time) — no ticket sync.
-- PR: deferred to `aped-ship` (sprint umbrella = `main`; opening a story PR against the base branch now is out of scope for review — the branch ships via the umbrella flow).
+- PR: deferred to `cadenz-ship` (sprint umbrella = `main`; opening a story PR against the base branch now is out of scope for review — the branch ships via the umbrella flow).
 
 ### Post-record live fixes (2026-06-02, doc-synced per lesson 2026-05-31)
 

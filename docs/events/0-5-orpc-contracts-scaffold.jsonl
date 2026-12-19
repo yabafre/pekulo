@@ -1,0 +1,1 @@
+{"id": "evt_mig_fe3f70", "ts": "2026-05-04T16:00:00Z", "story": "0-5-orpc-contracts-scaffold", "kind": "status", "status": "done", "ticket": "#5", "depends_on": ["0-3-api-scaffold"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 0}

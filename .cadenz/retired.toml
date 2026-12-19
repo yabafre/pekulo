@@ -1,0 +1,121 @@
+# Cadenz v7.5 Skill Lifecycle Registry
+#
+# Defines the 20 canonical AI-native SDLC skills and the 25 superseded
+# compatibility aliases. During v7.x:
+#   - Every entry in `renamed` ships with `disable-model-invocation: true` so
+#     auto-routing only evaluates the 20 canonical skills (zero prompt bloat).
+#   - Explicit `/cadenz-<old>` invocation keeps working throughout v7.x.
+#   - Running `cadenz --canonical-only` or `cadenz --update --prune-retired`
+#     migrates `.cadenz/custom/<old>/` overrides to the canonical name and
+#     cleanly removes superseded skill directories and symlinks.
+#   - A retired name is never reused for a different purpose.
+
+schema_version = 1
+canonical_since = "7.5.0"
+compat_removal_target = "8.0.0"
+
+canonical = [
+  # Discovery & Strategy (3)
+  "cadenz-forge",
+  "cadenz-recon",
+  "cadenz-ingest",
+  # Specification & Design (4)
+  "cadenz-facilitate",
+  "cadenz-prd",
+  "cadenz-ux",
+  "cadenz-arch",
+  # Planning & Ticketing (3)
+  "cadenz-epics",
+  "cadenz-story",
+  "cadenz-from-ticket",
+  # Execution & Orchestration (4)
+  "cadenz-build",
+  "cadenz-build-auto",
+  "cadenz-orchestrate",
+  "cadenz-debug",
+  # Verification, Review & Learning (4)
+  "cadenz-review",
+  "cadenz-qa",
+  "cadenz-walkthrough",
+  "cadenz-retro",
+  # Governance & Harness Maintenance (2)
+  "cadenz-status",
+  "cadenz-customize",
+]
+
+renamed = [
+  { from = "cadenz-analyze", to = "cadenz-recon", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into deep research workflow (cadenz-recon)" },
+  { from = "cadenz-arch-audit", to = "cadenz-arch", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into architecture audit mode of cadenz-arch" },
+  { from = "cadenz-brainstorm", to = "cadenz-forge", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into idea forging and pressure-testing (cadenz-forge)" },
+  { from = "cadenz-checkpoint", to = "cadenz-walkthrough", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into guided human review (cadenz-walkthrough)" },
+  { from = "cadenz-claude", to = "cadenz-customize", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into harness customization and CLAUDE.md sync (cadenz-customize)" },
+  { from = "cadenz-context", to = "cadenz-recon", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into brownfield codebase reconnaissance (cadenz-recon)" },
+  { from = "cadenz-course", to = "cadenz-retro", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into retrospective and course-correction workflow (cadenz-retro)" },
+  { from = "cadenz-design-twice", to = "cadenz-facilitate", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into adaptive facilitation templates (cadenz-facilitate)" },
+  { from = "cadenz-dev", to = "cadenz-build", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into unified interactive end-to-end build (cadenz-build)" },
+  { from = "cadenz-discuss-epic", to = "cadenz-epics", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into epic slicing and decision-locking (cadenz-epics)" },
+  { from = "cadenz-elicit", to = "cadenz-forge", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into multi-persona idea stress-testing (cadenz-forge)" },
+  { from = "cadenz-glossary", to = "cadenz-facilitate", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into domain glossary facilitation template (cadenz-facilitate)" },
+  { from = "cadenz-grill", to = "cadenz-facilitate", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into interactive discovery facilitation (cadenz-facilitate)" },
+  { from = "cadenz-iterate", to = "cadenz-build", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into post-ship iteration mode of cadenz-build" },
+  { from = "cadenz-lead", to = "cadenz-orchestrate", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into parallel epic orchestration and check-ins (cadenz-orchestrate)" },
+  { from = "cadenz-pre-mortem", to = "cadenz-facilitate", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into pre-mortem risk facilitation template (cadenz-facilitate)" },
+  { from = "cadenz-prfaq", to = "cadenz-facilitate", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into PR/FAQ facilitation template (cadenz-facilitate)" },
+  { from = "cadenz-purge", to = "cadenz-customize", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into harness hygiene and maintenance (cadenz-customize)" },
+  { from = "cadenz-quick", to = "cadenz-build", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into fast-track mode of cadenz-build" },
+  { from = "cadenz-receive-review", to = "cadenz-review", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into review triage mode of cadenz-review" },
+  { from = "cadenz-ship", to = "cadenz-build", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into ship gate of cadenz-build" },
+  { from = "cadenz-sprint", to = "cadenz-orchestrate", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into parallel epic orchestration (cadenz-orchestrate)" },
+  { from = "cadenz-triage", to = "cadenz-from-ticket", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into external ticket intake and triage (cadenz-from-ticket)" },
+  { from = "cadenz-write-skill", to = "cadenz-customize", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into custom skill authoring in cadenz-customize" },
+  { from = "cadenz-zoom-out", to = "cadenz-forge", since = "7.5.0", remove_in = "8.0.0", reason = "Consolidated into strategic framing inside cadenz-forge" },
+]
+
+# Legacy pre-7.3 names removed during the aped -> cadenz unification.
+removed = [
+  "aped-analyze",
+  "aped-arch",
+  "aped-arch-audit",
+  "aped-brainstorm",
+  "aped-build",
+  "aped-build-auto",
+  "aped-checkpoint",
+  "aped-claude",
+  "aped-context",
+  "aped-course",
+  "aped-customize",
+  "aped-debug",
+  "aped-design-twice",
+  "aped-dev",
+  "aped-discuss-epic",
+  "aped-elicit",
+  "aped-epics",
+  "aped-facilitate",
+  "aped-forge",
+  "aped-from-ticket",
+  "aped-glossary",
+  "aped-grill",
+  "aped-ingest",
+  "aped-iterate",
+  "aped-lead",
+  "aped-orchestrate",
+  "aped-prd",
+  "aped-pre-mortem",
+  "aped-prfaq",
+  "aped-purge",
+  "aped-qa",
+  "aped-quick",
+  "aped-receive-review",
+  "aped-recon",
+  "aped-retro",
+  "aped-review",
+  "aped-ship",
+  "aped-sprint",
+  "aped-status",
+  "aped-story",
+  "aped-triage",
+  "aped-ux",
+  "aped-walkthrough",
+  "aped-write-skill",
+  "aped-zoom-out",
+]

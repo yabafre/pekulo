@@ -1,0 +1,1 @@
+{"id": "evt_mig_18ea52", "ts": "2026-05-15T15:00:00Z", "story": "2-1-accounts-orpc-port", "kind": "status", "status": "done", "ticket": "#17", "depends_on": ["0-4-prisma-setup", "0-5-orpc-contracts-scaffold", "0-6-zapaction-orpc-bridge"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 2}

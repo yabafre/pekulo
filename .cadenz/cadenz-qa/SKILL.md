@@ -10,9 +10,8 @@ argument-hint: "[story-key]"
 license: MIT
 metadata:
   author: yabafre
-  version: 7.3.2
+  version: 7.6.1
 ---
-
 <!-- AUTO-GENERATED from SKILL.md.tmpl. Edits will be overwritten. Run: npm run gen:skill-docs -->
 
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
@@ -24,7 +23,6 @@ Generate comprehensive end-to-end and integration tests for completed stories or
 ## On Activation
 
 Before any other action, read `.cadenz/config.yaml` and resolve:
-
 - `{user_name}` — for greeting and direct address
 - `{communication_language}` — for ALL conversation with the user
 - `{document_output_language}` — for artefacts written under `docs/`
@@ -46,13 +44,11 @@ Before any work, discover and load the artefacts QA must verify against. Generat
 ### 1. Glob discovery
 
 Search these locations in order:
-
 - `docs/**`
 - `.cadenz/**`
 - `docs/**` (project root)
 
 Look for these artefacts (✱ = required):
-
 - Completed story files — `docs/stories/*.md` ✱ (at least one with status `done` / `review-done` in `state.yaml`, or one explicitly named via `[story-key]` argument)
 - PRD — `*prd*.md` or `prd.md`
 - Architecture — `*architecture*.md` or `architecture.md`
@@ -63,7 +59,6 @@ Look for these artefacts (✱ = required):
 ### 2. Required-input validation (hard-stop)
 
 For ✱ Completed story files:
-
 - If at least one `*.md` exists under `docs/stories/` (or one was named via `[story-key]` argument): continue
 - If none: HALT with this message:
   > "No completed story file found. QA requires at least one story whose ACs it can ground tests in. Run `cadenz-story` then `cadenz-dev` first, or pass an explicit `[story-key]` if the file lives elsewhere."
@@ -73,7 +68,6 @@ For ✱ Completed story files:
 Detect the project's test framework before generating any tests. Tests grounded in the wrong framework produce noise.
 
 Search for, in order:
-
 - `package.json` `dependencies` / `devDependencies` for one of: `playwright`, `cypress`, `puppeteer`, `vitest`, `jest`, `mocha`, `supertest`
 - `pyproject.toml` / `requirements*.txt` for: `pytest`, `httpx`
 - `go.mod` for `testing` (Go test) and HTTP testing libs
@@ -87,7 +81,6 @@ If zero matches: HALT and ask the user which framework to scaffold against — d
 Print a discovery report listing what was loaded:
 
 > Discovery report:
->
 > - Stories: {N} files {✓ loaded — ACs extracted | (none)}
 > - PRD: {N} files {✓ loaded — user-journey context | (none)}
 > - Architecture: {N} files {✓ loaded — integration-point context | (none)}
@@ -103,14 +96,12 @@ Print a discovery report listing what was loaded:
 ## Scope Selection
 
 Ask the user:
-
 1. **What to test?** — specific story, full epic, or all completed work
 2. **Test type?** — E2E (user journeys), Integration (API/service), or Both
 
 ## Story/Epic Analysis
 
 For the selected scope:
-
 1. Read story files from `docs/stories/`
 2. Extract all Acceptance Criteria (Given/When/Then)
 3. Map user journeys across stories (multi-step flows)
@@ -162,7 +153,6 @@ Once both agents return, update tasks to `completed`.
 ## Framework Detection
 
 Read project config to auto-detect:
-
 - **Node.js**: Playwright, Cypress, or Puppeteer for E2E; Supertest for API
 - **Python**: Pytest + httpx for API; Playwright for E2E
 - **Go**: Go test + httptest for API
@@ -170,10 +160,18 @@ Read project config to auto-detect:
 
 Use `bash .cadenz/cadenz-dev/scripts/run-tests.sh` to verify tests pass. After the run, **read `.cadenz/.last-test-exit`** — exit `0` means pass, anything else fails the QA gate. Do NOT report "QA complete" based on a "looks like it passed" reading of stdout; the canonical evidence is `.cadenz/.last-test-exit`.
 
+## High-ROI Verification Modes (v7.6)
+
+Select the verification mode that gives the strongest signal for the changed surface:
+1. **E2E Feature Map**: run the real app/CLI against a concrete map of routes, selectors, and user journeys rather than mocked component stubs.
+2. **Property-Based Testing**: for parsers, serializers, state machines, and pure transformations, write invariant/round-trip/idempotence properties (e.g. `fast-check`, `Hypothesis`, `proptest`).
+3. **Differential Testing**: for migrations, refactors, or rewrites, compare the legacy implementation and the new implementation across generated inputs to catch subtle behavioral drift.
+
+Before closing QA, run `node .cadenz/scripts/cadenz-rt.mjs verify-diff` to confirm no skipped/focused tests, sleeps, or weakened assertions were introduced.
+
 ## Test Coverage Report
 
 After generation:
-
 - List ACs covered vs uncovered
 - List user journeys tested
 - List integration points tested
@@ -199,7 +197,6 @@ Suggest running `cadenz-status` to view updated sprint status with QA coverage n
 ## Example
 
 Epic 1 completed (3 stories) → generate QA:
-
 - E2E: 5 tests covering registration → login → dashboard journey
 - Integration: 3 API tests for auth endpoints
 - Report: 8/8 ACs covered, 0 gaps, 1 manual test suggested (email verification)

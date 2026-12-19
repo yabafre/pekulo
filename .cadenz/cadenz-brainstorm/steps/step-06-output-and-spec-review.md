@@ -26,7 +26,6 @@ Finalize `docs/brainstorm/session-{date}.md`:
 
 ```markdown
 # Brainstorm — {topic}
-
 Date: {date}
 Target: {what}
 Lens: {perspective}
@@ -35,7 +34,6 @@ Techniques used: [{list}]
 Total ideas: {N}
 
 ## Top Survivors
-
 1. {idea} — {1-line rationale}
    - Assumptions: ...
    - Failure modes: ...
@@ -43,21 +41,16 @@ Total ideas: {N}
    - Evidence basis: ...
 
 ## Assumptions in play
-
 - {assumption a downstream skill must verify} — based on: {source}
 
 ## Unknowns surfaced (deferred — needs human / data / external answer)
-
 - {open question} — recommended owner: {who/what answers this}
 
 ## Out of scope (declared during brainstorm)
-
 - {item} — reason: {one-line rationale}
 
 ## Raw Ideas (archived)
-
 ### Batch 1 — {technique}
-
 - ...
 ```
 
@@ -67,7 +60,7 @@ The `Assumptions in play` + `Unknowns surfaced` blocks exist because brainstormi
 
 Walk:
 
-1. **Placeholder scan** — any TBD / TODO / vague? Fix. Bare deferrals like _"later"_ / _"someone will pick this up"_ without a concrete successor (follow-up ticket ID, `cadenz-grill` handoff, explicit `## Out of scope` entry) are placeholders too. Every deferral must name who or what answers it.
+1. **Placeholder scan** — any TBD / TODO / vague? Fix. Bare deferrals like *"later"* / *"someone will pick this up"* without a concrete successor (follow-up ticket ID, `cadenz-grill` handoff, explicit `## Out of scope` entry) are placeholders too. Every deferral must name who or what answers it.
 2. **Internal consistency** — do sections contradict each other?
 3. **Scope check** — focused enough for a single implementation plan? If multiple subsystems, flag for split.
 4. **Ambiguity check** — could any requirement be interpreted two ways? Pick one explicitly.

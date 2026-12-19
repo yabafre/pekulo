@@ -2,15 +2,15 @@
 
 ## Framework Selection
 
-| Project Type          | E2E Framework         | Integration Framework   |
-| --------------------- | --------------------- | ----------------------- |
-| Node.js + React       | Playwright or Cypress | Supertest + Vitest      |
-| Node.js + API only    | -                     | Supertest + Jest/Vitest |
-| Next.js               | Playwright            | Next.js test utils      |
-| Python + Django/Flask | Playwright            | pytest + httpx          |
-| Python + FastAPI      | Playwright            | pytest + httpx          |
-| Go                    | -                     | go test + httptest      |
-| Rust                  | -                     | reqwest + tokio::test   |
+| Project Type | E2E Framework | Integration Framework |
+|-------------|---------------|----------------------|
+| Node.js + React | Playwright or Cypress | Supertest + Vitest |
+| Node.js + API only | - | Supertest + Jest/Vitest |
+| Next.js | Playwright | Next.js test utils |
+| Python + Django/Flask | Playwright | pytest + httpx |
+| Python + FastAPI | Playwright | pytest + httpx |
+| Go | - | go test + httptest |
+| Rust | - | reqwest + tokio::test |
 
 ## E2E Test Structure
 
@@ -86,13 +86,13 @@ describe("{Endpoint/Service}", () => {
 
 ## Test Coverage Goals
 
-| Category        | Target                  | How to verify             |
-| --------------- | ----------------------- | ------------------------- |
-| AC coverage     | 100% of ACs have tests  | Map each AC → test        |
-| Happy paths     | Every user journey      | 1 E2E test per journey    |
-| Error paths     | All error states        | 1 test per error scenario |
-| Auth boundaries | All protected routes    | Unauthorized + forbidden  |
-| Edge cases      | Empty, null, max values | Boundary value analysis   |
+| Category | Target | How to verify |
+|----------|--------|---------------|
+| AC coverage | 100% of ACs have tests | Map each AC → test |
+| Happy paths | Every user journey | 1 E2E test per journey |
+| Error paths | All error states | 1 test per error scenario |
+| Auth boundaries | All protected routes | Unauthorized + forbidden |
+| Edge cases | Empty, null, max values | Boundary value analysis |
 
 ## Anti-Patterns
 

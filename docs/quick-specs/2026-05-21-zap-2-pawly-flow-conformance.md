@@ -6,7 +6,7 @@
 **Status:** done
 
 > ⚠️ **Scope override.** This spec touches ~20 files — well above the
-> aped-quick 5-file cap. The user explicitly directed `aped-quick` for the
+> cadenz-quick 5-file cap. The user explicitly directed `cadenz-quick` for the
 > full punch list because every item is interlocked (kill RSC prefetch →
 > drop `revalidatePath` → align page patterns → migrate forms — splitting
 > would leave the codebase in an inconsistent state mid-flight). No new

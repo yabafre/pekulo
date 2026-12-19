@@ -15,8 +15,8 @@ test/                                 test/
 ├── plan-financier/                   ├── apps/
 ├── prices-service/                   │   ├── web/      (was plan-financier)
 ├── docs/                             │   └── prices/   (was prices-service)
-├── .aped/                            ├── docs/                 (unchanged)
-└── ...                               ├── .aped/                (unchanged)
+├── .cadenz/                            ├── docs/                 (unchanged)
+└── ...                               ├── .cadenz/                (unchanged)
                                       ├── package.json          (workspaces)
                                       ├── turbo.json
                                       ├── bun.lock
@@ -39,7 +39,7 @@ test/                                 test/
 - [ ] Existing routes (`/dashboard`, `/dashboard/parametres`, `/dashboard/mensuel`, `/dashboard/transactions`, `/dashboard/portefeuille`) still work.
 - [ ] Type-check + lint clean post-migration.
 - [ ] Dokploy build context updated to `apps/prices/` (documented in spec result; user updates Dokploy panel).
-- [ ] `.aped/config.yaml` and `docs/` stay at root untouched.
+- [ ] `.cadenz/config.yaml` and `docs/` stay at root untouched.
 
 ## Stack decisions (validated by user)
 
@@ -71,7 +71,7 @@ Goal: move both apps into `apps/`. App-internal paths unchanged.
 - Verify `apps/web/bun run dev` from inside still works (sanity)
 - Verify Dockerfile build context still works: `cd apps/prices && docker build .` (optional)
 
-**Files touched**: every file inside the two folders is moved (mass `mv`, no content changes). `.aped/config.yaml` may need a path update if it references `plan-financier/` or `prices-service/`.
+**Files touched**: every file inside the two folders is moved (mass `mv`, no content changes). `.cadenz/config.yaml` may need a path update if it references `plan-financier/` or `prices-service/`.
 
 ### Phase 3 — Root workspace + Turborepo
 
@@ -142,7 +142,7 @@ Goal: one `.env.local` at root for both apps.
 - `prices-service/` → `apps/prices/`
 - `apps/web/package.json` (name renamed `web`, lockfile path delta)
 - `apps/web/.gitignore` (drop `node_modules` entry — handled at root, optional)
-- `.aped/config.yaml` (verify no path references break)
+- `.cadenz/config.yaml` (verify no path references break)
 
 **Deleted**
 
@@ -170,7 +170,7 @@ After phase 4:
 - **Bun + native deps**: shadcn `@base-ui/react`, recharts, @zapaction/\* — all pure JS/TS. Should work. **Mitigation**: if `bun install` fails, fall back to `bun install --backend=hardlink` or revert Phase 1.
 - **Next.js + monorepo**: Turbopack handles workspaces fine since v15. Next 16 is OK.
 - **`.env` discovery from monorepo root**: Next.js by default reads from app's cwd. We force-feed via `dotenv-cli` prefix in root scripts. **Mitigation**: if Next can't find vars, double-check `dotenv-cli` is loading the right path (`-e .env` resolves to root cwd).
-- **APED config**: `.aped/config.yaml` references default paths. Verify after Phase 2.
+- **Cadenz config**: `.cadenz/config.yaml` references default paths. Verify after Phase 2.
 - **Dokploy**: build context changes path. **Mitigation**: documented in spec result, user updates panel.
 
 ## Open Questions
@@ -193,7 +193,7 @@ test/
 ├── apps/
 │   ├── web/         (Next.js, name=web)
 │   └── prices/      (FastAPI + yfinance)
-├── docs/, .aped/    (unchanged at root)
+├── docs/, .cadenz/    (unchanged at root)
 ├── package.json     (workspaces=["apps/web"], dotenv-prefixed scripts)
 ├── turbo.json       (dev/build/lint/typecheck pipelines)
 ├── .env.example     (consolidated, documented)

@@ -1,0 +1,1 @@
+{"id": "evt_mig_88db80", "ts": "2026-10-27T17:28:00Z", "story": "12-3-advisory-llm-surface", "kind": "status", "status": "done", "ticket": "#116", "depends_on": ["12-2-advisory-analysis-engine", "6-1-llm-routing-and-providers"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 12}

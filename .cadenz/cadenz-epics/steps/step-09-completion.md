@@ -8,7 +8,7 @@ mutates_state: false
 
 # Step 9: Completion Gate
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 BEFORE declaring this skill complete, Read `.cadenz/skills/cadenz-skills/checklist-epics.md` and verify every item
 - 🚫 Do NOT auto-chain `cadenz-story` — the user decides

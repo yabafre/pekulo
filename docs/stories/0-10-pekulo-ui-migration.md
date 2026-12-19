@@ -684,7 +684,7 @@ _Preserved verbatim from the pre-6.3.0 Tasks section._
 
   `react` and `react-dom` are duplicated in `peerDependencies` AND `devDependencies` intentionally — peer for consumers, dev for the test runner (lesson L6: workspaces must declare what they actually `import`).
 
-  Note the `sed -i ''` form is **mac-specific** — on Linux CI runners, the GNU sed accepts `-i` without the `''` arg, which on Mac fails silently. The dev currently runs Mac (per `Platform: darwin` in `aped/config.yaml`); when CI for `@pekulo/ui` lands (story 10-1 at the latest), this script needs an OS-detection wrapper. For V1 perso, mac-only is fine. Story 10-1 (`visual-snapshot-suite`) will upstream the wrapper.
+  Note the `sed -i ''` form is **mac-specific** — on Linux CI runners, the GNU sed accepts `-i` without the `''` arg, which on Mac fails silently. The dev currently runs Mac (per `Platform: darwin` in `cadenz/config.yaml`); when CI for `@pekulo/ui` lands (story 10-1 at the latest), this script needs an OS-detection wrapper. For V1 perso, mac-only is fine. Story 10-1 (`visual-snapshot-suite`) will upstream the wrapper.
 
   Run: `bun install` (root)
   Expected: `Saved lockfile`, `+ <N> packages installed`, exit 0.
@@ -6016,14 +6016,14 @@ _Preserved verbatim from the pre-6.3.0 Tasks section._
 
   Stop the dev server (Ctrl-C). No commit (verification only).
 
-- [ ] **T8.6** — Update `docs/state.yaml` `sprint.stories."0-10-pekulo-ui-migration".status` from `pending` to `in-progress` is owned by `aped-dev` ; this story's writeup keeps `pending → ready-for-dev` for `aped-story` step 5. The status flip to `ready-for-dev` is performed at the end of step 5 — see step-05.md.
+- [ ] **T8.6** — Update `docs/state.yaml` `sprint.stories."0-10-pekulo-ui-migration".status` from `pending` to `in-progress` is owned by `cadenz-dev` ; this story's writeup keeps `pending → ready-for-dev` for `cadenz-story` step 5. The status flip to `ready-for-dev` is performed at the end of step 5 — see step-05.md.
 
   Run: `git status` final sweep — all commits made, working tree clean except possibly `docs/state.yaml` (handled by step 5 script).
   Commit: none in this task — the state flip is the final write of step 5.
 
 ---
 
-> **Definition of Done (story-level).** All eight phases T0–T8 complete ; all four ACs verified ; `git status` clean ; `bun run build` exits 0 ; the AC-1 script returns `apps/web is @pekulo/ui-only ✓` ; all `Pekulo*` components export from `packages/ui/src/index.ts` ; every component has a passing snapshot + axe test. The dev hands the branch over for `aped-review`.
+> **Definition of Done (story-level).** All eight phases T0–T8 complete ; all four ACs verified ; `git status` clean ; `bun run build` exits 0 ; the AC-1 script returns `apps/web is @pekulo/ui-only ✓` ; all `Pekulo*` components export from `packages/ui/src/index.ts` ; every component has a passing snapshot + axe test. The dev hands the branch over for `cadenz-review`.
 
 ---
 
@@ -6134,7 +6134,7 @@ _Preserved verbatim from the pre-6.3.0 Tasks section._
 ## Review Record
 
 **Date:** 2026-05-07
-**Reviewer:** APED Lead Reviewer (Eva — ac-validator + 4 Stage-2 specialists: Marcus / Rex / Lucas / Aria)
+**Reviewer:** Cadenz Lead Reviewer (Eva — ac-validator + 4 Stage-2 specialists: Marcus / Rex / Lucas / Aria)
 **Verdict:** done
 
 ### Specialists dispatched
@@ -6183,7 +6183,7 @@ _Preserved verbatim from the pre-6.3.0 Tasks section._
 
 #### Dismissed
 
-- **[LOW]** Rex — `git-audit.sh` parser limitation on bracket-glob expansion in story File List (script tooling, not story scope). Rationale: tracked as backlog improvement to `.aped/aped-review/scripts/git-audit.sh`; manual cross-check confirmed the File List globs hydrate to actual files on disk.
+- **[LOW]** Rex — `git-audit.sh` parser limitation on bracket-glob expansion in story File List (script tooling, not story scope). Rationale: tracked as backlog improvement to `.cadenz/cadenz-review/scripts/git-audit.sh`; manual cross-check confirmed the File List globs hydrate to actual files on disk.
 
 ### Verification (fresh evidence — captured this session)
 

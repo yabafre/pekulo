@@ -1,0 +1,1 @@
+{"id": "evt_mig_65db35", "ts": "2026-05-30T00:00:00Z", "story": "6-1-llm-routing-and-providers", "kind": "status", "status": "done", "ticket": "#32", "depends_on": ["0-3-api-scaffold", "0-4-prisma-setup", "0-5-orpc-contracts-scaffold"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 6}

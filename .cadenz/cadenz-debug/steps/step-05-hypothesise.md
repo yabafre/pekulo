@@ -9,7 +9,7 @@ mutates_state: false
 
 # Step 5: Phase 3 — Hypothesise
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 Generate 3–5 ranked hypotheses BEFORE testing any of them
 - 🛑 Each hypothesis is FALSIFIABLE — state the prediction
@@ -23,13 +23,13 @@ Generate 3–5 ranked, falsifiable hypotheses for the cause. Single-hypothesis g
 
 Each hypothesis must state the prediction:
 
-> _"If &lt;X&gt; is the cause, then &lt;changing Y&gt; will make the bug disappear / &lt;changing Z&gt; will make it worse."_
+> *"If &lt;X&gt; is the cause, then &lt;changing Y&gt; will make the bug disappear / &lt;changing Z&gt; will make it worse."*
 
 If you cannot state the prediction, the hypothesis is a vibe — discard or sharpen it.
 
 ## PRESENT TO USER
 
-**Show the ranked list to the user before testing.** They often have domain knowledge that re-ranks instantly (_"we just deployed a change to #3"_) or know hypotheses they have already ruled out. Cheap checkpoint, big time saver.
+**Show the ranked list to the user before testing.** They often have domain knowledge that re-ranks instantly (*"we just deployed a change to #3"*) or know hypotheses they have already ruled out. Cheap checkpoint, big time saver.
 
 Don't block on it — proceed with your ranking if the user is AFK.
 
@@ -44,7 +44,7 @@ Don't block on it — proceed with your ranking if the user is AFK.
 ## FAILURE MODES
 
 ❌ Single-hypothesis tunnel vision — the first plausible idea anchors everything else.
-❌ Vague hypotheses (_"it might be a race condition"_) — un-falsifiable.
+❌ Vague hypotheses (*"it might be a race condition"*) — un-falsifiable.
 
 ## NEXT STEP
 

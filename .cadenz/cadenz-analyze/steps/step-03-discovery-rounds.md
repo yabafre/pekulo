@@ -7,6 +7,7 @@ mutates_state: false
 
 <!-- Note: Step 3 is pure conversational discovery — questions only, no I/O. The synthesis lands in step 05. -->
 
+
 # Step 3: Phase 1 — Guided Discovery (4 rounds)
 
 ## MANDATORY EXECUTION RULES (READ FIRST):
@@ -27,9 +28,9 @@ Start with the big picture. Ask:
 - **What problem does it solve?** — Specific pain point, not generic category.
 - **What exists today?** — How do people currently solve this (even imperfectly)?
 
-Probe vague answers (_"a platform for X"_) with: _"Can you walk me through a specific scenario where a user would use this?"_ / _"What's the most frustrating thing about the current alternatives?"_
+Probe vague answers (*"a platform for X"*) with: *"Can you walk me through a specific scenario where a user would use this?"* / *"What's the most frustrating thing about the current alternatives?"*
 
-⏸ **Catch-all:** _"Anything else about the vision or the problem space you want to mention before we move to users?"_ Wait. Capture; don't redirect.
+⏸ **Catch-all:** *"Anything else about the vision or the problem space you want to mention before we move to users?"* Wait. Capture; don't redirect.
 
 ## ROUND 2 — THE USERS
 
@@ -37,9 +38,9 @@ Probe vague answers (_"a platform for X"_) with: _"Can you walk me through a spe
 - **Who pays?** — User and buyer are sometimes different.
 - **What does success look like for them?** — What outcome makes them come back?
 
-Probe: _"Individuals or teams? Small businesses or enterprise?"_ / _"Budget sensitivity? Must-have or nice-to-have?"_
+Probe: *"Individuals or teams? Small businesses or enterprise?"* / *"Budget sensitivity? Must-have or nice-to-have?"*
 
-⏸ **Catch-all:** _"Any other detail about the users — secondary personas, anti-patterns, a specific person you're building this for — before we move to constraints?"_
+⏸ **Catch-all:** *"Any other detail about the users — secondary personas, anti-patterns, a specific person you're building this for — before we move to constraints?"*
 
 ## ROUND 3 — THE CONSTRAINTS
 
@@ -47,7 +48,7 @@ Probe: _"Individuals or teams? Small businesses or enterprise?"_ / _"Budget sens
 - **What's the MVP scope?** — If you had to launch in 2 weeks, what's the one thing it MUST do?
 - **Any technical constraints?** — Platform preferences, existing systems, compliance.
 
-⏸ **Catch-all:** _"Any other constraint — budget, deadline, team capacity, an existing tool you must integrate with — before we summarise?"_
+⏸ **Catch-all:** *"Any other constraint — budget, deadline, team capacity, an existing tool you must integrate with — before we summarise?"*
 
 ## ROUND 4 — VALIDATION
 

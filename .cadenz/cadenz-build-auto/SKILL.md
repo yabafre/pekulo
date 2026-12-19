@@ -11,11 +11,9 @@ disable-model-invocation: true
 license: MIT
 metadata:
   author: yabafre
-  version: 7.3.2
+  version: 7.6.1
 ---
-
 <!-- AUTO-GENERATED from SKILL.md.tmpl. Edits will be overwritten. Run: npm run gen:skill-docs -->
-
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
 
 # Cadenz Build Auto — Headless Unattended Execution & Fresh-Context Loop
@@ -23,17 +21,16 @@ metadata:
 Executes a single approved story end to end with zero interactive prompts, designed for autonomous runners, worktree workers, and CI pipelines.
 
 ## Non-Negotiable Headless Rules
-
 - **Blocking subagents only**: never dispatch background agents that require an event loop to resume.
 - **Immutable `<intent-contract>`**: never alter acceptance criteria or boundaries. If an `intent_gap` is detected, save a `.patch` beside the plan, revert working tree changes, record `blocked` via `cadenz-rt.mjs state append --story <key> --kind blocked --status blocked`, and HALT with a structured JSON result.
 - **Multi-worker safe state**: append events ONLY to `docs/events/<story-key>.jsonl` via `node .cadenz/scripts/cadenz-rt.mjs state append` and record deferred items in the story plan frontmatter — never mutate shared sprint files.
 - **Circuit breaker**: halt `blocked` after 3 identical test failures or when `max_iterations` (default `5`) is reached.
+- **Harness defect reporting**: if an environment, missing-file, credential, or tool defect blocks progress, log it via `node .cadenz/scripts/cadenz-rt.mjs report-issue --story <key> --kind <kind> --summary "<reason>"` so `cadenz dream` and `cadenz audit-harness` surface it.
 
 ## Execution Sequence
-
 1. Read `<story-file>`, `docs/epics-context/epic-{N}-context.md` (if present), and `docs/lessons.md`.
 2. Verify plan contract completeness (if `--halt-after-plan` was passed, write plan, set `ready-for-dev`, and exit cleanly).
 3. Implement with TDD (`Confirmed RED:` witness) inside the isolated worktree.
-4. Run `cadenz-code-simplifier`, then run `cadenz-verify-app` (default-FAIL) + `cadenz-blind-hunter` + `cadenz-edge-case-hunter` (and `cadenz-ui-auditor` if UI touched).
+4. Run `cadenz-code-simplifier` and `node .cadenz/scripts/cadenz-rt.mjs verify-diff`, then run `cadenz-verify-app` (default-FAIL) + `cadenz-blind-hunter` + `cadenz-edge-case-hunter` (and `cadenz-ui-auditor` if UI touched), followed by `cadenz-verifier-voter` to eliminate false positives.
 5. **Fresh-context loop (`--loop`)**: if verification fails and iteration < `max_iterations`, compact the exact failing test/review ledger into the plan's `## Plan Change Log` and invoke the next clean iteration with a fresh context window.
 6. Verify clean `git status`, append `done` event via `cadenz-rt.mjs state append`, and emit final JSON status (`complete` | `ready-for-dev` | `blocked`).

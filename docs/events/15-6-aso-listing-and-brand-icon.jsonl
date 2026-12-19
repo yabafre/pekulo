@@ -1,0 +1,1 @@
+{"id": "evt_mig_9f125c", "ts": "2026-12-19T13:25:37.000Z", "story": "15-6-aso-listing-and-brand-icon", "kind": "status", "status": "pending", "ticket": "#197", "depends_on": ["15-1-mobile-signup-and-demo", "15-4-mobile-revenuecat-iap"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 15}

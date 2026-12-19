@@ -11,10 +11,13 @@ allowed-paths:
 license: MIT
 metadata:
   author: yabafre
-  version: 7.3.2
+  version: 7.6.1
+disable-model-invocation: true
+superseded-by: cadenz-forge
 ---
-
 <!-- AUTO-GENERATED from SKILL.md.tmpl. Edits will be overwritten. Run: npm run gen:skill-docs -->
+
+> **Compatibility alias (v7.5):** Superseded by `cadenz-forge`. Automatic model routing is disabled (`disable-model-invocation: true`); explicit `/cadenz-elicit` invocation remains supported through v7.x and is scheduled for retirement in v8.0 (see `.cadenz/retired.toml`).
 
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
 
@@ -23,7 +26,6 @@ metadata:
 ## On Activation
 
 Before any other action, read `.cadenz/config.yaml` and resolve:
-
 - `{user_name}` — for greeting and direct address
 - `{communication_language}` — for ALL conversation with the user
 - `{document_output_language}` — for artefacts written under `docs/`
@@ -44,15 +46,12 @@ Before any other action, read `.cadenz/config.yaml` and resolve:
 ## Guiding Principles
 
 ### 1. Horizontal Tool, Not a Phase
-
 Elicit is invokable from anywhere — inside `cadenz-prd`, `cadenz-arch`, `cadenz-story`, `cadenz-review`, or standalone. It does NOT appear in the pipeline linearly.
 
 ### 2. One Method at a Time
-
 Each method is a distinct lens. Applying two at once muddles the signal. Run them sequentially, show results, re-offer the menu.
 
 ### 3. Surface the Invisible
-
 The value of elicitation is revealing what was implicit: unstated assumptions, missing alternatives, unexamined risks, weak reasoning. If the method didn't surface something new, try another.
 
 ## Setup
@@ -70,27 +69,27 @@ The value of elicitation is revealing what was implicit: unstated assumptions, m
 
 Context-aware selection. Pick 5 based on the target's characteristics:
 
-| #   | Category      | Method                          | Use For                                                                             | Output Pattern                               |
-| --- | ------------- | ------------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------- |
-| 1   | core          | **Socratic Questioning**        | Hidden assumptions, underexamined claims                                            | questions → revelations → understanding      |
-| 2   | core          | **First Principles Analysis**   | Received wisdom, conventional solutions                                             | assumptions → truths → new approach          |
-| 3   | core          | **5 Whys Deep Dive**            | Symptoms presented as causes                                                        | why chain → root cause → solution            |
-| 4   | risk          | **Pre-mortem Analysis**         | Pre-launch decisions, plans with hidden failure modes                               | failure scenario → causes → prevention       |
-| 5   | risk          | **Red Team vs Blue Team**       | Security, robustness, competitive threats                                           | defense → attack → hardening                 |
-| 6   | risk          | **Failure Mode Analysis**       | Component designs, system architectures                                             | components → failures → prevention           |
-| 7   | risk          | **Identify Potential Risks**    | Plans and proposals                                                                 | categories → risks → mitigations             |
-| 8   | competitive   | **Devil's Advocate Challenge**  | Groupthink, weakly justified choices                                                | assumptions → challenges → strengthening     |
-| 9   | competitive   | **Shark Tank Pitch**            | Business claims, value propositions                                                 | pitch → challenges → refinement              |
-| 10  | advanced      | **Tree of Thoughts**            | Multiple viable paths, branching decisions                                          | paths → evaluation → selection               |
-| 11  | advanced      | **Self-Consistency Validation** | High-stakes decisions needing verification                                          | approaches → comparison → consensus          |
-| 12  | advanced      | **Meta-Prompting Analysis**     | The approach itself may be suboptimal                                               | current → analysis → optimization            |
-| 13  | creative      | **SCAMPER**                     | Improving existing concepts (substitute/combine/adapt/modify/put/eliminate/reverse) | 7 lenses                                     |
-| 14  | creative      | **What If Scenarios**           | Constraint relaxation, extreme exploration                                          | scenarios → implications → insights          |
-| 15  | creative      | **Reverse Engineering**         | Goal is clear, path is unclear                                                      | end state → steps backward → path forward    |
-| 16  | research      | **Comparative Analysis Matrix** | Multi-option decisions with weighted criteria                                       | options → criteria → scores → recommendation |
-| 17  | retrospective | **Hindsight Reflection**        | Imagining future selves evaluating today's choice                                   | future view → insights → application         |
-| 18  | philosophical | **Occam's Razor Application**   | Overengineered solutions, unnecessary complexity                                    | options → simplification → selection         |
-| 19  | learning      | **Feynman Technique**           | Complex explanations that may hide gaps                                             | complex → simple → gaps → mastery            |
+| # | Category | Method | Use For | Output Pattern |
+|---|---|---|---|---|
+| 1 | core | **Socratic Questioning** | Hidden assumptions, underexamined claims | questions → revelations → understanding |
+| 2 | core | **First Principles Analysis** | Received wisdom, conventional solutions | assumptions → truths → new approach |
+| 3 | core | **5 Whys Deep Dive** | Symptoms presented as causes | why chain → root cause → solution |
+| 4 | risk | **Pre-mortem Analysis** | Pre-launch decisions, plans with hidden failure modes | failure scenario → causes → prevention |
+| 5 | risk | **Red Team vs Blue Team** | Security, robustness, competitive threats | defense → attack → hardening |
+| 6 | risk | **Failure Mode Analysis** | Component designs, system architectures | components → failures → prevention |
+| 7 | risk | **Identify Potential Risks** | Plans and proposals | categories → risks → mitigations |
+| 8 | competitive | **Devil's Advocate Challenge** | Groupthink, weakly justified choices | assumptions → challenges → strengthening |
+| 9 | competitive | **Shark Tank Pitch** | Business claims, value propositions | pitch → challenges → refinement |
+| 10 | advanced | **Tree of Thoughts** | Multiple viable paths, branching decisions | paths → evaluation → selection |
+| 11 | advanced | **Self-Consistency Validation** | High-stakes decisions needing verification | approaches → comparison → consensus |
+| 12 | advanced | **Meta-Prompting Analysis** | The approach itself may be suboptimal | current → analysis → optimization |
+| 13 | creative | **SCAMPER** | Improving existing concepts (substitute/combine/adapt/modify/put/eliminate/reverse) | 7 lenses |
+| 14 | creative | **What If Scenarios** | Constraint relaxation, extreme exploration | scenarios → implications → insights |
+| 15 | creative | **Reverse Engineering** | Goal is clear, path is unclear | end state → steps backward → path forward |
+| 16 | research | **Comparative Analysis Matrix** | Multi-option decisions with weighted criteria | options → criteria → scores → recommendation |
+| 17 | retrospective | **Hindsight Reflection** | Imagining future selves evaluating today's choice | future view → insights → application |
+| 18 | philosophical | **Occam's Razor Application** | Overengineered solutions, unnecessary complexity | options → simplification → selection |
+| 19 | learning | **Feynman Technique** | Complex explanations that may hide gaps | complex → simple → gaps → mastery |
 
 ## Smart Selection (Default Menu)
 
@@ -128,7 +127,6 @@ x. Proceed / no more critique
 ### Case Handling
 
 **1-5 (numbered selection)**
-
 1. Execute the method against the target content
 2. Show the enhanced / critiqued version alongside what changed
 3. Ask: "Apply these changes to the source? (y/n/other)" — HALT
@@ -136,28 +134,23 @@ x. Proceed / no more critique
 5. Re-present the same 1-5,r,a,x menu for another iteration
 
 **r (reshuffle)**
-
 - Pick 5 new methods from different categories than the previous menu
 - Present the same menu format
 
 **a (list all)**
-
 - Show the full method registry in a compact table
 - Let user select by name or number
 - Execute as in case 1-5
 
 **x (proceed)**
-
 - Return the fully enhanced content as final
 - If invoked from another skill: signal completion back and return control
 - If standalone: write the final content to the target file if applicable, summarize what was applied
 
 **Direct feedback (user types a critique instead of a number)**
-
 - Apply the user's change directly, re-present the menu
 
 **Multiple numbers (e.g., "1 and 4")**
-
 - Execute them sequentially, show the compounding result, then re-offer the menu
 
 ## Execution Guidelines
@@ -178,7 +171,6 @@ When another Cadenz skill invokes `cadenz-elicit` mid-workflow:
 4. The invoking skill continues its workflow with the enhanced content
 
 Example use from `cadenz-prd`:
-
 > "Section 3 draft complete. Run `cadenz-elicit` to stress-test before user review? (y/n)"
 > If yes: hand off to `cadenz-elicit`, receive enhanced draft back, present to user for validation.
 
@@ -191,7 +183,6 @@ If elicit produced material changes to a document that feeds `state.yaml` phases
 ## Next Step
 
 When 'x' is selected:
-
 - Standalone mode: summarize what was applied, return control to user
 - Integration mode: return enhanced content to invoking skill
 

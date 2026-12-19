@@ -9,7 +9,7 @@ stepsCompleted: [1, 2, 3, 4, 5, 6]
 **Source:** ticket
 **Ticket:** #172
 **Ticket URL:** https://github.com/yabafre/pekulo/issues/172
-**Origin:** aped-story
+**Origin:** cadenz-story
 **Branch:** feature/172-13-2-iban-blind-index-and-logs
 **Complexity:** M
 
@@ -701,7 +701,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
             // rather than throwing on an impossible race.
             return updated ?? existing;
           }
-          // Story 5-6 FIX (post-review aped-review): the find-then-create
+          // Story 5-6 FIX (post-review cadenz-review): the find-then-create
           // sequence is non-atomic — two concurrent completeConnection calls for
           // the same `(userId, provider, providerAccountKey)` both observe null
           // and both call createAuto. The second hits the partial UNIQUE index

@@ -23,18 +23,18 @@ So the story ships **three** things, in this order:
 |---|---|
 | Snapshot files present | 52 (`find src -name '*.snapshot.test.tsx'`) |
 | Snapshot files missing | 23 — 4 components + 19 primitives (enumerated in Dev Notes) |
-| a11y files present / missing | ~~66 present · 2 missing (`CategoryIcon`, `PekuloMobileBottomNav`)~~ **Superseded 2026-08-25 (aped-dev):** 66 present · **9 missing**. 42 components + 33 primitives = 75 public entities; 75 − 66 = 9. The write-time count only walked `src/components/`, so the 7 uncovered primitives were invisible. |
+| a11y files present / missing | ~~66 present · 2 missing (`CategoryIcon`, `PekuloMobileBottomNav`)~~ **Superseded 2026-08-25 (cadenz-dev):** 66 present · **9 missing**. 42 components + 33 primitives = 75 public entities; 75 − 66 = 9. The write-time count only walked `src/components/`, so the 7 uncovered primitives were invisible. |
 | Does CI run the suite? | Yes — `test-unit` job → `bun --filter='*' run test` → `@pekulo/ui` `vitest run` |
 | Is `no-tailwind-outside-ui` live? | **Yes, verified.** Probe `className="flex p-4 text-sm"` in `apps/web/src/` → `pekulo(no-tailwind-outside-ui): Tailwind utility classes are forbidden outside @pekulo/ui (FR-55)`, 1 error. Identical probe in `packages/ui/src/` → 0 errors (the `uiRoot` exemption is correct). Both probes removed. |
 | Anti-regression gate | **None.** A component added without a snapshot passes CI today. |
 
-> **Scope amendment — 2026-08-25, `aped-dev` step-03, user-approved.** The a11y gap is **9**, not 2. T1's meta-test enumerates components *and* primitives for both suites, so its a11y assertion goes RED with 9 names; T13 then requires it GREEN. With only 2 specs written, T13 is unreachable as originally specified. The three ways out were: write the 9 specs, narrow the a11y gate to `src/components/` only, or park the 7 primitives in `A11Y_EXEMPT`. Narrowing the gate would leave all 33 publicly-exported primitives ungated — the exact drift mechanism this story exists to kill — and seven exemptions at once is the "convenience" the exempt map forbids by construction. **Decision: write all 9.** T11 is widened below; the total deliverable moves from 25 new files to **32** (1 meta-test + 23 snapshots + 9 a11y). No component source is touched, so the "tests only" framing in the header still holds.
+> **Scope amendment — 2026-08-25, `cadenz-dev` step-03, user-approved.** The a11y gap is **9**, not 2. T1's meta-test enumerates components *and* primitives for both suites, so its a11y assertion goes RED with 9 names; T13 then requires it GREEN. With only 2 specs written, T13 is unreachable as originally specified. The three ways out were: write the 9 specs, narrow the a11y gate to `src/components/` only, or park the 7 primitives in `A11Y_EXEMPT`. Narrowing the gate would leave all 33 publicly-exported primitives ungated — the exact drift mechanism this story exists to kill — and seven exemptions at once is the "convenience" the exempt map forbids by construction. **Decision: write all 9.** T11 is widened below; the total deliverable moves from 25 new files to **32** (1 meta-test + 23 snapshots + 9 a11y). No component source is touched, so the "tests only" framing in the header still holds.
 
 
 **Out of scope — deliberate, do not absorb (lesson 2026-06-05):**
 
-- ~~**No component source changes.** This story writes tests only. If a snapshot exposes a rendering bug, record it in the Dev Agent Record and raise it at `aped-review` — do not fix it here, the diff must stay reviewable as "tests only".~~ **Superseded 2026-08-25 (`aped-review`), user-approved.** The scope rule worked exactly as designed through `aped-dev`: the dev wrote zero source changes and routed what the snapshots exposed to review. At review the user elected to fix every finding rather than defer, so **six component sources are now touched** (`PekuloInput`, `PekuloTextarea`, `PekuloNativeSelect`, `PekuloCalendar`, `PekuloDatePicker`, `PekuloEmpty`) plus one new non-component helper (`form-focus-ring.ts`). Two of those were freezing accessibility violations into the baseline — a focus ring stripped with no replacement (NFR-24) and an `en-US` Sunday-first calendar in a French app (NFR-22) — which is the one class of finding it is actively harmful to defer: the whole point of this story is that the baseline becomes the reference the V1.5 mobile port diffs against. Every affected snapshot was re-captured. See the Review Record at the bottom of this file.
-- **No Maestro / mobile snapshot suite.** That is story `10-2-mobile-app-bootstrap`, gated on G1 (a V1.5 `aped-arch` re-run). FR-56's mobile half does not ship here.
+- ~~**No component source changes.** This story writes tests only. If a snapshot exposes a rendering bug, record it in the Dev Agent Record and raise it at `cadenz-review` — do not fix it here, the diff must stay reviewable as "tests only".~~ **Superseded 2026-08-25 (`cadenz-review`), user-approved.** The scope rule worked exactly as designed through `cadenz-dev`: the dev wrote zero source changes and routed what the snapshots exposed to review. At review the user elected to fix every finding rather than defer, so **six component sources are now touched** (`PekuloInput`, `PekuloTextarea`, `PekuloNativeSelect`, `PekuloCalendar`, `PekuloDatePicker`, `PekuloEmpty`) plus one new non-component helper (`form-focus-ring.ts`). Two of those were freezing accessibility violations into the baseline — a focus ring stripped with no replacement (NFR-24) and an `en-US` Sunday-first calendar in a French app (NFR-22) — which is the one class of finding it is actively harmful to defer: the whole point of this story is that the baseline becomes the reference the V1.5 mobile port diffs against. Every affected snapshot was re-captured. See the Review Record at the bottom of this file.
+- **No Maestro / mobile snapshot suite.** That is story `10-2-mobile-app-bootstrap`, gated on G1 (a V1.5 `cadenz-arch` re-run). FR-56's mobile half does not ship here.
 - **No lint-infra hardening.** The `oxlint-smoke` integration test runs against `fixture-oxlintrc.json`, not the production `.oxlintrc.json`. Widening it to the production config is a dedicated lint-infra task (the 2026-06-15 lesson says so explicitly); AC-2 is satisfied by a documented, reproducible probe instead.
 - **No `__snapshots__/` file-based snapshots.** The repo is 52/52 inline (`toMatchInlineSnapshot`). Follow the established pattern; do not introduce a second one.
 
@@ -86,7 +86,7 @@ Task order is load-bearing: **T1 first**, because it is the RED that every subse
    * Components/primitives exempt from a given suite, with the reason.
    * Empty by design — an entry here is a documented, reviewed decision,
    * never a convenience. Adding one requires the reason to survive
-   * aped-review.
+   * cadenz-review.
    */
   const SNAPSHOT_EXEMPT: Record<string, string> = {};
   const A11Y_EXEMPT: Record<string, string> = {};
@@ -948,7 +948,7 @@ Task order is load-bearing: **T1 first**, because it is the RED that every subse
   });
   ```
 
-  If the `getAllByRole("button")` assertion fails with 0 matches, the nav items render as plain `<div>`s — that is a real a11y defect (icon-only tap targets unreachable by keyboard, NFR-24). Record it in the Dev Agent Record and raise it at `aped-review`; do **not** patch the component in this story.
+  If the `getAllByRole("button")` assertion fails with 0 matches, the nav items render as plain `<div>`s — that is a real a11y defect (icon-only tap targets unreachable by keyboard, NFR-24). Record it in the Dev Agent Record and raise it at `cadenz-review`; do **not** patch the component in this story.
 
   Run: `cd packages/ui && bunx vitest run src/components/CategoryIcon src/components/PekuloMobileBottomNav`
   Expected: `Test Files  4 passed` (2 snapshot from T2/T3 + 2 a11y), `Tests  8 passed`, exit 0.
@@ -964,7 +964,7 @@ Task order is load-bearing: **T1 first**, because it is the RED that every subse
   - **Compound triggers must be real buttons** (lesson 2026-05-06 — axe flags `aria-expanded` on a `<div>` as critical). `PekuloPopover.Trigger` already renders `<button type="button">` via `asChild`, and `PekuloDialogCloseX` already carries `render="button"`; the specs assert it rather than assume it.
 
   Run: `cd packages/ui && bunx vitest run src/primitives/PekuloCalendar.a11y.test.tsx src/primitives/PekuloDatePicker.a11y.test.tsx src/primitives/PekuloDialogCloseX.a11y.test.tsx src/primitives/PekuloDrawer.a11y.test.tsx src/primitives/PekuloNativeCheckbox.a11y.test.tsx src/primitives/PekuloNativeSelect.a11y.test.tsx src/primitives/PekuloTextarea.a11y.test.tsx`
-  Expected: `Test Files  7 passed`, exit 0. **If axe reports a `serious`/`critical` violation, that is a real component defect** — record it in the Dev Agent Record and raise it at `aped-review`; do not patch the source, the story is tests-only.
+  Expected: `Test Files  7 passed`, exit 0. **If axe reports a `serious`/`critical` violation, that is a real component defect** — record it in the Dev Agent Record and raise it at `cadenz-review`; do not patch the source, the story is tests-only.
   Commit: `git add packages/ui/src/primitives/*.a11y.test.tsx && git commit -m "test(#46): a11y specs for the seven uncovered primitives"`
 
 - [x] **T12 — Prove `no-tailwind-outside-ui` is live and record the procedure** [AC: AC-2]
@@ -1022,13 +1022,13 @@ Task order is load-bearing: **T1 first**, because it is the RED that every subse
   - `oxfmt` reformats the long single-line strings that `vitest -u` writes. Run `bun run format` (not just `format:check`) before the final commit, or lefthook will rewrite the files under you at commit time and leave the tree dirty.
   - `typecheck` runs before the tests on purpose: the pre-commit hook does **not** run `tsc` (lesson 2026-06-01), so a type-broken test file commits green and lands red in CI.
 
-  Then refresh the epic-context cache consumed by `aped-dev` / `aped-review` — this story is the first of epic 10, so the cache does not exist yet:
+  Then refresh the epic-context cache consumed by `cadenz-dev` / `cadenz-review` — this story is the first of epic 10, so the cache does not exist yet:
 
   ```bash
-  bash .aped/scripts/validate-epic-context.sh docs/epics-context/epic-10-context.md
+  bash .cadenz/scripts/validate-epic-context.sh docs/epics-context/epic-10-context.md
   ```
 
-  Expected: exit 0 (the cache is written by `aped-story`; the validator confirms it conforms). If the script is absent, warn once and continue.
+  Expected: exit 0 (the cache is written by `cadenz-story`; the validator confirms it conforms). If the script is absent, warn once and continue.
   Commit: `git add -u && git commit -m "test(#46): close DS snapshot coverage — 23 snapshots + 2 a11y specs, meta-test GREEN"`
 
 ## Dev Notes
@@ -1222,14 +1222,14 @@ No new dependency. Everything used is already in `packages/ui/devDependencies`: 
 
 ### Lessons applied to this story
 
-- **2026-06-05 (aped-story/dev/review)** — a step-04 scope expansion into a new subsystem is split, not absorbed. The meta-test (T1) is *not* a new subsystem: it is one 60-line file in the same runner, and it is what makes AC-1 durable rather than momentary. The mobile snapshot suite (a genuine new subsystem) is explicitly left to `10-2`.
+- **2026-06-05 (cadenz-story/dev/review)** — a step-04 scope expansion into a new subsystem is split, not absorbed. The meta-test (T1) is *not* a new subsystem: it is one 60-line file in the same runner, and it is what makes AC-1 durable rather than momentary. The mobile snapshot suite (a genuine new subsystem) is explicitly left to `10-2`.
 - **2026-06-05, second half** — the "cheap class-killer meta-test" that enumerates the source of truth and asserts registration. `ID_PREFIXES` got one after a model shipped unregistered twice; the DS coverage gap is the same failure class and gets the same fix.
-- **2026-06-15 (aped-dev/review)** — a self-gating custom oxlint rule can be inert while lint is green. T12 proves activity with a deliberately-violating fixture in both directions and records the output verbatim.
-- **2026-05-19 (aped-story/dev/review)** — `bun --filter` takes the workspace package name; every command in this story uses `@pekulo/ui` or `cd packages/ui`.
-- **2026-06-01 (aped-dev)** — pre-commit does not run `tsc`. T13 runs `typecheck` before the test gates.
-- **2026-05-17 (aped-dev/review)** — `PekuloMobileBottomNav`'s five cells must be CSS Grid `repeat(5, 1fr)`, not flex. T3 makes the captured snapshot the assertion of that.
-- **2026-05-24 (aped-dev/review)** — `tamagui.generated.css` drift. Not triggered here (no `styled(...)` is added), and the `tamagui-css-fresh` CI job guards it independently.
-- **2026-05-31 (aped-story/dev/review)** — any feature added after this scope lock carries its own doc-sync in the same change. If `aped-dev` ends up touching a component source, the "tests only" claim in the header becomes false and must be superseded in place, not deleted.
+- **2026-06-15 (cadenz-dev/review)** — a self-gating custom oxlint rule can be inert while lint is green. T12 proves activity with a deliberately-violating fixture in both directions and records the output verbatim.
+- **2026-05-19 (cadenz-story/dev/review)** — `bun --filter` takes the workspace package name; every command in this story uses `@pekulo/ui` or `cd packages/ui`.
+- **2026-06-01 (cadenz-dev)** — pre-commit does not run `tsc`. T13 runs `typecheck` before the test gates.
+- **2026-05-17 (cadenz-dev/review)** — `PekuloMobileBottomNav`'s five cells must be CSS Grid `repeat(5, 1fr)`, not flex. T3 makes the captured snapshot the assertion of that.
+- **2026-05-24 (cadenz-dev/review)** — `tamagui.generated.css` drift. Not triggered here (no `styled(...)` is added), and the `tamagui-css-fresh` CI job guards it independently.
+- **2026-05-31 (cadenz-story/dev/review)** — any feature added after this scope lock carries its own doc-sync in the same change. If `cadenz-dev` ends up touching a component source, the "tests only" claim in the header becomes false and must be superseded in place, not deleted.
 
 ### Commit prefix
 
@@ -1284,7 +1284,7 @@ No new dependency. Everything used is already in `packages/ui/devDependencies`: 
 - `docs/stories/10-1-visual-snapshot-suite.md` (Dev Agent Record: AC-2 probe output, gate outputs, deviations)
 - `docs/state.yaml` (`sprint.stories.10-1-visual-snapshot-suite.status`)
 
-**Modified at `aped-review` (2026-08-25) — component sources, per the superseded scope note above:**
+**Modified at `cadenz-review` (2026-08-25) — component sources, per the superseded scope note above:**
 
 - `packages/ui/src/primitives/PekuloInput.tsx` (focus ring — NFR-24)
 - `packages/ui/src/primitives/PekuloTextarea.tsx` (focus ring — NFR-24)
@@ -1293,11 +1293,11 @@ No new dependency. Everything used is already in `packages/ui/devDependencies`: 
 - `packages/ui/src/primitives/PekuloDatePicker.tsx` (trigger aligned on the ux-preview pill)
 - `packages/ui/src/primitives/PekuloEmpty.tsx` (dropped the unused `outlined` prop; icon chip geometry)
 
-**Created at `aped-review`:**
+**Created at `cadenz-review`:**
 
 - `packages/ui/src/primitives/form-focus-ring.ts` (shared `:focus-visible` contract — not a component, `.ts` by design so it is not itself a coverage target)
 
-**Modified at `aped-review` — tests:**
+**Modified at `cadenz-review` — tests:**
 
 - `packages/ui/src/ds-coverage.meta.test.ts` (gate extended to the public barrel)
 - `packages/ui/src/toast/snapshot.test.tsx` (covers `PekuloToastViewport` + `ToastProvider`)
@@ -1306,7 +1306,7 @@ No new dependency. Everything used is already in `packages/ui/devDependencies`: 
 - Re-captured snapshots: `PekuloInput`, `PekuloTextarea`, `PekuloNativeSelect`, `PekuloField`, `PekuloCalendar`, `PekuloDatePicker`, `PekuloEmpty`, `PekuloResizable`
 - `docs/epics-context/epic-10-context.md` (was generated but never committed)
 
-**Modified at `aped-review` — stylesheet deduplication (React 19 `href` + `precedence`):**
+**Modified at `cadenz-review` — stylesheet deduplication (React 19 `href` + `precedence`):**
 
 - `packages/ui/src/primitives/PekuloButton.tsx`
 - `packages/ui/src/primitives/PekuloButtonGroup.tsx`
@@ -1320,10 +1320,10 @@ No new dependency. Everything used is already in `packages/ui/devDependencies`: 
 
 (plus `PekuloInput` / `PekuloTextarea` / `PekuloNativeSelect`, already listed above.) All 25 affected snapshots re-captured — the hoisted `<style>` no longer appears in any capture.
 
-**Also modified at `aped-review`:**
+**Also modified at `cadenz-review`:**
 
 - `docs/ux/design-spec.md` — §"Allowed accents" gained a bounded row for transient semantic feedback + field validation, reconciling the spec with the tokens it had always contradicted.
-- `.aped/aped-review/scripts/git-audit.sh` — parsed `### File List` while stories write `## File List`; `set -euo pipefail` then killed it on the empty grep so it **exited 0 printing nothing**, reading as a clean audit. Now accepts both depths and fails loudly when it parses nothing. ⚠️ `.aped/` is the immutable engine per `CLAUDE.md` — this fix will be overwritten by the next `aped-method --update` and needs to land upstream.
+- `.cadenz/cadenz-review/scripts/git-audit.sh` — parsed `### File List` while stories write `## File List`; `set -euo pipefail` then killed it on the empty grep so it **exited 0 printing nothing**, reading as a clean audit. Now accepts both depths and fails loudly when it parses nothing. ⚠️ `.cadenz/` is the immutable engine per `CLAUDE.md` — this fix will be overwritten by the next `cadenz-method --update` and needs to land upstream.
 
 **Still explicitly NOT modified** — every other file under `packages/ui/src/**/*.tsx` that is not a test.
 
@@ -1366,7 +1366,7 @@ The measured a11y gap was **9**, not the 2 the story predicted at write time (th
 
 9. **iCloud eviction blocked every tool for ~50 minutes.** `vitest` froze at 0 % CPU on `node_modules/.bun/loupe@3.2.1/.../date.js`; `/usr/bin/find node_modules -type f -flags +dataless` reported **8871** evicted files (112.5 MB). Rematerialised with a 320-way parallel read sweep (~250 files/min — the ceiling is the iCloud daemon, not CPU). This is the failure mode recorded in `lessons.md` on 2026-07-25, misdiagnosed as "agent sandbox hangs" during story 9-2. The durable fix (move the repo out of `~/Documents`, or disable "Optimise Mac Storage") is the developer's call and was raised.
 
-**Observations for `aped-review` — recorded, deliberately not fixed.** None of these is fixed here: every one would require touching a component source, which this story forbids.
+**Observations for `cadenz-review` — recorded, deliberately not fixed.** None of these is fixed here: every one would require touching a component source, which this story forbids.
 
 - **`PekuloCalendar` announces its days in English** inside a French app: `aria-label="Monday, December 29th, 2025"`, caption `January 2026`. No `locale` is passed to react-day-picker, so it falls back to `en-US`. axe does not flag it, but it is an NFR-22 screen-reader gap and it is now frozen into the visual baseline. Fixing it means touching the component, which this story forbids.
 - **A breakpoint-hidden component gets a silently vacuous axe scan** (deviation 4). Today only `PekuloMobileBottomNav` combines a `display: none` breakpoint with an a11y spec — verified by scanning every component and primitive — but the next one to do so will hit the same false green. Worth a shared render helper or a lint rule; out of scope here.
@@ -1460,7 +1460,7 @@ $ cd packages/ui && bun run test
 # the 1 skip is PekuloResizable.a11y "(skipped — happy-dom limitation)",
 # pre-existing since story 4-3 (a303e4a).
 
-$ bash .aped/scripts/validate-epic-context.sh docs/epics-context/epic-10-context.md
+$ bash .cadenz/scripts/validate-epic-context.sh docs/epics-context/epic-10-context.md
 EXIT=0
 ```
 
@@ -1521,8 +1521,8 @@ The suite the story shipped held up under attack: AC-2, AC-3, AC-4 and AC-5 were
   - Source: Aria. The spec and the shipped tokens had contradicted each other since before this story: `pekulo-dark.ts:24-26` documents `$success`/`$danger` as sanctioned perf-semantic aliases, and three surfaces already depended on it.
   - Resolution: `docs/ux/design-spec.md` amended — a bounded row for transient feedback + field validation. Resolved in favour of the tokens because removing the colour costs real accessibility (a success and an error toast would differ by wording alone; an invalid field would lose its non-textual indicator, WCAG 3.3.1). Persistent control chrome stays grayscale, unchanged. **This is a product decision made at review — flag it if you disagree.**
 
-- [NIT] `.aped/aped-review/scripts/git-audit.sh` parsed `### File List` while stories write `## File List`; `set -euo pipefail` then killed it on the empty grep so it exited 0 printing nothing — indistinguishable from a clean audit.
-  - Source: Lead. Resolution: accepts both heading depths and now **fails loudly** when it parses no entries. It immediately earned its keep: the repaired script caught 9 files this review had touched but not recorded in the File List. ⚠️ `.aped/` is the immutable engine per `CLAUDE.md`, so this will be overwritten by the next `aped-method --update` and must land upstream.
+- [NIT] `.cadenz/cadenz-review/scripts/git-audit.sh` parsed `### File List` while stories write `## File List`; `set -euo pipefail` then killed it on the empty grep so it exited 0 printing nothing — indistinguishable from a clean audit.
+  - Source: Lead. Resolution: accepts both heading depths and now **fails loudly** when it parses no entries. It immediately earned its keep: the repaired script caught 9 files this review had touched but not recorded in the File List. ⚠️ `.cadenz/` is the immutable engine per `CLAUDE.md`, so this will be overwritten by the next `cadenz-method --update` and must land upstream.
 
 - [NIT] The floor assertion caught enumeration collapse but not a partial regression, and needed bumping on every addition.
   - Source: Code auditor (`PARTIALLY RESOLVED`). Resolution: replaced with a cross-check between the filesystem enumeration and the barrel that exports it — no constant to maintain, and it catches both directions. Probed: removing a component folder fails, and adding an unexported one fails.
@@ -1532,9 +1532,9 @@ The suite the story shipped held up under attack: AC-2, AC-3, AC-4 and AC-5 were
 
 #### Dismissed
 
-- [NIT] `.aped/aped-review/scripts/git-audit.sh` looks for `### File List`; stories write `## File List`. With `set -euo pipefail`, the empty `grep` kills the script, which **exits 0 printing nothing** — indistinguishable from "audit clean". The Lead audited by hand instead.
+- [NIT] `.cadenz/cadenz-review/scripts/git-audit.sh` looks for `### File List`; stories write `## File List`. With `set -euo pipefail`, the empty `grep` kills the script, which **exits 0 printing nothing** — indistinguishable from "audit clean". The Lead audited by hand instead.
   - Source: Lead.
-  - Rationale: `.aped/` is the immutable engine per `CLAUDE.md`; patching it here would be overwritten by the next APED update. Belongs upstream in APED. Flagged to the user.
+  - Rationale: `.cadenz/` is the immutable engine per `CLAUDE.md`; patching it here would be overwritten by the next Cadenz update. Belongs upstream in Cadenz. Flagged to the user.
 
 ### Verification
 

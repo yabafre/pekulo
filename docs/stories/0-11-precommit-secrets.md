@@ -663,7 +663,7 @@ Expected output: `AC-5 PASS`.
 - `.gitleaks.toml` (A) — `[extend] useDefault = true` + Pekulo `[allowlist] paths` (4 entries: `.example`, supabase linked-project, `docs/*.md`, `bun.lock`)
 - `apps/web/README.md` (M) — appended `## Pre-commit hooks` onboarding section
 - `apps/api/README.md` (M) — appended `## Pre-commit hooks` onboarding section
-- `docs/stories/0-11-precommit-secrets.md` (A) — story file (created by aped-story; AC-1 fixture patched mid-flight)
+- `docs/stories/0-11-precommit-secrets.md` (A) — story file (created by cadenz-story; AC-1 fixture patched mid-flight)
 - `docs/state.yaml` (M) — story `0-11-precommit-secrets` status `pending → ready-for-dev → in-progress → review → done`
 
 ---
@@ -676,7 +676,7 @@ Expected output: `AC-5 PASS`.
 
 ### Debug Log
 
-1. **Pre-flight (commits-before-Task-1):** `aped-story` had left `docs/state.yaml` (M) and `docs/stories/0-11-precommit-secrets.md` (??) uncommitted on the feature branch — bundled into `chore(#11): prepare story 0-11-precommit-secrets`.
+1. **Pre-flight (commits-before-Task-1):** `cadenz-story` had left `docs/state.yaml` (M) and `docs/stories/0-11-precommit-secrets.md` (??) uncommitted on the feature branch — bundled into `chore(#11): prepare story 0-11-precommit-secrets`.
 2. **gitleaks system pre-req:** `gitleaks` was absent from the dev machine; installed via `brew install gitleaks` (8.30.1, ≥ 8.18 ✓).
 3. **Task order swap (Task 2 ↔ Task 3):** committing `lefthook.yml` first would have failed because the live hook references `.gitleaks.toml` which didn't exist yet — gitleaks fail-closes on missing config. Committed `.gitleaks.toml` first, then `lefthook.yml`. File-on-disk order in the diff is unchanged; only commit order flipped.
 4. **`{root}` template not expanded by lefthook 2.1.6:** the story-spec value `--config={root}/.gitleaks.toml` reached gitleaks literally (`{root}` not substituted in `run:` fields). Switched to a relative path (`.gitleaks.toml`) — lefthook always cd's to the repo root, so this resolves correctly.
@@ -711,7 +711,7 @@ All 5 acceptance criteria verified end-to-end through the live lefthook hook:
 ## Review Record
 
 **Date:** 2026-05-07
-**Reviewer:** APED Lead Reviewer (Eva, Marcus, Rex, Kai)
+**Reviewer:** Cadenz Lead Reviewer (Eva, Marcus, Rex, Kai)
 **Verdict:** done
 
 ### Specialists dispatched
@@ -723,14 +723,14 @@ All 5 acceptance criteria verified end-to-end through the live lefthook hook:
 | Rex (git-auditor, Stage 2) | File List ground truth, commit hygiene, out-of-scope guard, lessons compliance, branch divergence | APPROVED | HIGH | 8 INFO |
 | Kai (devops-specialist, Stage 2) | lefthook config, gitleaks parsing + ruleset firing, oxlint/oxfmt config alignment, prisma:format reachability, README onboarding correctness | APPROVED | HIGH | 1 MEDIUM + 1 LOW + many INFO |
 
-Stage 1.5 (parallel adversarial reviewers) skipped — `review.parallel_reviewers` not enabled in `.aped/config.yaml`.
+Stage 1.5 (parallel adversarial reviewers) skipped — `review.parallel_reviewers` not enabled in `.cadenz/config.yaml`.
 
 ### Findings (consolidated)
 
 #### Resolved
 
 - [MEDIUM] **F-1** — `.gitleaks.toml:12` `docs/.*\.md$` allowlist too broad (Marcus + Kai concur) [.gitleaks.toml:12]
-  - Resolution: commit `7c7954f` — restricted to APED-managed subtrees (`adr/`, `stories/`, `spikes/`, `quick-specs/`, `ux/`, `ux-preview/`) and known root markdown files. New docs subdirs must be allowlisted explicitly so a real leak in a new path gets caught by the default ruleset.
+  - Resolution: commit `7c7954f` — restricted to CADENZ-managed subtrees (`adr/`, `stories/`, `spikes/`, `quick-specs/`, `ux/`, `ux-preview/`) and known root markdown files. New docs subdirs must be allowlisted explicitly so a real leak in a new path gets caught by the default ruleset.
 
 - [MEDIUM] **F-2** — `.gitleaks.toml:10` `(.*?)\.example$` allowlist too broad (Marcus MEDIUM, Kai LOW) [.gitleaks.toml:10]
   - Resolution: commit `7c7954f` — tightened to `(^|.+/)\.env(\..+)?\.example$` so only env-template files are allowlisted; arbitrary `*.example` paths are now subject to the default ruleset.
@@ -745,7 +745,7 @@ Stage 1.5 (parallel adversarial reviewers) skipped — `review.parallel_reviewer
   - Resolution: commit `1c3c6b7` — relaxed to plain `grep -q lefthook .git/hooks/pre-commit`. Debug Log #7 documented the drift honestly during dev; spec is now self-consistent for future re-runs.
 
 - [INFO] **F-8** — 3 candidate lessons (L-A/B/C) ready for promotion (Eva) [Dev Agent Record Lessons learnt]
-  - Resolution: commit `b47d561` — promoted L-2026-05-07-A (lefthook `{root}` not expanded in `run:`), L-2026-05-07-B (oxfmt `--no-error-on-unmatched-pattern` flag), L-2026-05-07-C (gitleaks 8.18+ `EXAMPLE` stopword auto-allowlist) to `docs/lessons.md`. Future stories now inherit the rules at runtime via aped-review's lesson-scoped checklist injection.
+  - Resolution: commit `b47d561` — promoted L-2026-05-07-A (lefthook `{root}` not expanded in `run:`), L-2026-05-07-B (oxfmt `--no-error-on-unmatched-pattern` flag), L-2026-05-07-C (gitleaks 8.18+ `EXAMPLE` stopword auto-allowlist) to `docs/lessons.md`. Future stories now inherit the rules at runtime via cadenz-review's lesson-scoped checklist injection.
 
 #### Dismissed (deferred / out-of-scope)
 
@@ -755,8 +755,8 @@ Stage 1.5 (parallel adversarial reviewers) skipped — `review.parallel_reviewer
 - [LOW] **F-6** — AC-2 evidence commit `ab43081 fmt test (should auto-format)` lacks `(#11):` prefix (Eva) [git log]
   - Rationale: documented exception in Dev Agent Record — Task 6 AC-2 verification block prescribes the literal commit message; squash-merge collapses the branch into a single ticket-prefixed commit at PR merge time.
 
-- [INFO] **F-9** — `.aped/aped-review/scripts/git-audit.sh` accepts `<story-id>` but the Stage-2 prompt template invoked it with the branch name (Rex) [.aped/aped-review/scripts/git-audit.sh, .aped/aped-review/steps/step-06-stage-2-specialists.md]
-  - Rationale: engine-level (APED skill itself), not a story regression. Rex fell back to manual audit cleanly. Should be patched in the APED template repo, not in 0-11.
+- [INFO] **F-9** — `.cadenz/cadenz-review/scripts/git-audit.sh` accepts `<story-id>` but the Stage-2 prompt template invoked it with the branch name (Rex) [.cadenz/cadenz-review/scripts/git-audit.sh, .cadenz/cadenz-review/steps/step-06-stage-2-specialists.md]
+  - Rationale: engine-level (Cadenz skill itself), not a story regression. Rex fell back to manual audit cleanly. Should be patched in the Cadenz template repo, not in 0-11.
 
 ### Verification
 

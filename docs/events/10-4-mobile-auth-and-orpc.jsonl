@@ -1,0 +1,1 @@
+{"id": "evt_mig_e4e918", "ts": "2026-11-22T17:32:00Z", "story": "10-4-mobile-auth-and-orpc", "kind": "status", "status": "done", "ticket": "#155", "depends_on": ["10-2-mobile-app-bootstrap", "10-3-ui-native-parity"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 10}

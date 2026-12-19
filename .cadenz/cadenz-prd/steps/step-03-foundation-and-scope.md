@@ -13,10 +13,10 @@ mutates_state: false
 
 # Step 3: Section 1 (Foundation) + Section 2 (Scope & Journeys)
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - ✋ HALT for the A/P/C menu after each section in interactive mode
-- 🛑 NEVER auto-pick `[C]`
+- 🛑 Never auto-pick `[C]`
 - 🚫 No placeholders — Iron Law applies
 
 ## YOUR TASK
@@ -35,7 +35,7 @@ Generate Section 1 (Foundation) and Section 2 (Scope & Journeys) using `.cadenz/
 - **Success Criteria** — User / Business / Technical / Measurable Outcomes.
 - **Product Scope** — MVP / Growth / Vision phases.
 - **Out of Scope** — explicit list of capabilities considered and decided NOT to do, one-line why each. Required — prevents scope creep in epics/arch downstream.
-  - Cross-PRD recurring exclusions (reused product strategy, recurring partner asks) can be promoted to `.cadenz/.out-of-scope/<concept>.md`.
+   - Cross-PRD recurring exclusions (reused product strategy, recurring partner asks) can be promoted to `.cadenz/.out-of-scope/<concept>.md`.
 - **User Journeys** — key end-to-end workflows.
 
 ⏸ **Interactive: present + A/P/C menu. Headless: continue.**
@@ -61,8 +61,8 @@ Choose your next move:
 
 ### Behaviour by choice
 
-- `[A]` → invoke `cadenz-elicit` with the current section as target. When elicit returns enhanced content, ask: _"Apply these changes? (y/n/other)"_. On `y`: replace the section. Then redisplay the same A/P/C menu.
-- `[P]` → dispatch the section-specific sub-team via the `Agent` tool, in parallel. Each subagent reviews the section through its persona's lens and returns 2–4 findings. Merge findings, present as _"Council says: …"_, ask: _"Apply any of these? (numbers / all / none)"_. Integrate; redisplay.
+- `[A]` → invoke `cadenz-elicit` with the current section as target. When elicit returns enhanced content, ask: *"Apply these changes? (y/n/other)"*. On `y`: replace the section. Then redisplay the same A/P/C menu.
+- `[P]` → dispatch the section-specific sub-team via the `Agent` tool, in parallel. Each subagent reviews the section through its persona's lens and returns 2–4 findings. Merge findings, present as *"Council says: …"*, ask: *"Apply any of these? (numbers / all / none)"*. Integrate; redisplay.
 - `[C]` → mark the task `completed` and move to the next section.
 - Direct feedback → apply edits to the section, redisplay.
 

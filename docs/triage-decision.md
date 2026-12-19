@@ -3,17 +3,17 @@
 - **Issue**: Multi-agent product audit (9 `agency-agents`, average 5.8/10) — 22 findings verified in code (including 3 escalations/bonus bugs)
 - **Date**: 2026-11-27
 - **Classification**: MIXED — 10 BUG, 10 FEATURE, 2 QUESTION (1 already decided by ADR-0013)
-- **Priority**: HIGH (Lot A security/GDPR/FX/webhook bugs) → MEDIUM/HIGH (Lot B Epic 13 pre-sale) → DEFER-EPIC-14 (Lot C mobile stores after 50 web clients) → DEFER (Lot D `.aped/.out-of-scope/`)
+- **Priority**: HIGH (Lot A security/GDPR/FX/webhook bugs) → MEDIUM/HIGH (Lot B Epic 13 pre-sale) → DEFER-EPIC-14 (Lot C mobile stores after 50 web clients) → DEFER (Lot D `.cadenz/.out-of-scope/`)
 - **Route**:
-  - **Lot A (Hardening bugs, priority 1 before pre-sale)** → stories at the top of Epic 13 (`aped-arch` if an ADR is required → `aped-epics` → `aped-story`)
+  - **Lot A (Hardening bugs, priority 1 before pre-sale)** → stories at the top of Epic 13 (`cadenz-arch` if an ADR is required → `cadenz-epics` → `cadenz-story`)
   - **Lot B (Web Pre-sale & Product)** → **Epic 13** (consolidates `docs/gtm/2026-11-26-plan-50-clients-janvier-2027.md` + `docs/spikes/2026-11-26-securite-chiffrement-rust.md` + B2 real-euros/scenarios projection)
-  - **Lot C (Mobile Store Readiness)** → **Epic 14** (frozen until after 50 web clients; requires IAP ADR via `aped-arch`)
-  - **Lot D (Out-of-scope)** → 5 entries created in `.aped/.out-of-scope/2026-11-27-*.md`
+  - **Lot C (Mobile Store Readiness)** → **Epic 14** (frozen until after 50 web clients; requires IAP ADR via `cadenz-arch`)
+  - **Lot D (Out-of-scope)** → 5 entries created in `.cadenz/.out-of-scope/2026-11-27-*.md`
   - **Doc questions (B1, CSP)** → resolved inline and aligned in `docs/gtm/`, `docs/security.md`, and `docs/spikes/`
 - **Scope check**:
   - `docs/state.yaml`: `pipeline.current_phase: sprint`, `sprint.active_epic: 10`, **Epics 0 → 12 (62/62 stories) all `done`**.
   - Lot A bugs are violations of already-shipped specs (NFR-13, NFR-19, NFR-25, ADR-0016, `docs/architecture.md` L92/L165/L168).
-  - Lot B/C evolutions extend scope beyond Epics 0–12 and must be formalized into Epic 13 / Epic 14 via `aped-arch` + `aped-epics` before any story creation or code writing.
+  - Lot B/C evolutions extend scope beyond Epics 0–12 and must be formalized into Epic 13 / Epic 14 via `cadenz-arch` + `cadenz-epics` before any story creation or code writing.
 - **Evidence & validated decisions (Fred, 2026-11-27)**:
   - **Decision A8 (IBAN)**: fast HMAC hash (blind index) on `accounts.provider_account_key` in **Lot A**, then full per-user envelope encryption + crypto-shredding in **13-15**.
   - **Decision B2 (Projection)**: include **real euros (inflation-adjusted) + pessimistic / realistic / optimistic range** in **Epic 13** before pre-sale.
@@ -50,14 +50,14 @@
 
 | ID  | Verified finding                                | Evidence                                                                                         | Classif. | Route                            |
 | --- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------ | -------- | -------------------------------- |
-| C1  | No store IAP strategy                           | `REVIEW-NOTES.md:49`, `.app-review-readiness.json:12`                                            | FEATURE  | ADR (`aped-arch`) + Epic 14      |
+| C1  | No store IAP strategy                           | `REVIEW-NOTES.md:49`, `.app-review-readiness.json:12`                                            | FEATURE  | ADR (`cadenz-arch`) + Epic 14    |
 | C2  | No signup or demo mode in mobile                | `apps/mobile/app/login.tsx` (sign-in only; preview hidden when `requireAuth`)                    | FEATURE  | Epic 14                          |
 | C3  | No mobile crash reporting (Sentry → GlitchTip)  | Missing from `apps/mobile/package.json` (NFR-27 gap)                                             | BUG      | Epic 14                          |
 | C4  | No EAS release or OTA (`expo-updates`) pipeline | `eas.json` (`submit.production: {}`), `deploy.yml`, `apps/mobile/package.json`                   | FEATURE  | Epic 14                          |
 | C5  | Unvirtualized mobile transactions list          | `transactions/index.tsx:323-334` inside `<ScrollView>` (`screen-shell.tsx:48`, up to 1,000 rows) | BUG      | Epic 14 (`FlatList`/`FlashList`) |
 | C6  | No FR store listing + generic "P" app icon      | `apps/mobile/assets/icon.png` + `.app-review-readiness.json` (`screenshots_match_build: todo`)   | FEATURE  | Epic 14                          |
 
-### Lot D — Deferred (`.aped/.out-of-scope/`)
+### Lot D — Deferred (`.cadenz/.out-of-scope/`)
 
 - `2026-11-27-web-ssr-prefetch.md` (D1) — reopen if Lighthouse < 90 or TTFMP > 2.5 s.
 - `2026-11-27-durable-job-queue.md` (D2) — reopen before multi-replica or > 100 synced users.
@@ -72,4 +72,4 @@
 - **Issue**: Bank aggregator (AISP) selection for transaction sync — Pekulo
 - **Classification**: FEATURE
 - **Priority**: HIGH (in-scope V1)
-- **Route**: Epic 5 — stories `5-6-bridge-connector` (#93) + `5-7-bridge-ui` (#94) — **DONE** (`docs/adr/0015-bank-aggregator-bridge-with-provider-abstraction.md`, `.aped/.out-of-scope/bank-aggregator-resolved-2026-05-25.md`).
+- **Route**: Epic 5 — stories `5-6-bridge-connector` (#93) + `5-7-bridge-ui` (#94) — **DONE** (`docs/adr/0015-bank-aggregator-bridge-with-provider-abstraction.md`, `.cadenz/.out-of-scope/bank-aggregator-resolved-2026-05-25.md`).

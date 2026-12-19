@@ -18,7 +18,7 @@
 - **AC-2 (60 s cache hit, key shape `ticker|kind|currency`, NFR-2):** **Given** a first call `resolveQuote({ ticker: "AAPL", kind: "action", currency: "USD" })` populated the cache via the `yahoo` tier (fake returns a known quote), **When** an identical second call is made at T+59 s (cache TTL still alive), **Then** ZERO calls are recorded against any provider fake (assert via spy: `pricesClient.fetchQuote.mock.calls.length === 0`, idem for the 3 other clients) AND the returned `PriceQuote` is `===` (reference-equal) to the first call's return value. **And** when the same call is made at T+61 s (cache expired), **Then** exactly ONE provider call is recorded (the tier-1 fake is hit, no fallback).
 - **AC-3 (all four providers fail → `PriceProviderError.attempts.length === 4`):** **Given** every tier throws its typed error (`PricesServiceError("network")`, `YahooError("rate-limited")`, `BoursoramaError("invalid-symbol")`, `TwelveDataError("missing-key")`), **When** `resolveQuote({ ticker: "ZZZZ", kind: "etf", currency: "EUR" })` is called, **Then** the call rejects with an instance of `PriceProviderError` AND `err.attempts.length === 4` AND `err.attempts` equals exactly `[{ provider: "prices-service", reason: "réseau" }, { provider: "yahoo", reason: "rate-limited" }, { provider: "boursorama", reason: "ticker non listé" }, { provider: "twelve-data", reason: "clé manquante" }]` (order preserved, French short labels per the brownfield `shortPs` / `shortYahoo` / `shortBourso` / `shortTd` mappings).
 - **AC-4 (BTC-EUR / ETH-EUR coverage — crypto kind):** **Given** the chain runs for input `{ ticker: "BTC-USD", kind: "crypto", currency: "USD" }` AND the `pricesClient` fake returns a `PricesServiceError("not-configured")` (prices-service URL is empty in test env) AND the `yahoo` fake returns `{ symbol: "BTC-USD", price: 95000, currency: "USD", marketTime: "2026-05-17" }`, **When** `resolveQuote` runs, **Then** the returned quote's `provider === "yahoo"`. **And** the identical test for `{ ticker: "ETH-USD", kind: "crypto", currency: "USD" }` returns `provider === "yahoo"`. **And** when the `yahoo` fake throws `YahooError("rate-limited")` instead, the chain falls back to `twelve-data` (skipping `boursorama` is acceptable — but the assertion stays "provider is `yahoo` OR `twelve-data`", because the ticket prose says "Yahoo or Twelve Data returns a quote"). The `boursorama` fake MUST NOT be invoked for `kind === "crypto"` — the orchestrator short-circuits that tier when the input is crypto (Boursorama does not list crypto).
-- **AC-5 (zero `*.types.ts` under `apps/api/src/modules/holdings/services/`):** **Given** the story is shipped, **When** the dev runs `find apps/api/src/modules/holdings/services -name '*.types.ts'`, **Then** the command returns empty (zero matches). **And** when the dev runs `grep -rn 'PriceQuote\|PriceQuoteInput\|PriceProvider\|PriceProviderAttempt' apps/api/src/modules/holdings/services | grep -v 'import\|//\|\*' | wc -l`, **Then** the result is `0` (no local type definitions; all types are imported from `@pekulo/types`). L1 invariant (3-1 lesson scope: `aped-arch, aped-dev, aped-review`).
+- **AC-5 (zero `*.types.ts` under `apps/api/src/modules/holdings/services/`):** **Given** the story is shipped, **When** the dev runs `find apps/api/src/modules/holdings/services -name '*.types.ts'`, **Then** the command returns empty (zero matches). **And** when the dev runs `grep -rn 'PriceQuote\|PriceQuoteInput\|PriceProvider\|PriceProviderAttempt' apps/api/src/modules/holdings/services | grep -v 'import\|//\|\*' | wc -l`, **Then** the result is `0` (no local type definitions; all types are imported from `@pekulo/types`). L1 invariant (3-1 lesson scope: `cadenz-arch, cadenz-dev, cadenz-review`).
 - **AC-6 (env vars optional, schema unchanged for existing deployments):** **Given** an `apps/api` process with only the existing required env vars set (`DATABASE_URL`, `SUPABASE_JWT_SECRET`, `SUPABASE_URL`) AND ZERO of `PRICES_SERVICE_URL`, `PRICES_SERVICE_TOKEN`, `TWELVE_DATA_API_KEY` set, **When** the dev runs `bun --filter=api run start` (or the equivalent typecheck path through `loadEnv()`), **Then** `loadEnv()` succeeds with no `ConfigError`. **And** when the orchestrator runs without `PRICES_SERVICE_URL`, **Then** the tier-1 fake throws `PricesServiceError("not-configured")` and falls back to tier-2 (matches brownfield `isPricesServiceConfigured()` behaviour). The 3 new env vars are `z.string().optional()` — they remain optional in V1 (a).
 - **AC-7 (explicit OTel child spans per tier — lesson L51 propagated):** **Given** the orchestrator runs the full chain, **When** the dev inspects the exported spans (in tests via the OTel SDK in-memory exporter, in prod via OTLP), **Then** for each tier invoked, exactly one child span named `prices.tier_<n>` (n ∈ {1,2,3,4}) is recorded with attributes `{ "prices.provider": <"prices-service"|"yahoo"|"boursorama"|"twelve-data">, "prices.outcome": <"ok"|"error">, "prices.duration_ms": <number>, "prices.ticker": <input.ticker>, "prices.currency": <input.currency>, "prices.kind": <input.kind> }`. Tier spans skipped via short-circuit (e.g. tier-3 for crypto) MUST NOT emit a span. The parent span is created with `trace.getTracer("pekulo-api-holdings").startSpan("prices.resolveQuote")`. NO reliance on `@elysiajs/opentelemetry@1.4.0` rootSpan-export hooks (broken under Elysia 1.4.4 + Bun, lesson L56 — see `docs/lessons.md` § 2026-05-04).
 
@@ -1931,7 +1931,7 @@
 
   Commit: `git add docs/state.yaml && git commit -m "chore(#21): T17 mark 3-2-prices-fallback-chain review-queued"`
 
-  Push the branch: `git push -u origin feature/21-3-2-prices-fallback-chain` (the user will trigger the PR via `aped-review` or manually).
+  Push the branch: `git push -u origin feature/21-3-2-prices-fallback-chain` (the user will trigger the PR via `cadenz-review` or manually).
 
   [AC: AC-5, AC-7]
 
@@ -1989,16 +1989,16 @@
 - `docs/adr/0009-elysia-orpc-with-zapaction-bridge.md` — Module factory + oRPC contract-first mount (no change to contract here, only to factory).
 - `docs/adr/0011-packages-reorg-pekulo-namespace.md` — `PriceQuote` / `PriceQuoteInput` / `PriceProvider` types live in `@pekulo/types` (re-exported from `@pekulo/validators` Zod-inferred shapes).
 
-### Lessons re-applied (verbatim from `docs/lessons.md` — scope `aped-story` / `aped-dev` / `aped-review` / `aped-arch`)
+### Lessons re-applied (verbatim from `docs/lessons.md` — scope `cadenz-story` / `cadenz-dev` / `cadenz-review` / `cadenz-arch`)
 
 - **Elysia 1.4 `Elysia` type is invariant** (Scope: stories 3-1 and onward) — **how applied:** zero `Elysia` annotations in `services/*` (these are factory-returned plain objects, no router shape). Module factory still relies on `ReturnType<typeof createHoldingsRouter>` for `HoldingsModule.router`.
 - **`@elysiajs/opentelemetry@1.4.0` rootSpan-export hooks broken under Elysia 1.4.4 + Bun** (Scope: every apps/api story that touches OTel) — **how applied:** AC-7 mandates explicit `trace.getTracer(…).startActiveSpan(…)` for `prices.resolveQuote` + per-tier spans. NO reliance on `@elysiajs/opentelemetry` plugin spans for the price chain.
-- **Zero `*.types.ts` inside `apps/api/src/modules/**`** (Scope: aped-arch, aped-dev, aped-review) — **how applied:** AC-5 is a hard grep gate. `PriceQuote`, `PriceQuoteInput`, `PriceProvider`, `PriceProviderAttempt` all defined in `packages/validators/src/holdings.ts` (Zod inference) and re-exported from `@pekulo/types`. The per-provider quote/error types (`PricesServiceQuote`, `YahooQuote`, `BoursoramaQuote`, `TwelveDataQuote`, `*Error`) live INSIDE the client files because they're client-internal shapes never crossed module boundaries — that's allowed by L1 (the rule is "no `*.types.ts` files", not "no co-located types"). The orchestrator's input/output types come from `@pekulo/types`.
-- **`bun --cwd <relative> run <script>` silently fails — use `--filter` or cd-then-run** (Scope: aped-dev, aped-story) — **how applied:** every test/lint/typecheck command in the task list uses `bun --filter=api run …` or `bun --filter=api test …`.
-- **`bun test` ≠ `vitest run`** (Scope: aped-dev, aped-review) — **how applied:** `apps/api` is `bun test`; no `--passWithNoTests` flag (that's a vitest flag — irrelevant here). The 4 new test files are `*.test.ts` co-located with the module/client/cache they cover, picked up by `bun test` automatically.
-- **Decimal coercion at Prisma → DTO boundary** (Scope: aped-arch, aped-dev — stories 0-6, 1-2, 2-1, 3-1, 5-1, 7-1, 7-3) — **how applied:** N/A directly to 3-2 (no DB writes; `price` is a JS `number` returned by the providers). The orchestrator's `PriceQuote.price` is `z.number().positive()` — no Prisma `Decimal` in the path.
+- **Zero `*.types.ts` inside `apps/api/src/modules/**`** (Scope: cadenz-arch, cadenz-dev, cadenz-review) — **how applied:** AC-5 is a hard grep gate. `PriceQuote`, `PriceQuoteInput`, `PriceProvider`, `PriceProviderAttempt` all defined in `packages/validators/src/holdings.ts` (Zod inference) and re-exported from `@pekulo/types`. The per-provider quote/error types (`PricesServiceQuote`, `YahooQuote`, `BoursoramaQuote`, `TwelveDataQuote`, `*Error`) live INSIDE the client files because they're client-internal shapes never crossed module boundaries — that's allowed by L1 (the rule is "no `*.types.ts` files", not "no co-located types"). The orchestrator's input/output types come from `@pekulo/types`.
+- **`bun --cwd <relative> run <script>` silently fails — use `--filter` or cd-then-run** (Scope: cadenz-dev, cadenz-story) — **how applied:** every test/lint/typecheck command in the task list uses `bun --filter=api run …` or `bun --filter=api test …`.
+- **`bun test` ≠ `vitest run`** (Scope: cadenz-dev, cadenz-review) — **how applied:** `apps/api` is `bun test`; no `--passWithNoTests` flag (that's a vitest flag — irrelevant here). The 4 new test files are `*.test.ts` co-located with the module/client/cache they cover, picked up by `bun test` automatically.
+- **Decimal coercion at Prisma → DTO boundary** (Scope: cadenz-arch, cadenz-dev — stories 0-6, 1-2, 2-1, 3-1, 5-1, 7-1, 7-3) — **how applied:** N/A directly to 3-2 (no DB writes; `price` is a JS `number` returned by the providers). The orchestrator's `PriceQuote.price` is `z.number().positive()` — no Prisma `Decimal` in the path.
 - **Naming pluriel pour les factories de la 3-1 retro** — **how applied:** `createPricesCache` + `createPricesClient` use the plural form (matches 3-1's `createHoldingsRepository / createHoldingsService / createHoldingsRouter / createHoldingsModule`). Per-provider singletons stay singular (`createYahooClient`, `createBoursoramaScraper`, `createTwelveDataClient`) — there's only one provider per file.
-- **Story-spec UX placement MUST be cross-checked against `docs/ux-preview/src/App.tsx`** (Scope: aped-story, aped-arch, aped-dev) — **how applied:** 3-2 is API-only. The Pre-Implementation Checklist confirms zero UI claim is embedded in this story (UI surfaces belong to 3-4). `grep -rn '3-2' docs/ux/` returns no placement claim.
+- **Story-spec UX placement MUST be cross-checked against `docs/ux-preview/src/App.tsx`** (Scope: cadenz-story, cadenz-arch, cadenz-dev) — **how applied:** 3-2 is API-only. The Pre-Implementation Checklist confirms zero UI claim is embedded in this story (UI surfaces belong to 3-4). `grep -rn '3-2' docs/ux/` returns no placement claim.
 
 ### Existing code at write time — Step-0 verbatim quotes
 
@@ -2560,7 +2560,7 @@ T2 inserts the 4 price-type re-exports immediately after the `export type { Hold
 - `apps/api/src/modules/holdings/holdings.service.ts` — extend `HoldingService` + `HoldingServiceDeps` with `resolveQuote` and 5 new deps; add `runTier` helper.
 - `apps/api/src/modules/holdings/holdings.module.ts` — accept `env: Pick<Env, …>` dep; wire 4 clients + cache.
 - `apps/api/src/modules/holdings/holdings.module.test.ts` — adapt to new `{ prismaService, env }` signature.
-- `apps/api/src/modules/holdings/holdings.integration.test.ts` — stub `resolveQuote` on the in-memory service to satisfy the extended `HoldingService` interface (T15 ; deviation surfaced in aped-review pass).
+- `apps/api/src/modules/holdings/holdings.integration.test.ts` — stub `resolveQuote` on the in-memory service to satisfy the extended `HoldingService` interface (T15 ; deviation surfaced in cadenz-review pass).
 - `apps/api/src/bootstrap/runtime-dependencies.ts` — pass `env: input.env` into `createHoldingsModule`.
 - `apps/api/src/modules/holdings/holdings.service.test.ts` — append `describe("resolveQuote", …)` block + import `buildService` helper.
 - `packages/validators/src/holdings.ts` — append `priceQuoteSchema` / `priceQuoteInputSchema` / `priceProviderSchema` / `priceProviderAttemptSchema` + `PRICE_PROVIDERS` constant.
@@ -2630,7 +2630,7 @@ Targeted module run: `bun --filter='@pekulo/api' run test src/modules/holdings` 
 **Date:** 2026-05-17
 **Auditors:** Spec, Code, Edge & Hallucination (no Aria — backend surface, no preview app)
 **Verdict:** done
-**Override:** AC gap accepted — reason: *"Inline fix pass — pas de retour à aped-dev pour ce cycle."*
+**Override:** AC gap accepted — reason: *"Inline fix pass — pas de retour à cadenz-dev pour ce cycle."*
 
 ### Findings
 
@@ -2661,7 +2661,7 @@ Targeted module run: `bun --filter='@pekulo/api' run test src/modules/holdings` 
   - Resolution: `a20d0f3` — new test "at exactly ttlMs (delta === 60_000) entry is still usable" pins the strict `>` operator (entry usable up to AND including 60_000 ms after `set`). Future refactor to `>=` (broken) now fails this test.
 
 - **[MINOR] F8 — File List drift (`holdings.integration.test.ts` absent)** [`docs/stories/3-2-prices-fallback-chain.md:2607`]
-  - Source: git-audit (manual — `.aped/aped-review/scripts/git-audit.sh` looks for `### File List` h3 but story uses `## File List` h2, script bug to file separately)
+  - Source: git-audit (manual — `.cadenz/cadenz-review/scripts/git-audit.sh` looks for `### File List` h3 but story uses `## File List` h2, script bug to file separately)
   - Resolution: `b403304` — added `apps/api/src/modules/holdings/holdings.integration.test.ts` entry under Modified files with rationale (stub `resolveQuote` to satisfy extended interface, deviation surfaced in this review).
 
 #### Dismissed
@@ -2678,7 +2678,7 @@ Targeted module run: `bun --filter='@pekulo/api' run test src/modules/holdings` 
 - Iron Law typecheck: `bun --filter='@pekulo/api' run typecheck` — exit 0.
 - Iron Law lint: `bun lint` — 1 pre-existing warning (`accounts.module.test.ts:297` dangling-underscore, unrelated to 3-2), 0 errors.
 - Working tree: clean.
-- HEAD: `26db742 test(#21): F1 AC-7 InMemorySpanExporter test pins prices.tier_* spans + attrs [aped-review]`
+- HEAD: `26db742 test(#21): F1 AC-7 InMemorySpanExporter test pins prices.tier_* spans + attrs [cadenz-review]`
 - Visual verification: N/A (backend story, no UI surface).
 
 ### Ticket sync

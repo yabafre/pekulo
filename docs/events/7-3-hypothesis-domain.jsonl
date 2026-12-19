@@ -1,0 +1,1 @@
+{"id": "evt_mig_d16057", "ts": "2026-06-11T00:00:00.000Z", "story": "7-3-hypothesis-domain", "kind": "status", "status": "done", "ticket": "#40", "depends_on": ["0-4-prisma-setup", "0-5-orpc-contracts-scaffold", "0-6-zapaction-orpc-bridge"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 7}

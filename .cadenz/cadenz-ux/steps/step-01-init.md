@@ -10,7 +10,7 @@ mutates_state: false
 
 # Step 1: Initialization & State Check
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 If `pipeline.phases.ux.status: done`, ask user: redo or skip?
 
@@ -22,7 +22,7 @@ Check pipeline state, set up task tracking.
 
 Read `docs/state.yaml`:
 
-- `pipeline.phases.ux.status: done` → ask _"UX exists. Redo or skip?"_ If skip, STOP.
+- `pipeline.phases.ux.status: done` → ask *"UX exists. Redo or skip?"* If skip, STOP.
 - Else → continue.
 
 Read `.cadenz/cadenz-ux/references/ux-patterns.md` for the design patterns catalog (loaded once; referenced by every step downstream).

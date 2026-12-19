@@ -31,9 +31,9 @@ Present a structured summary:
 
 Highlight anything that might change the user's original vision:
 
-- _"Research shows the market is more crowded than expected — here are 3 direct competitors..."_
-- _"There's a compliance requirement you may not have considered..."_
-- _"Technical approach X is more mature than Y for this use case..."_
+- *"Research shows the market is more crowded than expected — here are 3 direct competitors..."*
+- *"There's a compliance requirement you may not have considered..."*
+- *"Technical approach X is more mature than Y for this use case..."*
 
 ⏸ **GATE: Ask the user if the research changes their vision. Wait for confirmation before synthesizing.**
 

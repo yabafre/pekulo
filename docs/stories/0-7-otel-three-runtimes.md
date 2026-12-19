@@ -46,7 +46,7 @@ The five existing files most affected by edit-order are quoted verbatim below �
 
 #### `apps/api/src/main.ts` (current — modified by Task 7)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```ts
 import { startServer } from "./app";
 import { ConfigError } from "./config/env";
@@ -62,13 +62,13 @@ try {
   process.exit(1);
 }
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 Task 7 changes the static `import { startServer } from "./app"` to a dynamic `await import("./app")` AFTER `await startOtel()` runs. Static imports are hoisted by ES modules and would execute BEFORE the SDK init — this would let Elysia + Prisma load uninstrumented (auto-instrumentation patches require the SDK to be initialized first). The dynamic-import switch is load-bearing for AC-1.
 
 #### `apps/api/src/app.ts` (current — modified by Task 8)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```ts
 import { Elysia } from "elysia";
 import { loadEnv } from "./config/env";
@@ -126,13 +126,13 @@ export async function startServer(): Promise<ServerHandle> {
   };
 }
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 Task 8 inserts `.use(opentelemetry({...}))` AFTER `.onError(...)` and BEFORE `.use(healthModule.router)`. Mounting OTel before health means even health-probe requests are traced (cheap, useful for production smoke). The Elysia type chain stays inferred — no `: Elysia` annotation introduced (L2).
 
 #### `apps/api/src/config/env.ts` (current — modified by Task 6)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```ts
 import { z } from "zod";
 
@@ -171,13 +171,13 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   return parsed.data;
 }
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 Task 6 adds three optional fields: `OTEL_SERVICE_NAME` (default `pekulo-api`), `OTEL_EXPORTER_OTLP_ENDPOINT` (optional URL), `OTEL_LOG_LEVEL` (optional enum `error|warn|info|debug`, default `error` to keep stdout quiet at V1 (a)). The Zod `.url()` constraint on the OTLP endpoint produces the AC-4 fail-fast behavior.
 
 #### `apps/api/src/bootstrap/lifecycle.ts` (current — modified by Task 10)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```ts
 import type { AnyElysia } from "elysia";
 import type { PrismaService } from "../database";
@@ -231,13 +231,13 @@ export async function registerLifecycle(
   process.once("SIGINT", () => void onShutdown("SIGINT"));
 }
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 Task 10 extends `LifecycleDeps` with a `shutdownOtel` field and inserts an `await deps.shutdownOtel()` BETWEEN the `app.stop()` block and the `prismaService.disconnect()` block. Span flushing must happen while Prisma is still alive (Prisma instrumentation may emit a final span on disconnect itself — the SDK must still be running to capture it). See § Lifecycle ordering for the rationale.
 
 #### `apps/api/src/database/prisma.service.ts` (current — modified by Task 9)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```ts
 // prisma.service.ts — Prisma 7.8 client with PrismaPg driver adapter + extension chain.
 //
@@ -279,13 +279,13 @@ export function createPrismaService(input: { databaseUrl: string }): PrismaServi
   };
 }
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 Task 9 adds a `registerInstrumentations({ instrumentations: [new PrismaInstrumentation()] })` call BEFORE `createExtendedClient` is invoked (i.e. before any `new PrismaClient(...)` happens — the instrumentation patches `PrismaClient.prototype` at registration time). The registration must run AFTER `startOtel()` (which sets up the global TracerProvider) but BEFORE `createPrismaService` is called. Task 7 + Task 9 together enforce this ordering: `main.ts` does `await startOtel()` → dynamic-imports `app.ts` → `app.ts` calls `createRuntimeDependencies` → `createRuntimeDependencies` calls `createPrismaService` → `prisma.service.ts` registers PrismaInstrumentation lazily on first call.
 
 #### `apps/prices/main.py` (current — modified by Task 12)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```python
 """
 Prices microservice — yfinance-backed quote fetcher.
@@ -348,7 +348,7 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 Task 12 inserts an OTel SDK init block (TracerProvider + ConsoleSpanExporter or OTLPSpanExporter based on `OTEL_EXPORTER_OTLP_ENDPOINT`) BEFORE `app = FastAPI(...)`, and a `FastAPIInstrumentor.instrument_app(app)` call AFTER `app.add_middleware(...)`. The order matters: `FastAPIInstrumentor.instrument_app` walks the app's existing route table and attaches handlers to each — it must run after CORS middleware is registered to ensure spans wrap the full middleware chain.
 
@@ -404,7 +404,7 @@ If step 2 were AFTER step 3, the disconnect span would land but the in-flight re
 
 ### Branch + commit convention
 
-Branch checked out: `feature/7-0-7-otel-three-runtimes` (per workflow.md `feature/{ticket}-{slug}` pattern; story 0-6 used `feat/0-6-...` — divergence noted but not blocking; the story file is the authoritative branch handle for `aped-dev`/`aped-review`).
+Branch checked out: `feature/7-0-7-otel-three-runtimes` (per workflow.md `feature/{ticket}-{slug}` pattern; story 0-6 used `feat/0-6-...` — divergence noted but not blocking; the story file is the authoritative branch handle for `cadenz-dev`/`cadenz-review`).
 
 Every commit prefix: `feat(#7): ...` (or `chore(#7):` / `test(#7):` / `docs(#7):`).
 
@@ -1413,14 +1413,14 @@ The test wires a real `BatchSpanProcessor` + `InMemorySpanExporter`, emits a spa
 
 ---
 
-**Lessons candidate (for `aped-retro` after epic-0 closes):**
+**Lessons candidate (for `cadenz-retro` after epic-0 closes):**
 
 > **`@elysiajs/opentelemetry@1.4.0` does not export its rootSpan in Elysia 1.4.4 + Bun.** The plugin's source registers `event.onStop` and `onAfterResponse` lifecycle hooks that end the per-request server span; neither fires in our setup, so spans like `GET /ready` (with `http.route` / `http.request.method` / `url.path` attrs) never reach the exporter. The Elysia `handle` phase span is exported but carries no HTTP semconv. **Workaround for downstream stories**: until the plugin gap is fixed, services that need HTTP attrs on api spans should set them manually via `@elysiajs/opentelemetry`'s `setAttributes()` helper inside an Elysia `.onAfterHandle` hook, OR pin a future plugin version once it ships compat. **Trigger a follow-up story** (likely 0-7-bis or rolled into 0-8 CI work) to either (a) upgrade `@elysiajs/opentelemetry` once a fix is published, (b) replace it with a custom Elysia hook that emits HTTP-semconv-compliant root spans. Evidence: 3 smoke runs (stdout + OTLP, sleeps 6/7/13s, multiple curl flows) all show identical missing-rootSpan pattern.
 
 ## Review Record
 
 **Date:** 2026-05-05
-**Reviewer:** APED Lead Reviewer (Eva, Marcus, Rex, Diego, Lucas, Kai, Sam) — Stage 1.5 skipped (`review.parallel_reviewers` not enabled)
+**Reviewer:** Cadenz Lead Reviewer (Eva, Marcus, Rex, Diego, Lucas, Kai, Sam) — Stage 1.5 skipped (`review.parallel_reviewers` not enabled)
 **Verdict:** done — every HIGH addressed in-session; deferred MEDIUMs are routed to story 0-7-bis with explicit scope.
 
 ### Specialists dispatched

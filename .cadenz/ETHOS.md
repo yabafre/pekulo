@@ -60,17 +60,17 @@ This file is the canonical home of Cadenz's Iron Laws. Each skill that has an Ir
 
 ### cadenz-review
 
-**NO PASS WITHOUT FRESH EVIDENCE IN THIS MESSAGE.** _"Should work"_, _"looks good"_, _"probably fine"_, _"tests should pass"_ are not evidence — they are the words of a reviewer who didn't run the verification. Re-run, capture the output, paste it.
+**NO PASS WITHOUT FRESH EVIDENCE IN THIS MESSAGE.** *"Should work"*, *"looks good"*, *"probably fine"*, *"tests should pass"* are not evidence — they are the words of a reviewer who didn't run the verification. Re-run, capture the output, paste it.
 
 The `cadenz-review` step-05 finalize also enforces a procedural Iron Laws sub-list — those are step-local mechanics (update remote BEFORE local state, Review Record lives in the story file, never merge here, never target the base branch in PR creation). They stay inline at point-of-use in `step-05-finalize.md` rather than being hoisted, because they describe step-specific procedure rather than skill-wide discipline.
 
 ### cadenz-skills-writing-discipline
 
-**Short, sharp, slightly human. The diff proves the work — prose adds the _why_, never re-narrates the _what_.** If a sentence repeats what the diff already shows, it's noise. If a section feels like it's there to _prove_ the work happened, cut it.
+**Short, sharp, slightly human. The diff proves the work — prose adds the *why*, never re-narrates the *what*.** If a sentence repeats what the diff already shows, it's noise. If a section feels like it's there to *prove* the work happened, cut it.
 
 ### cadenz-story
 
-**NO STORY WITHOUT EXACT FILE PATHS, FULL CODE BLOCKS, EXACT TEST COMMANDS.** The persona reading this story is the _enthusiastic junior with poor taste_. If the story leaves room for interpretation, that junior will pick the wrong path. Verbosity in the story is cheaper by an order of magnitude than ambiguity in the implementation.
+**NO STORY WITHOUT EXACT FILE PATHS, FULL CODE BLOCKS, EXACT TEST COMMANDS.** The persona reading this story is the *enthusiastic junior with poor taste*. If the story leaves room for interpretation, that junior will pick the wrong path. Verbosity in the story is cheaper by an order of magnitude than ambiguity in the implementation.
 
 ### cadenz-triage
 

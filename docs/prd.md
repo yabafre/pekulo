@@ -91,7 +91,7 @@ In scope, all required to declare V1 shipped:
 
 ## Out of Scope
 
-Capabilities considered and explicitly not in V1, V1.5, or V2 unless promoted later by an explicit `aped-course` correction:
+Capabilities considered and explicitly not in V1, V1.5, or V2 unless promoted later by an explicit `cadenz-course` correction:
 
 - Trading execution / brokerage — Pekulo is a tracker + planner, never a broker. Trading-execution features are excluded structurally, not just sequenced.
 - Regulated investment advice or buy/sell recommendations — even with LLM available, never. LLM scope is locked to categorisation.
@@ -99,7 +99,7 @@ Capabilities considered and explicitly not in V1, V1.5, or V2 unless promoted la
 - Multi-user / multi-tenant features (shared accounts, advisor view, family plan) — RLS is single-user-per-row by design; multi-user is a V3+ concern.
 - Day-trading dashboards, options chains, derivatives, leverage tracking — out of audience scope (beginner / intermediate retail).
 - Non-EUR base currency at V1 — base currency is EUR for Persona #1; FX is best-effort via frankfurter.app for non-EUR holdings only. Multi-base-currency is a V2+ concern.
-- ~~Bank-account connectivity at V1 / V1.5 entry~~ — **promoted to V1 on 2026-05-25** via an explicit `aped-course` correction (the mechanism this section anticipates) and ADR-0015 (Bridge as agent-of AISP). Original exclusion preserved here for audit ; see Group E FR-60 to FR-63 for the introduced functional surface and DR-9 for the resolved regulatory posture.
+- ~~Bank-account connectivity at V1 / V1.5 entry~~ — **promoted to V1 on 2026-05-25** via an explicit `cadenz-course` correction (the mechanism this section anticipates) and ADR-0015 (Bridge as agent-of AISP). Original exclusion preserved here for audit ; see Group E FR-60 to FR-63 for the introduced functional surface and DR-9 for the resolved regulatory posture.
 - A native desktop application (macOS/Windows/Linux) — the PWA covers desktop-class browsers; no separate desktop app is planned.
 - An AI assistant / chatbot UI — the LLM is invisible infrastructure (categorisation), not a conversational surface.
 - Tamagui Pro components — explicitly rejected during the grill; we build on Tamagui Core (MIT, free) + the in-house DS.
@@ -150,7 +150,7 @@ Alex opens the settings → connections page, taps "Connecter une banque", and i
 
 ## Domain Requirements
 
-> Scope note. Pekulo matched fintech signals (_investment, transaction, wallet, crypto_) in `domain-complexity.csv`, which mandates this section. Pekulo is a tracker + planner, not a broker, payment processor, custodian, or regulated financial service. Most fintech-classic requirements (PCI DSS, KYC/AML, MiFID II investor classification) do not apply at V1 (a) personal use but become load-bearing on the (b) public ramp. This section makes the gating explicit so `aped-arch` and `aped-epics` can sequence work correctly.
+> Scope note. Pekulo matched fintech signals (_investment, transaction, wallet, crypto_) in `domain-complexity.csv`, which mandates this section. Pekulo is a tracker + planner, not a broker, payment processor, custodian, or regulated financial service. Most fintech-classic requirements (PCI DSS, KYC/AML, MiFID II investor classification) do not apply at V1 (a) personal use but become load-bearing on the (b) public ramp. This section makes the gating explicit so `cadenz-arch` and `cadenz-epics` can sequence work correctly.
 
 ### Regulatory positioning — what Pekulo is and is not
 
@@ -205,21 +205,21 @@ Alex opens the settings → connections page, taps "Connecter une banque", and i
 
 ### Domain Requirements (binding)
 
-These are the requirements `aped-arch` and `aped-epics` must satisfy or explicitly waive with a justified `[O]verride`.
+These are the requirements `cadenz-arch` and `cadenz-epics` must satisfy or explicitly waive with a justified `[O]verride`.
 
 - DR-1. The system shall not route, propose, or execute orders on any regulated trading venue at any phase (V1 / V1.5 / V2+).
 - DR-2. The system shall not custody user funds, securities, or crypto at any phase.
-- DR-3. The LLM subsystem shall not generate buy/sell recommendations for specific instruments. Its allowed task surface is limited to (i) transaction categorisation, (ii) optional batch suggestions for already-categorised transactions, and (iii) future narrowly-scoped categorisation-adjacent tasks explicitly added by an `aped-course` correction.
+- DR-3. The LLM subsystem shall not generate buy/sell recommendations for specific instruments. Its allowed task surface is limited to (i) transaction categorisation, (ii) optional batch suggestions for already-categorised transactions, and (iii) future narrowly-scoped categorisation-adjacent tasks explicitly added by an `cadenz-course` correction.
 - DR-4. The system shall apply per-row RLS via `auth.uid() = user_id` on every persisted table that contains user data, with `SELECT`, `INSERT`, `UPDATE`, `DELETE` policies — verified by a pre-(b) checklist before signup is opened.
 - DR-5. The system shall provide a one-action data export (full JSON) and a one-action account deletion (cascading) before the (b) public ramp opens; both flows shall return within 60 seconds for Persona #1's data volume.
 - DR-6. The system shall record every LLM call's routing decision, latency, and outcome (success / failure) without persisting prompt content; this log shall be retained at most 90 days.
 - DR-7. The system shall require explicit per-user opt-in before any prompt is sent to a third-party LLM API, and shall surface the opt-in state in the user's settings at all times.
 - DR-8. The system shall reach WCAG 2.2 AA on the dashboard, transactions, monthly, portfolio, real-estate, and settings pages before the (b) public ramp opens, validated by automated axe-core scans plus one manual screen-reader pass.
 - DR-9. The system shall introduce PSD2 / open-banking connectivity at V1 via Bridge as agent-of AISP, per ADR-0015 (2026-05-25). Pekulo operates under the tied-agent business-customer relationship documented in the Bridge B2B contract ; own AISP licence remains out of scope. Production traffic is gated on a signed Bridge production contract.
-- DR-10. The system shall not introduce crypto exchange or custody features (any feature that would place Pekulo inside the MiCA CASP perimeter) until an explicit `aped-course` correction promotes that scope.
+- DR-10. The system shall not introduce crypto exchange or custody features (any feature that would place Pekulo inside the MiCA CASP perimeter) until an explicit `cadenz-course` correction promotes that scope.
 - DR-11. The system shall encrypt user data at rest via the Supabase project tier's standard mechanism, and the encryption posture shall be documented in `docs/security.md` before (b).
-- DR-12. The system shall surface an AI transparency notice the first time the LLM subsystem produces or applies a user-visible category suggestion, informing the user that an AI categorised their transactions and that any category can be reviewed and corrected at any time, in compliance with EU AI Act transparency obligations; the notice shall be re-shown on opt-out → opt-in transitions. [Amended 2026-06-01 via aped-course — now covers auto-applied categories per the amended FR-33.]
-- DR-13. The transaction category taxonomy is a canonical closed set owned in `@pekulo/validators` — {salaire, freelance, remote, bonus, loyer, courses, transport, sorties, voyage, sante, imprevu, factures, restauration, abonnements, retrait} plus the system values {transfer, autre}; each category carries a display icon. Categories are display/grouping and LLM-suggestion targets only — they do NOT feed the compass (net-worth based) or the monthly aggregates (typed by inflow/outflow/transfer). Taxonomy additions go through an `aped-course` correction. [Added 2026-06-01 via aped-course — factures/restauration/abonnements/retrait new this correction; see story 6-8.]
+- DR-12. The system shall surface an AI transparency notice the first time the LLM subsystem produces or applies a user-visible category suggestion, informing the user that an AI categorised their transactions and that any category can be reviewed and corrected at any time, in compliance with EU AI Act transparency obligations; the notice shall be re-shown on opt-out → opt-in transitions. [Amended 2026-06-01 via cadenz-course — now covers auto-applied categories per the amended FR-33.]
+- DR-13. The transaction category taxonomy is a canonical closed set owned in `@pekulo/validators` — {salaire, freelance, remote, bonus, loyer, courses, transport, sorties, voyage, sante, imprevu, factures, restauration, abonnements, retrait} plus the system values {transfer, autre}; each category carries a display icon. Categories are display/grouping and LLM-suggestion targets only — they do NOT feed the compass (net-worth based) or the monthly aggregates (typed by inflow/outflow/transfer). Taxonomy additions go through an `cadenz-course` correction. [Added 2026-06-01 via cadenz-course — factures/restauration/abonnements/retrait new this correction; see story 6-8.]
 
 ## Functional Requirements
 
@@ -269,7 +269,7 @@ These are the requirements `aped-arch` and `aped-epics` must satisfy or explicit
 - FR-30: System can classify a transaction between two user-owned accounts as a transfer by rule, bypassing LLM categorisation.
 - FR-31: System can route a non-transfer transaction's categorisation request to an LLM endpoint chosen by the routing policy {Apple FoundationModels if iOS-capable, Ollama on Dokploy VPS otherwise, third-party API only when user opt-in is true and routing policy selects it}.
 - FR-32: System can return an LLM-suggested category plus a confidence score in the range [0, 1] for each non-transfer transaction.
-- FR-33: System applies the LLM-suggested category automatically to transactions categorised in bulk (CSV import / bank sync); for interactive single-transaction creation the suggestion is shown for confirmation before persistence. The user can override any category at any time via transaction edit (manual override always wins). [Amended 2026-06-01 via aped-course — auto-apply on the bulk path supersedes the original "accept/override before persistence" gate; control preserved post-hoc per the user decision. See DR-12 + stories 6-7/6-8.]
+- FR-33: System applies the LLM-suggested category automatically to transactions categorised in bulk (CSV import / bank sync); for interactive single-transaction creation the suggestion is shown for confirmation before persistence. The user can override any category at any time via transaction edit (manual override always wins). [Amended 2026-06-01 via cadenz-course — auto-apply on the bulk path supersedes the original "accept/override before persistence" gate; control preserved post-hoc per the user decision. See DR-12 + stories 6-7/6-8.]
 - FR-34: User can opt in or out of the third-party LLM API path from the settings page, with the opt-in defaulting to false.
 - FR-35: System can record per-LLM-call routing decision, latency, and outcome without persisting prompt content.
 - FR-36: User can view the LLM activity log for the last 90 days from the settings page.
@@ -277,8 +277,8 @@ These are the requirements `aped-arch` and `aped-epics` must satisfy or explicit
 - FR-61: System can pull bank transactions from Bridge automatically every N hours via a cron-refresh job, deduplicating against existing transactions on the (provider, provider_transaction_id) pair before persistence.
 - FR-62: User can view, rename, and revoke each bank connection from the settings connections page, with revocation cascading on Bridge (token revoked via API) and locally (`BankConnection` soft-deleted, future refresh disabled).
 - FR-63: System can surface an SCA-required state on a `BankConnection` when Bridge reports the consent has expired (90-day PSD2 default), presenting a "Reconnecter" CTA without blocking the dashboard compass-progress query.
-- FR-64: User can navigate the transactions view and its monthly stat cards by calendar month (previous / next), defaulting to the most recent month with recorded activity. [Added 2026-06-01 via aped-course — see story 6-9.]
-- FR-65: System can capture and display the merchant logo for an imported transaction when the bank provider supplies one (e.g. Bridge `logo_url`), falling back to the category icon when absent. [Added 2026-06-01 via aped-course — see story 6-10.]
+- FR-64: User can navigate the transactions view and its monthly stat cards by calendar month (previous / next), defaulting to the most recent month with recorded activity. [Added 2026-06-01 via cadenz-course — see story 6-9.]
+- FR-65: System can capture and display the merchant logo for an imported transaction when the bank provider supplies one (e.g. Bridge `logo_url`), falling back to the category icon when absent. [Added 2026-06-01 via cadenz-course — see story 6-10.]
 
 ### Group F — Monthly tracking (existing module)
 

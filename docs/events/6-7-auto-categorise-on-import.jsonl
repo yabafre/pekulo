@@ -1,0 +1,1 @@
+{"id": "evt_mig_8796c4", "ts": "2026-06-03T00:00:00Z", "story": "6-7-auto-categorise-on-import", "kind": "status", "status": "done", "ticket": null, "depends_on": ["6-2-llm-categorise", "6-4-llm-suggestion-ui"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 6}

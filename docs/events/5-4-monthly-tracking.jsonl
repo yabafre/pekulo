@@ -1,0 +1,1 @@
+{"id": "evt_mig_12ef71", "ts": "2026-05-26T16:00:00Z", "story": "5-4-monthly-tracking", "kind": "status", "status": "done", "ticket": "#30", "depends_on": ["5-1-transactions-record", "5-3-transfer-rule", "0-10-pekulo-ui-migration"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 5}

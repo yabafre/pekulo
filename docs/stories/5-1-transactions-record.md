@@ -1927,7 +1927,7 @@ Expected: branch pushed; PR can be opened via `gh pr create --title "feat(#27): 
 
 ## File List
 
-_Targeted by this story (NEW = create, MODIFIED = edit, NOT TOUCHED = verified in step 04). `Files changed` under Dev Agent Record below is what aped-dev actually writes at execution time._
+_Targeted by this story (NEW = create, MODIFIED = edit, NOT TOUCHED = verified in step 04). `Files changed` under Dev Agent Record below is what cadenz-dev actually writes at execution time._
 
 **NEW (apps/api)**
 
@@ -1977,7 +1977,7 @@ _Targeted by this story (NEW = create, MODIFIED = edit, NOT TOUCHED = verified i
 
 **MODIFIED — post-flip hardening (commits `b32c51c` → `8e7327c`)**
 
-_Surfaced by the aped-review git-audit pass — captured here so future story-spec checks against `git diff` line up. None of these were planned at story-write time ; they emerged from live-testing + the React-19 hydration / SA tag-boundary discoveries documented in the Post-implementation hardening section below._
+_Surfaced by the cadenz-review git-audit pass — captured here so future story-spec checks against `git diff` line up. None of these were planned at story-write time ; they emerged from live-testing + the React-19 hydration / SA tag-boundary discoveries documented in the Post-implementation hardening section below._
 
 - `apps/web/src/app/(cap)/dashboard/_components/cap-shell.tsx` (route nav + dialog lift — `b32c51c` + `902f4d3`)
 - `apps/web/src/app/(cap)/dashboard/_components/compass-section.tsx` (hydration guard early-return — `77564c0`)
@@ -1994,7 +1994,7 @@ _Surfaced by the aped-review git-audit pass — captured here so future story-sp
 - `apps/web/src/app/(cap)/dashboard/portefeuille/_hooks/use-close-holding.ts` + `use-create-holding.ts` + `use-record-lot.ts` (`invalidateWithTags` back-port — `902f4d3`)
 - `apps/web/src/lib/orpc/modules.ts` (mount `transactionsClient` — T15 side-effect not in original File List)
 - `apps/api/src/modules/accounts/accounts.integration.test.ts` (extend with `accountExists` integration probe — T9 side-effect)
-- `apps/api/src/modules/accounts/accounts.service.test.ts` (3 new `accountExists` unit tests added during aped-review T9 close)
+- `apps/api/src/modules/accounts/accounts.service.test.ts` (3 new `accountExists` unit tests added during cadenz-review T9 close)
 
 **NOT TOUCHED (verified at step-0)**
 

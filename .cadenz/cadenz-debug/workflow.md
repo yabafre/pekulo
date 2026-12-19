@@ -36,7 +36,6 @@ The same rule fires in `cadenz-dev` (HALT condition) and `cadenz-review` (Step 6
 ## Activation
 
 Before any other action, read `.cadenz/config.yaml` and resolve:
-
 - `{user_name}` — for greeting and direct address
 - `{communication_language}` — for ALL conversation with the user
 - `{document_output_language}` — for artefacts written under `docs/`

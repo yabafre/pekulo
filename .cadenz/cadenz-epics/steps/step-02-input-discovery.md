@@ -1,6 +1,6 @@
 ---
 step: 2
-reads:
+reads: 
   - "docs/**"
   - ".cadenz/**"
   - "docs/lessons.md"
@@ -10,7 +10,7 @@ mutates_state: false
 
 # Step 2: Input Discovery
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 The PRD is required (✱) — HALT if missing
 - 🛑 If `pipeline.phases.architecture.status: done` AND no architecture file is found → HALT
@@ -48,14 +48,12 @@ For the UX spec folder, load every file (`design-spec.md`, `screen-inventory.md`
 ### 2. Required-input validation (hard-stop)
 
 For ✱ PRD:
-
 - Found → extract ALL FRs and NFRs by number.
-- Missing → HALT: _"Epic decomposition requires a PRD. Every epic and story maps back to FRs/NFRs. Run `cadenz-prd` first, or provide the PRD file path."_
+- Missing → HALT: *"Epic decomposition requires a PRD. Every epic and story maps back to FRs/NFRs. Run `cadenz-prd` first, or provide the PRD file path."*
 
 For Architecture (conditional ✱ — required when state declares it `done`):
-
 - Read `pipeline.phases.architecture.status` from `docs/state.yaml`. If absent, treat architecture as deliberately skipped — continue without HALT.
-- If `done` AND no architecture file in glob → HALT: _"state.yaml records `pipeline.phases.architecture.status: done`, but no architecture file was found. Re-run `cadenz-arch` to regenerate it, or set status to `skipped` in state.yaml if architecture was deliberately skipped."_
+- If `done` AND no architecture file in glob → HALT: *"state.yaml records `pipeline.phases.architecture.status: done`, but no architecture file was found. Re-run `cadenz-arch` to regenerate it, or set status to `skipped` in state.yaml if architecture was deliberately skipped."*
 - If `done` AND architecture is found → continue. Architecture informs story splitting in step 04.
 
 ### 3. Load + report
@@ -67,7 +65,6 @@ Present a discovery report (adapt to `communication_language`):
 > Welcome {user_name}! Setting up `cadenz-epics` for {project_name}.
 >
 > **Documents discovered:**
->
 > - PRD: {N} files {✓ loaded — {M} FRs / {K} NFRs extracted | ✱ MISSING — HALT}
 > - UX Spec: {N} files {✓ loaded — stories enriched with screens/components | (none)}
 > - Architecture: {N} files {✓ loaded — tech decisions inform story splitting | (none)}

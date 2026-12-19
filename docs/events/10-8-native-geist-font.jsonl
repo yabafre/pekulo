@@ -1,0 +1,1 @@
+{"id": "evt_mig_71f41e", "ts": "2026-11-26T10:45:00Z", "story": "10-8-native-geist-font", "kind": "status", "status": "done", "ticket": "#166", "depends_on": ["10-6-android-parity-and-maestro"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 10}

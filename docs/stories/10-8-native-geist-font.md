@@ -586,7 +586,7 @@ Run every command from the worktree root unless it starts with `cd`. Never `bun 
   **Covered FRs:** FR-56 (native typography parity)
   **Complexity:** M
   ```
-  `docs/state.yaml` already has the row below (written by aped-story); aped-dev only updates its `status` and timestamps as it progresses — verify it is present:
+  `docs/state.yaml` already has the row below (written by cadenz-story); cadenz-dev only updates its `status` and timestamps as it progresses — verify it is present:
   ```yaml
       10-8-native-geist-font: {status: review, depends_on: [10-6-android-parity-and-maestro], ticket: "#166", worktree: null}
   ```

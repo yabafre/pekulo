@@ -9,11 +9,11 @@ mutates_state: true
 
 # Step 9: Finalisation (state structured fields, NOT regeneration)
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 `architecture.md` is already populated by per-gate appends; this step is FINALISATION
 - 🛑 Do NOT regenerate `architecture.md` — fill any incomplete section in place
-- 🚫 NEVER blow away `councils_dispatched` / `adrs` lists — they're append-only across the run
+- 🚫 Never blow away `councils_dispatched` / `adrs` lists — they're append-only across the run
 
 ## CONTEXT BOUNDARIES
 
@@ -50,17 +50,10 @@ pipeline:
     architecture:
       status: "done"
       current_subphase: "done"
-      completed_subphases:
-        [
-          context-analysis,
-          technology-decisions,
-          implementation-patterns,
-          structure-mapping,
-          validation,
-        ]
+      completed_subphases: [context-analysis, technology-decisions, implementation-patterns, structure-mapping, validation]
       output: "docs/architecture.md"
       last_updated: "<ISO 8601 now>"
-      mode: "interactive" # interactive | headless
+      mode: "interactive"            # interactive | headless
       councils_dispatched:
         - id: "D1"
           subject: "<one-line decision name>"
@@ -81,13 +74,13 @@ pipeline:
 ### Field derivation
 
 - **`mode`** — `interactive` (default) or `headless` if a `--headless` flag was passed.
-- **`councils_dispatched`** — populated incrementally by step 05's gate; just verify the list at finalisation. NEVER rewrite past entries.
-- **`adrs`** — populated as ADRs are written. NEVER rewrite past entries.
+- **`councils_dispatched`** — populated incrementally by step 05's gate; just verify the list at finalisation. Never rewrite past entries.
+- **`adrs`** — populated as ADRs are written. Never rewrite past entries.
 - **`watch_items`** — string array of W-item IDs from `architecture.md` §6 (Watch Items / risks), e.g. `["W-1", "W-2"]`.
 - **`residual_gaps`** — string array of G-item IDs from `architecture.md` §7 (Residual Gaps), e.g. `["G-1"]`.
 - **`epic_zero_stories`** — string array of E0.x story keys from `architecture.md` §8 (Epic Zero / foundation stories), e.g. `["E0.1", "E0.2"]`.
 
-If §6 / §7 / §8 are empty (or have no items), set the corresponding field to `[]` — the field is mandatory and MUST be an array of strings (schema v4; counts are derived via `.length`).
+If §6 / §7 / §8 are empty (or have no items), set the corresponding field to `[]` — the field is mandatory and must be an array of strings (schema v4; counts are derived via `.length`).
 
 ## SUCCESS METRICS
 

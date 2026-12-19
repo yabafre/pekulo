@@ -657,7 +657,7 @@ setTagRegistry({
   // realestate/accounts/holdings/transactions/compass list →
   // `dashboardKeys.overview()` edges (read-only aggregate).
   //
-  // 2026-05-22 aped-review fix — earlier shape mapped to
+  // 2026-05-22 cadenz-review fix — earlier shape mapped to
   // `realestateKeys.list()` only, which silently missed `byId` and
   // `valuations`; the 9 mutation hooks compensated with manual
   // `queryClient.invalidateQueries({queryKey:[REALESTATE_KEY]})` calls
@@ -1498,7 +1498,7 @@ Shipped the EU AI Act transparency notice lifecycle: opt-out → opt-in now rese
 - Story's illustrative notice code was not copied verbatim: its dismiss handler reset `markedCycleRef`, which re-showed the banner when the seen cache had not refetched yet. Replaced with a suppressed-ref latch that re-arms only once the server reports `seen: true`, then re-shows on the next opt-in reset.
 - No `findUnique?.` optional call in the repository (story snippet); `findUnique` is a required Prisma client method, called directly (short-circuited when `value === false`).
 - `react-grab` MCP was unavailable, so no visual check was captured; frontend coverage relies on the DOM + axe tests and review.
-- `bash .aped/aped-dev/scripts/run-tests.sh` cannot detect this Bun/Turbo monorepo (no root `test` script, falls through to `npm test` and fails). Ran the three package suites directly instead and recorded the exit code in `.aped/.last-test-exit`.
+- `bash .cadenz/cadenz-dev/scripts/run-tests.sh` cannot detect this Bun/Turbo monorepo (no root `test` script, falls through to `npm test` and fails). Ran the three package suites directly instead and recorded the exit code in `.cadenz/.last-test-exit`.
 - Static RLS migration audit script lives on `@pekulo/api` (`bun --filter='@pekulo/api' run db:rls-migration-audit`) alongside root `bun run db:rls-audit`; ran both.
 
 ### Test output
@@ -1519,7 +1519,7 @@ Shipped the EU AI Act transparency notice lifecycle: opt-out → opt-in now rese
 **Date:** 2026-10-22
 **Auditors:** Spec, Code, Edge & Hallucination, Aria
 **Verdict:** done
-**Override:** AC gap accepted — reason: "Corriger l'ensemble des trouvailles (tests, composants et documentation) directement pendant la passe aped-review."
+**Override:** AC gap accepted — reason: "Corriger l'ensemble des trouvailles (tests, composants et documentation) directement pendant la passe cadenz-review."
 
 ### Findings
 

@@ -9,10 +9,13 @@ argument-hint: "<title> [fix|feature|refactor]"
 license: MIT
 metadata:
   author: yabafre
-  version: 7.3.2
+  version: 7.6.1
+disable-model-invocation: true
+superseded-by: cadenz-build
 ---
-
 <!-- AUTO-GENERATED from SKILL.md.tmpl. Edits will be overwritten. Run: npm run gen:skill-docs -->
+
+> **Compatibility alias (v7.5):** Superseded by `cadenz-build`. Automatic model routing is disabled (`disable-model-invocation: true`); explicit `/cadenz-quick` invocation remains supported through v7.x and is scheduled for retirement in v8.0 (see `.cadenz/retired.toml`).
 
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
 
@@ -23,7 +26,6 @@ Use this for isolated fixes, small features, or refactors that don't warrant the
 ## On Activation
 
 Before any other action, read `.cadenz/config.yaml` and resolve:
-
 - `{user_name}` — for greeting and direct address
 - `{communication_language}` — for ALL conversation with the user
 - `{document_output_language}` — for artefacts written under `docs/`
@@ -82,7 +84,6 @@ Before any new quick-spec is drafted, check `.cadenz/.out-of-scope/` for a persi
 ## Spec Isolation
 
 Each quick spec is an independent file: `docs/quick-specs/{date}-{slug}.md`
-
 - Multiple specs can exist in parallel (different sessions, different developers)
 - Status field tracks lifecycle: `draft` → `in-progress` → `done` or `abandoned`
 - Never overwrite an existing spec — always create a new file with a unique slug
@@ -90,7 +91,6 @@ Each quick spec is an independent file: `docs/quick-specs/{date}-{slug}.md`
 ## Scope Check
 
 This mode is for changes that:
-
 - Touch **5 files or fewer**
 - Can be completed in **1 session**
 - Don't introduce **new architectural patterns**
@@ -101,13 +101,11 @@ If any of these are violated, recommend the full pipeline instead.
 ## Quick Spec (2 minutes)
 
 Ask the user:
-
 1. **What?** — What needs to change (1-2 sentences)
 2. **Why?** — Why now, what breaks without it
 3. **Type?** — fix | feature | refactor
 
 Generate a quick spec using `.cadenz/templates/quick-spec.md`:
-
 - Fill: title, type, what, why, acceptance criteria, files to change, test plan
 - Set `**Status:** draft`
 - Write to `docs/quick-specs/{date}-{slug}.md`
@@ -133,14 +131,14 @@ Quick checklist — no full adversarial review. Each `[x]` requires fresh eviden
 
 - [ ] **Tests pass** — `cat .cadenz/.last-test-exit` returned `0` AND the most recent run shown above this message included the test files you touched. If `.cadenz/.last-test-exit` is absent or stale (>10 min), re-run via `bash .cadenz/cadenz-dev/scripts/run-tests.sh` and paste output before checking.
 - [ ] No security issues introduced — quick scan of the diff for hardcoded secrets / SQL string-concat / un-validated user input / shell command injection. If any present, halt and treat as a real story (run `cadenz-dev` instead).
-- [ ] No regressions in existing tests — same `.cadenz/.last-test-exit == 0` check; if the test count _dropped_ from the prior run, that's a regression-by-deletion.
+- [ ] No regressions in existing tests — same `.cadenz/.last-test-exit == 0` check; if the test count *dropped* from the prior run, that's a regression-by-deletion.
 - [ ] AC from quick spec satisfied — paste the AC text and the file:line where each is implemented.
 
 ## Git & Ticket Workflow
 
 Read `ticket_system` and `git_provider` from config.
 Read `.cadenz/cadenz-dev/references/ticket-git-workflow.md` for full guide.
-Read `.cadenz/cadenz-skills/writing-discipline.md` before drafting commit / PR / ticket comment text — short, sharp, slightly human; the diff proves the work, prose adds the _why_.
+Read `.cadenz/cadenz-skills/writing-discipline.md` before drafting commit / PR / ticket comment text — short, sharp, slightly human; the diff proves the work, prose adds the *why*.
 
 1. **Branch**: create `fix/{ticket-id}-{slug}` or `feature/{ticket-id}-{slug}`
 2. **Commits**: `type({ticket-id}): description` — include magic words per ticket provider
@@ -160,7 +158,6 @@ Read `.cadenz/cadenz-skills/writing-discipline.md` before drafting commit / PR /
 ## Example
 
 User: "quick fix the login button not submitting"
-
 1. Quick spec: fix, "login form submit handler not wired"
 2. RED: test that clicking submit calls auth API
 3. GREEN: wire onClick → submitForm()

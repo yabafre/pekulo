@@ -1,6 +1,6 @@
 ---
 step: 2
-reads:
+reads: 
   - "docs/**"
   - ".cadenz/**"
   - "docs/lessons.md"
@@ -10,7 +10,7 @@ mutates_state: false
 
 # Step 2: Input Discovery
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 The Product Brief is required (✱) — HALT if missing
 - 📖 Load every discovered file completely
@@ -26,7 +26,6 @@ Discover and load upstream artefacts; bias the rest of the workflow.
 Search in order: `docs/**`, `.cadenz/**`, `docs/**`.
 
 Look for (✱ = required):
-
 - Product Brief — `*brief*.md` or `product-brief.md` ✱
 - Project Context — `*context*.md` or `project-context.md`
 - Research — `*research*.md`
@@ -34,9 +33,8 @@ Look for (✱ = required):
 ### 2. Required-input validation
 
 For ✱ Product Brief:
-
 - Found → continue.
-- Missing → HALT: _"PRD generation requires a Product Brief. Run `cadenz-analyze` first."_
+- Missing → HALT: *"PRD generation requires a Product Brief. Run `cadenz-analyze` first."*
 
 Do NOT auto-generate a missing brief.
 
@@ -47,7 +45,6 @@ Brownfield is detected via `project-context.md` presence.
 > Welcome {user_name}! Setting up `cadenz-prd` for {project_name}.
 >
 > **Documents discovered:**
->
 > - Product Brief: {N} files {✓ loaded | ✱ MISSING — HALT}
 > - Project Context: {N} files {✓ loaded (brownfield mode) | (none)}
 > - Research: {N} files {✓ loaded | (none)}

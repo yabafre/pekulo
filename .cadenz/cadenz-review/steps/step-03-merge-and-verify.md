@@ -50,10 +50,10 @@ The merged report claims X passes / Y is correct. For every claim, this message 
 
 If the report draft contains any of these and the message has no captured tool output below, the gate fails — re-run the verification step before presenting anything.
 
-- _"should work"_ / _"should pass"_
-- _"looks good"_ / _"appears correct"_
-- _"probably"_ / _"likely"_
-- _"tests should pass"_
+- *"should work"* / *"should pass"*
+- *"looks good"* / *"appears correct"*
+- *"probably"* / *"likely"*
+- *"tests should pass"*
 
 ### Evidence required
 

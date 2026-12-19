@@ -3364,7 +3364,7 @@ $ grep -rEn ':\s*Elysia\b|as\s+Elysia\b|<Elysia\b' apps/api/src/modules/holdings
 #### Dismissed
 - [MINOR] `docs/architecture.md` lines 487/495 list `<name>.handler.ts` + `<name>.types.ts` but the live codebase uses `<name>.routes.ts` and zero `*.types.ts` (L1 invariant) [`docs/architecture.md:487,495`]
   - Source: Code auditor
-  - Rationale: `docs/architecture.md` is upstream-locked while sprint stories are in flight (write attempt blocked by the APED upstream-doc gate). Fixing requires the `aped-course` coordinated scope-change workflow. Tracking for the next doc-sweep cycle — not a story-3-1 blocker.
+  - Rationale: `docs/architecture.md` is upstream-locked while sprint stories are in flight (write attempt blocked by the Cadenz upstream-doc gate). Fixing requires the `cadenz-course` coordinated scope-change workflow. Tracking for the next doc-sweep cycle — not a story-3-1 blocker.
 
 ### Verification
 

@@ -2,12 +2,12 @@
 
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
 
+
 # Cadenz Sprint — Parallel Story Dispatch
 
 ## On Activation
 
 Before any other action, read `.cadenz/config.yaml` and resolve:
-
 - `{user_name}` — for greeting and direct address
 - `{communication_language}` — for ALL conversation with the user
 - `{document_output_language}` — for artefacts written under `docs/`
@@ -34,7 +34,6 @@ Before any other action, read `.cadenz/config.yaml` and resolve:
     REVIEW_LIMIT=$(yq '.sprint.review_limit // 2' docs/state.yaml)
   fi
   ```
-
 - NEVER dispatch a story whose `depends_on` list contains a story not yet `done`.
 - NEVER auto-launch `cadenz-dev`. The Story Leader's first action in its worktree is always `cadenz-story <story-key>` — story files belong to the feature branch, never to main.
 - NEVER post the `story-ready` check-in from this skill. That is `cadenz-story`'s responsibility once the file is committed on the feature branch.
@@ -135,7 +134,6 @@ bash .cadenz/scripts/check-active-worktrees.sh
 ```
 
 Exit 0 → state matches reality, proceed. Exit 1 → one or more registered worktrees are gone (user did `rm -rf`, or a previous cadenz-ship cleanup didn't fully clear state). Surface the missing entries to the user with two choices:
-
 - **Reset the orphan rows** (recommended if the work was abandoned): for each missing story, run `bash .cadenz/scripts/sync-state.sh <<< "set-story-status {key} ready-for-dev"` and `bash .cadenz/scripts/sync-state.sh <<< "clear-story-worktree {key}"`. This frees the slot.
 - **Skip and respect the registered count** (if the user expects to recreate the worktree): proceed without resetting; capacity stays tight.
 
@@ -152,7 +150,6 @@ If `slots_available == 0`: tell the user "At parallel capacity. Wait for a story
 ## Story Proposal
 
 Take up to `slots_available` stories from **ready**, preferring:
-
 1. Smaller complexity first (S before M before L) — unlocks deps faster
 2. Stories that unblock the most other stories (reverse-topological tiebreaker)
 3. User override: if the user asked for specific keys, dispatch those (still respecting deps)
@@ -189,11 +186,10 @@ bash .cadenz/scripts/log.sh dispatch_started \\
 Read `.cadenz/cadenz-dev/references/ticket-git-workflow.md` for provider syntax.
 
 **Read-only check** for each story to dispatch — no mutations yet:
-
 1. Fetch the ticket — verify it exists and is in a state that allows being picked up (no one else actively assigned, status is in the "ready" lane).
 2. If a ticket fails this check, drop the story from the dispatch list and surface why to the user. Do not silently proceed.
 
-**Why read-only at this stage:** the previous flow assigned and transitioned tickets _before_ creating worktrees. If `git worktree add` then failed, the ticket was left assigned-and-in-progress with no corresponding work — manual cleanup territory. Mutations now happen in "Post-dispatch ticket sync" below, after the worktree exists and is recoverable.
+**Why read-only at this stage:** the previous flow assigned and transitioned tickets *before* creating worktrees. If `git worktree add` then failed, the ticket was left assigned-and-in-progress with no corresponding work — manual cleanup territory. Mutations now happen in "Post-dispatch ticket sync" below, after the worktree exists and is recoverable.
 
 ## Dispatch
 
@@ -304,7 +300,6 @@ You still only need to do the setup steps from "Sprint Mode" above (`gs --versio
 If any command exits non-zero, halt the whole dispatch — do not create a half-populated state. Report the error.
 
 After success, update state.yaml **atomically** (one write at the end, not per story) with the **worktree path only**:
-
 - story `worktree` → the captured path
 
 Do NOT set `status: in-progress` and do NOT set `started_at` here. `cadenz-story` will flip the story to `ready-for-dev` when the story file is committed on the feature branch; `cadenz-dev` will flip it to `in-progress` when it starts the TDD loop.
@@ -314,13 +309,11 @@ Do NOT set `status: in-progress` and do NOT set `started_at` here. `cadenz-story
 Now that the worktrees exist on disk and `state.yaml` records them, mutate the tickets. The order matters: worktree first (reversible — `git worktree remove`), ticket mutation last.
 
 For each successfully dispatched story:
-
 1. Assign the ticket to the current user.
 2. Move status to "In Progress" (adapt label/status to provider).
 3. Post a comment: `Cadenz parallel sprint started — worktree: <captured path>.`
 
 **On ticket-sync failure** (network blip, provider 5xx, permission denied), do NOT roll back the worktree. Instead:
-
 - Mark the story in state.yaml: set `ticket_sync_status: failed` and `ticket_sync_error: "<short reason>"` (use `sync-state.sh set-story-field` if available, or write directly).
 - Tell the user once: "Ticket sync failed for {N} stories: {keys}. Worktrees are healthy — re-run `cadenz-lead` to retry the ticket-side mutation, or fix manually in {provider}."
 
@@ -390,7 +383,6 @@ For each successfully dispatched story:
 ## Next Step
 
 After dispatch, tell the user:
-
 > "Worktrees created, markers written, and `cadenz-story` queued in each window via `workmux add -p`. Each Story Leader will draft its story file on the feature branch, commit it, post `story-ready`, and HALT. **Come back to this main session and run `cadenz-lead`** to approve the batch — the Lead will push `cadenz-dev` into each worktree via `workmux send`. As stories progress, each Story Leader will post `dev-done` and `review-done` check-ins; re-run `cadenz-lead` when `cadenz-status` shows new pending ones. Come back to `cadenz-sprint` to dispatch more when capacity frees up."
 
 **Do NOT auto-chain beyond `cadenz-story`.** Pushing `cadenz-story` as the first prompt is fine because it IS the Story Leader's legitimate first act on its own branch (nothing is approved yet, nothing merges). The user controls `cadenz-dev` and `cadenz-review` via `cadenz-lead`, and `cadenz-ship` handles the end-of-sprint batch merge.

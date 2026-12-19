@@ -11,12 +11,10 @@ Read `ticket_system` and `git_provider` from config.yaml to adapt all instructio
 **BEFORE:** Find GitHub issue #XX, assign yourself
 
 **DURING:**
-
 - Reference in commits: `type(#XX): description`
 - Use `Closes #XX` or `Fixes #XX` in final commit/PR body
 
 **AFTER:**
-
 - `gh pr create --title "feat: Story X.Y" --body "Closes #XX"`
 - Issue auto-closes when PR merges
 
@@ -27,7 +25,6 @@ Read `ticket_system` and `git_provider` from config.yaml to adapt all instructio
 ### If git_provider = "github"
 
 **Branch strategy:**
-
 ```
 main (production)
   └── develop (integration, if configured)
@@ -35,7 +32,6 @@ main (production)
 ```
 
 **Commands:**
-
 ```bash
 # Start story
 git checkout main  # or develop if exists
@@ -67,16 +63,16 @@ type({ticket-id}): short description
 {Magic word} {ticket-id}
 ```
 
-| Prefix   | Usage                                   |
-| -------- | --------------------------------------- |
-| feat     | New feature / story implementation      |
-| fix      | Bug fix                                 |
+| Prefix | Usage |
+|--------|-------|
+| feat | New feature / story implementation |
+| fix | Bug fix |
 | refactor | Code restructuring (no behavior change) |
-| test     | Adding or updating tests                |
-| docs     | Documentation changes                   |
-| chore    | Build, config, tooling changes          |
+| test | Adding or updating tests |
+| docs | Documentation changes |
+| chore | Build, config, tooling changes |
 
-**Writing discipline.** Read `{{CADENZ_DIR}}/cadenz-skills/writing-discipline.md` before drafting commits, PR titles/bodies, code comments, review reports, or ticket comments. Iron Law: short, sharp, slightly human; the diff proves the work, prose adds the _why_. No file lists, no test counts, no boundary checkboxes, no "you're absolutely right" preambles.
+**Writing discipline.** Read `{{CADENZ_DIR}}/cadenz-skills/writing-discipline.md` before drafting commits, PR titles/bodies, code comments, review reports, or ticket comments. Iron Law: short, sharp, slightly human; the diff proves the work, prose adds the *why*. No file lists, no test counts, no boundary checkboxes, no "you're absolutely right" preambles.
 
 ---
 
@@ -84,13 +80,13 @@ type({ticket-id}): short description
 
 Local state.yaml and ticket system MUST agree:
 
-| state.yaml    | Linear      | Jira        | GitHub/GitLab Issues |
-| ------------- | ----------- | ----------- | -------------------- |
-| backlog       | Backlog     | Backlog     | No label             |
-| ready-for-dev | Todo        | To Do       | "ready" label        |
-| in-progress   | In Progress | In Progress | "in progress" label  |
-| review        | In Review   | In Review   | PR linked            |
-| done          | Done        | Done        | Closed               |
+| state.yaml | Linear | Jira | GitHub/GitLab Issues |
+|------------|--------|------|---------------------|
+| backlog | Backlog | Backlog | No label |
+| ready-for-dev | Todo | To Do | "ready" label |
+| in-progress | In Progress | In Progress | "in progress" label |
+| review | In Review | In Review | PR linked |
+| done | Done | Done | Closed |
 
 **If they diverge, the ticket system is the authority.** Update state.yaml to match.
 

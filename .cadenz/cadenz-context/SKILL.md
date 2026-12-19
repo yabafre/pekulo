@@ -9,10 +9,13 @@ allowed-paths:
 license: MIT
 metadata:
   author: yabafre
-  version: 7.3.2
+  version: 7.6.1
+disable-model-invocation: true
+superseded-by: cadenz-recon
 ---
-
 <!-- AUTO-GENERATED from SKILL.md.tmpl. Edits will be overwritten. Run: npm run gen:skill-docs -->
+
+> **Compatibility alias (v7.5):** Superseded by `cadenz-recon`. Automatic model routing is disabled (`disable-model-invocation: true`); explicit `/cadenz-context` invocation remains supported through v7.x and is scheduled for retirement in v8.0 (see `.cadenz/retired.toml`).
 
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
 
@@ -25,7 +28,6 @@ Run this before `cadenz-analyze` on any existing codebase. On hybrid projects (a
 ## On Activation
 
 Before any other action, read `.cadenz/config.yaml` and resolve:
-
 - `{user_name}` — for greeting and direct address
 - `{communication_language}` — for ALL conversation with the user
 - `{document_output_language}` — for artefacts written under `docs/`
@@ -45,7 +47,6 @@ Before any other action, read `.cadenz/config.yaml` and resolve:
 ### Phase 1: Structure Discovery
 
 Scan the project root:
-
 - Detect language/framework from config files (package.json, Cargo.toml, go.mod, pyproject.toml, etc.)
 - Map directory structure (max 3 levels deep)
 - Identify entry points, main modules, config files
@@ -95,7 +96,6 @@ fi
 ```
 
 Three classifications:
-
 - **`fresh`** — doc was last touched after the most-recent commit on the modules it references, OR within 30 days of the latest code change.
 - **`stale`** — doc predates the latest code change by >30 days. The codebase has likely drifted past what the doc describes; downstream skills MUST NOT treat this doc as source-of-truth without explicit user override.
 - **`unknown`** — git history cannot resolve (file untracked, repo shallow, doc references nothing in `src/`). Treat as `stale` for routing purposes — never `fresh`.
@@ -120,7 +120,6 @@ Before presenting the project context to the user, walk this checklist. Each `[ 
 ## Compound Memory & `CLAUDE.md` / `AGENTS.md` Governance (v7)
 
 When invoked with `record` (or after an observed agent mistake):
-
 1. **Cost-of-Retrieval Filter (`<= 100` lines)**: keep root `CLAUDE.md` / `AGENTS.md` as a concise routing map (build/test commands, invariants, pitfalls not derivable from code). Move file-scoped rules to `.claude/rules/*.md` with `paths:` globs.
 2. **Git SHA Provenance**: stamp managed context blocks with `<!-- Verified YYYY-MM-DD against <short-sha> -->` so future refreshes inspect only `git log <sha>..HEAD`.
 3. **Mechanization Bias**: before adding a prose rule to `CLAUDE.md` or `docs/lessons.md`, propose a deterministic enforcement mechanism first (hook, linter rule, test, or `.claude/rules/*.md`). Once mechanized, tag the lesson `[MECHANIZED]` and remove redundant prose.
@@ -134,41 +133,35 @@ Write project context to `docs/project-context.md`:
 # Project Context: {project_name}
 
 ## Tech Stack
-
 - Language: {lang} {version}
 - Framework: {framework} {version}
 - Database: {db}
 - Test Framework: {test_framework}
 
 ## Architecture
-
 - Pattern: {pattern}
 - Entry Point: {entry}
 - Key Modules: {modules}
 
 ## Conventions
-
 - File naming: {convention}
 - Code style: {style}
 - Error handling: {pattern}
 
 ## Dependencies
-
 | Package | Version | Purpose |
-| ------- | ------- | ------- |
+|---------|---------|---------|
 
 ## Integration Points
-
 - {service}: {purpose}
 
 ## Notes for Development
-
 - {important context for new feature development}
 ```
 
 ## State Update
 
-Update `docs/state.yaml` under `pipeline.phases.context` with the structured fields below. The block is the canonical record of _which_ kind of project this is — downstream skills read `type` to decide whether to apply brownfield bias.
+Update `docs/state.yaml` under `pipeline.phases.context` with the structured fields below. The block is the canonical record of *which* kind of project this is — downstream skills read `type` to decide whether to apply brownfield bias.
 
 ```yaml
 pipeline:
@@ -176,9 +169,9 @@ pipeline:
     context:
       generated: true
       path: "docs/project-context.md"
-      type: "brownfield" # brownfield | greenfield | hybrid
-      generated_at: "<YYYY-MM-DD>" # set on FIRST run; preserved across re-runs
-      refreshed_at: "<YYYY-MM-DD>" # set on every run (including the first)
+      type: "brownfield"        # brownfield | greenfield | hybrid
+      generated_at: "<YYYY-MM-DD>"   # set on FIRST run; preserved across re-runs
+      refreshed_at: "<YYYY-MM-DD>"   # set on every run (including the first)
 ```
 
 ### `type` derivation rules
@@ -195,7 +188,6 @@ pipeline:
 ## Next Steps
 
 The generated `project-context.md` is now discoverable by every downstream Cadenz skill. Suggest based on what the user has already produced:
-
 - No brief yet → run `cadenz-analyze` (it will discover and consume the context automatically — no flag needed)
 - Brief exists, no PRD → run `cadenz-prd` (same — auto-consumes the context)
 - PRD exists → context will be picked up by `cadenz-arch`, `cadenz-ux`, `cadenz-dev`, `cadenz-review`, `cadenz-from-ticket`
@@ -203,7 +195,6 @@ The generated `project-context.md` is now discoverable by every downstream Caden
 ## Example
 
 Scanning a Next.js SaaS project → project-context.md:
-
 - Stack: TypeScript, Next.js 14, Prisma, PostgreSQL
 - Pattern: App Router, server components, feature-based folders
 - Conventions: camelCase files, Zod validation, Tailwind CSS

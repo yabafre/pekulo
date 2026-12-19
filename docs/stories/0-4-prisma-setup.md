@@ -1758,7 +1758,7 @@ apps/web
 !apps/web/package.json
 apps/prices
 docs
-.aped
+.cadenz
 ```
 
 **10d. `apps/api/README.md`** (replace entire file — assuming 0-3 wrote a baseline; if not, this is the first version):
@@ -1929,7 +1929,7 @@ M  apps/api/Dockerfile                                   (+prisma config + gener
 M  apps/api/README.md                                    (+Database setup section)
 M  .env.example                                          (+DATABASE_URL block)
 M  bun.lock
-A  docs/epic-0-context.md                                (Epic 0 context cache compiled by aped-dev step 04, reused by stories 0-5..0-12)
+A  docs/epic-0-context.md                                (Epic 0 context cache compiled by cadenz-dev step 04, reused by stories 0-5..0-12)
 ```
 
 ### Deviations from the original plan
@@ -1995,14 +1995,14 @@ $ curl -fsS http://127.0.0.1:3001/health
 ## Review Record
 
 **Date:** 2026-05-04
-**Reviewer:** APED Lead Reviewer (Eva, Marcus, Rex, Diego, Kai)
+**Reviewer:** Cadenz Lead Reviewer (Eva, Marcus, Rex, Diego, Kai)
 **Verdict:** done
 
 ### Specialists dispatched
 
 - **Eva** (ac-validator, Stage 1 gate) — verdict: **APPROVED** (6/6 ACs IMPLEMENTED, HIGH confidence)
 - **Marcus** (code-quality + 5-anti-pattern audit, Stage 2) — initial: CHANGES_REQUESTED → re-verification after fixes: **all 9 findings RESOLVED, HIGH**
-- **Rex** (git-auditor, Stage 2) — initial: CHANGES_REQUESTED (1 MEDIUM File List drift, 1 LOW APED engine bug) → addressed
+- **Rex** (git-auditor, Stage 2) — initial: CHANGES_REQUESTED (1 MEDIUM File List drift, 1 LOW Cadenz engine bug) → addressed
 - **Diego** (backend specialist, Stage 2) — initial: CHANGES_REQUESTED (1 CRITICAL CHECK absent, 1 HIGH NUMERIC drift) → re-verification: **F1 + F2 FIXED, HIGH confidence** (insertion test confirmed Postgres rejects `cash_balance=-100`)
 - **Kai** (devops specialist, Stage 2) — initial: CHANGES_REQUESTED (1 HIGH `.env` leak, 2 LOW layer hygiene + healthcheck) → re-verification: **F16 + F17 FIXED**, F3 needed second-pass fix (BuildKit per-Dockerfile naming) → applied + re-verified clean
 - Stage 1.5 adversarial reviewers (Hannah / Eli / Aaron): **skipped** (`review.parallel_reviewers` not enabled in config.yaml)
@@ -2057,7 +2057,7 @@ $ curl -fsS http://127.0.0.1:3001/health
 
 - **[MEDIUM] F12 — `docs/epic-0-context.md` (228 lines) committed under #4 but missing from File List** [commit `c2e7bcd`]
   - Source: Rex
-  - Resolution: commit `b2b2f13` — appended `A docs/epic-0-context.md` to the story File List with note that it's the aped-dev step 04 context cache reused by stories 0-5..0-12.
+  - Resolution: commit `b2b2f13` — appended `A docs/epic-0-context.md` to the story File List with note that it's the cadenz-dev step 04 context cache reused by stories 0-5..0-12.
 
 - **[LOW] F13 — `prisma.config.ts` silent on malformed `.env.local`** [`apps/api/prisma.config.ts:10-11`]
   - Source: Marcus
@@ -2065,7 +2065,7 @@ $ curl -fsS http://127.0.0.1:3001/health
 
 - **[LOW] F15 — Untracked artefacts polluting `git status`**
   - Source: Rex
-  - Resolution: commit `b2b2f13` — root `.gitignore` extended with `.aped/.last-test-exit` (APED engine per-machine state) and `apps/web/supabase/.branches/` (Supabase CLI per-machine branch metadata).
+  - Resolution: commit `b2b2f13` — root `.gitignore` extended with `.cadenz/.last-test-exit` (Cadenz engine per-machine state) and `apps/web/supabase/.branches/` (Supabase CLI per-machine branch metadata).
 
 - **[LOW] F16 — Dockerfile `chown -R bun:bun /app` after install creates fat metadata layer** [`apps/api/Dockerfile`]
   - Source: Kai
@@ -2077,9 +2077,9 @@ $ curl -fsS http://127.0.0.1:3001/health
 
 #### Dismissed
 
-- **[LOW] F14 — APED `git-audit.sh` parser cassé sur format File List fenced** [`.aped/aped-review/scripts/git-audit.sh:28`]
+- **[LOW] F14 — Cadenz `git-audit.sh` parser cassé sur format File List fenced** [`.cadenz/cadenz-review/scripts/git-audit.sh:28`]
   - Source: Rex
-  - Rationale: CLAUDE.md declares `.aped/` immutable in this project ("Engine: `.aped/` (immutable) · Artifacts: `docs/` (evolves)"). Fix routes upstream to the APED method maintainers (`npx aped-method`), not committed in this branch. Surface as a follow-up issue.
+  - Rationale: CLAUDE.md declares `.cadenz/` immutable in this project ("Engine: `.cadenz/` (immutable) · Artifacts: `docs/` (evolves)"). Fix routes upstream to the Cadenz method maintainers (`npx cadenz-method`), not committed in this branch. Surface as a follow-up issue.
 
 - **[LOW] F18 — `_base.prisma` filename non-standard vs Prisma's `schema.prisma` convention** [`apps/api/prisma/schema/_base.prisma`]
   - Source: Diego
@@ -2141,7 +2141,7 @@ N/A — backend story (no frontend surface; `apps/web` not modified).
 ### Ticket sync
 
 - Ticket comment posted: https://github.com/yabafre/pekulo/issues/4#issuecomment-4371021989
-- PR opened: **deferred** — no `sprint.umbrella_branch` declared in `state.yaml`; user to decide whether to open one to `main` directly or to a sprint umbrella before `aped-ship` time.
+- PR opened: **deferred** — no `sprint.umbrella_branch` declared in `state.yaml`; user to decide whether to open one to `main` directly or to a sprint umbrella before `cadenz-ship` time.
 
 ### Post-review delta
 
@@ -2157,7 +2157,7 @@ N/A — backend story (no frontend surface; `apps/web` not modified).
 
 ### Follow-ups (not blockers — surface to backlog)
 
-- **APED engine** — `git-audit.sh` parser doesn't recognize fenced-block File List format used in this story (and likely future ones). Upstream issue for `npx aped-method` maintainers. Reference: this Review Record + commit `c2e7bcd` for repro.
+- **Cadenz engine** — `git-audit.sh` parser doesn't recognize fenced-block File List format used in this story (and likely future ones). Upstream issue for `npx cadenz-method` maintainers. Reference: this Review Record + commit `c2e7bcd` for repro.
 - **Re-evaluate `_base.prisma` filename** — at the next major refactor of `apps/api/prisma/schema/`, consider renaming to `schema.prisma` per Prisma convention.
 
 ### Post-merge addendum — root-env convention restored (2026-05-04, post-review)

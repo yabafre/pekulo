@@ -14,7 +14,7 @@ mutates_state: true
 
 # Step 3: Phase 1 — Context Analysis
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - ✋ HALT for the user gate before advancing
 - 🛑 Surface tensions between requirements (no silent compromises)
@@ -49,7 +49,6 @@ Analyze loaded documents for architectural implications:
 > **Integration points:** {list}
 > **Compliance:** {list}
 > **Tensions to resolve:**
->
 > - {Tension 1: e.g. NFR-7 wants 99.99% uptime, but FR-2 wants on-prem deployable}
 >
 > Flag anything I've missed before we move on.

@@ -8,10 +8,13 @@ allowed-paths:
 license: MIT
 metadata:
   author: yabafre
-  version: 7.3.2
+  version: 7.6.1
+disable-model-invocation: true
+superseded-by: cadenz-customize
 ---
-
 <!-- AUTO-GENERATED from SKILL.md.tmpl. Edits will be overwritten. Run: npm run gen:skill-docs -->
+
+> **Compatibility alias (v7.5):** Superseded by `cadenz-customize`. Automatic model routing is disabled (`disable-model-invocation: true`); explicit `/cadenz-claude` invocation remains supported through v7.x and is scheduled for retirement in v8.0 (see `.cadenz/retired.toml`).
 
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
 
@@ -22,7 +25,6 @@ Inject and maintain Cadenz working rules in the project's `CLAUDE.md`. Smart mer
 ## On Activation
 
 Before any other action, read `.cadenz/config.yaml` and resolve:
-
 - `{user_name}` — for greeting and direct address
 - `{communication_language}` — for ALL conversation with the user
 - `{document_output_language}` — for artefacts written under `docs/`
@@ -46,19 +48,16 @@ Before any other action, read `.cadenz/config.yaml` and resolve:
 ## Mode Detection
 
 ### Case A: No CLAUDE.md exists
-
 - Create one from scratch with the full Cadenz block (see Template below)
 - Wrap the entire Cadenz content in `<!-- CADENZ:START -->` ... `<!-- CADENZ:END -->` markers
 - Add a header line and brief project description above the markers
 
 ### Case B: CLAUDE.md exists with Cadenz markers
-
 - Locate the `<!-- CADENZ:START -->` and `<!-- CADENZ:END -->` block
 - Replace ONLY the content between markers with the latest Cadenz block
 - Leave everything else untouched
 
 ### Case C: CLAUDE.md exists WITHOUT Cadenz markers
-
 - Show the user the current CLAUDE.md content
 - Ask: "Where should I inject the Cadenz section? Options:"
   - **Top** — before existing content
@@ -77,9 +76,9 @@ Pipeline: **Analyze → PRD → UX → Architecture → Epics → Story → Dev 
 
 ### Skill invocation
 
-If there's **even a 1% chance** an Cadenz skill applies, invoke it via the Skill tool. Use natural-language phrases ("create the prd", "review this branch", "kick off dev") — the runtime routes by the skill's `description:`. Do not paraphrase what you think the skill would say.
+If there's **even a 1% chance** a Cadenz skill applies, invoke it via the Skill tool. Use natural-language phrases ("create the prd", "review this branch", "kick off dev") — the runtime routes by the skill's `description:`. Do not paraphrase what you think the skill would say.
 
-User instructions in CLAUDE.md or `cadenz/config.yaml` override skill defaults. Record overrides; don't bake them into new skills.
+Keep `CLAUDE.md` lean (<100 lines). When `AGENTS.md` is present, avoid duplicating rules across both files (prefer `@AGENTS.md` plus Claude-only overrides). Record overrides in `.cadenz/custom/*.toml` rather than mutating shipped skills.
 
 Full catalog: `.cadenz/skills/SKILL-INDEX.md`.
 
@@ -88,13 +87,14 @@ Full catalog: `.cadenz/skills/SKILL-INDEX.md`.
 - **No auto-chain.** Each skill ends with "Run cadenz-X when ready." Wait for user.
 - **Gates are mandatory.** When a skill says "⏸ HALT" or "⏸ GATE", wait for explicit user confirmation regardless of harness auto-mode. Auto-mode never bypasses Cadenz gates.
 - **Validate before persisting** to `docs/`.
-- **Story-driven dev.** No code without a story file. Use `cadenz-story` first.
+- **Adaptive delivery.** Use `cadenz-build` (`oneshot` for small bounded changes, `full` for complex work) or `cadenz-story` → `cadenz-dev` → `cadenz-review` for phased sprints.
 - **Frontend = visual verification.** Inspect the rendered UI (browser preview, Playwright, or optional DOM inspector MCP when configured) at every GREEN.
 
 ### State
 
 - Engine: `.cadenz/` (immutable) · Artifacts: `docs/` (evolves)
-- State: `docs/state.yaml` · Lessons: `docs/lessons.md`
+- State: `docs/events/*.jsonl` (`cadenz-rt.mjs state`, conflict-free JSONL) · Lessons: `docs/lessons.md`
+- Review & Approvals (base-branch immutable): `docs/REVIEW.md` · `.claude/approvals.yml`
 - Project: {{project_name}} ({{user_name}}, {{communication_language}})
 
 ## Lessons File
@@ -107,7 +107,6 @@ Also ensure `docs/lessons.md` exists. If missing, create it with the template:
 Patterns from user corrections — so the same mistake isn't made twice.
 
 ## Format
-
 - **Date:** YYYY-MM-DD
 - **Mistake:** What I did wrong
 - **Correction:** What the user told me
@@ -121,7 +120,6 @@ Patterns from user corrections — so the same mistake isn't made twice.
 ## Discussion with User
 
 Before writing, present a summary:
-
 - "Will create CLAUDE.md from scratch" (Case A)
 - "Will update existing Cadenz block (lines X-Y)" (Case B)
 - "Will inject Cadenz block at the {location}" (Case C)

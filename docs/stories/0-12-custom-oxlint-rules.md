@@ -146,7 +146,7 @@ export {};
     "coverage/",
     "apps/prices/",
     "docs/ux-preview/",
-    ".aped/",
+    ".cadenz/",
     ".agents/",
     "docs/sync-logs/"
   ],
@@ -1192,7 +1192,7 @@ Replace `.oxlintrc.json` (repo root) with:
     "coverage/",
     "apps/prices/",
     "docs/ux-preview/",
-    ".aped/",
+    ".cadenz/",
     ".agents/",
     "docs/sync-logs/",
     "packages/oxlint-config/tests/integration/fixtures/"
@@ -1333,7 +1333,7 @@ Commit: `git add packages/oxlint-config/README.md && git commit -m "docs(#12): @
 
 ### Watch items for the dev agent
 
-- **W-A — `jsPlugins` deprecation warnings.** oxlint 1.62.0 marks JS plugins as stable but the `jsPlugins` key behaviour may differ across patch versions. If `bunx oxlint` from T15 prints a deprecation warning, surface it in Dev Agent Record and continue — the plugin must still load. If it fails to load, escalate to `aped-debug` rather than retry-spinning.
+- **W-A — `jsPlugins` deprecation warnings.** oxlint 1.62.0 marks JS plugins as stable but the `jsPlugins` key behaviour may differ across patch versions. If `bunx oxlint` from T15 prints a deprecation warning, surface it in Dev Agent Record and continue — the plugin must still load. If it fails to load, escalate to `cadenz-debug` rather than retry-spinning.
 - **W-B — RuleTester strictness on `messageId.data`.** ESLint v9's RuleTester strictly checks `data` keys against the rule's `messages` interpolation. A message like `'{{model}}'` requires `data: { model }` exactly; missing/extra keys fail the test. T5 / T11 already wire this; if a test fails, recheck the message template literal vs the test's `data` keys.
 - **W-C — JSX in RuleTester for rules 2 / 3.** T7 / T9 set `parserOptions.ecmaFeatures.jsx = true`. If RuleTester rejects JSX cases with `"Unexpected token <"`, verify the `languageOptions` shape matches ESLint v9's flat-config schema.
 - **W-D — Tailwind detector heuristic.** The regex in `no-tailwind-outside-ui.js` is heuristic (covers `p-`, `m-`, `flex-`, etc. plus a small bareword set). False negatives are acceptable (post-0-10 the codebase has no Tailwind anyway); false positives on non-tailwind class names that happen to match `<prefix>-<token>` would block legitimate styling. If T15's AC-7 verification finds false positives, narrow the regex or move the detection to a dedicated allowlist.
@@ -1342,7 +1342,7 @@ Commit: `git add packages/oxlint-config/README.md && git commit -m "docs(#12): @
 
 - **CI workflow edits** — the existing `bun --filter='*' run test` fan-out (lesson 2026-05-07) auto-enrols `@pekulo/oxlint-config`. No `.github/workflows/pr.yml` edit required.
 - **Lefthook edits** — `oxlint --fix {staged_files}` (stories 0-2 + 0-11) automatically picks up the new rules via the now-extended `.oxlintrc.json`.
-- **Architecture doc edits** — story 0-12 closes W5; the watch-item closure is recorded by `aped-review` on story → done (cache append).
+- **Architecture doc edits** — story 0-12 closes W5; the watch-item closure is recorded by `cadenz-review` on story → done (cache append).
 - **Auto-fix support** — none of the four rules ship `fixable` metadata. Diagnostic-only by design (no safe AST rewrites for any of these invariants). `--fix` is a no-op for `pekulo/*`.
 
 ## File List

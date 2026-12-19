@@ -16,7 +16,7 @@ This skill uses **micro-file architecture** with an **incremental tracking contr
 
 - Each step is a self-contained file with embedded rules.
 - Every gate writes its section into `architecture.md` AND updates the frontmatter AND mirrors state.yaml — atomically. Partial progress is better than divergent state.
-- Resume is built-in: any step's first action is _"if `current_subphase` is set, skip ahead"_.
+- Resume is built-in: any step's first action is *"if `current_subphase` is set, skip ahead"*.
 - Subphase enum (in order): `context-analysis` → `technology-decisions` → `council-dispatches` → `implementation-patterns` → `structure-mapping` → `validation` → `done`.
 
 ### Critical rules
@@ -31,7 +31,6 @@ This skill uses **micro-file architecture** with an **incremental tracking contr
 ## Activation
 
 Before any other action, read `.cadenz/config.yaml` and resolve:
-
 - `{user_name}` — for greeting and direct address
 - `{communication_language}` — for ALL conversation with the user
 - `{document_output_language}` — for artefacts written under `docs/`

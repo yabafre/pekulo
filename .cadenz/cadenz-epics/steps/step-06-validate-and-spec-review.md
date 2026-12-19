@@ -13,11 +13,11 @@ mutates_state: false
 
 # Step 6: Coverage Validation, Self-Review, Spec-Reviewer Dispatch
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 If `cadenz_validate.phase` returns violations or oracle exits non-zero, HALT and surface ERRORs verbatim
 - 🛑 The spec-reviewer is dispatched after self-review passes; HALT on persistent NACK
-- 🚫 NEVER mask validation failures — E020 / E021 block downstream skills
+- 🚫 Never mask validation failures — E020 / E021 block downstream skills
 
 ## CONTEXT BOUNDARIES
 
@@ -49,7 +49,7 @@ After the coverage validation passes, look at the epic structure with fresh eyes
 
 1. **Placeholder lint** — run `bash .cadenz/scripts/lint-placeholders.sh <draft-path>`. Exit 0 = pass.
 2. **FR coverage matches PRD** — every PRD FR appears in at least one story's `Covered FRs:` list. No orphan FRs, no phantom FRs that are not in the PRD.
-3. **Given/When/Then ACs** — every story's acceptance criteria follow the Given/When/Then format. No _"should work"_ or _"TBD"_ ACs.
+3. **Given/When/Then ACs** — every story's acceptance criteria follow the Given/When/Then format. No *"should work"* or *"TBD"* ACs.
 4. **Acyclic depends_on graph** — the `depends_on:` chain across all stories is a DAG — no cycles, no story depending on itself transitively.
 5. **Story granularity** — no story implements more than 5 FRs (likely needs splitting), and no story implements 0 FRs (likely a phantom or a foundation story that should be merged or labelled explicitly).
 

@@ -14,7 +14,7 @@ mutates_state: false
 
 # Step 5: Inline Self-Review, Validation, Spec-Reviewer Dispatch
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 If oracle returns ERROR codes (E001-E007), surface verbatim and HALT
 - 🛑 Spec-reviewer dispatched after self-review passes; HALT on persistent NACK
@@ -85,7 +85,6 @@ Approve unless serious gaps would lead to a flawed `cadenz-arch` or `cadenz-epic
 ```
 
 When the reviewer returns:
-
 - **Approved** → proceed to step 06.
 - **Issues Found** → fix flagged inline (or `[O]verride` with reason), then re-dispatch ONCE. Second-pass NACK → HALT and ask user.
 

@@ -1,0 +1,1 @@
+{"id": "evt_mig_7b5da0", "ts": "2026-05-17T19:10:00Z", "story": "2-3-accounts-ui", "kind": "status", "status": "done", "ticket": "#19", "depends_on": ["2-1-accounts-orpc-port", "2-2-account-balance-history", "0-10-pekulo-ui-migration"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 2}

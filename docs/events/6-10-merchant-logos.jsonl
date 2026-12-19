@@ -1,0 +1,1 @@
+{"id": "evt_mig_ed7f13", "ts": "2026-06-02T12:00:00Z", "story": "6-10-merchant-logos", "kind": "status", "status": "done", "ticket": null, "depends_on": ["5-6-bridge-connector", "5-1-transactions-record"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 6}

@@ -24,7 +24,7 @@
 
 - **AC-5 (Frankfurter best-effort — typed error + AbortSignal timeout):** **Given** a `frankfurterClient = createFrankfurterClient({ baseUrl: "https://example.invalid", timeoutMs: 100 })` AND a `fetch` stub that never resolves (simulating a hang), **When** `frankfurterClient.getRates("EUR")` is called, **Then** within 200 ms wall-clock the promise rejects with an instance of `FrankfurterError` AND `err.code === "network"`. **And** when the stubbed `fetch` returns `{ status: 200, json: () => ({ amount: 1, base: "EUR", date: "2026-05-19", rates: { USD: 1.08, GBP: 0.85, CHF: 0.95 } }) }`, **Then** `getRates("EUR")` resolves to `{ base: "EUR", date: "2026-05-19", rates: { EUR: 1, USD: 1.08, GBP: 0.85, CHF: 0.95 } }` (the base is stamped with value 1, foreign rates parsed; the unsupported `JPY` key in the wire payload is dropped). **And** when the wire payload returns HTTP 503, **Then** the promise rejects with `FrankfurterError({ code: "network" })` (5xx mapped to network — matches brownfield `fx.ts:42`).
 
-- **AC-6 (L1 invariant — zero `*.types.ts` under `apps/api/src/modules/holdings/services/` and `apps/api/src/common/derive/`):** **Given** the story is shipped, **When** the dev runs `find apps/api/src/modules/holdings/services apps/api/src/common/derive -name '*.types.ts'`, **Then** the command returns empty (zero matches). **And** when the dev runs `grep -rnE "(PortfolioSnapshotFx|HoldingPnl|FxRates|FxSource)\\b" apps/api/src/common/derive apps/api/src/modules/holdings/services | grep -vE "^[^:]+:[^:]+:\\s*(import|//|\\*)"`, **Then** every match is the symbol used in a function signature or return-type annotation (no `export type … = …` declarations inside `apps/api`). All types are declared in `packages/validators/src/holdings.ts` and re-exported from `packages/types/src/index.ts`. (L1 lesson 2026-05-09, scope `aped-arch, aped-dev, aped-review`.)
+- **AC-6 (L1 invariant — zero `*.types.ts` under `apps/api/src/modules/holdings/services/` and `apps/api/src/common/derive/`):** **Given** the story is shipped, **When** the dev runs `find apps/api/src/modules/holdings/services apps/api/src/common/derive -name '*.types.ts'`, **Then** the command returns empty (zero matches). **And** when the dev runs `grep -rnE "(PortfolioSnapshotFx|HoldingPnl|FxRates|FxSource)\\b" apps/api/src/common/derive apps/api/src/modules/holdings/services | grep -vE "^[^:]+:[^:]+:\\s*(import|//|\\*)"`, **Then** every match is the symbol used in a function signature or return-type annotation (no `export type … = …` declarations inside `apps/api`). All types are declared in `packages/validators/src/holdings.ts` and re-exported from `packages/types/src/index.ts`. (L1 lesson 2026-05-09, scope `cadenz-arch, cadenz-dev, cadenz-review`.)
 
 - **AC-7 (Env back-compat — `FRANKFURTER_BASE_URL` optional, `isConfigured` short-circuit):** **Given** an `apps/api` process with only the existing required env vars set (`DATABASE_URL`, `SUPABASE_JWT_SECRET`, `SUPABASE_URL`) AND `FRANKFURTER_BASE_URL` unset, **When** the dev runs `bun --filter=api run typecheck && bun --filter=api run test`, **Then** `loadEnv()` succeeds with `env.FRANKFURTER_BASE_URL === undefined` AND `frankfurterClient.isConfigured === false`. **And** when `FRANKFURTER_BASE_URL=""` (empty string in `.env`), **Then** the loader treats it as absent (`optionalString` precedent) — `env.FRANKFURTER_BASE_URL === undefined`. **And** when `FRANKFURTER_BASE_URL=https://api.frankfurter.app`, **Then** `frankfurterClient.isConfigured === true`. (No default URL is hard-coded — explicit opt-in per the 3-2 `PricesClient.isConfigured` precedent.)
 
@@ -1152,7 +1152,7 @@
     --body "Closes #22"
   ```
 
-  Expected: PR created; CI green; aped-review takes over from `review-queued`.
+  Expected: PR created; CI green; cadenz-review takes over from `review-queued`.
 
 ## Dev Notes
 
@@ -1241,16 +1241,16 @@
 - `docs/adr/0013-prisma-rls-defense-in-depth.md` — `userId` guard at repository layer (not touched in 3-3 — the snapshot is built from already-RLS-filtered reads).
 - `docs/adr/0014-prisma-migrations.md` — no migration in 3-3 (pure helpers + new env var only).
 
-### Lessons re-applied (verbatim from `docs/lessons.md` — scope `aped-story` / `aped-dev` / `aped-review` / `aped-arch`)
+### Lessons re-applied (verbatim from `docs/lessons.md` — scope `cadenz-story` / `cadenz-dev` / `cadenz-review` / `cadenz-arch`)
 
-- **2026-05-09 — Zero `*.types.ts` files inside `apps/api/src/modules/**` ; every TS type lives in `@pekulo/types`, including internal API adapter interfaces (Scope: aped-arch, aped-dev, aped-review — every apps/api module + every package re-exporting domain types).** Applied via AC-6 (extended to `apps/api/src/common/derive/`). All types declared in `packages/validators/src/holdings.ts`, re-exported from `packages/types/src/index.ts`.
-- **2026-05-04 — `Number(decimal)` silently truncates above MAX_SAFE_INTEGER — coerce Prisma Decimals via `.toNumber()` (Scope: aped-arch, aped-dev — stories 0-6, 1-2, 2-1, 3-1, 5-1, 7-1, 7-3).** Applied indirectly: 3-3's helpers receive `number` inputs that have already been coerced via `decimalToNumber(row, default)` in the holdings repository (3-1). The helpers do NOT call `Number(decimal)` — they accept the contract that callers feed them coerced primitives.
-- **2026-05-04 — Elysia 1.4 `Elysia` type is invariant ; use inference + `AnyElysia` at boundaries (Scope: aped-arch, aped-story, aped-dev — stories 0-3, 0-5, 0-6, 1-1, 2-1, 3-1, 4-1, 5-1, 6-1, 7-1, 7-3, 8-1).** Not applicable directly (3-3 ships no new Elysia surface), but the existing `HoldingsModule.router` type stays inferred via `ReturnType<typeof createHoldingsRouter>` — no annotation drift in T9.
-- **2026-05-04 — `@elysiajs/opentelemetry@1.4.0` rootSpan-export hooks do not fire in Elysia 1.4.4 + Bun (Scope: aped-arch, aped-dev — every apps/api story that touches OTel).** Not applicable (3-3 ships no new OTel surface). The existing `resolveQuote` spans are untouched.
-- **2026-05-05 — `bun --cwd <relative> run <script>` silently fails — use cd-then-run or `--filter` (Scope: aped-dev, aped-story — story 0-8 + every future cross-workspace proxy script).** Applied — every command in this story uses `bun --filter=api run …` / `bun --filter=validators run …` / `bun --filter=types run …`.
-- **2026-05-06 — `vitest run` exits code 1 (not 0) when zero test files match — add `--passWithNoTests` to package scripts (Scope: aped-dev — every package whose test scripts are wired up before the first test file lands).** Not applicable to 3-3 (apps/api uses `bun test`, not vitest). The web-side packages already have the flag from 3-1.
-- **2026-05-07 — `bun test` ≠ `vitest run` ; CI workflow must invoke per-package `test` script (Scope: aped-dev, aped-review — every CI workflow that runs vitest tests in this monorepo).** Applied — T1-T10 use `bun --filter=api run test …` which invokes the per-package `test` script (which wraps `bun test`).
-- **2026-05-17 — Story-spec UX placement MUST be cross-checked against `docs/ux-preview/src/App.tsx` before implementing ; ux-preview's `SettingsScreen` is the source of truth for `/paramètres`, not story prose (Scope: aped-story, aped-arch, aped-dev — every story that pins a CRUD surface or section placement).** Applied via the Pre-Implementation Checklist (below) — confirms 3-3 ships NO UI surface ; the portefeuille screen belongs to 3-4.
+- **2026-05-09 — Zero `*.types.ts` files inside `apps/api/src/modules/**` ; every TS type lives in `@pekulo/types`, including internal API adapter interfaces (Scope: cadenz-arch, cadenz-dev, cadenz-review — every apps/api module + every package re-exporting domain types).** Applied via AC-6 (extended to `apps/api/src/common/derive/`). All types declared in `packages/validators/src/holdings.ts`, re-exported from `packages/types/src/index.ts`.
+- **2026-05-04 — `Number(decimal)` silently truncates above MAX_SAFE_INTEGER — coerce Prisma Decimals via `.toNumber()` (Scope: cadenz-arch, cadenz-dev — stories 0-6, 1-2, 2-1, 3-1, 5-1, 7-1, 7-3).** Applied indirectly: 3-3's helpers receive `number` inputs that have already been coerced via `decimalToNumber(row, default)` in the holdings repository (3-1). The helpers do NOT call `Number(decimal)` — they accept the contract that callers feed them coerced primitives.
+- **2026-05-04 — Elysia 1.4 `Elysia` type is invariant ; use inference + `AnyElysia` at boundaries (Scope: cadenz-arch, cadenz-story, cadenz-dev — stories 0-3, 0-5, 0-6, 1-1, 2-1, 3-1, 4-1, 5-1, 6-1, 7-1, 7-3, 8-1).** Not applicable directly (3-3 ships no new Elysia surface), but the existing `HoldingsModule.router` type stays inferred via `ReturnType<typeof createHoldingsRouter>` — no annotation drift in T9.
+- **2026-05-04 — `@elysiajs/opentelemetry@1.4.0` rootSpan-export hooks do not fire in Elysia 1.4.4 + Bun (Scope: cadenz-arch, cadenz-dev — every apps/api story that touches OTel).** Not applicable (3-3 ships no new OTel surface). The existing `resolveQuote` spans are untouched.
+- **2026-05-05 — `bun --cwd <relative> run <script>` silently fails — use cd-then-run or `--filter` (Scope: cadenz-dev, cadenz-story — story 0-8 + every future cross-workspace proxy script).** Applied — every command in this story uses `bun --filter=api run …` / `bun --filter=validators run …` / `bun --filter=types run …`.
+- **2026-05-06 — `vitest run` exits code 1 (not 0) when zero test files match — add `--passWithNoTests` to package scripts (Scope: cadenz-dev — every package whose test scripts are wired up before the first test file lands).** Not applicable to 3-3 (apps/api uses `bun test`, not vitest). The web-side packages already have the flag from 3-1.
+- **2026-05-07 — `bun test` ≠ `vitest run` ; CI workflow must invoke per-package `test` script (Scope: cadenz-dev, cadenz-review — every CI workflow that runs vitest tests in this monorepo).** Applied — T1-T10 use `bun --filter=api run test …` which invokes the per-package `test` script (which wraps `bun test`).
+- **2026-05-17 — Story-spec UX placement MUST be cross-checked against `docs/ux-preview/src/App.tsx` before implementing ; ux-preview's `SettingsScreen` is the source of truth for `/paramètres`, not story prose (Scope: cadenz-story, cadenz-arch, cadenz-dev — every story that pins a CRUD surface or section placement).** Applied via the Pre-Implementation Checklist (below) — confirms 3-3 ships NO UI surface ; the portefeuille screen belongs to 3-4.
 
 ### Existing code at write time — Step-0 verbatim quotes
 
@@ -1715,11 +1715,11 @@ $ grep -rnE "(fetch\(|prisma|new Date\(|Date\.now\(|import .* from '@opentelemet
 
 - [MINOR] `computeHoldingPnl` accepted unused `_base: HoldingCurrency = "EUR"` — doc-only knob that lied (helper actually converted to `rates.base`). Removing it before story 7-1 inherits the contract trap. [`apps/api/src/common/derive/holding-pnl.ts:32`]
   - Source: Code + Edge (converged)
-  - Resolution: `3f88704 fix(#22): holding-pnl drops misleading unused _base param [aped-review]` — signature now `computeHoldingPnl(input, rates)`; 7 tests updated to drop the third arg, suite stays green.
+  - Resolution: `3f88704 fix(#22): holding-pnl drops misleading unused _base param [cadenz-review]` — signature now `computeHoldingPnl(input, rates)`; 7 tests updated to drop the third arg, suite stays green.
 
 - [NIT] `convertToBase` duplicated between `portfolio-fx.ts` and `holding-pnl.ts` with no drift guard. [`apps/api/src/common/derive/portfolio-fx.ts:24` + `holding-pnl.ts:23`]
   - Source: Code
-  - Resolution: `4a9851f refactor(#22): portfolio-fx pre-groups holdings by accountId + INVARIANT marker [aped-review]` — both copies now carry `// INVARIANT: mirror of …` markers (precedent: `HOLDING_KINDS_MIRROR` in validators).
+  - Resolution: `4a9851f refactor(#22): portfolio-fx pre-groups holdings by accountId + INVARIANT marker [cadenz-review]` — both copies now carry `// INVARIANT: mirror of …` markers (precedent: `HOLDING_KINDS_MIRROR` in validators).
 
 - [NIT] `computeSnapshotFx` was O(A × H) — per-account `holdings.filter((h) => h.accountId === a.id)`. [`apps/api/src/common/derive/portfolio-fx.ts:71`]
   - Source: Code (forward-looking — within budget today but ground for the 500-holding NFR-15/16 budget once 7-1 composes the snapshot read)
@@ -1727,7 +1727,7 @@ $ grep -rnE "(fetch\(|prisma|new Date\(|Date\.now\(|import .* from '@opentelemet
 
 - [NIT] Story-prescribed `bun --filter=api …` commands cannot be run literally — the workspace package name is `@pekulo/api`. [`docs/stories/3-3-portfolio-fx.md` T1/T4/T6/T8/T9/T10]
   - Source: Spec (process-only; the dev already worked around in-session per Dev Notes deviation)
-  - Resolution: `7eee4e3 docs(#22): lessons — bun --filter needs the workspace name [aped-review]` — adds a 2026-05-19 lessons entry tying back to the 2026-05-05 `--cwd` ban so 3-4 onward inherits the correct filter syntax.
+  - Resolution: `7eee4e3 docs(#22): lessons — bun --filter needs the workspace name [cadenz-review]` — adds a 2026-05-19 lessons entry tying back to the 2026-05-05 `--cwd` ban so 3-4 onward inherits the correct filter syntax.
 
 #### Dismissed
 

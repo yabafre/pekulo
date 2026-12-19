@@ -11,10 +11,10 @@ mutates_state: false
 
 # Step 6: F4 Pre-Delivery Checklist + F5 User Review
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - ✋ HALT for the user's `[C]` on the A/C menu — do NOT proceed without it
-- 🚫 NEVER write the UX spec before user `[C]`
+- 🚫 Never write the UX spec before user `[C]`
 
 ## YOUR TASK
 
@@ -40,7 +40,7 @@ If any check fails: fix before showing to user.
 1. Run `npm run dev` and give the user the local URL.
 2. **Visual inspection** — inspect rendered screens at desktop + mobile viewports using the available browser tool (Playwright, browser preview, or optional DOM inspector MCP if configured) to verify layout, tokens, spacing, and interactive states.
 3. Present pre-delivery checklist results.
-4. Ask: _"Review each screen. What needs to change?"_
+4. Ask: *"Review each screen. What needs to change?"*
 5. Categories of feedback: Layout / Content / Style / Flow / Components / Dark mode.
 6. Iterate until user picks `[C]` on the menu below.
 7. Each iteration: apply feedback → React Grab to inspect changed elements → run checklist again → present → redisplay menu.

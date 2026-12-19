@@ -1,0 +1,1 @@
+{"id": "evt_mig_519979", "ts": "2026-05-04T00:00:00Z", "story": "0-7-otel-three-runtimes", "kind": "status", "status": "done", "ticket": "#7", "depends_on": ["0-3-api-scaffold"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 0}

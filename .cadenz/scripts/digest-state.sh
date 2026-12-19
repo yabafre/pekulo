@@ -33,7 +33,7 @@ fi
 
 if [[ ! -f "$STATE_FILE" ]]; then
   echo "ERROR: state.yaml not found at $STATE_FILE" >&2
-  echo "HINT: not an Cadenz project, or pipeline never started. Run \`npx cadenz\` first." >&2
+  echo "HINT: not a Cadenz project, or pipeline never started. Run \`npx cadenz\` first." >&2
   exit 1
 fi
 

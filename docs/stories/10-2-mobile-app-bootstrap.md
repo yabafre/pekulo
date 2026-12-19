@@ -9,7 +9,7 @@
 
 > **Scope decision (2026-11-16, Step 04 Option A, user-approved):**
 >
-> 1. **Why split (`docs/lessons.md` 2026-06-05):** An upfront codebase audit found **41 source files** in `packages/ui/src/` coupled to web-only APIs (`@tamagui/animations-css`, `@tamagui/next-theme` / `next/script`, `lucide-react`, CSS custom properties `var(--...)`, inline `<style href>` blocks, HTML `<svg>`, `render="..."`, `vaul`, `react-day-picker`, `react-resizable-panels`). Meanwhile `eas` and `maestro` CLIs are not yet installed locally, `.github/workflows/pr.yml` runs on `ubuntu-latest` only, and the V1.5 `aped-arch` re-run (G1) had not run yet. Per lesson 2026-06-05, absorbing four new subsystems (`apps/mobile` bootstrap + 41-file DS rewrite + Supabase/oRPC mobile wiring + CI iOS/Android emulators) into one story would produce an unreviewable XL drop.
+> 1. **Why split (`docs/lessons.md` 2026-06-05):** An upfront codebase audit found **41 source files** in `packages/ui/src/` coupled to web-only APIs (`@tamagui/animations-css`, `@tamagui/next-theme` / `next/script`, `lucide-react`, CSS custom properties `var(--...)`, inline `<style href>` blocks, HTML `<svg>`, `render="..."`, `vaul`, `react-day-picker`, `react-resizable-panels`). Meanwhile `eas` and `maestro` CLIs are not yet installed locally, `.github/workflows/pr.yml` runs on `ubuntu-latest` only, and the V1.5 `cadenz-arch` re-run (G1) had not run yet. Per lesson 2026-06-05, absorbing four new subsystems (`apps/mobile` bootstrap + 41-file DS rewrite + Supabase/oRPC mobile wiring + CI iOS/Android emulators) into one story would produce an unreviewable XL drop.
 > 2. **What `10-2` delivers:**
 >    - **`@pekulo/ui` dual web/native foundation** without breaking `apps/web`, `tamagui-css-fresh`, or `ds-coverage.meta.test.ts`: platform-split `animations.{ts,native.ts}` (`@tamagui/config/v5-reanimated` on native, `@tamagui/config/v5-css` on web), `fonts.{ts,native.ts}` (Geist + Geist Mono pixel metrics via `createFont`), `provider/index.native.tsx`, and `index.native.ts` via the `"react-native"` export condition in `packages/ui/package.json`.
 >    - **Cross-platform Tamagui optimization in one config:** `apps/mobile` (`@pekulo/mobile`, Expo SDK 58 paired with monorepo alignment to `react@19.3.0` + `next@16.4.6`, **`expo-dev-client`** Dev Build, `expo-router` SDK 58 with stable `expo-router/native-tabs` + `Stack`, Geist fonts, `@tamagui/babel-plugin` + `@tamagui/metro-plugin` compiling both `tamagui` and `@pekulo/ui`).
@@ -121,7 +121,7 @@ Task order is load-bearing: **monorepo React 19.3 / Next 16.4 alignment (T0), ig
       "apps/mobile/ios/",
       "apps/mobile/android/",
       "docs/ux-preview/",
-      ".aped/",
+      ".cadenz/",
       ".agents/",
       "docs/sync-logs/",
       "packages/oxlint-config/tests/integration/fixtures/"
@@ -148,7 +148,7 @@ Task order is load-bearing: **monorepo React 19.3 / Next 16.4 alignment (T0), ig
       "bun.lock",
       "*.lock",
       "apps/web/supabase-schema.sql",
-      ".aped/",
+      ".cadenz/",
       ".agents/",
       "docs/state.yaml",
       "docs/state-corrections.yaml",
@@ -1290,7 +1290,7 @@ Task order is load-bearing: **monorepo React 19.3 / Next 16.4 alignment (T0), ig
   Update `docs/epics.md` right after `**Complexity:** L` of `#### Story 10-2-mobile-app-bootstrap` by appending this exact block (preserving the original summary per Lesson 2026-06-05 / 2026-05-31):
 
   ```markdown
-  > **Realized scope (2026-11-16, Option A split) — supersedes the summary above without deleting it.** Rescoped at `aped-story` step-04 (user-approved) per Lesson 2026-06-05: `10-2` aligns the monorepo on `react@19.3.0` + `next@16.4.6` and delivers the `@pekulo/mobile` Expo SDK 58 Dev Build (`expo-dev-client`) + `expo-router` (`expo-router/native-tabs` + `Stack`, 5 tabs + Paramètres modal), the `@pekulo/ui` dual web/native foundation (`animations.{ts,native.ts}`, `fonts.{ts,native.ts}`, `provider/index.native.tsx`, `index.native.ts` via `"react-native"` export condition), Tamagui optimizing compiler (`@tamagui/babel-plugin` + `@tamagui/metro-plugin`), two cross-platform pilot components (`PekuloHero`, `PekuloStat`), Jest 30 / RNTL tests, and `.maestro/smoke.yaml`. Remaining V1.5 work is split into three follow-up stories below.
+  > **Realized scope (2026-11-16, Option A split) — supersedes the summary above without deleting it.** Rescoped at `cadenz-story` step-04 (user-approved) per Lesson 2026-06-05: `10-2` aligns the monorepo on `react@19.3.0` + `next@16.4.6` and delivers the `@pekulo/mobile` Expo SDK 58 Dev Build (`expo-dev-client`) + `expo-router` (`expo-router/native-tabs` + `Stack`, 5 tabs + Paramètres modal), the `@pekulo/ui` dual web/native foundation (`animations.{ts,native.ts}`, `fonts.{ts,native.ts}`, `provider/index.native.tsx`, `index.native.ts` via `"react-native"` export condition), Tamagui optimizing compiler (`@tamagui/babel-plugin` + `@tamagui/metro-plugin`), two cross-platform pilot components (`PekuloHero`, `PekuloStat`), Jest 30 / RNTL tests, and `.maestro/smoke.yaml`. Remaining V1.5 work is split into three follow-up stories below.
 
   **Complexity:** M (rescoped from L via Option A split)
 
@@ -1501,7 +1501,7 @@ apps/web/test-results/
     "coverage/",
     "apps/prices/",
     "docs/ux-preview/",
-    ".aped/",
+    ".cadenz/",
     ".agents/",
     "docs/sync-logs/",
     "packages/oxlint-config/tests/integration/fixtures/"
@@ -1524,7 +1524,7 @@ apps/web/test-results/
     "bun.lock",
     "*.lock",
     "apps/web/supabase-schema.sql",
-    ".aped/",
+    ".cadenz/",
     ".agents/",
     "docs/state.yaml",
     "docs/state-corrections.yaml",
@@ -1545,7 +1545,7 @@ apps/web/test-results/
 
 **As a** Pekulo user, **I want** the Pekulo native app to render the same Pekulo\* components as the web PWA with visual parity validated by Maestro, **so that** my experience is consistent across devices.
 
-**Summary:** **Deferred to V1.5.** Bootstrap `apps/mobile` (Expo + expo-router), wire the Tamagui native consumer, port the Pekulo\* components to native, write the Maestro E2E suite. The architecture explicitly defers detailed structure to a V1.5 `aped-arch` re-run (G1).
+**Summary:** **Deferred to V1.5.** Bootstrap `apps/mobile` (Expo + expo-router), wire the Tamagui native consumer, port the Pekulo\* components to native, write the Maestro E2E suite. The architecture explicitly defers detailed structure to a V1.5 `cadenz-arch` re-run (G1).
 
 **Covered FRs:** FR-56 (mobile parity)
 
@@ -1571,7 +1571,7 @@ apps/web/test-results/
   - Inputs + outputs: Updates `dependencies.next`, `dependencies.react`, and `dependencies.react-dom`.
 - **`.gitignore`**
   - Single responsibility: Prevent generated Expo native folders (`ios/`, `android/`, `.expo/`) and signing keys from entering git history.
-  - Inputs + outputs: Appends mobile ignore patterns; leaves all existing web/API/APED rules intact.
+  - Inputs + outputs: Appends mobile ignore patterns; leaves all existing web/API/Cadenz rules intact.
 - **`.oxlintrc.json` / `.oxfmtrc.json`**
   - Single responsibility: Exclude generated Expo directories from repo-wide oxlint and oxfmt scans.
   - Inputs + outputs: Updates `ignorePatterns` arrays; leaves rule overrides and formatting options unchanged.
@@ -1776,7 +1776,7 @@ Aligned the monorepo on `react@19.3.0`, `react-dom@19.3.0`, and `next@16.4.6` (`
 1. **TypeScript 6.0 `baseUrl` deprecation & React Native 0.88.1 `View` type condition (`packages/tsconfig/base.json`, `apps/mobile/tsconfig.json`):** TypeScript 6.0 rejects `"baseUrl": "."` (`TS5101`), so `paths` is declared directly without `baseUrl`. In addition, once `react-native@0.88.1` is installed in Bun's shared `node_modules/.bun/node_modules/` store, `@tamagui/web@2.3.1`'s `import type { View } from 'react-native'` resolves to RN 0.88's new `types_generated/index.d.ts` (where `View` is typed as a function component rather than a class instance with `.focus()`), breaking `apps/web/.../delete-account-row.tsx:52`. Adding `"customConditions": ["react-native-legacy-deep-imports"]` in `packages/tsconfig/base.json` (and `"react-native": ["./node_modules/react-native/types_DEPRECATED/index.d.ts"]` + `"lib": ["dom", "esnext"]` in `apps/mobile/tsconfig.json`) selects RN 0.88's class-based `types_DEPRECATED/index.d.ts` export condition that `@tamagui/web@2.3.1` expects, keeping all 10 workspace `typecheck` jobs green.
 2. **Bun isolated `.bun` resolution for `babel-preset-expo`, `@babel/runtime`, and Reanimated v4 (`apps/mobile/babel.config.js`, `apps/mobile/jest.config.js`, `apps/mobile/jest.setup.ts`):** Under Bun's isolated linker, `babel-preset-expo` and `@babel/runtime` live inside `expo`'s / `react-native`'s package closure rather than top-level `apps/mobile/node_modules`. `babel.config.js` resolves `babel-preset-expo` via `require.resolve("babel-preset-expo", { paths: [require.resolve("expo/package.json")] })` and restricts `transform-inline-environment-variables` to `["TAMAGUI_TARGET"]` (leaving `process.env.EXPO_ROUTER_APP_ROOT` to `babel-preset-expo`'s `expoRouterBabelPlugin`, which runs after plugins and computes the relative route path dynamically); `jest.config.js` maps `@babel/runtime`, `react-native`, `react-native-reanimated`, `react-native-worklets`, and `@pekulo/ui` subpaths in `moduleNameMapper` and includes `standard-navigation` in `transformIgnorePatterns`; `jest.setup.ts` mocks `react-native-worklets` (`src/mock`) and `react-native-reanimated/src/initializers` (`initializeReanimatedModule` no-op so `JSReanimated.setCSSEventHandler` does not throw in Reanimated 4.7.1).
 3. **`PekuloStat` neutral tone & RNTL v14 async `render` / `renderRouter` (`apps/mobile/app/**`, `apps/mobile/__tests__/**`):** `@pekulo/types` defines `StatTone = "gain" | "loss"` (neutral is the default when `tone` is omitted), so neutral `PekuloStat` instances omit `tone`. `@testing-library/react-native` v14 (`14.1.0`) and `expo-router/testing-library` (`58.0.31`) return Promises from `render(...)`, `renderRouter(...)`, and `testRouter.push(...)` for React 19 concurrent `act`; the two Jest suites `await` these calls and assert `getAllByText("Cap")` (since both `ScreenShell` and `PekuloHero` card variant render `"Cap"`).
-4. **Visual dev loop (`Step 5`):** `mcp__react-grab-mcp__get_element_context` is unavailable in this session; visual verification is deferred to `aped-review`.
+4. **Visual dev loop (`Step 5`):** `mcp__react-grab-mcp__get_element_context` is unavailable in this session; visual verification is deferred to `cadenz-review`.
 
 ### Test output
 

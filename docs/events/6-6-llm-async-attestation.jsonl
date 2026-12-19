@@ -1,0 +1,1 @@
+{"id": "evt_mig_44cc8a", "ts": "2026-06-03T19:10:46Z", "story": "6-6-llm-async-attestation", "kind": "status", "status": "done", "ticket": "#37", "depends_on": ["6-1-llm-routing-and-providers", "6-2-llm-categorise"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 6}

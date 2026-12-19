@@ -10,11 +10,9 @@ argument-hint: "[intent|prd|arch|adr|security|spec] [--mode=freeform|step|fast|h
 license: MIT
 metadata:
   author: yabafre
-  version: 7.3.2
+  version: 7.6.1
 ---
-
 <!-- AUTO-GENERATED from SKILL.md.tmpl. Edits will be overwritten. Run: npm run gen:skill-docs -->
-
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
 
 # Cadenz Facilitate — Adaptive Document & Spec Engine
@@ -22,7 +20,6 @@ metadata:
 Single coaching engine for structured engineering deliverables (`intent.md`, `prd.md`, `architecture.md`, `adr-*.md`, `security-review.md`, `spec.md`).
 
 ## Step 1 — Load Config & Customizations
-
 1. Read `.cadenz/config.yaml` for `{user_name}`, `{communication_language}`, `{document_output_language}`.
 2. Resolve 5-layer overrides:
    ```bash
@@ -30,22 +27,19 @@ Single coaching engine for structured engineering deliverables (`intent.md`, `pr
    ```
 3. Check `docs/glossary.md` and `docs/lessons.md` if present (missing files are signal, not error).
 
-## Step 2 — Mode & Document-as-State Setup
-
-Choose mode (`freeform` default, `step`, `fast`, or `headless`):
-
-- Initialize target document with `##` sections carrying `<!-- open -->` markers.
-- Sections intentionally deferred use `<!-- settled out: <reason> -->`.
-- Requirement clauses (`FR-*`, `NFR-*`, `REQ-*`, `AC-*`) use active EARS syntax (`When/While/If ..., <system> shall ...`), one `shall` per clause, <= 25 words, and verifiable metrics.
+## Step 2 — Artifact Lifespan & Document-as-State Setup
+Classify lifespan first:
+- **Ephemeral / Midput (`--mode=midput`)**: short-lived decision picker (design choices with diagram, evidence, and recommendation), review brief, or throwaway prototype. No ongoing upkeep; once acted on, discard or promote its layout into a reusable custom skill.
+- **Living Artifact (`freeform` default, `step`, `fast`, or `headless`)**: maintained deliverable (`intent.md`, `prd.md`, `architecture.md`, `adr-*.md`, `security-review.md`, `spec.md`) with a named owner or refresh cadence.
+  - Initialize target document with `##` sections carrying `<!-- open -->` markers.
+  - Sections intentionally deferred use `<!-- settled out: <reason> -->`.
+  - Requirement clauses (`FR-*`, `NFR-*`, `REQ-*`, `AC-*`) use active EARS syntax (`When/While/If ..., <system> shall ...`), one `shall` per clause, <= 25 words, and verifiable metrics.
 
 ## Step 3 — Deterministic Phase Gate
-
 After updating sections, check progress via:
-
 ```bash
 node .cadenz/scripts/cadenz-rt.mjs progress <target-doc>
 ```
-
 - While `open > 0`: stay in drafting mode (`next_phase: "draft"`). Never load finalize steps early.
 - Only when `open === 0` (`next_phase: "finalize"`): run the quality gate:
   ```bash

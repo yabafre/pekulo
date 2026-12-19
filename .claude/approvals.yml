@@ -1,0 +1,36 @@
+# Cadenz Risk-Based PR Approval Policy (v7.4)
+# Always evaluated from the immutable base branch (`git show <base>:.claude/approvals.yml`).
+# Preserved across `cadenz --update`.
+#
+# Start in `mode: observe` to audit decisions without blocking merges, then switch
+# to `mode: enforce` once precision is validated.
+version: 1
+mode: observe
+default_tier: 1
+
+rules:
+  - name: security-and-policy
+    tier: 2
+    required_humans: 2
+    reason: "Security boundaries, CI pipelines, migrations, and review/approval policies always require two human approvals."
+    paths:
+      - ".claude/approvals.yml"
+      - ".claude/approvals.yaml"
+      - ".github/workflows/**"
+      - "**/REVIEW.md"
+      - "**/auth/**"
+      - "**/security/**"
+      - "**/migrations/**"
+      - "**/payments/**"
+      - "**/billing/**"
+
+  - name: docs-and-safe-chores
+    tier: 0
+    required_humans: 0
+    reason: "Documentation-only changes are eligible for automated approval once CI and review checks pass."
+    paths:
+      - "docs/**"
+      - "*.md"
+      - "README.md"
+      - "CHANGELOG.md"
+      - "LICENSE"

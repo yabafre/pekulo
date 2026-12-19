@@ -2,12 +2,12 @@
 
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
 
+
 # Cadenz PRFAQ — Working Backwards Challenge
 
 ## On Activation
 
 Before any other action, read `.cadenz/config.yaml` and resolve:
-
 - `{user_name}` — for greeting and direct address
 - `{communication_language}` — for ALL conversation with the user
 - `{document_output_language}` — for artefacts written under `docs/`
@@ -28,19 +28,15 @@ Before any other action, read `.cadenz/config.yaml` and resolve:
 ## Guiding Principles
 
 ### 1. Customer-First or Nothing
-
 If the user leads with "I want to build X" (a solution), redirect to the customer's problem. If they lead with "I want to use AI/blockchain" (a technology), redirect twice — technology is a how, not a why. Strip the buzzword and ask if anyone still cares.
 
 ### 2. Tough Love, Not Tough Silence
-
 Challenge every vague answer. When the user is stuck, offer 2-3 concrete alternatives they can react to — don't repeat "be more specific" harder. The user sharpens faster against a draft than against silence.
 
 ### 3. Research-Grounded
-
 Every competitive / market / feasibility claim must be verified against current data. Spawn research subagents when gaps appear — don't guess.
 
 ### 4. Both Outcomes Are Wins
-
 User walks out with a battle-hardened concept = win. User walks out with the honest realization the concept isn't ready = also a win (saves months of wasted effort).
 
 ## Setup
@@ -68,7 +64,6 @@ Then brief the user: PRFAQ = Amazon's Working Backwards method. Press release fi
 ### Capture the Essentials
 
 Four items minimum before progressing:
-
 - **Customer** — specific persona, not "everyone"
 - **Problem** — concrete and felt, not abstract
 - **Stakes** — why it matters to them, consequences
@@ -81,34 +76,30 @@ Four items minimum before progressing:
 Once the concept is sketched, fan out research in parallel via `Agent` tool (`subagent_type: Explore`):
 
 **Agent 1 — Artifact Scanner** (only if user has existing docs)
-
 > Scan `docs/`, `docs/brainstorm/`, and any user-provided paths for documents relevant to this concept. Return the 3-5 most relevant findings with 2-line summaries.
 
 **Agent 2 — Web Researcher**
-
 > Research competitive landscape, market context, and current industry data for: {concept}. Return direct competitors (names, pricing, strengths, weaknesses), market size/growth, 2-3 recent trends. Use WebSearch for current data — no assumptions older than 6 months.
 
 ### Graceful Redirect
 
 If after 2-3 exchanges the user can't articulate a customer or problem, suggest the idea needs brainstorm first:
-
 > "We're not landing on a clear customer yet. Want to run `cadenz-brainstorm` first to develop the idea, then come back here?"
 
 ### Create Working Document
 
 Create `docs/prfaq.md` with frontmatter:
-
 ```yaml
 ---
 stage: 1
-concept_type: { commercial|internal|open-source|community }
-customer: { persona }
-problem: { one-line }
-stakes: { why }
-solution: { concept }
-inputs: [{ list of docs/research sources used }]
-created: { date }
-updated: { date }
+concept_type: {commercial|internal|open-source|community}
+customer: {persona}
+problem: {one-line}
+stakes: {why}
+solution: {concept}
+inputs: [{list of docs/research sources used}]
+created: {date}
+updated: {date}
 ---
 ```
 
@@ -122,22 +113,21 @@ Append coaching notes as HTML comments: `<!-- coaching-notes-stage-1 --> {initia
 
 ### Structure (each section forces a specific clarity)
 
-| Section            | What It Forces                                     |
-| ------------------ | -------------------------------------------------- |
-| Headline           | One sentence a customer understands                |
-| Subheadline        | Who benefits, what changes                         |
-| Opening paragraph  | What you're announcing + who + why they care       |
-| Problem paragraph  | Make the reader feel the pain — no solution yet    |
+| Section | What It Forces |
+|---|---|
+| Headline | One sentence a customer understands |
+| Subheadline | Who benefits, what changes |
+| Opening paragraph | What you're announcing + who + why they care |
+| Problem paragraph | Make the reader feel the pain — no solution yet |
 | Solution paragraph | What changes for the customer (not what you built) |
-| Leader quote       | Vision beyond the feature list                     |
-| How It Works       | Customer's experience, not implementation          |
-| Customer quote     | Would a real person say this?                      |
-| Getting Started    | Is the path to value clear?                        |
+| Leader quote | Vision beyond the feature list |
+| How It Works | Customer's experience, not implementation |
+| Customer quote | Would a real person say this? |
+| Getting Started | Is the path to value clear? |
 
 ### Coaching Loop
 
 For each section: **draft → self-challenge → invite → deepen**.
-
 1. Draft the section yourself
 2. Out loud, challenge your own draft (model the critical thinking)
 3. Invite user to sharpen it
@@ -177,7 +167,6 @@ Press release draft passes all 5 quality bars internally. Choose:
 **Goal:** Devil's advocate questions a skeptical customer would actually ask.
 
 Generate 8-12 questions across these axes:
-
 - **Value:** "Why would I pay for this when {free alternative} exists?"
 - **Trust:** "Why should I believe you can deliver this?"
 - **Fit:** "I'm not your target — why should I care?"
@@ -195,7 +184,6 @@ Update `docs/prfaq.md`: `stage: 3`. Append coaching notes.
 **Goal:** The hard questions a stakeholder (investor, exec, team lead) would ask before committing resources.
 
 Generate 8-12 questions across:
-
 - **Feasibility:** "Can we actually build this? With what team? With what tech?"
 - **Unit economics / sustainability:** (commercial) "What's the CAC / LTV?" (non-commercial) "How does this sustain itself?"
 - **Competition:** "Why won't {big player} crush us in 6 months?"
@@ -235,23 +223,19 @@ Produce a concise verdict section at the end of `docs/prfaq.md`:
 **Strength:** {STRONG | PROMISING | WEAK}
 
 **Signals of strength:**
-
 - {specific — cite the PR or FAQ answer}
 - {specific}
 
 **Signals of weakness:**
-
 - {specific}
 - {specific}
 
 **Recommendation:**
-
 - If STRONG: proceed to `cadenz-analyze` — this concept is ready for pipeline entry
 - If PROMISING: address {specific gaps} before proceeding
 - If WEAK: step back to `cadenz-brainstorm` — this concept needs more exploration
 
 **PRD Distillate (for downstream consumption):**
-
 - Customer: {persona}
 - Problem: {one sentence}
 - Proposed solution: {one sentence}
@@ -274,7 +258,6 @@ Before presenting the PRFAQ verdict to the user, walk this checklist. Each `[ ]`
 ## State Update
 
 PRFAQ is optional upstream tooling — it does NOT update `docs/state.yaml` phases directly. But if the verdict is STRONG, tell the user:
-
 > "PRFAQ complete (`docs/prfaq.md`). Verdict: STRONG. When you're ready, run `cadenz-analyze` — the PRD distillate at the bottom of the PRFAQ is ready to seed it."
 
 ## Next Step

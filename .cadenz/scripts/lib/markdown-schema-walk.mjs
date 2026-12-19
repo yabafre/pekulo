@@ -25,19 +25,19 @@
 // any count (including zero). Both fields are optional; cohort-1/2/3a schemas
 // behave identically without them.
 
-import { readFileSync } from "node:fs";
+import { readFileSync } from 'node:fs';
 
 const [, , schemaPath, targetPath] = process.argv;
 if (!schemaPath || !targetPath) {
-  process.stderr.write("Usage: node markdown-schema-walk.mjs <schema.json> <target.md>\n");
+  process.stderr.write('Usage: node markdown-schema-walk.mjs <schema.json> <target.md>\n');
   process.exit(2);
 }
 
 let schema;
 try {
-  schema = JSON.parse(readFileSync(schemaPath, "utf8"));
+  schema = JSON.parse(readFileSync(schemaPath, 'utf8'));
 } catch (err) {
-  if (err.code === "ENOENT") {
+  if (err.code === 'ENOENT') {
     process.stderr.write(`schema: file not found: ${schemaPath}\n`);
   } else {
     process.stderr.write(`schema: parse error (${err.message})\n`);
@@ -47,9 +47,9 @@ try {
 
 let raw;
 try {
-  raw = readFileSync(targetPath, "utf8");
+  raw = readFileSync(targetPath, 'utf8');
 } catch (err) {
-  if (err.code === "ENOENT") {
+  if (err.code === 'ENOENT') {
     process.stderr.write(`${targetPath}: file not found\n`);
   } else {
     process.stderr.write(`${targetPath}: ${err.message}\n`);
@@ -57,7 +57,7 @@ try {
   process.exit(2);
 }
 
-const lines = raw.split("\n");
+const lines = raw.split('\n');
 
 // Walk headings → [{ line, level, text }, ...]
 const HEADING = /^(#+)\s+(.+?)\s*$/;
@@ -78,7 +78,9 @@ const allowedTop = new Set(topLevel);
 // 6.11.0 — `top_level_patterns` (string[] of regex source) compiled once.
 // Schema error → exit 2 with a stable message. Pattern-matched L2 headings
 // are accepted but skipped from the fixed-order cursor.
-const topLevelPatterns = Array.isArray(schema.top_level_patterns) ? schema.top_level_patterns : [];
+const topLevelPatterns = Array.isArray(schema.top_level_patterns)
+  ? schema.top_level_patterns
+  : [];
 const topLevelRegexes = topLevelPatterns.map((pat, i) => {
   try {
     return new RegExp(pat);
@@ -93,7 +95,7 @@ const matchesTopPattern = (text) => topLevelRegexes.some((r) => r.test(text));
 
 let exitCode = 0;
 const fail = (msg) => {
-  process.stderr.write(msg + "\n");
+  process.stderr.write(msg + '\n');
   exitCode = 1;
 };
 
@@ -111,7 +113,7 @@ if (topLevel.length > 0 || topLevelRegexes.length > 0) {
   }
 
   let ptr = 0;
-  let prev = "<start>";
+  let prev = '<start>';
   for (const h of targetTop) {
     // Pattern-only matches skip the order cursor (free position, free count).
     if (!allowedTop.has(h.text)) continue;
@@ -226,18 +228,13 @@ function processSection(section, secIdx) {
     for (let j = myLine; j < endByteLine - 1; j++) {
       const ln = lines[j];
       if (ln === undefined) continue;
-      if (/^\s*```/.test(ln)) {
-        inFenceLocal = !inFenceLocal;
-        continue;
-      }
+      if (/^\s*```/.test(ln)) { inFenceLocal = !inFenceLocal; continue; }
       if (inFenceLocal) continue;
-      if (ln.trim() === "") continue;
+      if (ln.trim() === '') continue;
       if (HEADING.test(ln)) continue;
       if (!/^[-*]\s/.test(ln)) continue;
       if (!rx.test(ln)) {
-        fail(
-          `${targetPath}:${j + 1} — line does not match expected pattern under '${section.heading}'`,
-        );
+        fail(`${targetPath}:${j + 1} — line does not match expected pattern under '${section.heading}'`);
       }
     }
   }

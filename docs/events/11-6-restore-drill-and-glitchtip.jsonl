@@ -1,0 +1,1 @@
+{"id": "evt_mig_c25a33", "ts": "2026-10-27T13:20:00Z", "story": "11-6-restore-drill-and-glitchtip", "kind": "status", "status": "done", "ticket": "#53", "depends_on": ["0-7-otel-three-runtimes", "0-3-api-scaffold"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 11}

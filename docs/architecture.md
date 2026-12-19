@@ -38,7 +38,7 @@ phases_planned:
 
 # Architecture — Pekulo
 
-> Built incrementally by `aped-arch`. Sections fill as each subphase is validated.
+> Built incrementally by `cadenz-arch`. Sections fill as each subphase is validated.
 
 ## Phase 1 — Context Analysis
 
@@ -145,7 +145,7 @@ phases_planned:
 - **Schema migrations: Prisma Migrate** (`apps/api/prisma/migrations/<timestamp>_<verb_noun>/`). Local: `prisma migrate dev` ; production: `prisma migrate deploy` in the Dokploy deploy hook. Forward-only ; baseline collapse from the brownfield `apps/web/supabase-schema.sql` via `prisma db pull`. RLS policy DDL appended manually to migration files (Prisma does not introspect Postgres policies) ; the static `rls-migration-audit` CI gate (every PR) catches a forgotten RLS DDL on a new table, and the DB-backed `rls-audit` probe re-asserts exact policy counts locally / post-deploy. **See ADR-0014 (supersedes ADR-0006).**
 - **Audit history pattern (D5): sister tables** — `compass_history`, `real_estate_valuations` are append-only siblings of `hypotheses` and `real_estate`, indexed on `(userId, valuedOn desc)`. RLS policies: `INSERT` + `SELECT` only ; `UPDATE` and `DELETE` intentionally omitted. **See ADR-0001.**
 - **Reference caches (non-user data, story 6-10 / FR-65):** `merchant_logo_cache` (PK `merchant_key`) and `provider_logo_cache` (PK `provider_id` = Bridge institution id) hold public brand / bank logo URLs for the 3-tier transaction-logo fallback (merchant → bank → category icon). They carry **no `user_id`, no FK to `auth.users`, and no RLS _policies_** — but RLS itself is **enabled** (migration `20260602150000`) with zero policies = deny-all to the anon PostgREST role (Supabase advisor `0013_rls_disabled_in_public`), so the only access path is `apps/api`'s service-role connection (bypasses RLS); their non-PII content is the secondary safeguard (both model names listed in `.oxlintrc.json` `unscopedModels` so `no-prisma-query-without-user-id` is satisfied ; both stay in `rls-migration-audit`'s `NON_USER_TABLES` because deny-all = 0 policies is intentional, not the ≥ 2 a user-data table needs). Semantics: a `logo_url = NULL` row is a NEGATIVE cache entry, refreshed on a per-tier TTL window (`logos.service.ts` — 14 d for misses, 90 d for hits) so a once-failed lookup recovers rather than sticking on the fallback forever. `accounts.provider_id` (migration `20260602100000`) stores the Bridge institution id at import so the bank-logo tier resolves on IBAN accounts whose dedup key (`iban:…`) carries none. **See ADR-0015.**
-- **Pagination convention (D2): cursor-based** — every user-scoped list endpoint with potential row count > 100 (`transactions`, `llm_call_log`, `holding_lots`) uses `(createdAt desc, id desc)` keyset pagination with a `nextCursor` in the response. Offset pagination forbidden **except for two bounded, numbered-page UI views** that need random-access page N (which a cursor can't give): the pending-suggestion list (`listPendingByUser`) and the transactions **Récentes** view (`listByUser` `page` mode, story 6-9 ext). Both are small at Persona #1 scale (a few hundred rows), each returns a `totalCount`, and each is a conscious, documented deviation to revisit if a user nears the 50k cap; the cursor path remains the default for every other caller. A third, _distinct_ deviation: the `llm_call_log` **90-day activity-log read** (`listRecentOutcomesByUser`, story 6-5 / FR-36) keeps the `(createdAt desc, id desc)` keyset **ordering** but returns a bounded **200-row** window with **no `nextCursor`** — the web tier paginates that bounded window client-side (10/page), since at Persona #1 scale (≤ 200 LLM calls / 90 d) it cannot grow unbounded. Escalate to a server cursor/offset only if the 200 cap is raised past that scale. A **fourth** deviation, ratified in the aped-review of story 11-1: the GDPR portability export (`settings.export.ts#EXPORT_NODES`, `GET /v1/export`) reads each of the 21 user tables with an unpaginated `findMany` — `transactions`, `llm_call_log` and `holding_lots` included. A portability dump is by definition the complete set, so a `nextCursor` has no caller: the consumer is a file on disk, not a UI. Bounding is done one level up instead — the response is streamed one JSON fragment per table (AC-8), so peak memory tracks the LARGEST single table rather than the whole payload. The residual exposure is a single user whose largest table alone approaches the NFR-16 50k ceiling; revisit by making `ExportNode.read` a generator that emits `rows` page by page, which the chunked design already accommodates. Satisfies NFR-16.
+- **Pagination convention (D2): cursor-based** — every user-scoped list endpoint with potential row count > 100 (`transactions`, `llm_call_log`, `holding_lots`) uses `(createdAt desc, id desc)` keyset pagination with a `nextCursor` in the response. Offset pagination forbidden **except for two bounded, numbered-page UI views** that need random-access page N (which a cursor can't give): the pending-suggestion list (`listPendingByUser`) and the transactions **Récentes** view (`listByUser` `page` mode, story 6-9 ext). Both are small at Persona #1 scale (a few hundred rows), each returns a `totalCount`, and each is a conscious, documented deviation to revisit if a user nears the 50k cap; the cursor path remains the default for every other caller. A third, _distinct_ deviation: the `llm_call_log` **90-day activity-log read** (`listRecentOutcomesByUser`, story 6-5 / FR-36) keeps the `(createdAt desc, id desc)` keyset **ordering** but returns a bounded **200-row** window with **no `nextCursor`** — the web tier paginates that bounded window client-side (10/page), since at Persona #1 scale (≤ 200 LLM calls / 90 d) it cannot grow unbounded. Escalate to a server cursor/offset only if the 200 cap is raised past that scale. A **fourth** deviation, ratified in the cadenz-review of story 11-1: the GDPR portability export (`settings.export.ts#EXPORT_NODES`, `GET /v1/export`) reads each of the 21 user tables with an unpaginated `findMany` — `transactions`, `llm_call_log` and `holding_lots` included. A portability dump is by definition the complete set, so a `nextCursor` has no caller: the consumer is a file on disk, not a UI. Bounding is done one level up instead — the response is streamed one JSON fragment per table (AC-8), so peak memory tracks the LARGEST single table rather than the whole payload. The residual exposure is a single user whose largest table alone approaches the NFR-16 50k ceiling; revisit by making `ExportNode.read` a generator that emits `rows` page by page, which the chunked design already accommodates. Satisfies NFR-16.
 - **Validation: Zod v4 via `@pekulo/validators`** (camelCase + `Schema` suffix — `createCompassSchema`, `recordValuationSchema`, `attestLlmCallSchema`). Schemas consumed by oRPC contracts (`@pekulo/contracts`), TanStack Form on the web, and env validation at boot. Derived TS types via `z.infer<typeof Schema>` re-exported from `@pekulo/types`.
 
 ### Authentication & Security
@@ -437,7 +437,7 @@ See **§ Amendment 2026-11-27 → A2b — Council C3** below (**ADR-0019**, amen
 
 ## Phase 3 — Implementation Patterns
 
-> Conventions binding for every story implemented by `aped-dev` and audited by `aped-review`. Brownfield rules carried verbatim where they exist ; new rules introduced for Phase 2 + 2b decisions (Tamagui migration, Zustand, oxlint, OTel, audit trails).
+> Conventions binding for every story implemented by `cadenz-dev` and audited by `cadenz-review`. Brownfield rules carried verbatim where they exist ; new rules introduced for Phase 2 + 2b decisions (Tamagui migration, Zustand, oxlint, OTel, audit trails).
 
 ### Naming Conventions
 
@@ -505,7 +505,7 @@ Form orchestrators wrap TanStack Form's `useForm` together with the correspondin
 
 **Zustand stores**: `apps/web/src/lib/stores/<feature>-store.ts` exporting a hook named `use<Feature>Store` (`useThemeStore`, `useTransactionFiltersStore`).
 
-**Branches**: `<type>/<short-slug>` where `type ∈ {feat, fix, chore, docs, refactor, test, perf, ci, security, ds, llm, story}`. Story branches follow APED `story/<epic-key>-<story-key>`.
+**Branches**: `<type>/<short-slug>` where `type ∈ {feat, fix, chore, docs, refactor, test, perf, ci, security, ds, llm, story}`. Story branches follow Cadenz `story/<epic-key>-<story-key>`.
 
 ### Code Structure
 
@@ -725,7 +725,7 @@ modules/<name>/
 - All CI checks green: `lint` (oxlint with `@pekulo/oxlint-config`), `format-check` (oxfmt --check), `typecheck` (per app + per package), `test:unit` (vitest for web/packages, **bun test** for `apps/api`), `test:e2e:smoke` (playwright), `rls-audit`, `prisma:check`, `lighthouse-ci` (when `apps/web` changes), `axe-a11y` (when `@pekulo/ui` changes).
 - Linked story file referenced in PR body (`story/<epic-key>/<story-key>.md`).
 - Squash-merge to `main` ; merge commit message = PR title.
-- Self-review via `aped-review` acceptable at V1 (a) ; external reviewer required at (b) ramp.
+- Self-review via `cadenz-review` acceptable at V1 (a) ; external reviewer required at (b) ramp.
 
 **Test coverage rules:**
 
@@ -761,7 +761,7 @@ modules/<name>/
 **Tamagui migration discipline (in force until ADR-0007 epic completes):**
 
 - No new Tailwind utility classes in `apps/web/src/app/**` ; all new UI lives in `@pekulo/ui`.
-- Migration tracked as a sequence of stories under epic `ds-tamagui-migration` (sequenced by aped-story).
+- Migration tracked as a sequence of stories under epic `ds-tamagui-migration` (sequenced by cadenz-story).
 - Each migration story includes a visual-snapshot diff vs. proto reference (`docs/ux-preview/`) ; deviations require explicit ADR amendment.
 - Pre-flight spikes (Tamagui ↔ Next 16 RSC ; proto port ; WCAG contrast) MUST land before any feature story resumes.
 
@@ -1120,7 +1120,7 @@ pekulo/
 │                                                    PekuloTopTabToggle, PekuloTrajectoryCard, PekuloTrajectoryChart,
 │                                                    PekuloUserDot.
 │
-├── docs/                                            ← APED artefacts (this folder)
+├── docs/                                            ← Cadenz artefacts (this folder)
 ├── turbo.json                                       Turborepo task graph
 ├── bun.lock                                         Bun monorepo lockfile
 ├── package.json                                     workspaces glob {apps,packages}/*
@@ -1372,7 +1372,7 @@ pekulo/
 
 ### Self-review checklist
 
-- [x] **Placeholder lint** — `bash .aped/scripts/lint-placeholders.sh docs/architecture.md` exit 0.
+- [x] **Placeholder lint** — `bash .cadenz/scripts/lint-placeholders.sh docs/architecture.md` exit 0.
 - [x] **Oracle pass** — `OK arch oracle: 59 FRs referenced; all components have Owner+Tech stack; all ADR fields filled` (exit 0).
 - [x] **FR implementation paths** — 59/59 FRs mapped in Phase 4 § FR → File Mapping with verbatim FR-IDs.
 - [x] **No conflicting decisions** — Phase 2 internally consistent ; ADR-0006 explicitly marked `superseded by ADR-0014`.
@@ -1402,13 +1402,13 @@ pekulo/
 
 > Known unresolved questions that DO NOT block V1 (a) but require explicit decision before their respective trigger phase.
 
-- **G1 — `apps/mobile` detailed structure deferred to V1.5** — Expo + expo-router skeleton + Tamagui native consumer + Maestro E2E suite ; out of scope for V1 architecture, in scope for V1.5 architecture revision (`aped-arch` re-run before V1.5 mobile work begins).
+- **G1 — `apps/mobile` detailed structure deferred to V1.5** — Expo + expo-router skeleton + Tamagui native consumer + Maestro E2E suite ; out of scope for V1 architecture, in scope for V1.5 architecture revision (`cadenz-arch` re-run before V1.5 mobile work begins).
 - **G2 — PSD2 / open-banking connectivity (Powens / Bridge)** — V2+ deferred per DR-9 ; ADR required at decision time covering AISP licence vs agent-of relationship ; not in scope for V1 / V1.5.
 - **G3 — Crypto module depth (manual vs exchange API vs xpub tracking)** — V1.5+ scoped grill required per `grill-summary.md` deferred items ; manual entry only at V1 (DR-10 keeps Pekulo out of MiCA CASP perimeter).
 
 ## Epic Zero — Foundation Stories
 
-> Stories that MUST land before V1 feature work resumes. They establish the package layout, tooling, and runtime substrate that every subsequent story consumes. Sequenced as a single epic `epic-0-foundations` for `aped-epics` to consume.
+> Stories that MUST land before V1 feature work resumes. They establish the package layout, tooling, and runtime substrate that every subsequent story consumes. Sequenced as a single epic `epic-0-foundations` for `cadenz-epics` to consume.
 
 - **E0.1 — Packages reorg under `@pekulo/*`** — create `packages/{zod, types, validators, contracts, tsconfig, oxlint-config, ui}` workspaces with placeholder exports + Bun workspace bootstrap. (ADR-0011)
 - **E0.2 — oxc adoption** — install `oxlint` + `oxfmt` ; remove `eslint-config-next` ; remove ad-hoc Prettier ; wire pre-commit (lefthook) and CI matrix entries. (ADR-0004)
@@ -1419,15 +1419,15 @@ pekulo/
 - **E0.7 — OTel SDK init in three runtimes** — `apps/web` (`@opentelemetry/sdk-node`), `apps/api` (Elysia + Prisma instrumentations), `apps/prices` (`opentelemetry-instrumentation-fastapi`) ; stdout exporter for V1 (a). (ADR-0005)
 - **E0.8 — GitHub Actions `pr.yml`** — full matrix (lint, format-check, typecheck, test:unit, test:e2e:smoke, rls-audit, prisma:check, lighthouse-ci, axe-a11y) + Turborepo remote cache + per-app deploy hooks (Vercel + Dokploy webhook).
 - **E0.9 — Tamagui pre-flight spike** — Next 16 RSC integration spike + proto `App.tsx` port spike + WCAG 2.2 AA contrast preservation spike ; gate to E0.10 kickoff. (ADR-0007 pre-flight checks)
-- **E0.10 — `@pekulo/ui` Tamagui DS migration** — port `docs/ux-preview/src/tokens/` into Tamagui themes ; build Pekulo\* primitives + components matching UX spec catalog ; visual snapshot suite ; vitest-axe a11y suite. Sequenced as a sub-epic by `aped-story`. (ADR-0007)
+- **E0.10 — `@pekulo/ui` Tamagui DS migration** — port `docs/ux-preview/src/tokens/` into Tamagui themes ; build Pekulo\* primitives + components matching UX spec catalog ; visual snapshot suite ; vitest-axe a11y suite. Sequenced as a sub-epic by `cadenz-story`. (ADR-0007)
 - **E0.11 — Pre-commit + secret discipline** — lefthook config (`oxlint --fix --staged`, `oxfmt --staged`, `gitleaks detect --staged`, `prisma format` on `*.prisma`) ; documented onboarding steps in `apps/web/README.md` and `apps/api/README.md`.
 - **E0.12 — Custom oxlint rules in `@pekulo/oxlint-config`** — implement and ship `no-server-action-in-component`, `no-cross-feature-action-import`, `no-prisma-query-without-user-id`, `no-tailwind-outside-ui` ; rule fixtures + tests ; CI gate.
 
-After E0.\* ships, `aped-epics` may schedule the V1 feature epics: `compass-and-milestones`, `real-estate`, `llm-categorisation`, `crypto-holdings`, `pwa-offline`, `gdpr-flows` (and the brownfield reaffirmations: `accounts`, `holdings-extended`, `transactions-extended`, `monthly-tracking-extended`, `hypothesis-extended`).
+After E0.\* ships, `cadenz-epics` may schedule the V1 feature epics: `compass-and-milestones`, `real-estate`, `llm-categorisation`, `crypto-holdings`, `pwa-offline`, `gdpr-flows` (and the brownfield reaffirmations: `accounts`, `holdings-extended`, `transactions-extended`, `monthly-tracking-extended`, `hypothesis-extended`).
 
 ## Amendment 2026-11-27 — Data protection & runtime language
 
-> Targeted `aped-arch` re-run (architecture stays `done`). Input: `docs/spikes/2026-11-26-securite-chiffrement-rust.md`. Outputs: ADR-0019 (per-user envelope encryption + crypto-shredding), ADR-0020 (Rust adoption rule). Sections fill as each amendment gate is validated.
+> Targeted `cadenz-arch` re-run (architecture stays `done`). Input: `docs/spikes/2026-11-26-securite-chiffrement-rust.md`. Outputs: ADR-0019 (per-user envelope encryption + crypto-shredding), ADR-0020 (Rust adoption rule). Sections fill as each amendment gate is validated.
 
 ### A1 — Context Analysis
 
@@ -1467,7 +1467,7 @@ After E0.\* ships, `aped-epics` may schedule the V1 feature epics: `compass-and-
 | #   | Tension                                                                                       | Direction                                                                                                                                                                                                               |
 | --- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | T1  | KEK loss vs restore drill (NFR-21): losing the KEK loses all encrypted data                   | KEK escrowed outside the database (offline), versioned; the restore drill includes the KEK                                                                                                                              |
-| T2  | NFR-31 prescribes `pgcrypto` for Bridge tokens; the columns are vestigial NULL since ADR-0015 | Supersede in ADR-0019; propose the NFR-31 amendment via `aped-course`                                                                                                                                                   |
+| T2  | NFR-31 prescribes `pgcrypto` for Bridge tokens; the columns are vestigial NULL since ADR-0015 | Supersede in ADR-0019; propose the NFR-31 amendment via `cadenz-course`                                                                                                                                                 |
 | T3  | Advisory key derived from the service-role key                                                | Migrate advisory onto the per-user DEK                                                                                                                                                                                  |
 | T4  | Encrypted fields vs server features (categorisation, logo matching, CSV de-duplication)       | Decrypt in the service layer; HMAC blind index for equality. No `contains` search exists today                                                                                                                          |
 | T5  | DEK destruction inside the fixed deletion order                                               | Inside the Postgres transaction; failure aborts like today                                                                                                                                                              |
@@ -1590,7 +1590,7 @@ Advisory drops `advisory-encryption.ts` for `envelope.ts`.
 ### A7 — Residual Gaps
 
 - **G-A1 — Supabase plan and backup retention unknown.** Blocks the "deleted even in our backups" claim until confirmed.
-- **G-A2 — PRD amendment.** Rewrite NFR-31 (Bridge tokens are not stored) and add an NFR-34 for per-user field encryption + crypto-shredding, via `aped-course`.
+- **G-A2 — PRD amendment.** Rewrite NFR-31 (Bridge tokens are not stored) and add an NFR-34 for per-user field encryption + crypto-shredding, via `cadenz-course`.
 - **G-A3 — Erasure ledger location.** Dokploy persistent volume assumed; confirm volume backup and retention.
 - **G-A4 — Client-side private vault (E2EE).** Optional V2 premium feature; would trigger ADR-0020 rule 2.
 - **G-A5 — `merchant_key` and person-to-person labels.** Decide in the implementing story how transfer labels between individuals are kept out of the shared cache.

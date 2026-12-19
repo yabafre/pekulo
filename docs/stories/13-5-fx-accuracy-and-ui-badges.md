@@ -1179,7 +1179,7 @@ Implemented per-currency FX missing-rate detection in `computeSnapshotFx`, expos
 - `apps/api/src/modules/dashboard/dashboard.service.ts` & `apps/api/src/modules/holdings/holdings.service.ts`: preserved `fx.source === "unavailable"` on cold-start FX outages (instead of overwriting `"unavailable"` with `"fallback"` when `missingCurrencies.length > 0`) so existing cold-start semantics and tests hold while partial missing-rate tables flip `"live"`/`"stale"` to `"fallback"`.
 - `apps/api/src/modules/holdings/holdings.service.ts`: called `deps.repository.listByUser(userId, { includeClosed: false })` (actual repository method name).
 - Aligned existing test fixtures (`holdings.integration.test.ts`, `auth-and-orpc.test.tsx`, `i18n-assets-settings.test.tsx`, `sheets-monthly-portfolio-realestate.test.tsx`, `sheets-transactions-cap.test.tsx`) for `holdings.getSnapshot` and `overview.fx.missingCurrencies`.
-- **Visual verification:** React Grab MCP was unavailable in this session; live browser visual inspection of `FxFallbackBanner` on `/dashboard` and `/dashboard/portefeuille` is deferred to `aped-review`.
+- **Visual verification:** React Grab MCP was unavailable in this session; live browser visual inspection of `FxFallbackBanner` on `/dashboard` and `/dashboard/portefeuille` is deferred to `cadenz-review`.
 
 ### Test output
 

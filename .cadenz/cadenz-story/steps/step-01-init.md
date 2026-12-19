@@ -1,19 +1,19 @@
 ---
 step: 1
-reads:
+reads: 
   - ".cadenz/WORKTREE"
   - "git/HEAD"
-writes:
+writes: 
   - "tasks"
 mutates_state: false
 ---
 
 # Step 1: Initialization, Mode Detection, Branch Gate
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
-- 🛑 NEVER write a story file before this step completes
-- 📖 ALWAYS read the complete step file before acting
+- 🛑 Never write a story file before this step completes
+- 📖 Always read the complete step file before acting
 - ❌ FORBIDDEN to start a story on `main` / `master` / `prod` / `production` / `develop` / `release/*` — branch-per-story is inviolable
 - 🔄 Branch creation happens HERE, before any input discovery
 - 🚪 DETECT existing workflow state and handle continuation properly
@@ -82,13 +82,13 @@ CURRENT_BRANCH=$(git symbolic-ref --short HEAD 2>/dev/null || echo "DETACHED")
 
 **Refuse to proceed if `CURRENT_BRANCH` matches any of these patterns:**
 
-| Pattern                        | Why                                         |
-| ------------------------------ | ------------------------------------------- |
-| `main`                         | Production trunk on most repos.             |
-| `master`                       | Legacy production trunk.                    |
-| `prod`, `production`           | Some teams use these names.                 |
-| `develop`                      | Git-flow integration branch.                |
-| `release/*`                    | Release stabilisation branches.             |
+| Pattern | Why |
+|---------|-----|
+| `main` | Production trunk on most repos. |
+| `master` | Legacy production trunk. |
+| `prod`, `production` | Some teams use these names. |
+| `develop` | Git-flow integration branch. |
+| `release/*` | Release stabilisation branches. |
 | `DETACHED` (no current branch) | Detached HEAD = nothing to commit story to. |
 
 If a refusal pattern matches, HALT with this exact message:
@@ -96,7 +96,6 @@ If a refusal pattern matches, HALT with this exact message:
 > ❌ **Cannot create a story on `{CURRENT_BRANCH}`.** Cadenz's branch-per-story rule is inviolable: every story lives on its own feature branch.
 >
 > Choose one:
->
 > - `[A]` — I'll create the feature branch for you (after we know the story key + ticket — proceeds to step 02).
 > - `[B]` — Stop. You'll create the branch yourself, then re-invoke `cadenz-story`.
 >
@@ -135,7 +134,7 @@ In worktree mode, the story_key is already pinned by the marker. Skip the story-
 
 ❌ Proceeding to step 02 while `CURRENT_BRANCH` is `main` / `master` / `prod` / `develop` / `release/*` / detached.
 ❌ Skipping mode detection — running branch creation in worktree mode would create a nested branch.
-❌ Creating the feature branch _now_, before knowing the ticket / story key (the branch name embeds those).
+❌ Creating the feature branch *now*, before knowing the ticket / story key (the branch name embeds those).
 ❌ Treating the marker as advisory in worktree mode — it's authoritative.
 
 ## NEXT STEP

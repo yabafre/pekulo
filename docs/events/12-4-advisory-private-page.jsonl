@@ -1,0 +1,1 @@
+{"id": "evt_mig_f6c968", "ts": "2026-10-27T19:48:00Z", "story": "12-4-advisory-private-page", "kind": "status", "status": "done", "ticket": "#117", "depends_on": ["12-1-advisory-access-gate", "12-3-advisory-llm-surface", "0-10-pekulo-ui-migration"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 12}

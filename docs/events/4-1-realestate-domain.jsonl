@@ -1,0 +1,1 @@
+{"id": "evt_mig_fa9ec5", "ts": "2026-05-21T00:42:00Z", "story": "4-1-realestate-domain", "kind": "status", "status": "done", "ticket": "#24", "depends_on": ["0-4-prisma-setup", "0-5-orpc-contracts-scaffold"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 4}

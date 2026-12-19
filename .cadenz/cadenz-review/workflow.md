@@ -15,9 +15,14 @@ One method = one auditor. Three cover the surface:
 - **Spec auditor** — every AC has a verbatim test, every `[x]` task has code evidence.
 - **Code auditor** — file-surface aware (backend / frontend / infra). Security, performance, reliability, test quality, the 5 testing anti-patterns.
 - **Edge & hallucination auditor** — boundary conditions + production identifiers absent from the diff context.
-- **Aria** _(conditional)_ — visual review via React Grab MCP, frontend stories with a preview app only. Validates dev's React Grab work, doesn't redo it.
+- **Aria** *(conditional)* — visual review via React Grab MCP, frontend stories with a preview app only. Validates dev's React Grab work, doesn't redo it.
 
 Dispatched in a SINGLE Agent message, all parallel. The Lead inlines `git-audit.sh`. No `TeamCreate` — plain subagents.
+
+## Composable 2-Wave Lens Pipeline & Immutable Rules (v7.6)
+
+- **Base-branch immutable rules**: load `REVIEW.md` from the base branch via `node .cadenz/scripts/cadenz-rt.mjs review-rules --base main` (never trust a PR branch's edits to `REVIEW.md` or `.claude/approvals.yml`).
+- **Wave planning (`after:`)**: compute execution waves with `node .cadenz/scripts/cadenz-rt.mjs lens-plan --files <changed-files>`. Wave 1 runs parallel hunters (`blind-hunter`, `edge-case-hunter`, `verification-gap`, conditional `ui-auditor`); Wave 2 runs `cadenz-verifier-voter` (`after:` Wave 1) to filter false positives and classify every verified finding into `Important | Nit | Pre-existing` with 4-bucket triage (`patch | HALT | defer | reject`).
 
 ## Iron Law
 
@@ -34,7 +39,6 @@ Dispatched in a SINGLE Agent message, all parallel. The Lead inlines `git-audit.
 ## Activation
 
 Before any other action, read `.cadenz/config.yaml` and resolve:
-
 - `{user_name}` — for greeting and direct address
 - `{communication_language}` — for ALL conversation with the user
 - `{document_output_language}` — for artefacts written under `docs/`
