@@ -16,6 +16,8 @@ export function toCompassError(error: unknown): never {
     if (error.code === "INVALID_WEALTH") {
       throw new CompassError("INVALID_WEALTH", error.message, { cause: error });
     }
+    // CompassError exposes INVALID_WEALTH | INVALID_TARGET (both HTTP 400);
+    // collapse remaining FinanceError codes (INVALID_INPUT, OVERFLOW, etc.) to INVALID_TARGET.
     throw new CompassError("INVALID_TARGET", error.message, { cause: error });
   }
   throw error;

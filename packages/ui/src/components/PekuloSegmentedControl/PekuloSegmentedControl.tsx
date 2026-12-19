@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ComponentType, type KeyboardEvent } from "react";
-import { Text, View, styled, useTheme } from "tamagui";
+import { Text, View, styled } from "tamagui";
 
 type LucideIcon = ComponentType<{ size?: number; color?: string }>;
 
@@ -36,7 +36,8 @@ const Segment = styled(View, {
   justifyContent: "center",
   gap: 6,
   flex: 1,
-  height: 36,
+  minWidth: 0,
+  minHeight: 36,
   paddingHorizontal: "$3",
   borderRadius: "$md",
   cursor: "pointer",
@@ -54,19 +55,23 @@ export function PekuloSegmentedControl<T extends string>({
   options,
   ariaLabel,
 }: PekuloSegmentedControlProps<T>) {
-  const theme = useTheme();
   const n = options.length;
   const activeIndex = Math.max(
     0,
     options.findIndex((o) => o.value === value),
   );
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  if (n === 0) return null;
   const handleKeyDown = (index: number) => (event: KeyboardEvent<HTMLElement>) => {
     let nextIndex: number | null = null;
     if (event.key === "ArrowRight" || event.key === "ArrowDown") {
       nextIndex = (index + 1) % n;
     } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
       nextIndex = (index - 1 + n) % n;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = n - 1;
     }
     if (nextIndex === null) return;
     event.preventDefault();
@@ -110,7 +115,10 @@ export function PekuloSegmentedControl<T extends string>({
         const Icon = opt.icon;
         const active = value === opt.value;
         const colorToken = (active ? "$color" : "$colorSecondary") as never;
-        const iconColor = active ? theme.color.val : theme.colorSecondary.val;
+        // Web switches theme via data-theme CSS variables while Tamagui's JS
+        // theme stays pinned to pekulo-dark; use CSS vars so icons stay legible
+        // in both light and dark modes.
+        const iconColor = active ? "var(--color)" : "var(--colorSecondary)";
         return (
           <Segment
             key={opt.value}
@@ -120,10 +128,16 @@ export function PekuloSegmentedControl<T extends string>({
             onPress={() => onChange(opt.value)}
             onKeyDown={handleKeyDown(index)}
             aria-checked={active}
-            tabIndex={active ? 0 : -1}
+            tabIndex={index === activeIndex ? 0 : -1}
           >
             <Icon size={14} color={iconColor} />
-            <Text color={colorToken} fontSize="$caption" fontWeight="500">
+            <Text
+              color={colorToken}
+              fontSize="$caption"
+              fontWeight="500"
+              whiteSpace="nowrap"
+              numberOfLines={1}
+            >
               {opt.label}
             </Text>
           </Segment>

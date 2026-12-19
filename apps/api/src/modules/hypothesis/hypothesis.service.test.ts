@@ -7,6 +7,7 @@
 import { describe, expect, mock, test } from "bun:test";
 import { Prisma } from "@generated/prisma/client";
 import { defaultHypotheses, type Hypotheses } from "@pekulo/validators";
+import { HypothesisError } from "./hypothesis.errors";
 import { createHypothesisService } from "./hypothesis.service";
 
 type UpsertArgs = {
@@ -188,6 +189,85 @@ describe("hypothesis.service — projection (story 7-3 + 14-1)", () => {
     expect(out.annualRate).toBe(0.05);
     expect(out.points).toHaveLength(31);
     expect(out.points[0]!.eur).toBe(60_000);
+  });
+
+  test("get clamps negative perfEtfAnnuelle (from widened recordProjection) to 0 (AC-7)", async () => {
+    const row = {
+      perfEtfAnnuelle: new Prisma.Decimal("-0.12"),
+      horizonYears: 20,
+      objectif: new Prisma.Decimal(500_000),
+    };
+    const { client } = fakeClient({ findUniqueResult: row });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const service = createHypothesisService({ client: client as any });
+    const out = await service.get("user-uuid");
+    expect(out.perfEtfAnnuelle).toBe(0);
+  });
+
+  test("recordProjection maps non-default annualFeeDrag to feeDrag column", async () => {
+    const { client, mocks } = fakeClient({ upsertResult: {} });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const service = createHypothesisService({ client: client as any });
+    const input = {
+      objectif: 800_000,
+      horizonYears: 20,
+      monthlyContribution: 500,
+      perfEtfAnnuelle: -0.05,
+      annualFeeDrag: 0.0075,
+      inflationRate: 0.025,
+      scenarioSpread: 0.015,
+      displayMode: "nominal" as const,
+    };
+    await service.recordProjection("user-uuid", input);
+    const call = mocks.upsert.mock.calls[0]?.[0];
+    expect(call?.update.feeDrag).toBe(0.0075);
+    expect(call?.update.inflationRate).toBe(0.025);
+    expect(call?.update.scenarioSpread).toBe(0.015);
+    expect(call?.update.displayMode).toBe("nominal");
+    expect(call?.update.perfEtfAnnuelle).toBe(-0.05);
+    expect(call?.update).not.toHaveProperty("annualFeeDrag");
+  });
+
+  test("getProjection reads non-default Prisma.Decimal real-euros columns and nominal mode", async () => {
+    const row = {
+      horizonYears: 20,
+      perfEtfAnnuelle: new Prisma.Decimal("0.06"),
+      monthlyContribution: new Prisma.Decimal(500),
+      feeDrag: new Prisma.Decimal("0.0075"),
+      inflationRate: new Prisma.Decimal("0.025"),
+      scenarioSpread: new Prisma.Decimal("0.015"),
+      displayMode: "nominal",
+    };
+    const { client } = fakeClient({ findUniqueResult: row });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const service = createHypothesisService({ client: client as any });
+    const out = await service.getProjection("user-uuid", 100_000);
+    expect(out.annualFeeDrag).toBe(0.0075);
+    expect(out.inflationRate).toBe(0.025);
+    expect(out.scenarioSpread).toBe(0.015);
+    expect(out.displayMode).toBe("nominal");
+    expect(out.netRate).toBeCloseTo(0.0525, 12);
+    expect(out.realRate).toBeCloseTo(1.0525 / 1.025 - 1, 12);
+    expect(out.finalEur).toBeGreaterThan(out.realFinalEur);
+  });
+
+  test("getProjection translates FinanceError via toHypothesisError", async () => {
+    const row = {
+      horizonYears: 20,
+      perfEtfAnnuelle: new Prisma.Decimal("-0.6"),
+      monthlyContribution: new Prisma.Decimal(500),
+    };
+    const { client } = fakeClient({ findUniqueResult: row });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const service = createHypothesisService({ client: client as any });
+    let caught: unknown;
+    try {
+      await service.getProjection("user-uuid", 100_000);
+    } catch (e) {
+      caught = e;
+    }
+    expect(caught).toBeInstanceOf(HypothesisError);
+    expect((caught as HypothesisError).code).toBe("HYPOTHESIS_INVALID_INPUT");
   });
 
   test("getProjection falls back to defaults + 0 contribution when row missing", async () => {

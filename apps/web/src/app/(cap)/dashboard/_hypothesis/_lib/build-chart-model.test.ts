@@ -118,4 +118,32 @@ describe("buildChartModel", () => {
     const model = buildChartModel(projection, emptyGap, 2026, 60_000, "nominal");
     expect(model.capMarker.value).toBeCloseTo(200_000 * 1.02 ** 2, 6);
   });
+
+  it("aligns years and required length when projection is shorter than gap", () => {
+    const shorter = {
+      ...projection,
+      horizonYears: 1,
+      points: projection.points.slice(0, 2),
+      scenarios: {
+        pessimistic: {
+          ...projection.scenarios.pessimistic,
+          points: projection.scenarios.pessimistic.points.slice(0, 2),
+        },
+        realistic: {
+          ...projection.scenarios.realistic,
+          points: projection.scenarios.realistic.points.slice(0, 2),
+        },
+        optimistic: {
+          ...projection.scenarios.optimistic,
+          points: projection.scenarios.optimistic.points.slice(0, 2),
+        },
+      },
+    };
+    const model = buildChartModel(shorter, gap, 2026, 60_000);
+    expect(model.years).toEqual([2026, 2027]);
+    expect(model.actual).toHaveLength(2);
+    expect(model.required).toHaveLength(2);
+    expect(model.pessimistic).toHaveLength(2);
+    expect(model.optimistic).toHaveLength(2);
+  });
 });

@@ -94,7 +94,12 @@ function rowToHypotheses(row: HypothesisRow): Hypotheses {
     creditMensuel: decimalToNumber(row.creditMensuel, defaultHypotheses.creditMensuel),
     dateDebutCredit: String(row.dateDebutCredit ?? defaultHypotheses.dateDebutCredit),
     matelasCible: decimalToNumber(row.matelasCible, defaultHypotheses.matelasCible),
-    perfEtfAnnuelle: decimalToNumber(row.perfEtfAnnuelle, defaultHypotheses.perfEtfAnnuelle),
+    // AC-7: recordProjection widens perf_etf_annuelle to (-0.5, 1], while
+    // hypothesesSchema (GET /v1/hypothesis/get) keeps the budget ratio in [0, 1].
+    perfEtfAnnuelle: Math.max(
+      0,
+      decimalToNumber(row.perfEtfAnnuelle, defaultHypotheses.perfEtfAnnuelle),
+    ),
     augmentationSalaire: decimalToNumber(
       row.augmentationSalaire,
       defaultHypotheses.augmentationSalaire,
@@ -192,7 +197,6 @@ export function createHypothesisService(deps: { client: ExtendedPrismaClient }):
       const row = await deps.client.hypothesis.findUnique({
         where: { userId },
         select: {
-          objectif: true,
           horizonYears: true,
           perfEtfAnnuelle: true,
           monthlyContribution: true,

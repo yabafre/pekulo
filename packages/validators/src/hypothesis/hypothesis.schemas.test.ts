@@ -1,5 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { defaultHypotheses, hypothesesSchema, recordProjectionSchema } from "./hypothesis.schemas";
+import {
+  defaultHypotheses,
+  hypothesesSchema,
+  hypothesisProjectionSchema,
+  recordProjectionSchema,
+} from "./hypothesis.schemas";
 
 describe("hypothesis.schemas — AC-6 & AC-7 bounds", () => {
   test("AC-6: recordProjectionSchema defaults additive real-euros fields for 4-field callers", () => {
@@ -40,6 +45,17 @@ describe("hypothesis.schemas — AC-6 & AC-7 bounds", () => {
         perfEtfAnnuelle: 1,
       }).success,
     ).toBe(true);
+    expect(
+      recordProjectionSchema.safeParse({
+        objectif: 500_000,
+        horizonYears: 20,
+        monthlyContribution: 1_000,
+        perfEtfAnnuelle: 1.01,
+      }).success,
+    ).toBe(false);
+    expect(hypothesisProjectionSchema.shape.annualRate.safeParse(-0.49).success).toBe(true);
+    expect(hypothesisProjectionSchema.shape.annualRate.safeParse(-0.5).success).toBe(false);
+    expect(hypothesisProjectionSchema.shape.annualRate.safeParse(1.01).success).toBe(false);
     expect(
       hypothesesSchema.safeParse({ ...defaultHypotheses, perfEtfAnnuelle: -0.01 }).success,
     ).toBe(false);

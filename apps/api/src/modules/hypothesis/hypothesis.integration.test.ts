@@ -331,8 +331,16 @@ describe("hypothesis bridge (integration)", () => {
     expect(projection.json.scenarioSpread).toBe(0.015);
     expect(projection.json.displayMode).toBe("nominal");
     expect(projection.json.netRate).toBeCloseTo(0.055, 12);
+    expect(projection.json.realRate).toBeCloseTo(1.055 / 1.025 - 1, 12);
+    expect(projection.json.scenarios.pessimistic.annualRate).toBeCloseTo(0.045, 12);
     expect(projection.json.scenarios.pessimistic.netRate).toBeCloseTo(0.04, 12);
+    expect(projection.json.scenarios.pessimistic.realRate).toBeCloseTo(1.04 / 1.025 - 1, 12);
+    expect(projection.json.scenarios.realistic.annualRate).toBeCloseTo(0.06, 12);
+    expect(projection.json.scenarios.realistic.netRate).toBeCloseTo(0.055, 12);
+    expect(projection.json.scenarios.realistic.realRate).toBeCloseTo(1.055 / 1.025 - 1, 12);
+    expect(projection.json.scenarios.optimistic.annualRate).toBeCloseTo(0.075, 12);
     expect(projection.json.scenarios.optimistic.netRate).toBeCloseTo(0.07, 12);
+    expect(projection.json.scenarios.optimistic.realRate).toBeCloseTo(1.07 / 1.025 - 1, 12);
   });
 
   test("isolated stores: two parallel users don't bleed userIds across requests", async () => {

@@ -69,7 +69,7 @@ export interface HypothesisGap {
   gapEurPerMonth: number;
   /** projectedFinalEur >= requiredFinalEur. */
   reachesCap: boolean;
-  /** Projected wealth at the horizon (= HypothesisProjection.finalEur). */
+  /** Projected wealth at the horizon in constant today's euros (= HypothesisProjection.realFinalEur). */
   projectedFinalEur: number;
   /** The compass target capital (objectif). */
   requiredFinalEur: number;

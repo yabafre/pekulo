@@ -50,12 +50,17 @@ export function HypothesisSettings() {
     maximumFractionDigits: 2,
   });
 
+  const formatPct = (ratio: number) => {
+    const pct = ratio * 100;
+    return pct2.format(Math.abs(pct) < 0.005 ? 0 : pct);
+  };
+
   const data = projection.data;
   const monthly = data.monthlyContribution;
-  const ratePct = pct2.format(data.annualRate * 100);
-  const feePct = pct2.format(data.annualFeeDrag * 100);
-  const inflationPct = pct2.format(data.inflationRate * 100);
-  const spreadPct = pct2.format(data.scenarioSpread * 100);
+  const ratePct = formatPct(data.annualRate);
+  const feePct = formatPct(data.annualFeeDrag);
+  const inflationPct = formatPct(data.inflationRate);
+  const spreadPct = formatPct(data.scenarioSpread);
   const mode = data.displayMode;
 
   return (
@@ -76,7 +81,7 @@ export function HypothesisSettings() {
         />
         <PekuloSettingRow
           label={t("settings.scenarioSpread")}
-          value={t("settings.rateValue", { rate: spreadPct })}
+          value={t("settings.spreadValue", { spread: spreadPct })}
         />
         <PekuloSettingRow
           label={t("settings.displayMode")}

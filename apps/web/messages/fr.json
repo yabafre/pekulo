@@ -589,12 +589,18 @@
       "error": "Impossible de charger ta projection pour le moment.",
       "noCap": "Configure ton cap pour voir ta projection.",
       "action": "{monthly} / mois · {rate}\u00a0% / an",
-      "chartAria": "Projection par rapport au cap requis"
+      "chartAria": "Projection sur 3 scénarios par rapport au cap requis ({mode})"
     },
     "displayMode": {
       "ariaLabel": "Base d'affichage de la projection",
       "real": "Euros constants",
-      "nominal": "Euros courants"
+      "nominal": "Euros courants",
+      "announcement": "Courbe affichée en {mode}. Le verdict et l'écart restent en euros constants."
+    },
+    "legend": {
+      "realistic": "Médian",
+      "band": "Scénarios ±",
+      "required": "Cap requis"
     },
     "verdict": {
       "reaches": "Tu atteins ton cap en {year}.",
@@ -603,7 +609,7 @@
       "gap": "Il manque {amount} / mois pour atteindre le cap."
     },
     "realBasis": {
-      "formula": "Base réelle\u00a0: inflation {inflation}\u00a0% / an · frais {fees}\u00a0% / an · 3 scénarios ± {spread} pts. Contributions exprimées en euros d'aujourd'hui\u00a0; le verdict et l'écart restent en euros constants.",
+      "formula": "Base réelle\u00a0: inflation {inflation}\u00a0% / an · frais {fees}\u00a0% / an · 3 scénarios ±\u00a0{spread}\u00a0pts. Contributions exprimées en euros d'aujourd'hui\u00a0; le verdict et l'écart restent en euros constants.",
       "disclaimer": "Hypothèses que tu as définies — pas un conseil en investissement, aucun rendement garanti, hors fiscalité et volatilité des marchés."
     },
     "settings": {
@@ -621,7 +627,8 @@
       "displayMode": "Affichage",
       "displayModeReal": "Euros constants",
       "displayModeNominal": "Euros courants",
-      "rateValue": "{rate}\u00a0%"
+      "rateValue": "{rate}\u00a0%",
+      "spreadValue": "±\u00a0{spread}\u00a0pts"
     }
   },
   "bank": {

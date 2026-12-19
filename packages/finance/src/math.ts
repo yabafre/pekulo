@@ -46,3 +46,25 @@ export function fisherRealRate(netRate: number, inflationRate: number): number {
   }
   return (1 + netRate) / (1 + inflationRate) - 1;
 }
+
+/**
+ * Inflate a constant-euros (real) amount by (1 + inflationRate)^year to obtain
+ * the matching current-euros (nominal) value. Shared between the projection
+ * engine and client-side real ↔ nominal display toggles (AC-1 / AC-8).
+ */
+export function scaleByInflation(realEur: number, inflationRate: number, year: number): number {
+  if (!Number.isFinite(realEur)) {
+    throw new FinanceError("OVERFLOW", "realEur must be finite");
+  }
+  if (!Number.isFinite(inflationRate) || inflationRate <= -1) {
+    throw new FinanceError("INVALID_RATE", "inflationRate must be finite and > -1");
+  }
+  if (!Number.isFinite(year) || year < 0) {
+    throw new FinanceError("INVALID_HORIZON", "year must be finite and >= 0");
+  }
+  const nominalEur = realEur * (1 + inflationRate) ** year;
+  if (!Number.isFinite(nominalEur)) {
+    throw new FinanceError("OVERFLOW", "inflated wealth overflowed to a non-finite value");
+  }
+  return nominalEur;
+}

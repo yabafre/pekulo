@@ -589,12 +589,18 @@
       "error": "Unable to load your projection right now.",
       "noCap": "Set your target to see your projection.",
       "action": "{monthly} / month · {rate}% / year",
-      "chartAria": "Projection vs required cap"
+      "chartAria": "3-scenario projection vs required cap ({mode})"
     },
     "displayMode": {
       "ariaLabel": "Projection display basis",
       "real": "Constant euros",
-      "nominal": "Current euros"
+      "nominal": "Current euros",
+      "announcement": "Chart displayed in {mode}. Verdict and gap remain in constant euros."
+    },
+    "legend": {
+      "realistic": "Median",
+      "band": "Scenarios ±",
+      "required": "Required cap"
     },
     "verdict": {
       "reaches": "You reach your cap in {year}.",
@@ -603,7 +609,7 @@
       "gap": "Short {amount} / month to reach the cap."
     },
     "realBasis": {
-      "formula": "Real basis: inflation {inflation}% / year · fees {fees}% / year · 3 scenarios ± {spread} pp. Contributions are expressed in today's euros; the verdict and gap stay in constant euros.",
+      "formula": "Real basis: inflation {inflation}% / year · fees {fees}% / year · 3 scenarios ±\u00a0{spread}\u00a0pp. Contributions are expressed in today's euros; the verdict and gap stay in constant euros.",
       "disclaimer": "Your own hypotheses — not investment advice, no guaranteed return, excludes taxes and market volatility."
     },
     "settings": {
@@ -621,7 +627,8 @@
       "displayMode": "Display",
       "displayModeReal": "Constant euros",
       "displayModeNominal": "Current euros",
-      "rateValue": "{rate}%"
+      "rateValue": "{rate}%",
+      "spreadValue": "±\u00a0{spread}\u00a0pp"
     }
   },
   "bank": {

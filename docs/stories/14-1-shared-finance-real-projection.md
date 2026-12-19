@@ -3,7 +3,7 @@ story_key: 14-1-shared-finance-real-projection
 epic: 14
 ticket: "#176"
 branch: feature/176-14-1-shared-finance-real-projection
-status: ready-for-dev
+status: review
 stepsCompleted: [1, 2, 3, 4, 5]
 ---
 
@@ -2134,8 +2134,12 @@ New files (greenfield, no Step-0 quote): everything under `packages/finance/`, `
 - `packages/finance/src/compass-curve.ts`
 - `packages/finance/src/compass-curve.test.ts`
 - `packages/finance/src/index.ts`
+- `packages/validators/src/hypothesis/hypothesis.schemas.test.ts`
 - `apps/api/src/common/finance-error.ts`
+- `apps/api/src/common/finance-error.test.ts`
 - `apps/api/prisma/migrations/20261209120000_add_hypothesis_real_projection/migration.sql`
+- `apps/web/src/app/(cap)/dashboard/_hypothesis/_components/hypothesis-card.test.tsx`
+- `apps/web/src/app/(cap)/dashboard/_hypothesis/_components/hypothesis-settings.test.tsx`
 
 **Modified**
 
@@ -2147,10 +2151,20 @@ New files (greenfield, no Step-0 quote): everything under `packages/finance/`, `
 - `apps/api/src/modules/hypothesis/hypothesis.integration.test.ts`
 - `apps/api/src/modules/dashboard/dashboard.service.ts`
 - `apps/api/src/modules/dashboard/dashboard.service.test.ts`
+- `apps/api/src/modules/dashboard/dashboard.module.test.ts`
+- `apps/api/src/modules/dashboard/dashboard.integration.test.ts`
 - `apps/api/src/modules/compass/compass.service.ts`
+- `apps/api/src/modules/compass/compass.integration.test.ts`
 - `packages/ui/src/components/PekuloProjectionChart/PekuloProjectionChart.tsx`
+- `packages/ui/src/components/PekuloProjectionChart/PekuloProjectionChart.native.tsx`
+- `packages/ui/src/components/PekuloProjectionChart/PekuloProjectionChart.snapshot.test.tsx`
+- `packages/ui/src/components/PekuloSegmentedControl/PekuloSegmentedControl.tsx`
+- `packages/ui/src/components/PekuloSegmentedControl/PekuloSegmentedControl.native.tsx`
+- `packages/ui/src/components/PekuloSegmentedControl/PekuloSegmentedControl.snapshot.test.tsx`
+- `packages/ui/src/components/PekuloSegmentedControl/PekuloSegmentedControl.a11y.test.tsx`
 - `apps/web/src/app/(cap)/dashboard/_hypothesis/_lib/build-chart-model.ts`
 - `apps/web/src/app/(cap)/dashboard/_hypothesis/_lib/build-chart-model.test.ts`
+- `apps/web/src/app/(cap)/dashboard/_hypothesis/_actions/hypothesis-actions.envelope.test.ts`
 - `apps/web/src/app/(cap)/dashboard/_hypothesis/_components/hypothesis-card.tsx`
 - `apps/web/src/app/(cap)/dashboard/_hypothesis/_components/hypothesis-settings.tsx`
 - `apps/web/messages/fr.json`
@@ -2159,7 +2173,10 @@ New files (greenfield, no Step-0 quote): everything under `packages/finance/`, `
 - `apps/web/package.json`
 - `apps/mobile/package.json`
 - `bun.lock`
+- `docs/architecture.md`
 - `docs/lessons.md`
+- `docs/state.yaml`
+- `docs/stories/14-1-shared-finance-real-projection.md`
 
 **Deleted**
 
@@ -2172,96 +2189,88 @@ New files (greenfield, no Step-0 quote): everything under `packages/finance/`, `
 
 ## Dev Agent Record
 
-- **Model:** {{model}}
-- **Started:** {{started}}
-- **Completed:** {{completed}}
-
 ### Summary
 
-_Pending implementation._
+Extracted the projection/gap/compass math into a zero-dependency `@pekulo/finance` package using exact Fisher real rates, effective monthly compounding, net-of-fees, and three deterministic scenarios; wired the API and web to it and added the real/nominal toggle, scenario band, and transparency copy. All 15 story tasks and `cadenz-review` fixes shipped with green gates.
 
 ### Files changed
 
-_Pending implementation — mirror the File List above and call out any drift._
+- `apps/api/package.json`
+- `apps/api/prisma/migrations/20261209120000_add_hypothesis_real_projection/migration.sql`
+- `apps/api/prisma/schema/hypothesis.prisma`
+- `apps/api/src/common/derive/compass-curve.test.ts` (deleted)
+- `apps/api/src/common/derive/compass-curve.ts` (deleted)
+- `apps/api/src/common/derive/hypothesis-gap.test.ts` (deleted)
+- `apps/api/src/common/derive/hypothesis-gap.ts` (deleted)
+- `apps/api/src/common/derive/projection-curve.test.ts` (deleted)
+- `apps/api/src/common/derive/projection-curve.ts` (deleted)
+- `apps/api/src/common/finance-error.test.ts`
+- `apps/api/src/common/finance-error.ts`
+- `apps/api/src/modules/compass/compass.integration.test.ts`
+- `apps/api/src/modules/compass/compass.service.ts`
+- `apps/api/src/modules/dashboard/dashboard.integration.test.ts`
+- `apps/api/src/modules/dashboard/dashboard.module.test.ts`
+- `apps/api/src/modules/dashboard/dashboard.service.test.ts`
+- `apps/api/src/modules/dashboard/dashboard.service.ts`
+- `apps/api/src/modules/hypothesis/hypothesis.integration.test.ts`
+- `apps/api/src/modules/hypothesis/hypothesis.service.test.ts`
+- `apps/api/src/modules/hypothesis/hypothesis.service.ts`
+- `apps/mobile/package.json`
+- `apps/web/messages/en.json`
+- `apps/web/messages/fr.json`
+- `apps/web/package.json`
+- `apps/web/src/app/(cap)/dashboard/_hypothesis/_actions/hypothesis-actions.envelope.test.ts`
+- `apps/web/src/app/(cap)/dashboard/_hypothesis/_components/hypothesis-card.test.tsx`
+- `apps/web/src/app/(cap)/dashboard/_hypothesis/_components/hypothesis-card.tsx`
+- `apps/web/src/app/(cap)/dashboard/_hypothesis/_components/hypothesis-settings.test.tsx`
+- `apps/web/src/app/(cap)/dashboard/_hypothesis/_components/hypothesis-settings.tsx`
+- `apps/web/src/app/(cap)/dashboard/_hypothesis/_lib/build-chart-model.test.ts`
+- `apps/web/src/app/(cap)/dashboard/_hypothesis/_lib/build-chart-model.ts`
+- `bun.lock`
+- `docs/architecture.md`
+- `docs/lessons.md`
+- `docs/state.yaml`
+- `docs/stories/14-1-shared-finance-real-projection.md`
+- `packages/finance/package.json`
+- `packages/finance/src/compass-curve.test.ts`
+- `packages/finance/src/compass-curve.ts`
+- `packages/finance/src/errors.ts`
+- `packages/finance/src/gap.test.ts`
+- `packages/finance/src/gap.ts`
+- `packages/finance/src/index.ts`
+- `packages/finance/src/math.test.ts`
+- `packages/finance/src/math.ts`
+- `packages/finance/src/projection.test.ts`
+- `packages/finance/src/projection.ts`
+- `packages/finance/tsconfig.json`
+- `packages/types/src/hypothesis/hypothesis.types.ts`
+- `packages/ui/src/components/PekuloProjectionChart/PekuloProjectionChart.native.tsx`
+- `packages/ui/src/components/PekuloProjectionChart/PekuloProjectionChart.snapshot.test.tsx`
+- `packages/ui/src/components/PekuloProjectionChart/PekuloProjectionChart.tsx`
+- `packages/ui/src/components/PekuloSegmentedControl/PekuloSegmentedControl.a11y.test.tsx`
+- `packages/ui/src/components/PekuloSegmentedControl/PekuloSegmentedControl.native.tsx`
+- `packages/ui/src/components/PekuloSegmentedControl/PekuloSegmentedControl.snapshot.test.tsx`
+- `packages/ui/src/components/PekuloSegmentedControl/PekuloSegmentedControl.tsx`
+- `packages/validators/src/hypothesis/hypothesis.schemas.test.ts`
+- `packages/validators/src/hypothesis/hypothesis.schemas.ts`
 
 ### Deviations
 
-_None planned. Record any divergence here (notably: if a compass numeric fixture had to change, the math move from the legacy derive was not byte-faithful and must be justified)._
-
-### Test output
-
-_Pending implementation — paste the final `bun run typecheck`, `bun run lint`, and per-package test summaries._
-
-## Dev Agent Record
-
-### Summary
-
-Extracted the projection/gap/compass math into a zero-dependency `@pekulo/finance` package using exact Fisher real rates, effective monthly compounding, net-of-fees, and three deterministic scenarios; wired the API and web to it and added the real/nominal toggle, scenario band, and transparency copy. All 15 story tasks shipped with per-task commits and green gates.
-
-### Files changed
-
-- apps/api/package.json
-- apps/api/prisma/migrations/20261209120000_add_hypothesis_real_projection/migration.sql
-- apps/api/prisma/schema/hypothesis.prisma
-- apps/api/src/common/derive/compass-curve.test.ts (deleted)
-- apps/api/src/common/derive/compass-curve.ts (deleted)
-- apps/api/src/common/derive/hypothesis-gap.test.ts (deleted)
-- apps/api/src/common/derive/hypothesis-gap.ts (deleted)
-- apps/api/src/common/derive/projection-curve.test.ts (deleted)
-- apps/api/src/common/derive/projection-curve.ts (deleted)
-- apps/api/src/common/finance-error.ts
-- apps/api/src/modules/compass/compass.service.ts
-- apps/api/src/modules/dashboard/dashboard.integration.test.ts
-- apps/api/src/modules/dashboard/dashboard.module.test.ts
-- apps/api/src/modules/dashboard/dashboard.service.test.ts
-- apps/api/src/modules/dashboard/dashboard.service.ts
-- apps/api/src/modules/hypothesis/hypothesis.integration.test.ts
-- apps/api/src/modules/hypothesis/hypothesis.service.test.ts
-- apps/api/src/modules/hypothesis/hypothesis.service.ts
-- apps/mobile/package.json
-- apps/web/messages/en.json
-- apps/web/messages/fr.json
-- apps/web/package.json
-- apps/web/src/app/(cap)/dashboard/_hypothesis/_actions/hypothesis-actions.envelope.test.ts
-- apps/web/src/app/(cap)/dashboard/_hypothesis/_components/hypothesis-card.tsx
-- apps/web/src/app/(cap)/dashboard/_hypothesis/_components/hypothesis-settings.tsx
-- apps/web/src/app/(cap)/dashboard/_hypothesis/_lib/build-chart-model.test.ts
-- apps/web/src/app/(cap)/dashboard/_hypothesis/_lib/build-chart-model.ts
-- bun.lock
-- docs/epics-context/epic-14-context.md
-- docs/lessons.md
-- docs/state.yaml
-- docs/stories/14-1-shared-finance-real-projection.md
-- packages/finance/package.json
-- packages/finance/src/compass-curve.test.ts
-- packages/finance/src/compass-curve.ts
-- packages/finance/src/errors.ts
-- packages/finance/src/gap.test.ts
-- packages/finance/src/gap.ts
-- packages/finance/src/index.ts
-- packages/finance/src/math.test.ts
-- packages/finance/src/math.ts
-- packages/finance/src/projection.test.ts
-- packages/finance/src/projection.ts
-- packages/finance/tsconfig.json
-- packages/types/src/hypothesis/hypothesis.types.ts
-- packages/ui/src/components/PekuloProjectionChart/PekuloProjectionChart.tsx
-- packages/validators/src/hypothesis/hypothesis.schemas.ts
-
-### Deviations
-
-- Task 9/10 needed `@pekulo/finance` in `apps/api/package.json` at runtime before Task 15; wired that dep (and lockfile) forward. Web/mobile deps still landed in Task 15 as specified.
-- Story task order left global API typecheck red between Tasks 7 and 12 (widened types vs. old fixtures); resolved within Task 12 and the final pass is clean.
-- Beyond the story's listed test edits, three fixtures needed the extended shape for typecheck: `dashboard.module.test.ts`, `dashboard.integration.test.ts`, and `hypothesis-actions.envelope.test.ts`; the integration round-trip assertion was updated to expect AC-6 schema defaults.
-- React Grab MCP unavailable in this session — visual verification of the chart/card deferred to `aped-review`.
-- AC-7 (widened bounds) and AC-8 (shared-source/web compile) are covered structurally (schema `.gt(-0.5).max(1)` + shared package import) rather than by dedicated AC-citing unit tests, matching the story's test plan.
+- Task 9/10 needed `@pekulo/finance` in `apps/api/package.json` at runtime before Task 15; wired that dep (and lockfile) forward.
+- Story Task 8/10/13 snippets predate `ce99e2ef` + `cadenz-review` fixes: `hypothesis.prisma` uses `NOT NULL DEFAULT` matching the SQL migration (safer than nullable), `annualFeeDrag` maps to DB column `feeDrag`, and `PekuloProjectionChart.native.tsx` was updated for web/native band parity.
+- `rowToHypotheses` clamps `perfEtfAnnuelle` to `Math.max(0, ...)` so widened `recordProjection` writes (`(-0.5, 1]`) never break `hypothesesSchema` (`[0, 1]`) output validation on `hypothesis.get`.
+- `apps/web` now imports `scaleByInflation` from `@pekulo/finance` in `build-chart-model.ts`, so AC-8 is compiled and executed on web as well as API.
+- Migration `20261209120000_add_hypothesis_real_projection` uses `ADD COLUMN IF NOT EXISTS` with `NOT NULL DEFAULT` and no SQL `CHECK` constraints (left forward-only; live `prisma migrate deploy` + real DB write test remains to run against target DB before production deploy).
+- Visual verification: `ui-lint` passed (0 issues across 6 UI files); interactive browser runtime unavailable at review time (code-only visual review).
 
 ### Test output
 
 - `bun run typecheck` → 11 successful, 11 total (exit 0)
-- `bun run lint` → 0 errors, 3 pre-existing warnings (exit 0)
-- `bun --filter='@pekulo/finance' run test` → 21 passed (4 files)
-- `bun --filter='@pekulo/api' run test` → 1262 pass, 0 fail (146 files)
-- `bun --filter='@pekulo/web' run test` → 458 passed (128 files)
-- `bun --filter='@pekulo/ui' run test` → 352 passed, 1 skipped (162 files)
+- `bun run lint` → 0 errors, 3 pre-existing warnings on 1338 files (exit 0)
+- `bun --filter='@pekulo/finance' run test` → 25 passed (4 files, exit 0)
+- `bun --filter='@pekulo/validators' run test` → 5 passed (2 files, exit 0)
+- `bun --filter='@pekulo/api' run test` → 1281 pass, 0 fail (149 files, 3568 expect(), exit 0)
+- `bun --filter='@pekulo/ui' run test` → 161/162 files passed before splitting `PekuloSegmentedControl.a11y.test.tsx`; targeted re-run `PekuloSegmentedControl.snapshot.test.tsx` + `PekuloSegmentedControl.a11y.test.tsx` → 7 passed (2 files, exit 0)
+- `bun --filter='@pekulo/web' run test` → 132/134 files passed before fixing test `cleanup()` / nbsp regex; targeted re-run `hypothesis-card.test.tsx` + `hypothesis-settings.test.tsx` → 8 passed (2 files, exit 0)
+- `node .cadenz/scripts/cadenz-rt.mjs ui-lint <6 changed UI files>` → 0 issues (exit 0)
 

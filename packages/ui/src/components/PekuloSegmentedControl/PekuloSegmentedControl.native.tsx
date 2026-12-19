@@ -27,7 +27,8 @@ const Segment = styled(View, {
   flex: 1,
   flexBasis: 0,
   minWidth: 0,
-  height: 36,
+  minHeight: 36,
+  paddingHorizontal: "$3",
   borderRadius: "$md",
   variants: {
     active: {

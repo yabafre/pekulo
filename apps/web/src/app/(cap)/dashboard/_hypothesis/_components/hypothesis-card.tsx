@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Coins, LineChart } from "lucide-react";
 import {
@@ -16,6 +16,11 @@ import { useHypothesisProjection } from "../_hooks/use-hypothesis-projection";
 import { useHypothesisGap } from "../_hooks/use-hypothesis-gap";
 import { buildChartModel } from "../_lib/build-chart-model";
 
+function formatPct(fmt: Intl.NumberFormat, ratio: number): string {
+  const pct = ratio * 100;
+  return fmt.format(Math.abs(pct) < 0.005 ? 0 : pct);
+}
+
 // Story 7-4 (FR-57/58/59) + Story 14-1 — the Cap-view Hypothèse card.
 // Real-basis verdict + 3-scenario band + real/nominal toggle (client-side only).
 export function HypothesisCard({ currentWealth }: { currentWealth: number }) {
@@ -25,15 +30,23 @@ export function HypothesisCard({ currentWealth }: { currentWealth: number }) {
   const projection = useHypothesisProjection(currentWealth);
   const gap = useHypothesisGap(currentWealth);
 
-  const eur0 = new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency: "EUR",
-    maximumFractionDigits: 0,
-  });
-  const pct2 = new Intl.NumberFormat(locale, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+  const eur0 = useMemo(
+    () =>
+      new Intl.NumberFormat(locale, {
+        style: "currency",
+        currency: "EUR",
+        maximumFractionDigits: 0,
+      }),
+    [locale],
+  );
+  const pct2 = useMemo(
+    () =>
+      new Intl.NumberFormat(locale, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }),
+    [locale],
+  );
 
   if (projection.isLoading || gap.isLoading) {
     return (
@@ -76,25 +89,27 @@ export function HypothesisCard({ currentWealth }: { currentWealth: number }) {
   const proj = projection.data;
   const g = gap.data;
   const activeMode = displayMode ?? proj.displayMode;
+  const activeModeLabel = t(activeMode === "real" ? "displayMode.real" : "displayMode.nominal");
   const baseYear = new Date().getFullYear();
   const model = buildChartModel(proj, g, baseYear, currentWealth, activeMode);
-  const ratePct = pct2.format(proj.annualRate * 100);
+  const ratePct = formatPct(pct2, proj.annualRate);
 
   const targetYear = baseYear + g.horizonYears;
   // Verdict + delta stay in REAL euros (AC-3) — never money-illusion flipped.
   const delta = g.projectedFinalEur - g.requiredFinalEur;
   const reaches = delta >= 0;
-  const roundedAbsDelta = Math.round(Math.abs(delta));
+  // Round misses up so a sub-euro shortfall never contradicts the miss headline with "0 €".
+  const displayAbsDelta = reaches ? Math.round(delta) : Math.ceil(Math.abs(delta));
   const signedDelta =
-    roundedAbsDelta === 0
+    displayAbsDelta === 0
       ? eur0.format(0)
-      : `${reaches ? "+" : "−"}${eur0.format(roundedAbsDelta)}`;
+      : `${reaches ? "+" : "−"}${eur0.format(displayAbsDelta)}`;
   const gapEur = g.reachesCap ? undefined : g.gapEurPerMonth;
-  const showGap = !reaches && gapEur != null && gapEur > 0;
+  const showGap = !reaches && gapEur != null && Math.round(gapEur) > 0;
 
-  const inflationPct = pct2.format(proj.inflationRate * 100);
-  const feePct = pct2.format(proj.annualFeeDrag * 100);
-  const spreadPct = pct2.format(proj.scenarioSpread * 100);
+  const inflationPct = formatPct(pct2, proj.inflationRate);
+  const feePct = formatPct(pct2, proj.annualFeeDrag);
+  const spreadPct = formatPct(pct2, proj.scenarioSpread);
 
   return (
     <Section
@@ -118,6 +133,16 @@ export function HypothesisCard({ currentWealth }: { currentWealth: number }) {
             ]}
           />
         </View>
+        <Text
+          role="status"
+          aria-live="polite"
+          position="absolute"
+          width={1}
+          height={1}
+          overflow="hidden"
+        >
+          {t("displayMode.announcement", { mode: activeModeLabel })}
+        </Text>
         <PekuloProjectionChart
           years={model.years}
           actual={model.actual}
@@ -126,8 +151,34 @@ export function HypothesisCard({ currentWealth }: { currentWealth: number }) {
           optimistic={model.optimistic}
           nowMarker={model.nowMarker}
           capMarker={model.capMarker}
-          ariaLabel={t("card.chartAria")}
+          ariaLabel={t("card.chartAria", { mode: activeModeLabel })}
         />
+        <View flexDirection="row" flexWrap="wrap" gap="$3" alignItems="center">
+          <View flexDirection="row" alignItems="center" gap="$1">
+            <View width={12} height={2} backgroundColor="$chartActual" />
+            <Text color="$colorTertiary" fontSize="$caption">
+              {t("legend.realistic")}
+            </Text>
+          </View>
+          <View flexDirection="row" alignItems="center" gap="$1">
+            <View width={12} height={8} backgroundColor="$chartProjection" borderRadius="$sm" />
+            <Text color="$colorTertiary" fontSize="$caption">
+              {t("legend.band")}
+            </Text>
+          </View>
+          <View flexDirection="row" alignItems="center" gap="$1">
+            <View
+              width={12}
+              height={0}
+              borderTopWidth={1}
+              borderStyle="dashed"
+              borderColor="$chartPlan"
+            />
+            <Text color="$colorTertiary" fontSize="$caption">
+              {t("legend.required")}
+            </Text>
+          </View>
+        </View>
         <PekuloHypothesisVerdict
           reaches={reaches}
           headline={t(reaches ? "verdict.reaches" : "verdict.misses", { year: String(targetYear) })}

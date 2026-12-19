@@ -498,6 +498,30 @@ describe("dashboard.service — getHypothesisGap (story 7-4)", () => {
     expect(gap).toBeNull();
   });
 
+  test("stays anchored on realFinalEur and realRate when displayMode is nominal (AC-3)", async () => {
+    const nominalProjection = {
+      ...baseProjection,
+      displayMode: "nominal" as const,
+      // Nominal curve exceeds objectif (950k > 800k), while real curve misses (700k < 800k).
+      finalEur: 950_000,
+      realFinalEur: 700_000,
+      points: [
+        { year: 0, eur: 60_000 },
+        { year: 30, eur: 950_000 },
+      ],
+    };
+    const realGap = await createDashboardService(ports({})).getHypothesisGap("user-uuid", 60_000);
+    const nominalGap = await createDashboardService(
+      ports({ getHypothesisProjection: async () => nominalProjection }),
+    ).getHypothesisGap("user-uuid", 60_000);
+
+    expect(nominalGap).not.toBeNull();
+    expect(nominalGap!.reachesCap).toBe(false);
+    expect(nominalGap!.projectedFinalEur).toBe(700_000);
+    expect(nominalGap!.deltaAtCapEur).toBe(-100_000);
+    expect(nominalGap!.gapEurPerMonth).toBeCloseTo(realGap!.gapEurPerMonth, 10);
+  });
+
   // aped-review F1 (7-4): a projection-read infra failure must degrade to null
   // (→ card hint), not 500 the whole gap — symmetric with the getCompass catch.
   test("returns null when the projection read fails (aped-review F1)", async () => {

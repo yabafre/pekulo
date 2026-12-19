@@ -8,6 +8,7 @@ import {
   compoundMinusOne,
   effectiveMonthlyRate,
   fisherRealRate,
+  scaleByInflation,
   type DisplayMode,
 } from "./math";
 
@@ -162,16 +163,10 @@ function computeScenarioCurve(netRate: number, input: NormalizedInput): Scenario
 
   const points =
     input.displayMode === "nominal"
-      ? realPoints.map(({ year, eur }) => {
-          const nominalEur = eur * (1 + input.inflationRate) ** year;
-          if (!Number.isFinite(nominalEur)) {
-            throw new FinanceError(
-              "OVERFLOW",
-              "projected nominal wealth overflowed to a non-finite value",
-            );
-          }
-          return { year, eur: nominalEur };
-        })
+      ? realPoints.map(({ year, eur }) => ({
+          year,
+          eur: scaleByInflation(eur, input.inflationRate, year),
+        }))
       : realPoints;
 
   const lastReal = realPoints[realPoints.length - 1]!;
