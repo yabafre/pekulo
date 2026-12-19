@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getLegalEntity } from "@/lib/legal/legal-entity";
 import { PublicShell } from "../_components/public-shell";
 import styles from "../_components/public.module.css";
 
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default function SecurityPage() {
+  const { securityEmail } = getLegalEntity();
   return (
     <PublicShell>
       <section className={styles.section} aria-labelledby="security-title">
@@ -95,6 +97,32 @@ export default function SecurityPage() {
             </p>
           </div>
         </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby="disclosure-title">
+        <h2 id="disclosure-title" className={styles.sectionTitle}>
+          Divulgation responsable
+        </h2>
+        <p className={styles.muted} style={{ margin: "0 0 12px", fontSize: 14, lineHeight: 1.65 }}>
+          Si tu penses avoir découvert une vulnérabilité dans Pekulo, écris-nous à{" "}
+          <a href={`mailto:${securityEmail}`} className={styles.inlineLink}>
+            {securityEmail}
+          </a>
+          . Nous nous engageons à accuser réception sous 72 heures et à coordonner la divulgation
+          dans un délai maximal de 90 jours, en travaillant de bonne foi avec toi pour corriger le
+          problème avant toute publication.
+        </p>
+        <p className={styles.muted} style={{ margin: 0, fontSize: 14, lineHeight: 1.65 }}>
+          Dans le cadre d&apos;une recherche de sécurité menée de bonne foi et sans nuire aux
+          utilisateurs ni aux services, nous considérons tes tests comme autorisés et nous
+          n&apos;engagerons pas de poursuites à ton encontre. Les détails de notre politique sont
+          publiés dans{" "}
+          {/* oxlint-disable-next-line nextjs/no-html-link-for-pages -- static text/plain asset, avoid RSC prefetch/navigation */}
+          <a href="/.well-known/security.txt" className={styles.inlineLink}>
+            /.well-known/security.txt
+          </a>
+          .
+        </p>
       </section>
 
       <section className={styles.section}>

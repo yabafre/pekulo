@@ -14,6 +14,7 @@ import {
   signupSchema,
 } from "@pekulo/validators";
 import { signIn, signUp } from "@/app/(auth)/_actions/auth-actions";
+import { trackFunnelEvent } from "@/lib/analytics/funnel";
 import {
   AuthField,
   AuthInput,
@@ -50,6 +51,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           toast.danger(t("signUp.rejected"), result.message);
         } else {
           toast.success(t("signUp.created"), t("signUp.checkEmails"));
+          trackFunnelEvent("signup_created");
         }
       } else {
         // Reject empty / malformed credentials client-side before the round-trip

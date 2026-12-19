@@ -7,7 +7,7 @@ vi.mock("@supabase/ssr", () => ({
   createServerClient: (...args: unknown[]) => createServerClientMock(...args),
 }));
 
-import { proxy } from "./proxy";
+import { config, proxy } from "./proxy";
 
 // AC-1 (verbatim from story 10-7-store-compliance-and-agent-testers:27):
 //   Given an unauthenticated or authenticated visitor, When they request
@@ -107,6 +107,102 @@ describe("proxy public landing, security, and waitlist routes (story 14-2, AC-4)
   });
 
   it.each(["/securite-internal", "/securite/extra", "/v1/waitlist/extra"])(
+    "keeps non-exact sibling path %s auth-protected",
+    async (pathname) => {
+      createServerClientMock.mockReset();
+      createServerClientMock.mockReturnValue({
+        auth: { getUser: vi.fn().mockResolvedValue({ data: { user: null } }) },
+      });
+      const request = new NextRequest(`https://pekulo.app${pathname}`);
+      const response = await proxy(request);
+
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toBe("https://pekulo.app/login");
+      expect(createServerClientMock).toHaveBeenCalledTimes(1);
+    },
+  );
+});
+
+// AC-1 + AC-2 (story 14-3): French legal pages, security.txt, and the
+// privacy-first funnel analytics proxy are public exact paths with full edge
+// security headers and no Supabase round-trip.
+describe("proxy legal pages, security.txt, and funnel analytics (story 14-3, AC-1, AC-2)", () => {
+  it.each(["/mentions-legales", "/cgv", "/.well-known/security.txt"])(
+    "allows anonymous GET access to %s with full security/CSP headers and zero Supabase round-trip",
+    async (pathname) => {
+      createServerClientMock.mockClear();
+      const request = new NextRequest(`https://pekulo.app${pathname}`);
+      const response = await proxy(request);
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get("location")).toBeNull();
+      expect(response.headers.get("strict-transport-security")).toBe(
+        "max-age=63072000; includeSubDomains; preload",
+      );
+      expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+      expect(response.headers.get("x-frame-options")).toBe("DENY");
+      const csp = response.headers.get("content-security-policy");
+      expect(csp).toContain("default-src");
+      expect(csp).toMatch(/'nonce-[^']+'/);
+      expect(createServerClientMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it("allows anonymous POST access to /v1/analytics/funnel with full security/CSP headers and zero Supabase round-trip", async () => {
+    createServerClientMock.mockClear();
+    const request = new NextRequest("https://pekulo.app/v1/analytics/funnel", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ event: "landing_view" }),
+    });
+    const response = await proxy(request);
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("strict-transport-security")).toBe(
+      "max-age=63072000; includeSubDomains; preload",
+    );
+    expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(response.headers.get("x-frame-options")).toBe("DENY");
+    const csp = response.headers.get("content-security-policy");
+    expect(csp).toContain("default-src");
+    expect(csp).toMatch(/'nonce-[^']+'/);
+    expect(createServerClientMock).not.toHaveBeenCalled();
+  });
+
+  it("includes legal pages, security.txt, and funnel endpoint in config.matcher", () => {
+    const matcherPattern = config.matcher[0]!;
+    const regex = new RegExp(`^${matcherPattern}$`);
+    for (const pathname of [
+      "/mentions-legales",
+      "/cgv",
+      "/.well-known/security.txt",
+      "/v1/analytics/funnel",
+    ]) {
+      expect(regex.test(pathname)).toBe(true);
+    }
+  });
+
+  it.each(["/mentions-legales/", "/cgv/"])(
+    "canonically redirects trailing-slash %s with 308 and security headers without calling Supabase",
+    async (pathname) => {
+      createServerClientMock.mockClear();
+      const request = new NextRequest(`https://pekulo.app${pathname}`);
+      const response = await proxy(request);
+
+      expect(response.status).toBe(308);
+      expect(response.headers.get("location")).toBe(`https://pekulo.app${pathname.slice(0, -1)}`);
+      expect(response.headers.get("strict-transport-security")).toBe(
+        "max-age=63072000; includeSubDomains; preload",
+      );
+      const csp = response.headers.get("content-security-policy");
+      expect(csp).toContain("default-src");
+      expect(csp).toMatch(/'nonce-[^']+'/);
+      expect(createServerClientMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["/mentions-legales-internal", "/cgv/extra", "/v1/analytics/funnel/extra"])(
     "keeps non-exact sibling path %s auth-protected",
     async (pathname) => {
       createServerClientMock.mockReset();

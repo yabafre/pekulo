@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PublicShell } from "./(public)/_components/public-shell";
 import { WaitlistForm } from "./(public)/_components/waitlist-form";
 import styles from "./(public)/_components/public.module.css";
+import { FunnelPageView } from "@/components/funnel-page-view";
 
 export const metadata: Metadata = {
   title: "Pekulo — Fixe ton cap financier",
@@ -32,6 +33,7 @@ const FAQ_ITEMS = [
 export default function LandingPage() {
   return (
     <PublicShell>
+      <FunnelPageView event="landing_view" />
       {/* 1. Promise / Hero */}
       <section className={styles.section} aria-labelledby="hero-title">
         <h1 id="hero-title" className={styles.heroTitle}>

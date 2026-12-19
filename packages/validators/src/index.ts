@@ -17,3 +17,5 @@ export * from "./realestate";
 export * from "./settings";
 export * from "./transactions";
 export * from "./waitlist";
+
+export * from "./analytics";

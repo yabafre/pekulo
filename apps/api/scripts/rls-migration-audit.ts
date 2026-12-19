@@ -36,6 +36,7 @@ const NON_USER_TABLES = new Set<string>([
   "provider_logo_cache",
   "webhook_inbox",
   "waitlist_entries",
+  "funnel_events",
 ]);
 
 // Minimum policies a user-data table must declare. Audit sister tables

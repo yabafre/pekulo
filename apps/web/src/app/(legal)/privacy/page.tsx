@@ -17,7 +17,7 @@ export default function PrivacyPage() {
           Privacy Policy / Politique de confidentialité
         </Text>
         <Text render="p" fontSize="$xs" color="$colorTertiary">
-          Last updated: 2026-11-25
+          Last updated: 2026-12-19
         </Text>
       </View>
 
@@ -41,7 +41,9 @@ export default function PrivacyPage() {
           Account identity (email address, password hash managed by Supabase Auth) and financial
           records you enter or connect (accounts, balances, transactions, holdings, real estate,
           compass targets, and monthly aggregates). Used solely for app functionality, linked to
-          your account, and isolated via PostgreSQL Row Level Security.
+          your account, and isolated via PostgreSQL Row Level Security. First-party funnel analytics
+          are cookieless, store only anonymous event names and timestamps (zero PII, zero cookies or
+          localStorage writes), and respect Do Not Track and Global Privacy Control.
         </Text>
       </View>
 
@@ -50,12 +52,14 @@ export default function PrivacyPage() {
           3. Sub-processors &amp; AI Categorisation
         </Text>
         <Text render="p" fontSize="$bodySm" color="$colorSecondary">
-          Infrastructure and authentication: Supabase (encrypted at rest and TLS in transit).
-          Optional bank aggregation (web, explicit consent): Bridge (ACPR-regulated AISP).
-          Transaction categorisation runs locally (Apple FoundationModels or self-hosted Ollama) by
-          default; third-party AI APIs (Mistral AI by default) are disabled by default and require
-          explicit opt-in consent naming the provider, receiving only transaction label, amount,
-          currency, and date (zero user identifiers or account numbers).
+          Infrastructure and authentication: Supabase (database and Auth, encrypted at rest and TLS
+          in transit), Vercel (web hosting), and Dokploy on VPS (API hosting). Payment processing:
+          Stripe Payments Europe, Ltd. (subscription billing only; receives no financial records you
+          enter in Pekulo). Optional bank aggregation (web, explicit consent): Bridge
+          (ACPR-regulated AISP). Transaction categorisation runs locally (Apple FoundationModels or
+          self-hosted Ollama) by default; third-party AI APIs (Mistral AI by default) are disabled
+          by default and require explicit opt-in consent naming the provider, receiving only
+          transaction label, amount, currency, and date (zero user identifiers or account numbers).
         </Text>
       </View>
 

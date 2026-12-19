@@ -1,0 +1,13 @@
+// Story 14-3 (#178) — anonymous cookieless funnel events.
+// Non-user table (no user_id, no email, no IP, no FK): RLS is ENABLED with
+// 0 policies (deny-all to PostgREST anon/authenticated; apps/api service-role
+// bypasses RLS). Registered in ID_PREFIXES ("fte"), NON_USER_MODELS,
+// rls-migration-audit.ts#NON_USER_TABLES, and .oxlintrc.json#unscopedModels.
+model FunnelEvent {
+  id        String   @id
+  event     String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([event, createdAt])
+  @@map("funnel_events")
+}

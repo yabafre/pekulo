@@ -24,6 +24,7 @@ const NON_USER_MODELS = new Set<string>([
   "ProviderLogoCache",
   "WebhookInbox",
   "WaitlistEntry",
+  "FunnelEvent",
 ]);
 
 function modelsWithUserId(): string[] {

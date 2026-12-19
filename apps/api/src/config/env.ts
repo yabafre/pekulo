@@ -212,9 +212,10 @@ const envSchema = z.object({
       })
       .default("x-real-ip"),
   ),
-  // Story 14-2 (#177) — shared secret authenticating the same-origin apps/web
-  // /v1/waitlist proxy so apps/api can key waitlistIpRateLimiter on the real
-  // visitor IP (`x-pekulo-client-ip`) instead of Vercel's shared NAT egress IP.
+  // Stories 14-2 (#177) & 14-3 (#178) — shared secret authenticating the
+  // same-origin apps/web /v1/waitlist and /v1/analytics/funnel proxies so
+  // apps/api can key public IP rate limiters on the real visitor IP
+  // (`x-pekulo-client-ip`) instead of Vercel's shared NAT egress IP.
   WAITLIST_PROXY_SECRET: optionalString(z.string().min(16)),
 });
 

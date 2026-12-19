@@ -17,8 +17,8 @@ describe("id-prefixes.config", () => {
   // AC-3 (verbatim from story 14-2-landing-pricing-and-waitlist:16):
   //   the waitlist table enforces deny-all RLS for public PostgREST roles while
   //   passing all repository schema, RLS, GDPR, and lint gates.
-  it("exposes exactly 27 model entries (26 existing + 14-2 WaitlistEntry:wle)", () => {
-    expect(Object.keys(ID_PREFIXES)).toHaveLength(27);
+  it("exposes exactly 28 model entries (27 existing + 14-3 FunnelEvent:fte)", () => {
+    expect(Object.keys(ID_PREFIXES)).toHaveLength(28);
   });
 
   it("every prefix matches /^[a-z]{2,4}$/ (or is null for brownfield models)", () => {
@@ -68,6 +68,7 @@ describe("id-prefixes.config", () => {
       "DashboardLayout",
       "UserPref",
       "WaitlistEntry",
+      "FunnelEvent",
       "WebhookInbox",
     ].sort();
     expect(Object.keys(ID_PREFIXES).sort()).toEqual(expected);
@@ -159,5 +160,9 @@ describe("id-prefixes.config", () => {
   // Story 14-2 (#177): waitlist_entries table with synthetic id prefixed by wle.
   it("WaitlistEntry prefix resolves to wle (story 14-2)", () => {
     expect(getPrefix("WaitlistEntry")).toBe("wle");
+  });
+
+  it("FunnelEvent prefix resolves to fte (story 14-3)", () => {
+    expect(getPrefix("FunnelEvent")).toBe("fte");
   });
 });
