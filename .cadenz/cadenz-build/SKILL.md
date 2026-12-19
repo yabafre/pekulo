@@ -11,7 +11,7 @@ disable-model-invocation: true
 license: MIT
 metadata:
   author: yabafre
-  version: 7.6.1
+  version: 7.6.2
 ---
 <!-- AUTO-GENERATED from SKILL.md.tmpl. Edits will be overwritten. Run: npm run gen:skill-docs -->
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.

@@ -9,7 +9,7 @@ argument-hint: "[--headless]"
 license: MIT
 metadata:
   author: yabafre
-  version: 7.6.1
+  version: 7.6.2
 ---
 
 Follow the instructions in `.cadenz/cadenz-prd/workflow.md`.

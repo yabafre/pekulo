@@ -10,7 +10,7 @@ argument-hint: "[--skill <name>] [--new-skill <name>] [--reset]"
 license: MIT
 metadata:
   author: yabafre
-  version: 7.6.1
+  version: 7.6.2
 ---
 <!-- AUTO-GENERATED from SKILL.md.tmpl. Edits will be overwritten. Run: npm run gen:skill-docs -->
 

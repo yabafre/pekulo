@@ -11,7 +11,7 @@ disable-model-invocation: true
 license: MIT
 metadata:
   author: yabafre
-  version: 7.6.1
+  version: 7.6.2
 superseded-by: cadenz-arch
 ---
 
