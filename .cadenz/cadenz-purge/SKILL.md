@@ -10,7 +10,7 @@ disable-model-invocation: true
 license: MIT
 metadata:
   author: yabafre
-  version: 7.6.1
+  version: 7.6.2
 superseded-by: cadenz-customize
 ---
 <!-- AUTO-GENERATED from SKILL.md.tmpl. Edits will be overwritten. Run: npm run gen:skill-docs -->
@@ -22,6 +22,22 @@ superseded-by: cadenz-customize
 # Cadenz Purge — Doc Hygiene + Index
 
 Walk the Cadenz output directory. For each entry: canonical / unknown / archived. Regenerate the INDEX entry point. Triage orphans interactively. **Read-only by default** — moves and deletes need explicit user choice per file.
+
+## Deterministic Migration Fast Path (v7.6.2)
+
+Never edit dozens of legacy files or hand-craft `events/*.jsonl` manually. Use the deterministic Node/TS runtime commands first:
+- **Preview legacy APED → Cadenz rename** (strict word boundaries — zero false positives on `escaped`/`shaped`, skips `sync-logs/` & `ux-preview/`):
+  ```bash
+  npx cadenz migrate --clean-state --migrate-jsonl
+  ```
+- **Apply rename + strip out-of-schema `state.yaml` fields (`reviewed_at`, `source`) + migrate all block/inline YAML stories to `events/*.jsonl`**:
+  ```bash
+  npx cadenz migrate --apply --clean-state --migrate-jsonl
+  ```
+- **State-only YAML → JSONL migration (handles inline `{ ... }` flow mappings)**:
+  ```bash
+  npx cadenz state --migrate --clean-state
+  ```
 
 ## Activation
 

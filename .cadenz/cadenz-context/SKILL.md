@@ -9,7 +9,7 @@ allowed-paths:
 license: MIT
 metadata:
   author: yabafre
-  version: 7.6.1
+  version: 7.6.2
 disable-model-invocation: true
 superseded-by: cadenz-recon
 ---
