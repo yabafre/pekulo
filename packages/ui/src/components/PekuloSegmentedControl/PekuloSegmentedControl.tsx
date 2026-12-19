@@ -1,7 +1,7 @@
 "use client";
 
-import type { ComponentType } from "react";
-import { Text, View, styled } from "tamagui";
+import { useRef, type ComponentType, type KeyboardEvent } from "react";
+import { Text, View, styled, useTheme } from "tamagui";
 
 type LucideIcon = ComponentType<{ size?: number; color?: string }>;
 
@@ -37,6 +37,7 @@ const Segment = styled(View, {
   gap: 6,
   flex: 1,
   height: 36,
+  paddingHorizontal: "$3",
   borderRadius: "$md",
   cursor: "pointer",
   backgroundColor: "transparent",
@@ -53,11 +54,27 @@ export function PekuloSegmentedControl<T extends string>({
   options,
   ariaLabel,
 }: PekuloSegmentedControlProps<T>) {
+  const theme = useTheme();
   const n = options.length;
   const activeIndex = Math.max(
     0,
     options.findIndex((o) => o.value === value),
   );
+  const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const handleKeyDown = (index: number) => (event: KeyboardEvent<HTMLElement>) => {
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      nextIndex = (index + 1) % n;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      nextIndex = (index - 1 + n) % n;
+    }
+    if (nextIndex === null) return;
+    event.preventDefault();
+    const nextOption = options[nextIndex];
+    if (!nextOption) return;
+    onChange(nextOption.value);
+    buttonRefs.current[nextIndex]?.focus();
+  };
   return (
     <View
       role="radiogroup"
@@ -89,17 +106,24 @@ export function PekuloSegmentedControl<T extends string>({
           transition: "transform 220ms ease",
         }}
       />
-      {options.map((opt) => {
+      {options.map((opt, index) => {
         const Icon = opt.icon;
         const active = value === opt.value;
+        const colorToken = (active ? "$color" : "$colorSecondary") as never;
+        const iconColor = active ? theme.color.val : theme.colorSecondary.val;
         return (
-          <Segment key={opt.value} onPress={() => onChange(opt.value)} aria-checked={active}>
-            <Icon size={14} color="currentColor" />
-            <Text
-              color={(active ? "$color" : "$colorSecondary") as never}
-              fontSize="$caption"
-              fontWeight="500"
-            >
+          <Segment
+            key={opt.value}
+            ref={(el: unknown) => {
+              buttonRefs.current[index] = el as HTMLButtonElement | null;
+            }}
+            onPress={() => onChange(opt.value)}
+            onKeyDown={handleKeyDown(index)}
+            aria-checked={active}
+            tabIndex={active ? 0 : -1}
+          >
+            <Icon size={14} color={iconColor} />
+            <Text color={colorToken} fontSize="$caption" fontWeight="500">
               {opt.label}
             </Text>
           </Segment>

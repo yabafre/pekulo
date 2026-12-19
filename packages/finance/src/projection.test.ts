@@ -40,19 +40,40 @@ describe("computeProjection", () => {
     expect(out.points[0]!.eur).toBe(-5_000);
   });
 
-  test("AC-4: near-zero real rate takes the linear limit", () => {
+  test("oracle: matches closed-form effective monthly compounding in real euros", () => {
     const out = computeProjection({
-      ...base,
-      annualRate: 0.03,
-      annualFeeDrag: 0,
-      inflationRate: 0.03,
-      scenarioSpread: 0,
+      currentWealthEur: 50_000,
+      monthlyContribution: 500,
+      annualRate: 0.07,
+      annualFeeDrag: 0.005,
+      inflationRate: 0.02,
+      scenarioSpread: 0.02,
+      horizonYears: 20,
+      displayMode: "real",
     });
-    expect(out.realRate).toBe(0);
-    expect(out.finalEur).toBe(
-      base.currentWealthEur + base.monthlyContribution * 12 * base.horizonYears,
-    );
-    expect(Number.isFinite(out.finalEur)).toBe(true);
+    const realAnnual = 1.065 / 1.02 - 1;
+    const im = (1 + realAnnual) ** (1 / 12) - 1;
+    const m = 20 * 12;
+    const expected = 50_000 * (1 + im) ** m + 500 * (((1 + im) ** m - 1) / im);
+    expectRelClose(out.realFinalEur, expected, 1e-10);
+    expect(out.finalEur).toBe(out.realFinalEur);
+  });
+
+  test("AC-4: exact and non-zero near-zero real rates take the linear limit", () => {
+    for (const annualRate of [0.03, 0.03 + 1e-13, 0.03 - 1e-13]) {
+      const out = computeProjection({
+        ...base,
+        annualRate,
+        annualFeeDrag: 0,
+        inflationRate: 0.03,
+        scenarioSpread: 0,
+      });
+      expect(out.finalEur).toBeCloseTo(
+        base.currentWealthEur + base.monthlyContribution * 12 * base.horizonYears,
+        6,
+      );
+      expect(Number.isFinite(out.finalEur)).toBe(true);
+    }
   });
 
   test("AC-5: scenario net rates are net ± spread", () => {
@@ -83,7 +104,7 @@ describe("computeProjection", () => {
     expect(() => computeProjection({ ...base, horizonYears: 0 })).toThrow(FinanceError);
   });
 
-  test("guard: overflow throws FinanceError", () => {
+  test("guard: overflow throws FinanceError in both real and nominal modes", () => {
     expect(() =>
       computeProjection({
         ...base,
@@ -91,6 +112,20 @@ describe("computeProjection", () => {
         monthlyContribution: 1e308,
         annualRate: 1,
         horizonYears: 50,
+      }),
+    ).toThrow(FinanceError);
+
+    // Finite in real terms (real rate = 0), overflows only when inflated to nominal.
+    expect(() =>
+      computeProjection({
+        currentWealthEur: 1e307,
+        monthlyContribution: 0,
+        annualRate: 0.15,
+        annualFeeDrag: 0,
+        inflationRate: 0.15,
+        scenarioSpread: 0,
+        horizonYears: 50,
+        displayMode: "nominal",
       }),
     ).toThrow(FinanceError);
   });

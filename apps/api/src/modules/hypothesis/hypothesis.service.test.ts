@@ -145,15 +145,28 @@ describe("hypothesis.service — projection (story 7-3 + 14-1)", () => {
       scenarioSpread: 0.02,
       displayMode: "real" as const,
     };
+    const expectedWriteData = {
+      objectif: 800_000,
+      horizonYears: 30,
+      monthlyContribution: 1_000,
+      perfEtfAnnuelle: 0.05,
+      feeDrag: 0,
+      inflationRate: 0.02,
+      scenarioSpread: 0.02,
+      displayMode: "real",
+    };
     const result = await service.recordProjection("user-uuid", input);
     expect(result).toEqual(input);
     expect(mocks.upsert).toHaveBeenCalledTimes(1);
     const call = mocks.upsert.mock.calls[0]?.[0];
     expect(call?.where).toEqual({ userId: "user-uuid" });
-    expect(call?.update).toEqual(input);
+    expect(call?.update).toEqual(expectedWriteData);
+    expect(call?.update).not.toHaveProperty("annualFeeDrag");
     expect(call?.create.userId).toBe("user-uuid");
     expect(call?.create.monthlyContribution).toBe(1_000);
-    expect(Object.keys(call?.update ?? {}).sort()).toEqual(Object.keys(input).sort());
+    expect(call?.create.feeDrag).toBe(0);
+    expect(call?.create).not.toHaveProperty("annualFeeDrag");
+    expect(Object.keys(call?.update ?? {}).sort()).toEqual(Object.keys(expectedWriteData).sort());
   });
 
   // The `getProjection` assertions below are unchanged: points[0] === wealth,

@@ -176,7 +176,7 @@ export function createHypothesisService(deps: { client: ExtendedPrismaClient }):
         horizonYears: input.horizonYears,
         monthlyContribution: input.monthlyContribution,
         perfEtfAnnuelle: input.perfEtfAnnuelle,
-        annualFeeDrag: input.annualFeeDrag,
+        feeDrag: input.annualFeeDrag,
         inflationRate: input.inflationRate,
         scenarioSpread: input.scenarioSpread,
         displayMode: input.displayMode,

@@ -90,12 +90,32 @@ describe("buildChartModel", () => {
     expect(model.pessimistic[1]).toBeCloseTo(70_000 * 1.02, 6);
   });
 
-  it("clamps actual to the required-ramp length on a horizon mismatch (F2)", () => {
+  it("clamps all scenario curves to the required-ramp length on a horizon mismatch (F2)", () => {
+    const fourPoints = (base: number) => [
+      { year: 0, eur: base },
+      { year: 1, eur: base + 10_000 },
+      { year: 2, eur: base + 20_000 },
+      { year: 3, eur: base + 30_000 },
+    ];
     const longer = {
       ...projection,
-      points: curve({ year0: 60_000, year1: 80_000, year2: 100_000 }),
+      horizonYears: 3,
+      points: fourPoints(60_000),
+      scenarios: {
+        pessimistic: { ...projection.scenarios.pessimistic, points: fourPoints(50_000) },
+        realistic: { ...projection.scenarios.realistic, points: fourPoints(60_000) },
+        optimistic: { ...projection.scenarios.optimistic, points: fourPoints(70_000) },
+      },
     };
     const model = buildChartModel(longer, gap, 2026, 60_000);
-    expect(model.actual).toHaveLength(3);
+    expect(model.actual).toEqual([60_000, 70_000, 80_000]);
+    expect(model.pessimistic).toEqual([50_000, 60_000, 70_000]);
+    expect(model.optimistic).toEqual([70_000, 80_000, 90_000]);
+  });
+
+  it("converts capMarker fallback to nominal when requiredPoints is empty", () => {
+    const emptyGap = { ...gap, requiredPoints: [] };
+    const model = buildChartModel(projection, emptyGap, 2026, 60_000, "nominal");
+    expect(model.capMarker.value).toBeCloseTo(200_000 * 1.02 ** 2, 6);
   });
 });

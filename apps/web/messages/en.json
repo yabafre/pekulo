@@ -586,6 +586,7 @@
       "ariaLabelLoading": "Projection (loading)",
       "ariaLabelUnavailable": "Projection unavailable",
       "loading": "Loading the projection…",
+      "error": "Unable to load your projection right now.",
       "noCap": "Set your target to see your projection.",
       "action": "{monthly} / month · {rate}% / year",
       "chartAria": "Projection vs required cap"
@@ -602,12 +603,16 @@
       "gap": "Short {amount} / month to reach the cap."
     },
     "realBasis": {
-      "formula": "Real basis: inflation {inflation}% / year · fees {fees}% / year · 3 scenarios ± {spread} pts. Contributions are expressed in today's euros; the verdict and gap stay in constant euros.",
-      "disclaimer": "User-defined hypotheses — not investment advice, no guaranteed return, excludes taxes and market volatility."
+      "formula": "Real basis: inflation {inflation}% / year · fees {fees}% / year · 3 scenarios ± {spread} pp. Contributions are expressed in today's euros; the verdict and gap stay in constant euros.",
+      "disclaimer": "Your own hypotheses — not investment advice, no guaranteed return, excludes taxes and market volatility."
     },
     "settings": {
       "title": "Projection hypothesis",
       "ariaLabel": "Projection hypothesis",
+      "ariaLabelLoading": "Projection hypothesis (loading)",
+      "ariaLabelUnavailable": "Projection hypothesis unavailable",
+      "loading": "Loading projection hypothesis…",
+      "error": "Unable to load your projection hypothesis right now.",
       "monthlyContribution": "Monthly contribution",
       "annualRate": "Assumed annual return",
       "annualFeeDrag": "Annual fees",

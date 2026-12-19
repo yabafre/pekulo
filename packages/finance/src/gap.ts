@@ -45,10 +45,14 @@ export function computeRequiredCurve(input: RequiredCurveInput): ProjectionPoint
   }
   assertObjectif(objectif);
   assertHorizon(horizonYears);
-  return Array.from({ length: horizonYears + 1 }, (_unused, k) => ({
-    year: k,
-    eur: currentWealthEur + (objectif - currentWealthEur) * (k / horizonYears),
-  }));
+  return Array.from({ length: horizonYears + 1 }, (_unused, k) => {
+    const t = k / horizonYears;
+    const eur = currentWealthEur * (1 - t) + objectif * t;
+    if (!Number.isFinite(eur)) {
+      throw new FinanceError("OVERFLOW", "required curve overflowed to a non-finite value");
+    }
+    return { year: k, eur };
+  });
 }
 
 /**
@@ -62,8 +66,8 @@ export function computeMonthlyGap(input: MonthlyGapInput): MonthlyGapResult {
   }
   assertObjectif(objectif);
   assertHorizon(horizonYears);
-  if (!(realAnnualRate > -1)) {
-    throw new FinanceError("INVALID_RATE", "realAnnualRate must be > -1");
+  if (!Number.isFinite(realAnnualRate) || realAnnualRate <= -1) {
+    throw new FinanceError("INVALID_RATE", "realAnnualRate must be finite and > -1");
   }
 
   const shortfall = objectif - projectedFinalEur;

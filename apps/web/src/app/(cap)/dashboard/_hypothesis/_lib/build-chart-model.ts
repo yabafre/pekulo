@@ -44,6 +44,11 @@ export function buildChartModel(
 
   const required = toMode(gap.requiredPoints, "real", targetMode, projection.inflationRate);
 
+  const fallbackCapValue =
+    targetMode === "nominal"
+      ? gap.requiredFinalEur * (1 + projection.inflationRate) ** gap.horizonYears
+      : gap.requiredFinalEur;
+
   return {
     years,
     actual: convert(projection.scenarios.realistic.points, projection.displayMode),
@@ -53,7 +58,7 @@ export function buildChartModel(
     nowMarker: { year: baseYear, value: currentWealthEur },
     capMarker: {
       year: baseYear + gap.horizonYears,
-      value: required[required.length - 1] ?? gap.requiredFinalEur,
+      value: required[required.length - 1] ?? fallbackCapValue,
     },
   };
 }

@@ -1,27 +1,62 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { PekuloSettingRow, Section } from "@pekulo/ui";
-import { View } from "@pekulo/ui/client";
+import { useLocale, useTranslations } from "next-intl";
+import { PekuloSettingRow, PekuloSkeleton, Section } from "@pekulo/ui";
+import { Text, View } from "@pekulo/ui/client";
 import { useHypothesisProjection } from "../_hooks/use-hypothesis-projection";
-
-const eur0 = new Intl.NumberFormat("fr-FR", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-});
 
 // Story 7-4 (FR-57) + Story 14-1 — READ-ONLY real-projection inputs.
 export function HypothesisSettings() {
   const t = useTranslations("hypothesis");
+  const locale = useLocale();
   const projection = useHypothesisProjection(0);
+
+  if (projection.isLoading) {
+    return (
+      <Section title={t("settings.title")} ariaLabel={t("settings.ariaLabelLoading")}>
+        <View role="status" aria-live="polite">
+          <Text
+            color="$colorTertiary"
+            fontSize="$caption"
+            position="absolute"
+            width={1}
+            height={1}
+            overflow="hidden"
+          >
+            {t("settings.loading")}
+          </Text>
+          <PekuloSkeleton block height={144} />
+        </View>
+      </Section>
+    );
+  }
+  if (projection.isError || !projection.data) {
+    return (
+      <Section title={t("settings.title")} ariaLabel={t("settings.ariaLabelUnavailable")}>
+        <Text role="alert" color="$colorTertiary" fontSize="$caption">
+          {t("settings.error")}
+        </Text>
+      </Section>
+    );
+  }
+
+  const eur0 = new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: "EUR",
+    maximumFractionDigits: 0,
+  });
+  const pct2 = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
   const data = projection.data;
-  const monthly = data?.monthlyContribution ?? 0;
-  const ratePct = ((data?.annualRate ?? 0) * 100).toFixed(2);
-  const feePct = ((data?.annualFeeDrag ?? 0) * 100).toFixed(2);
-  const inflationPct = ((data?.inflationRate ?? 0.02) * 100).toFixed(2);
-  const spreadPct = ((data?.scenarioSpread ?? 0.02) * 100).toFixed(2);
-  const mode = data?.displayMode ?? "real";
+  const monthly = data.monthlyContribution;
+  const ratePct = pct2.format(data.annualRate * 100);
+  const feePct = pct2.format(data.annualFeeDrag * 100);
+  const inflationPct = pct2.format(data.inflationRate * 100);
+  const spreadPct = pct2.format(data.scenarioSpread * 100);
+  const mode = data.displayMode;
 
   return (
     <Section title={t("settings.title")} ariaLabel={t("settings.ariaLabel")}>

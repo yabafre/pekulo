@@ -67,7 +67,11 @@ function inMemoryHypothesisService(): HypothesisService {
         currentWealthEur,
         monthlyContribution: p?.monthlyContribution ?? 0,
         annualRate: p?.perfEtfAnnuelle ?? defaultHypotheses.perfEtfAnnuelle,
+        annualFeeDrag: p?.annualFeeDrag,
+        inflationRate: p?.inflationRate,
+        scenarioSpread: p?.scenarioSpread,
         horizonYears: p?.horizonYears ?? defaultHypotheses.horizonYears,
+        displayMode: p?.displayMode,
       });
     },
   };
@@ -290,6 +294,45 @@ describe("hypothesis bridge (integration)", () => {
     expect(projection.json.points).toHaveLength(31);
     expect(projection.json.points[0]!.eur).toBe(60_000);
     expect(projection.json.finalEur).toBe(projection.json.points[30]!.eur);
+  });
+
+  test("AC-5 + AC-9: non-default real-euros fields round-trip through recordProjection → getProjection", async () => {
+    const headers = {
+      Authorization: `Bearer ${await signValid()}`,
+      "Content-Type": "application/json",
+    };
+    const projectionInput = {
+      objectif: 800_000,
+      horizonYears: 20,
+      monthlyContribution: 500,
+      perfEtfAnnuelle: 0.06,
+      annualFeeDrag: 0.005,
+      inflationRate: 0.025,
+      scenarioSpread: 0.015,
+      displayMode: "nominal" as const,
+    };
+
+    const recRes = await fetch(`${baseUrl}/rpc/v1/hypothesis/recordProjection`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ json: projectionInput }),
+    });
+    expect(recRes.status).toBe(200);
+
+    const projRes = await fetch(`${baseUrl}/rpc/v1/hypothesis/getProjection`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ json: { currentWealthEur: 100_000 } }),
+    });
+    expect(projRes.status).toBe(200);
+    const projection = (await projRes.json()) as { json: HypothesisProjection };
+    expect(projection.json.annualFeeDrag).toBe(0.005);
+    expect(projection.json.inflationRate).toBe(0.025);
+    expect(projection.json.scenarioSpread).toBe(0.015);
+    expect(projection.json.displayMode).toBe("nominal");
+    expect(projection.json.netRate).toBeCloseTo(0.055, 12);
+    expect(projection.json.scenarios.pessimistic.netRate).toBeCloseTo(0.04, 12);
+    expect(projection.json.scenarios.optimistic.netRate).toBeCloseTo(0.07, 12);
   });
 
   test("isolated stores: two parallel users don't bleed userIds across requests", async () => {

@@ -162,10 +162,16 @@ function computeScenarioCurve(netRate: number, input: NormalizedInput): Scenario
 
   const points =
     input.displayMode === "nominal"
-      ? realPoints.map(({ year, eur }) => ({
-          year,
-          eur: eur * (1 + input.inflationRate) ** year,
-        }))
+      ? realPoints.map(({ year, eur }) => {
+          const nominalEur = eur * (1 + input.inflationRate) ** year;
+          if (!Number.isFinite(nominalEur)) {
+            throw new FinanceError(
+              "OVERFLOW",
+              "projected nominal wealth overflowed to a non-finite value",
+            );
+          }
+          return { year, eur: nominalEur };
+        })
       : realPoints;
 
   const lastReal = realPoints[realPoints.length - 1]!;

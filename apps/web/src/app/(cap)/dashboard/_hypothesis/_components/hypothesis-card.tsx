@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Coins, LineChart } from "lucide-react";
 import {
   PekuloProjectionChart,
@@ -16,19 +16,24 @@ import { useHypothesisProjection } from "../_hooks/use-hypothesis-projection";
 import { useHypothesisGap } from "../_hooks/use-hypothesis-gap";
 import { buildChartModel } from "../_lib/build-chart-model";
 
-const eur0 = new Intl.NumberFormat("fr-FR", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-});
-
 // Story 7-4 (FR-57/58/59) + Story 14-1 — the Cap-view Hypothèse card.
 // Real-basis verdict + 3-scenario band + real/nominal toggle (client-side only).
 export function HypothesisCard({ currentWealth }: { currentWealth: number }) {
   const t = useTranslations("hypothesis");
+  const locale = useLocale();
   const [displayMode, setDisplayMode] = useState<HypothesisDisplayMode | null>(null);
   const projection = useHypothesisProjection(currentWealth);
   const gap = useHypothesisGap(currentWealth);
+
+  const eur0 = new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: "EUR",
+    maximumFractionDigits: 0,
+  });
+  const pct2 = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 
   if (projection.isLoading || gap.isLoading) {
     return (
@@ -49,10 +54,19 @@ export function HypothesisCard({ currentWealth }: { currentWealth: number }) {
       </Section>
     );
   }
-  if (projection.isError || gap.isError || !projection.data || !gap.data) {
+  if (projection.isError || gap.isError) {
     return (
       <Section title={t("card.title")} ariaLabel={t("card.ariaLabelUnavailable")}>
         <Text role="alert" color="$colorTertiary" fontSize="$caption">
+          {t("card.error")}
+        </Text>
+      </Section>
+    );
+  }
+  if (!projection.data || !gap.data) {
+    return (
+      <Section title={t("card.title")} ariaLabel={t("card.ariaLabelUnavailable")}>
+        <Text color="$colorTertiary" fontSize="$caption">
           {t("card.noCap")}
         </Text>
       </Section>
@@ -64,26 +78,30 @@ export function HypothesisCard({ currentWealth }: { currentWealth: number }) {
   const activeMode = displayMode ?? proj.displayMode;
   const baseYear = new Date().getFullYear();
   const model = buildChartModel(proj, g, baseYear, currentWealth, activeMode);
-  const ratePct = (proj.annualRate * 100).toFixed(1);
+  const ratePct = pct2.format(proj.annualRate * 100);
 
   const targetYear = baseYear + g.horizonYears;
   // Verdict + delta stay in REAL euros (AC-3) — never money-illusion flipped.
   const delta = g.projectedFinalEur - g.requiredFinalEur;
   const reaches = delta >= 0;
-  const signedDelta = `${reaches ? "+" : "−"}${eur0.format(Math.abs(delta))}`;
+  const roundedAbsDelta = Math.round(Math.abs(delta));
+  const signedDelta =
+    roundedAbsDelta === 0
+      ? eur0.format(0)
+      : `${reaches ? "+" : "−"}${eur0.format(roundedAbsDelta)}`;
   const gapEur = g.reachesCap ? undefined : g.gapEurPerMonth;
   const showGap = !reaches && gapEur != null && gapEur > 0;
 
-  const inflationPct = (proj.inflationRate * 100).toFixed(1);
-  const feePct = (proj.annualFeeDrag * 100).toFixed(1);
-  const spreadPct = (proj.scenarioSpread * 100).toFixed(1);
+  const inflationPct = pct2.format(proj.inflationRate * 100);
+  const feePct = pct2.format(proj.annualFeeDrag * 100);
+  const spreadPct = pct2.format(proj.scenarioSpread * 100);
 
   return (
     <Section
       title={t("card.title")}
       ariaLabel={t("card.ariaLabel")}
       action={
-        <Text color="$colorTertiary" fontSize="$caption">
+        <Text color="$colorTertiary" fontSize="$caption" fontVariant={["tabular-nums"]}>
           {t("card.action", { monthly: eur0.format(proj.monthlyContribution), rate: ratePct })}
         </Text>
       }
@@ -116,7 +134,7 @@ export function HypothesisCard({ currentWealth }: { currentWealth: number }) {
           deltaLabel={t("verdict.delta", { delta: signedDelta })}
           gapLabel={showGap ? t("verdict.gap", { amount: eur0.format(gapEur) }) : undefined}
         />
-        <Text color="$colorTertiary" fontSize="$caption">
+        <Text color="$colorTertiary" fontSize="$caption" fontVariant={["tabular-nums"]}>
           {t("realBasis.formula", {
             inflation: inflationPct,
             fees: feePct,

@@ -28,15 +28,25 @@ export function computeCompassCurve(input: CompassCurveInput): CompassCurveResul
   if (!Number.isFinite(compass.horizonYears) || compass.horizonYears <= 0) {
     throw new FinanceError("INVALID_TARGET", "horizonYears must be a finite number > 0");
   }
+  const startMs = startDate.getTime();
+  const todayMs = today.getTime();
+  if (!Number.isFinite(startMs) || !Number.isFinite(todayMs)) {
+    throw new FinanceError("INVALID_INPUT", "startDate and today must be valid dates");
+  }
   for (const s of snapshots) {
+    if (!Number.isFinite(s.at.getTime())) {
+      throw new FinanceError("INVALID_INPUT", "snapshot date must be valid");
+    }
     if (!Number.isFinite(s.totalEur) || s.totalEur < 0) {
       throw new FinanceError("INVALID_WEALTH", "snapshot totalEur must be a finite number >= 0");
     }
   }
 
-  const startMs = startDate.getTime();
   const endMs = startMs + compass.horizonYears * DAYS_PER_YEAR * MS_PER_DAY;
   const span = endMs - startMs;
+  if (!Number.isFinite(span) || span <= 0 || !Number.isFinite(new Date(endMs).getTime())) {
+    throw new FinanceError("INVALID_TARGET", "horizonYears produces an invalid or empty date span");
+  }
 
   const planEurAt = (at: Date): number => {
     const ratio = (at.getTime() - startMs) / span;
