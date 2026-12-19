@@ -25,7 +25,7 @@
     "bun.lock",
     "*.lock",
     "apps/web/supabase-schema.sql",
-    ".aped/",
+    ".cadenz/",
     ".agents/",
     "docs/state.yaml",
     "docs/state-corrections.yaml",

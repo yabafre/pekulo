@@ -1,0 +1,11 @@
+# Committed team cross-skill rules (Layer 2).
+# Uncomment and adapt as needed — preserved across `cadenz --update`.
+#
+# [[rules]]
+# match = "cadenz-*"
+# persistent_facts = [
+#   "Never edit generated files under src/gen/.",
+# ]
+# principles = [
+#   "Prefer deterministic hooks/linters over prose rules.",
+# ]

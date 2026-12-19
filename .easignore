@@ -34,7 +34,7 @@ apps/web/e2e
 apps/web/playwright-report
 apps/web/test-results
 docs
-.aped
+.cadenz
 .agents
 .claude
 .codex
