@@ -22,7 +22,7 @@ import { mountOrpc, type PekuloRpcRouter } from "../../platform/http/orpc-mount"
 import { createJwtVerifier } from "../../platform/security";
 import { extractRequestId } from "../../common/errors";
 import { hashUserId } from "../../common/security-primitives/hash-user-id";
-import { computeProjectionCurve } from "../../common/derive/projection-curve";
+import { computeProjection } from "@pekulo/finance";
 import { createHypothesisRouter } from "./hypothesis.routes";
 import type { HypothesisService } from "./hypothesis.service";
 import type { HypothesisProjection } from "@pekulo/types";
@@ -63,11 +63,15 @@ function inMemoryHypothesisService(): HypothesisService {
       // Mirrors the real service's fallback: no recorded projection → 0
       // contribution + the default rate/horizon (the curve never reads a clock).
       const p = projectionStore.get(userId);
-      return computeProjectionCurve({
+      return computeProjection({
         currentWealthEur,
         monthlyContribution: p?.monthlyContribution ?? 0,
         annualRate: p?.perfEtfAnnuelle ?? defaultHypotheses.perfEtfAnnuelle,
+        annualFeeDrag: p?.annualFeeDrag,
+        inflationRate: p?.inflationRate,
+        scenarioSpread: p?.scenarioSpread,
         horizonYears: p?.horizonYears ?? defaultHypotheses.horizonYears,
+        displayMode: p?.displayMode,
       });
     },
   };
@@ -255,6 +259,15 @@ describe("hypothesis bridge (integration)", () => {
       monthlyContribution: 1_000,
       perfEtfAnnuelle: 0.05,
     };
+    // AC-6: a legacy 4-field write is accepted; the schema applies the real-euros
+    // defaults, and the echo is a strict superset of the old shape.
+    const expectedRecorded = {
+      ...projectionInput,
+      annualFeeDrag: 0,
+      inflationRate: 0.02,
+      scenarioSpread: 0.02,
+      displayMode: "real",
+    };
 
     // FR-57: record the four projection inputs — the write echoes them back.
     const recRes = await fetch(`${baseUrl}/rpc/v1/hypothesis/recordProjection`, {
@@ -263,8 +276,8 @@ describe("hypothesis bridge (integration)", () => {
       body: JSON.stringify({ json: projectionInput }),
     });
     expect(recRes.status).toBe(200);
-    const recorded = (await recRes.json()) as { json: typeof projectionInput };
-    expect(recorded.json).toEqual(projectionInput);
+    const recorded = (await recRes.json()) as { json: typeof expectedRecorded };
+    expect(recorded.json).toEqual(expectedRecorded);
 
     // FR-58: project the curve from current wealth + the recorded inputs. The
     // egress hypothesisProjectionSchema validates the payload on the way out.
@@ -281,6 +294,53 @@ describe("hypothesis bridge (integration)", () => {
     expect(projection.json.points).toHaveLength(31);
     expect(projection.json.points[0]!.eur).toBe(60_000);
     expect(projection.json.finalEur).toBe(projection.json.points[30]!.eur);
+  });
+
+  test("AC-5 + AC-9: non-default real-euros fields round-trip through recordProjection → getProjection", async () => {
+    const headers = {
+      Authorization: `Bearer ${await signValid()}`,
+      "Content-Type": "application/json",
+    };
+    const projectionInput = {
+      objectif: 800_000,
+      horizonYears: 20,
+      monthlyContribution: 500,
+      perfEtfAnnuelle: 0.06,
+      annualFeeDrag: 0.005,
+      inflationRate: 0.025,
+      scenarioSpread: 0.015,
+      displayMode: "nominal" as const,
+    };
+
+    const recRes = await fetch(`${baseUrl}/rpc/v1/hypothesis/recordProjection`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ json: projectionInput }),
+    });
+    expect(recRes.status).toBe(200);
+
+    const projRes = await fetch(`${baseUrl}/rpc/v1/hypothesis/getProjection`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ json: { currentWealthEur: 100_000 } }),
+    });
+    expect(projRes.status).toBe(200);
+    const projection = (await projRes.json()) as { json: HypothesisProjection };
+    expect(projection.json.annualFeeDrag).toBe(0.005);
+    expect(projection.json.inflationRate).toBe(0.025);
+    expect(projection.json.scenarioSpread).toBe(0.015);
+    expect(projection.json.displayMode).toBe("nominal");
+    expect(projection.json.netRate).toBeCloseTo(0.055, 12);
+    expect(projection.json.realRate).toBeCloseTo(1.055 / 1.025 - 1, 12);
+    expect(projection.json.scenarios.pessimistic.annualRate).toBeCloseTo(0.045, 12);
+    expect(projection.json.scenarios.pessimistic.netRate).toBeCloseTo(0.04, 12);
+    expect(projection.json.scenarios.pessimistic.realRate).toBeCloseTo(1.04 / 1.025 - 1, 12);
+    expect(projection.json.scenarios.realistic.annualRate).toBeCloseTo(0.06, 12);
+    expect(projection.json.scenarios.realistic.netRate).toBeCloseTo(0.055, 12);
+    expect(projection.json.scenarios.realistic.realRate).toBeCloseTo(1.055 / 1.025 - 1, 12);
+    expect(projection.json.scenarios.optimistic.annualRate).toBeCloseTo(0.075, 12);
+    expect(projection.json.scenarios.optimistic.netRate).toBeCloseTo(0.07, 12);
+    expect(projection.json.scenarios.optimistic.realRate).toBeCloseTo(1.07 / 1.025 - 1, 12);
   });
 
   test("isolated stores: two parallel users don't bleed userIds across requests", async () => {

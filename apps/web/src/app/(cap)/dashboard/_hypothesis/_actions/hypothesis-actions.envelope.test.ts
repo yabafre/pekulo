@@ -11,6 +11,7 @@
 // request-context) and neutralise the server-only context side-effect import.
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import type { HypothesisProjectionDto } from "@pekulo/validators";
 
 const { recordProjection, getProjection } = vi.hoisted(() => ({
   recordProjection: vi.fn(),
@@ -39,6 +40,10 @@ const validInput = {
   horizonYears: 30,
   monthlyContribution: 1_000,
   perfEtfAnnuelle: 0.05,
+  annualFeeDrag: 0,
+  inflationRate: 0.02,
+  scenarioSpread: 0.02,
+  displayMode: "real" as const,
 };
 
 beforeEach(() => {
@@ -55,7 +60,7 @@ describe("recordHypothesisProjection (server action) — AC-7 envelope", () => {
 
   test("a thrown typed oRPC error maps to { ok:false, code } — the code survives", async () => {
     recordProjection.mockRejectedValue(
-      Object.assign(new Error("annualRate must be a finite number in [0, 1]"), {
+      Object.assign(new Error("annualRate must be finite in (-0.5, 1]"), {
         code: "HYPOTHESIS_INVALID_INPUT",
       }),
     );
@@ -63,7 +68,7 @@ describe("recordHypothesisProjection (server action) — AC-7 envelope", () => {
     expect(r).toEqual({
       ok: false,
       code: "HYPOTHESIS_INVALID_INPUT",
-      message: "annualRate must be a finite number in [0, 1]",
+      message: "annualRate must be finite in (-0.5, 1]",
     });
   });
 
@@ -76,13 +81,33 @@ describe("recordHypothesisProjection (server action) — AC-7 envelope", () => {
 
 describe("getHypothesisProjection (server action) — read mirror", () => {
   test("returns the curve directly with no envelope", async () => {
-    const curve = {
+    const scenario = {
+      annualRate: 0.05,
+      netRate: 0.05,
+      realRate: 1.05 / 1.02 - 1,
+      points: [{ year: 0, eur: 60_000 }],
+      finalEur: 1_100_323.294_201_847,
+      realFinalEur: 607_454.12,
+    };
+    const curve: HypothesisProjectionDto = {
       currentWealthEur: 60_000,
       monthlyContribution: 1_000,
       annualRate: 0.05,
+      annualFeeDrag: 0,
+      inflationRate: 0.02,
+      scenarioSpread: 0.02,
+      displayMode: "real",
+      netRate: 0.05,
+      realRate: 1.05 / 1.02 - 1,
       horizonYears: 30,
       points: [{ year: 0, eur: 60_000 }],
       finalEur: 1_100_323.294_201_847,
+      realFinalEur: 607_454.12,
+      scenarios: {
+        pessimistic: { ...scenario, annualRate: 0.03, netRate: 0.03, realRate: 1.03 / 1.02 - 1 },
+        realistic: scenario,
+        optimistic: { ...scenario, annualRate: 0.07, netRate: 0.07, realRate: 1.07 / 1.02 - 1 },
+      },
     };
     getProjection.mockResolvedValue(curve);
     const out = await getHypothesisProjection({ currentWealthEur: 60_000 });

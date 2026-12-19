@@ -10,7 +10,8 @@
 import type { ExtendedPrismaClient } from "../../database";
 import type { HypothesisProjection } from "@pekulo/types";
 import { type RecordProjectionInput, defaultHypotheses, type Hypotheses } from "@pekulo/validators";
-import { computeProjectionCurve } from "../../common/derive/projection-curve";
+import { computeProjection } from "@pekulo/finance";
+import { toHypothesisError } from "../../common/finance-error";
 
 export interface HypothesisService {
   get(userId: string): Promise<Hypotheses>;
@@ -93,7 +94,12 @@ function rowToHypotheses(row: HypothesisRow): Hypotheses {
     creditMensuel: decimalToNumber(row.creditMensuel, defaultHypotheses.creditMensuel),
     dateDebutCredit: String(row.dateDebutCredit ?? defaultHypotheses.dateDebutCredit),
     matelasCible: decimalToNumber(row.matelasCible, defaultHypotheses.matelasCible),
-    perfEtfAnnuelle: decimalToNumber(row.perfEtfAnnuelle, defaultHypotheses.perfEtfAnnuelle),
+    // AC-7: recordProjection widens perf_etf_annuelle to (-0.5, 1], while
+    // hypothesesSchema (GET /v1/hypothesis/get) keeps the budget ratio in [0, 1].
+    perfEtfAnnuelle: Math.max(
+      0,
+      decimalToNumber(row.perfEtfAnnuelle, defaultHypotheses.perfEtfAnnuelle),
+    ),
     augmentationSalaire: decimalToNumber(
       row.augmentationSalaire,
       defaultHypotheses.augmentationSalaire,
@@ -168,20 +174,21 @@ export function createHypothesisService(deps: { client: ExtendedPrismaClient }):
       return rowToHypotheses(row as unknown as HypothesisRow);
     },
     async recordProjection(userId, input) {
-      // Upsert only the four projection columns — the budget columns are left
-      // untouched (ADR-0013: explicit where:{userId} even under the service role).
+      // Real-euros projection columns (ADR-0023). Zod defaults guarantee the
+      // four additive fields are present even for legacy 4-field callers.
       const writeData = {
         objectif: input.objectif,
         horizonYears: input.horizonYears,
         monthlyContribution: input.monthlyContribution,
         perfEtfAnnuelle: input.perfEtfAnnuelle,
+        feeDrag: input.annualFeeDrag,
+        inflationRate: input.inflationRate,
+        scenarioSpread: input.scenarioSpread,
+        displayMode: input.displayMode,
       };
       await deps.client.hypothesis.upsert({
         where: { userId },
         update: writeData,
-        // No `as unknown` cast needed: `Hypothesis` skips the prefixedIds
-        // extension (native gen_random_uuid PK) so `id` is optional in the
-        // generated create input, and `monthly_contribution` is in the client.
         create: { userId, ...writeData },
       });
       return input;
@@ -190,29 +197,37 @@ export function createHypothesisService(deps: { client: ExtendedPrismaClient }):
       const row = await deps.client.hypothesis.findUnique({
         where: { userId },
         select: {
-          objectif: true,
           horizonYears: true,
           perfEtfAnnuelle: true,
           monthlyContribution: true,
+          inflationRate: true,
+          feeDrag: true,
+          scenarioSpread: true,
+          displayMode: true,
         },
       });
-      const objectif = decimalToNumber(row?.objectif, defaultHypotheses.objectif);
       const horizonYears = decimalToNumber(row?.horizonYears, defaultHypotheses.horizonYears);
       const annualRate = decimalToNumber(row?.perfEtfAnnuelle, defaultHypotheses.perfEtfAnnuelle);
-      // monthlyContribution is the new nullable column (defaults to 0 when the
-      // row predates story 7-3 or has never recorded a projection). The select
-      // above types it as `Decimal | null` on `row`, so no cast is needed.
       const monthlyContribution = decimalToNumber(row?.monthlyContribution, 0);
-      // objectif is carried for downstream 7-4 (gap vs compass) but is not a
-      // projection-curve input; the curve needs current wealth + contribution
-      // + rate + horizon only.
-      void objectif;
-      return computeProjectionCurve({
-        currentWealthEur,
-        monthlyContribution,
-        annualRate,
-        horizonYears,
-      });
+      const annualFeeDrag = decimalToNumber(row?.feeDrag, 0);
+      const inflationRate = decimalToNumber(row?.inflationRate, 0.02);
+      const scenarioSpread = decimalToNumber(row?.scenarioSpread, 0.02);
+      const displayMode = row?.displayMode === "nominal" ? "nominal" : "real";
+
+      try {
+        return computeProjection({
+          currentWealthEur,
+          monthlyContribution,
+          annualRate,
+          annualFeeDrag,
+          inflationRate,
+          scenarioSpread,
+          horizonYears,
+          displayMode,
+        });
+      } catch (error) {
+        return toHypothesisError(error);
+      }
     },
   };
 }

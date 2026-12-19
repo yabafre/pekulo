@@ -61,7 +61,7 @@ async function signWith(opts: {
 
 // AC-7 stub curve (story 1-3 L22): the integration test pins the wire shape,
 // not the helper math — the helper has its own deterministic unit tests at
-// common/derive/compass-curve.test.ts.
+// packages/finance/src/compass-curve.test.ts.
 const STUB_CURVE: CompassCurve = {
   startedAt: new Date("2024-01-15T00:00:00Z"),
   actual: [],

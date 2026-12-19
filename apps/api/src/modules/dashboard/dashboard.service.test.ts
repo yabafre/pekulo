@@ -78,9 +78,54 @@ function basePorts(over: Partial<DashboardPorts> = {}): DashboardPorts {
       currentWealthEur: 0,
       monthlyContribution: 0,
       annualRate: 0,
+      annualFeeDrag: 0,
+      inflationRate: 0.02,
+      scenarioSpread: 0.02,
+      displayMode: "real" as const,
+      netRate: 0,
+      realRate: 0,
       horizonYears: 1,
-      points: [{ year: 0, eur: 0 }],
+      points: [
+        { year: 0, eur: 0 },
+        { year: 1, eur: 0 },
+      ],
       finalEur: 0,
+      realFinalEur: 0,
+      scenarios: {
+        pessimistic: {
+          annualRate: 0,
+          netRate: 0,
+          realRate: 0,
+          points: [
+            { year: 0, eur: 0 },
+            { year: 1, eur: 0 },
+          ],
+          finalEur: 0,
+          realFinalEur: 0,
+        },
+        realistic: {
+          annualRate: 0,
+          netRate: 0,
+          realRate: 0,
+          points: [
+            { year: 0, eur: 0 },
+            { year: 1, eur: 0 },
+          ],
+          finalEur: 0,
+          realFinalEur: 0,
+        },
+        optimistic: {
+          annualRate: 0,
+          netRate: 0,
+          realRate: 0,
+          points: [
+            { year: 0, eur: 0 },
+            { year: 1, eur: 0 },
+          ],
+          finalEur: 0,
+          realFinalEur: 0,
+        },
+      },
     }),
     computeProgress,
     ...over,
@@ -367,13 +412,53 @@ describe("dashboard.service.getOverview", () => {
 });
 
 describe("dashboard.service — getHypothesisGap (story 7-4)", () => {
+  const scenarioPoint = (eur: number) => [
+    { year: 0, eur: 60_000 },
+    { year: 30, eur },
+  ];
   const baseProjection = {
     currentWealthEur: 60_000,
     monthlyContribution: 1_000,
     annualRate: 0.05,
+    annualFeeDrag: 0,
+    inflationRate: 0.02,
+    scenarioSpread: 0.02,
+    displayMode: "real" as const,
+    netRate: 0.05,
+    realRate: 0.0294,
     horizonYears: 30,
-    points: [{ year: 0, eur: 60_000 }],
+    points: [
+      { year: 0, eur: 60_000 },
+      { year: 30, eur: 700_000 },
+    ],
     finalEur: 700_000,
+    realFinalEur: 700_000,
+    scenarios: {
+      pessimistic: {
+        annualRate: 0.03,
+        netRate: 0.03,
+        realRate: 0.0098,
+        points: scenarioPoint(500_000),
+        finalEur: 500_000,
+        realFinalEur: 500_000,
+      },
+      realistic: {
+        annualRate: 0.05,
+        netRate: 0.05,
+        realRate: 0.0294,
+        points: scenarioPoint(700_000),
+        finalEur: 700_000,
+        realFinalEur: 700_000,
+      },
+      optimistic: {
+        annualRate: 0.07,
+        netRate: 0.07,
+        realRate: 0.049,
+        points: scenarioPoint(900_000),
+        finalEur: 900_000,
+        realFinalEur: 900_000,
+      },
+    },
   };
   // Minimal port set — getHypothesisGap only touches getCompass + getHypothesisProjection.
   function ports(overrides: Partial<Parameters<typeof createDashboardService>[0]>) {
@@ -411,6 +496,30 @@ describe("dashboard.service — getHypothesisGap (story 7-4)", () => {
     const service = createDashboardService(ports({ getCompass: async () => null }));
     const gap = await service.getHypothesisGap("user-uuid", 60_000);
     expect(gap).toBeNull();
+  });
+
+  test("stays anchored on realFinalEur and realRate when displayMode is nominal (AC-3)", async () => {
+    const nominalProjection = {
+      ...baseProjection,
+      displayMode: "nominal" as const,
+      // Nominal curve exceeds objectif (950k > 800k), while real curve misses (700k < 800k).
+      finalEur: 950_000,
+      realFinalEur: 700_000,
+      points: [
+        { year: 0, eur: 60_000 },
+        { year: 30, eur: 950_000 },
+      ],
+    };
+    const realGap = await createDashboardService(ports({})).getHypothesisGap("user-uuid", 60_000);
+    const nominalGap = await createDashboardService(
+      ports({ getHypothesisProjection: async () => nominalProjection }),
+    ).getHypothesisGap("user-uuid", 60_000);
+
+    expect(nominalGap).not.toBeNull();
+    expect(nominalGap!.reachesCap).toBe(false);
+    expect(nominalGap!.projectedFinalEur).toBe(700_000);
+    expect(nominalGap!.deltaAtCapEur).toBe(-100_000);
+    expect(nominalGap!.gapEurPerMonth).toBeCloseTo(realGap!.gapEurPerMonth, 10);
   });
 
   // aped-review F1 (7-4): a projection-read infra failure must degrade to null

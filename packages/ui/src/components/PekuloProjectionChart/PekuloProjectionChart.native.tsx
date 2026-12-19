@@ -8,6 +8,10 @@ export interface PekuloProjectionChartProps {
   years: number[];
   actual: number[];
   required: number[];
+  /** Optional pessimistic band edge (same length as `years`). */
+  pessimistic?: number[];
+  /** Optional optimistic band edge (same length as `years`). */
+  optimistic?: number[];
   nowMarker?: { year: number; value: number };
   capMarker?: { year: number; value: number };
   ariaLabel?: string;
@@ -17,6 +21,8 @@ export function PekuloProjectionChart({
   years,
   actual,
   required,
+  pessimistic,
+  optimistic,
   nowMarker,
   capMarker,
   ariaLabel = "Projection par rapport au cap requis",
@@ -25,9 +31,19 @@ export function PekuloProjectionChart({
   const width = 600;
   const height = 220;
   const padding = 12;
+  const hasBand =
+    years.length > 0 &&
+    pessimistic != null &&
+    optimistic != null &&
+    pessimistic.length === years.length &&
+    optimistic.length === years.length &&
+    pessimistic.every(Number.isFinite) &&
+    optimistic.every(Number.isFinite);
   const all = [
     ...actual,
     ...required,
+    ...(hasBand ? pessimistic! : []),
+    ...(hasBand ? optimistic! : []),
     ...(nowMarker ? [nowMarker.value] : []),
     ...(capMarker ? [capMarker.value] : []),
   ].filter(Number.isFinite);
@@ -47,12 +63,23 @@ export function PekuloProjectionChart({
     });
     return segments.join(" ");
   };
+  const bandPath = hasBand
+    ? [
+        ...pessimistic!.map((v, i) => `${i === 0 ? "M" : "L"} ${toX(i)} ${toY(v)}`),
+        ...[...optimistic!].reverse().map((v, ri) => {
+          const i = optimistic!.length - 1 - ri;
+          return `L ${toX(i)} ${toY(v)}`;
+        }),
+        "Z",
+      ].join(" ")
+    : undefined;
   const idxOf = (y: number) => Math.max(0, years.indexOf(y));
 
   return (
     <View flexDirection="column">
       <View height={height} accessibilityRole="image" accessibilityLabel={ariaLabel}>
         <Svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`}>
+          {bandPath && <Path d={bandPath} fill={theme.chartProjection.val} stroke="none" />}
           <Path
             d={toPath(required)}
             stroke={theme.chartPlan.val}
@@ -82,11 +109,11 @@ export function PekuloProjectionChart({
         </Svg>
       </View>
       <View flexDirection="row" justifyContent="space-between" marginTop="$1">
-        <Text color="$colorTertiary" fontSize="$11">
-          {years[0]}
+        <Text color="$colorTertiary" fontSize="$11" fontVariant={["tabular-nums"]}>
+          {years[0] ?? ""}
         </Text>
-        <Text color="$colorTertiary" fontSize="$11">
-          {years[years.length - 1]}
+        <Text color="$colorTertiary" fontSize="$11" fontVariant={["tabular-nums"]}>
+          {years[years.length - 1] ?? ""}
         </Text>
       </View>
     </View>
