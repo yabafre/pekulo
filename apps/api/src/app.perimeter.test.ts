@@ -26,6 +26,7 @@ import { createLlmAttestRouter } from "./modules/llm/llm.attest-router";
 import type { LlmService } from "./modules/llm/llm.service";
 import { registerLogoRoutes } from "./modules/logos/logos.routes";
 import { registerWaitlistRoutes } from "./modules/waitlist/waitlist.routes";
+import { registerFunnelAnalyticsRoutes } from "./modules/funnel-analytics/funnel-analytics.routes";
 import type { LogosService } from "./modules/logos/logos.service";
 import { registerSettingsExportRoutes } from "./modules/settings/settings.export-routes";
 import type { PekuloRpcRouter } from "./platform/http/orpc-mount";
@@ -154,6 +155,16 @@ function buildPerimeterApp() {
     ipRateLimiter: waitlistIpRateLimiter,
   });
 
+  const funnelEvents: string[] = [];
+  const funnelAnalyticsRoutes = registerFunnelAnalyticsRoutes({
+    repository: {
+      async record(input) {
+        funnelEvents.push(input.event);
+        return { status: "recorded" };
+      },
+    },
+  });
+
   const app = createApp({
     nodeEnv: "production",
     corsOrigins: new Set(["https://pekulo.app"]),
@@ -163,12 +174,13 @@ function buildPerimeterApp() {
     logoRoutes,
     exportRoutes,
     waitlistRoutes,
+    funnelAnalyticsRoutes,
     jwtVerifier,
     orpcRouter,
     userRateLimiter,
   });
 
-  return { app, getWebhookDispatches: () => webhookDispatches };
+  return { app, getWebhookDispatches: () => webhookDispatches, funnelEvents };
 }
 
 describe("apps/api full perimeter (story 13-3)", () => {
@@ -389,5 +401,29 @@ describe("apps/api full perimeter (story 13-3)", () => {
     );
     expect(blocked.status).toBe(429);
     expect(Number(blocked.headers.get("retry-after"))).toBeGreaterThanOrEqual(1);
+  });
+
+  test("story 14-3 AC-2: funnel analytics endpoint persists allowlisted events and rejects unknown ones", async () => {
+    const { app, funnelEvents } = buildPerimeterApp();
+
+    const accepted = await app.handle(
+      new Request("http://localhost/v1/analytics/funnel", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ event: "landing_view" }),
+      }),
+    );
+    expect(accepted.status).toBe(202);
+    expect(await accepted.json()).toEqual({ status: "recorded" });
+    expect(funnelEvents).toEqual(["landing_view"]);
+
+    const rejected = await app.handle(
+      new Request("http://localhost/v1/analytics/funnel", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ event: "nope" }),
+      }),
+    );
+    expect(rejected.status).toBe(400);
   });
 });

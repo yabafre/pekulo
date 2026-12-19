@@ -25,4 +25,17 @@ describe("Public security page /securite (story 14-2, AC-2)", () => {
     expect(screen.getByText(/préavis de 90 jours/i)).toBeInTheDocument();
     expect(screen.getByText(/ne vend aucun produit financier/i)).toBeInTheDocument();
   });
+
+  it("publishes responsible disclosure guidance with the security email and security.txt link", () => {
+    render(<SecurityPage />);
+
+    expect(screen.getByRole("heading", { name: "Divulgation responsable" })).toBeInTheDocument();
+    const emailLink = screen.getByRole("link", { name: "security@pekulo.app" });
+    expect(emailLink).toHaveAttribute("href", "mailto:security@pekulo.app");
+    expect(emailLink.className).toContain("inlineLink");
+    expect(screen.getByText(/délai maximal de 90 jours/i)).toBeInTheDocument();
+    const securityTxtLink = screen.getByRole("link", { name: "/.well-known/security.txt" });
+    expect(securityTxtLink).toHaveAttribute("href", "/.well-known/security.txt");
+    expect(securityTxtLink.className).toContain("inlineLink");
+  });
 });

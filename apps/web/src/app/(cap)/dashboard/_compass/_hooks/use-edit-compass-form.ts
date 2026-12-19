@@ -1,5 +1,6 @@
 "use client";
 
+import { trackFunnelEvent } from "@/lib/analytics/funnel";
 import { useUpdateCompass } from "./use-update-compass";
 
 // Thin orchestrator: the form component owns field state (controlled inputs)
@@ -9,7 +10,12 @@ import { useUpdateCompass } from "./use-update-compass";
 export function useEditCompassForm() {
   const mutation = useUpdateCompass();
   return {
-    submit: mutation.mutate,
+    submit: (input: Parameters<typeof mutation.mutate>[0]) =>
+      mutation.mutate(input, {
+        onSuccess: () => {
+          trackFunnelEvent("cap_set");
+        },
+      }),
     isPending: mutation.isPending,
     error: mutation.error,
     isSuccess: mutation.isSuccess,

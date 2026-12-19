@@ -5,10 +5,12 @@ import { Text, View } from "@pekulo/ui/client";
 import styles from "./legal.module.css";
 
 const NAV_ITEMS = [
-  { href: "/privacy", label: "Privacy Policy" },
-  { href: "/terms", label: "Terms & Accessibility" },
-  { href: "/support", label: "Support" },
-  { href: "/account-deletion", label: "Account Deletion" },
+  { href: "/mentions-legales", label: "Mentions légales", lang: "fr" },
+  { href: "/cgv", label: "CGV", lang: "fr" },
+  { href: "/privacy", label: "Privacy Policy", lang: "en" },
+  { href: "/terms", label: "Terms & Accessibility", lang: "en" },
+  { href: "/support", label: "Support", lang: "en" },
+  { href: "/account-deletion", label: "Account Deletion", lang: "en" },
 ] as const;
 
 export default function LegalLayout({ children }: { children: ReactNode }) {
@@ -42,7 +44,7 @@ export default function LegalLayout({ children }: { children: ReactNode }) {
             gap="$4"
           >
             {NAV_ITEMS.map((item) => (
-              <Link key={item.href} href={item.href} className={styles.navLink}>
+              <Link key={item.href} href={item.href} lang={item.lang} className={styles.navLink}>
                 <Text fontSize="$xs" color="$colorSecondary">
                   {item.label}
                 </Text>

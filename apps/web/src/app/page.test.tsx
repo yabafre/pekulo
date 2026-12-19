@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import * as funnelAnalytics from "@/lib/analytics/funnel";
 import LandingPage from "./page";
 
 // AC-1 (verbatim from story 14-2-landing-pricing-and-waitlist:14):
@@ -14,7 +15,13 @@ import LandingPage from "./page";
 //   and waitlist signup form.
 describe("Public landing page / (story 14-2, AC-1)", () => {
   it("renders the French promise, old vs new way, 3 differentiators (zero AI), verdict preview, 3 tiers, FAQ, founder block, and waitlist form", () => {
+    const trackSpy = vi.spyOn(funnelAnalytics, "trackFunnelEvent").mockImplementation(() => {});
     const { container } = render(<LandingPage />);
+
+    // Story 14-3 AC-2: emits cookieless landing_view on mount
+    expect(trackSpy).toHaveBeenCalledTimes(1);
+    expect(trackSpy).toHaveBeenCalledWith("landing_view");
+    trackSpy.mockRestore();
 
     // Promise & Hero
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Fixe ton cap/i);

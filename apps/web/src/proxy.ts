@@ -16,8 +16,11 @@ const PUBLIC_MARKETING_AND_LEGAL_PATHS = new Set([
   "/terms",
   "/support",
   "/account-deletion",
+  "/mentions-legales",
+  "/cgv",
+  "/.well-known/security.txt",
 ]);
-const PUBLIC_API_PROXY_PATHS = new Set(["/v1/logos", "/v1/waitlist"]);
+const PUBLIC_API_PROXY_PATHS = new Set(["/v1/logos", "/v1/waitlist", "/v1/analytics/funnel"]);
 
 export async function proxy(request: NextRequest) {
   // One nonce per request. Next extracts it from the CSP header on the REQUEST

@@ -40,6 +40,7 @@ import { createDashboardModule } from "../modules/dashboard/dashboard.module";
 import { createSettingsModule } from "../modules/settings/settings.module";
 import { createTransactionsModule } from "../modules/transactions/transactions.module";
 import { createWaitlistModule } from "../modules/waitlist/waitlist.module";
+import { createFunnelAnalyticsModule } from "../modules/funnel-analytics/funnel-analytics.module";
 import { parseAdvisoryOwnerUserIds } from "../config/advisory-owner-ids";
 import { createAdvisoryEncryptor } from "../modules/advisory/advisory-encryption";
 import { createAdvisoryModule } from "../modules/advisory/advisory.module";
@@ -68,6 +69,7 @@ export interface RuntimeDeps {
   settingsModule: ReturnType<typeof createSettingsModule>;
   advisoryModule: ReturnType<typeof createAdvisoryModule>;
   waitlistModule: ReturnType<typeof createWaitlistModule>;
+  funnelAnalyticsModule: ReturnType<typeof createFunnelAnalyticsModule>;
   suggestionBackfillTask: SuggestionBackfillScheduler;
   webhookInboxRepository: WebhookInboxRepository;
   webhookInboxDrainer: WebhookInboxDrainer;
@@ -100,6 +102,14 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
   });
   const waitlistIpRateLimiter = createPublicIpRateLimiter({
     maxRequests: 15,
+    windowMs: 60_000,
+    trustedIpHeader: input.env.TRUSTED_CLIENT_IP_HEADER,
+    ...(input.env.WAITLIST_PROXY_SECRET
+      ? { trustedProxy: { secret: input.env.WAITLIST_PROXY_SECRET } }
+      : {}),
+  });
+  const funnelAnalyticsIpRateLimiter = createPublicIpRateLimiter({
+    maxRequests: 120,
     windowMs: 60_000,
     trustedIpHeader: input.env.TRUSTED_CLIENT_IP_HEADER,
     ...(input.env.WAITLIST_PROXY_SECRET
@@ -430,6 +440,11 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
     ipRateLimiter: waitlistIpRateLimiter,
   });
 
+  const funnelAnalyticsModule = createFunnelAnalyticsModule({
+    prismaService,
+    ipRateLimiter: funnelAnalyticsIpRateLimiter,
+  });
+
   const orpcRouter: PekuloRpcRouter = {
     hypothesis: hypothesisModule.router,
     compass: compassModule.router,
@@ -460,6 +475,7 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
     settingsModule,
     advisoryModule,
     waitlistModule,
+    funnelAnalyticsModule,
     suggestionBackfillTask,
     webhookInboxRepository,
     webhookInboxDrainer,

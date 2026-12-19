@@ -1,1 +1,3 @@
 {"id": "evt_mig_4f4183", "ts": "2026-12-19T13:25:37.000Z", "story": "14-3-legal-cgv-and-funnel-analytics", "kind": "status", "status": "pending", "ticket": "#178", "depends_on": ["14-2-landing-pricing-and-waitlist"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 14}
+{"id": "evt_762a92", "ts": "2026-12-19T14:07:42Z", "story": "14-3-legal-cgv-and-funnel-analytics", "kind": "status", "status": "ready-for-dev", "ticket": "#178", "epic": 14, "note": "Story file written via cadenz-story"}
+{"id":"evt_1797689912483_77b0da","ts":"2026-12-19T14:18:32.483Z","story":"14-3-legal-cgv-and-funnel-analytics","kind":"status","status":"review","note":"Implementation complete; all gates green via cadenz-build-auto"}

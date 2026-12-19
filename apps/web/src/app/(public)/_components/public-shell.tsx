@@ -50,6 +50,12 @@ export function PublicShell({ children }: PublicShellProps) {
             <Link href="/terms" className={styles.navLink}>
               Conditions
             </Link>
+            <Link href="/mentions-legales" className={styles.navLink}>
+              Mentions légales
+            </Link>
+            <Link href="/cgv" className={styles.navLink}>
+              CGV
+            </Link>
             <Link href="/support" className={styles.navLink}>
               Support
             </Link>

@@ -91,6 +91,9 @@ export const ID_PREFIXES = {
 
   // WaitlistEntry (story 14-2, #177) — public pre-sale waitlist signups.
   WaitlistEntry: "wle",
+
+  // FunnelEvent (story 14-3, #178) — anonymous cookieless funnel analytics.
+  FunnelEvent: "fte",
 } as const satisfies Record<string, string | null>;
 
 export type ModelName = keyof typeof ID_PREFIXES;
