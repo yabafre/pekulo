@@ -227,7 +227,7 @@ export default eslintConfig;
 - **ADR-0004** (`docs/adr/0004-lint-format-toolchain-oxc.md`) — canonical decision: oxlint replaces eslint-config-next; oxfmt replaces ad-hoc Prettier; both run on pre-commit + CI; oxfmt alpha → pin known-good version.
 - **W1 watch item** (`docs/architecture.md` line 1138) — "oxfmt is alpha (pre-1.0); pin a known-good version; audit on every bump; revert to Prettier if a rule change breaks the codebase."
 - **Architecture Phase 2 — Frontend / Lint + format toolchain** (`docs/architecture.md` lines ≈220–223) — wires oxlint as monorepo-wide + oxfmt as cross-extension formatter; both on pre-commit + CI.
-- **Architecture Phase 3 — Process Rules / Pre-commit (lefthook)** (`docs/architecture.md` lines ≈617–622) — story 0-11 will wire oxlint + oxfmt as pre-commit hooks. **Note (caught by aped-review Kai):** the `--staged` CLI flag does NOT exist on `oxlint@1.62.0` or `oxfmt@0.47.0` (verified via `bun x oxlint --help` / `bun x oxfmt --help`). 0-11 must use lefthook's `{staged_files}` variable expansion: `oxlint --fix {staged_files}` and `oxfmt {staged_files}` instead of literal `--staged`.
+- **Architecture Phase 3 — Process Rules / Pre-commit (lefthook)** (`docs/architecture.md` lines ≈617–622) — story 0-11 will wire oxlint + oxfmt as pre-commit hooks. **Note (caught by cadenz-review Kai):** the `--staged` CLI flag does NOT exist on `oxlint@1.62.0` or `oxfmt@0.47.0` (verified via `bun x oxlint --help` / `bun x oxfmt --help`). 0-11 must use lefthook's `{staged_files}` variable expansion: `oxlint --fix {staged_files}` and `oxfmt {staged_files}` instead of literal `--staged`.
 - **Architecture Phase 3 — Process Rules / PR requirements** (`docs/architecture.md` lines ≈600–605) — `lint (oxlint with @pekulo/oxlint-config)` + `format-check (oxfmt --check)` are CI matrix entries owned by story 0-8.
 - **0-1 review forward-pointer M2** (`docs/stories/0-1-packages-reorg.md` Review Record) — `apps/web/tsconfig.json` ES2017→ES2022 migration: explicitly **deferred to 0-8**, NOT picked up here.
 
@@ -741,7 +741,7 @@ Expected output: `AC-3d PASS (lint=oxlint format=oxfmt)`.
 **Modified for AC-1 (in-branch correction `fix(#2):`):**
 
 - `apps/web/src/components/kpi-card.tsx` — drop unused `cn` import
-- `.aped/mcp/aped-state-server.mjs` — drop unused `dirname` import
+- `.cadenz/mcp/cadenz-state-server.mjs` — drop unused `dirname` import
 
 **Reformatted by oxfmt initial pass (149 files in `chore(#2): apply oxfmt initial pass`):** mechanical-only diff — `git diff --name-only aba85c7~1 aba85c7` for the canonical list. Top-level breakdown: 95 under `apps/`, 44 under `docs/`, 6 under `packages/`, plus `package.json`, `turbo.json`, `README.md`, `CLAUDE.md`.
 
@@ -757,15 +757,15 @@ Expected output: `AC-3d PASS (lint=oxlint format=oxfmt)`.
 
 1. `apps/web/src/components/ui/label.tsx:9` — `jsx-a11y/label-has-associated-control`. Real cause: shadcn `Label` primitive establishes its control association via `htmlFor` + composition at the call-site, which is invisible to the rule's static AST analysis. Mitigated via per-file override (option c of the AC-1 hierarchy) scoped to `apps/web/src/components/ui/**/*.{ts,tsx}` so other components remain gated.
 2. `apps/web/src/components/kpi-card.tsx:2` — `eslint(no-unused-vars)`: `cn` from `@/lib/utils` imported but never used. Real dead import. Fixed at the source (option a).
-3. `.aped/mcp/aped-state-server.mjs:41` — `eslint(no-unused-vars)`: `dirname` from `node:path` imported but never used. Real dead import. Fixed at the source (option a).
+3. `.cadenz/mcp/cadenz-state-server.mjs:41` — `eslint(no-unused-vars)`: `dirname` from `node:path` imported but never used. Real dead import. Fixed at the source (option a).
 
 The two source fixes shipped as `fix(#2): remove unused imports flagged by oxlint correctness gate`, ahead of the `feat(#2): add .oxlintrc.json …` config commit. Post-fix: `Found 1421 warnings and 0 errors` → exit 0.
 
-**Task 6 — first format pass had to be backed out and re-run.** First invocation reformatted 312 files including 121 under `.aped/` (engine immutable per CLAUDE.md) and 41 under `.agents/` (vendored Anthropic + Expo + finance-expert + ui-ux-pro-max skill assets). The story's literal `.oxfmtrc.json` ignorePatterns omitted these directories — a spec gap vs. the project's immutability invariants.
+**Task 6 — first format pass had to be backed out and re-run.** First invocation reformatted 312 files including 121 under `.cadenz/` (engine immutable per CLAUDE.md) and 41 under `.agents/` (vendored Anthropic + Expo + finance-expert + ui-ux-pro-max skill assets). The story's literal `.oxfmtrc.json` ignorePatterns omitted these directories — a spec gap vs. the project's immutability invariants.
 
-oxfmt also reformatted `docs/state.yaml` (flow-style array → block-style under `ramp_tiering.v1`). state.yaml is the APED pipeline authority; reformatting its shape risks pattern-match drift across `.aped/scripts/` callers that use yq + grep on stable layouts.
+oxfmt also reformatted `docs/state.yaml` (flow-style array → block-style under `ramp_tiering.v1`). state.yaml is the Cadenz pipeline authority; reformatting its shape risks pattern-match drift across `.cadenz/scripts/` callers that use yq + grep on stable layouts.
 
-Mitigation: `git restore` to clean working tree, expand `.oxfmtrc.json` ignorePatterns with `.aped/`, `.agents/`, `docs/state.yaml`, `docs/state-corrections.yaml`, `docs/sync-logs/`, then re-run `bun run format`. Shipped as `fix(#2): expand .oxfmtrc.json ignorePatterns …` ahead of the mechanical `chore(#2): apply oxfmt initial pass` commit. Post-correction scope: 149 files (95 apps + 44 docs + 6 packages + 4 root configs) — within the Risk/Watch envelope ("apps/web/src/, docs/ux-preview/src/, packages/* placeholders").
+Mitigation: `git restore` to clean working tree, expand `.oxfmtrc.json` ignorePatterns with `.cadenz/`, `.agents/`, `docs/state.yaml`, `docs/state-corrections.yaml`, `docs/sync-logs/`, then re-run `bun run format`. Shipped as `fix(#2): expand .oxfmtrc.json ignorePatterns …` ahead of the mechanical `chore(#2): apply oxfmt initial pass` commit. Post-correction scope: 149 files (95 apps + 44 docs + 6 packages + 4 root configs) — within the Risk/Watch envelope ("apps/web/src/, docs/ux-preview/src/, packages/* placeholders").
 
 **Task 7 — AC-3c assertion as written had a `find` bug.** The story's invocation (`-path ./node_modules -prune -o`) only prunes the *root* `node_modules`, not nested `apps/web/node_modules` (workspace install). Three vendored Prettier configs surfaced inside `apps/web/node_modules/{recast,zod-to-json-schema,tough-cookie-file-store}/` — none Pekulo-authored. Re-ran with `\( -name node_modules -o -name .next -o -name dist -o -name build \) -prune -o` → 0 hits in Pekulo source.
 
@@ -773,7 +773,7 @@ Mitigation: `git restore` to clean working tree, expand `.oxfmtrc.json` ignorePa
 
 - W1 (oxfmt 0.47.0 alpha) — exact pin in place; ADR-0004 audit-on-bump ritual binds future PRs.
 - First-format blast radius — diff is mechanical (semis, double quotes, trailing commas, line wrapping). Spot-checked `apps/web/src/proxy.ts` and `docs/ux-preview/src/App.tsx`: zero semantic rewrites.
-- `git add -u` exception in Task 6 — preserved (no untracked files staged; `.aped/.last-test-exit` and the story file itself stayed untracked through Task 6 and rolled into the final state-flip commit).
+- `git add -u` exception in Task 6 — preserved (no untracked files staged; `.cadenz/.last-test-exit` and the story file itself stayed untracked through Task 6 and rolled into the final state-flip commit).
 
 ### Completion Notes
 
@@ -788,10 +788,10 @@ Mitigation: `git restore` to clean working tree, expand `.oxfmtrc.json` ignorePa
   - `import/no-unassigned-import` OFF globally — Next.js `import "server-only"` directive + CSS side-effect imports + `next-env.d.ts` reference are intentional unassigned imports.
   - `react/rules-of-hooks` promoted to ERROR — parity with retired `eslint-config-next/core-web-vitals` posture; oxlint classes it `Pedantic` by default.
 - **In-branch corrections (`fix(#2):` commits):** four —
-  1. unused-import surgery in `kpi-card.tsx` + `aped-state-server.mjs` to clear AC-1 (commit `f05ac4b`);
-  2. `ignorePatterns` expansion in `.oxfmtrc.json` to honour `.aped/` immutability + APED state authority (commit `06977af`);
-  3. `docs/stories/` added to `.oxfmtrc.json` ignorePatterns + Task 7 AC-3c `find` corrected (commit `3ab5ee9`, aped-review Eva CHANGES_REQUESTED);
-  4. `.oxlintrc.json` rule-tuning per Lucas + Marcus + Kai findings — `rules-of-hooks` → error, `react-in-jsx-scope` + `import/no-unassigned-import` → off, `ignorePatterns` mirror oxfmt's immutability set (`docs/ux-preview/`, `.aped/`, `.agents/`, `docs/sync-logs/`) (this commit).
+  1. unused-import surgery in `kpi-card.tsx` + `cadenz-state-server.mjs` to clear AC-1 (commit `f05ac4b`);
+  2. `ignorePatterns` expansion in `.oxfmtrc.json` to honour `.cadenz/` immutability + Cadenz state authority (commit `06977af`);
+  3. `docs/stories/` added to `.oxfmtrc.json` ignorePatterns + Task 7 AC-3c `find` corrected (commit `3ab5ee9`, cadenz-review Eva CHANGES_REQUESTED);
+  4. `.oxlintrc.json` rule-tuning per Lucas + Marcus + Kai findings — `rules-of-hooks` → error, `react-in-jsx-scope` + `import/no-unassigned-import` → off, `ignorePatterns` mirror oxfmt's immutability set (`docs/ux-preview/`, `.cadenz/`, `.agents/`, `docs/sync-logs/`) (this commit).
 - **Deferred to other stories (forward-pointers from review):**
   - **Story 0-11 (lefthook):** the `--staged` CLI flag does NOT exist on `oxlint@1.62.0` or `oxfmt@0.47.0`. Story 0-11 must use lefthook variable expansion (`oxlint --fix {staged_files}`) instead of literal `--staged`. See lessons.md.
   - **Story 0-12 (`@pekulo/oxlint-config`):** centralize rule rationale via custom rule names + `_reason` keys (the array form `["off", { _reason: "..." }]` is rejected by oxlint for rules that don't have an options-schema — works only on rules that accept options, e.g. `react/self-closing-comp`).
@@ -810,7 +810,7 @@ Finished in 88ms on 101 files with 156 rules using 10 threads.
 AC-1 exit code: 0
 ```
 
-> **Pre-tuning measurement:** `Found 1421 warnings and 0 errors` (119 files, 157 rules). Post-review rule-tuning disabled `react/react-in-jsx-scope` (1386 obsolete-rule hits) and `import/no-unassigned-import` (21 false-positives on Next.js `server-only` + CSS imports), promoted `react/rules-of-hooks` to error (parity gap with retired eslint-config-next), and added `docs/ux-preview/` + `.aped/` + `.agents/` + `docs/sync-logs/` to `.oxlintrc.json` `ignorePatterns` (mirroring `.oxfmtrc.json` immutability posture). Net result: 99.2% noise reduction; 11 remaining warnings are 100% signal. AC-1 gate intent (correctness:error) preserved.
+> **Pre-tuning measurement:** `Found 1421 warnings and 0 errors` (119 files, 157 rules). Post-review rule-tuning disabled `react/react-in-jsx-scope` (1386 obsolete-rule hits) and `import/no-unassigned-import` (21 false-positives on Next.js `server-only` + CSS imports), promoted `react/rules-of-hooks` to error (parity gap with retired eslint-config-next), and added `docs/ux-preview/` + `.cadenz/` + `.agents/` + `docs/sync-logs/` to `.oxlintrc.json` `ignorePatterns` (mirroring `.oxfmtrc.json` immutability posture). Net result: 99.2% noise reduction; 11 remaining warnings are 100% signal. AC-1 gate intent (correctness:error) preserved.
 
 ```
 ===== AC-2: second-pass idempotence =====
@@ -840,14 +840,14 @@ AC-3d PASS (lint=oxlint format=oxfmt)
 ## Review Record
 
 **Date:** 2026-05-04
-**Reviewer:** APED Lead Reviewer (Eva, Marcus, Rex, Kai, Lucas)
+**Reviewer:** Cadenz Lead Reviewer (Eva, Marcus, Rex, Kai, Lucas)
 **Verdict:** done — all findings either fixed in-branch (`fix(#2):` commits `3ab5ee9` + `6c6cc8f`) or recorded as forward-pointers to downstream stories (0-8, 0-11, 0-12) with corresponding lessons.md entries.
 
 ### Specialists dispatched
 
 - **Eva** (ac-validator) — initial: CHANGES_REQUESTED, HIGH confidence (caught AC-2 idempotence broken at branch HEAD + AC-3c stale `find` in Task 7); post-fix re-run: APPROVED, all ACs PASS.
 - **Marcus** (code-quality / 5-anti-pattern audit) — APPROVED, HIGH confidence with 5 forward-pointer minors. All 5 testing anti-patterns N/A (config story). Exact pins verified, lockfile clean, format-pass diff confirmed mechanical-only on 5-file sample.
-- **Rex** (git-auditor) — APPROVED, HIGH confidence. Out-of-scope: zero. 11/11 commits carry `feat(#2):` / `chore(#2):` / `fix(#2):` prefixes; linear history; no untracked-file pollution beyond `.aped/.last-test-exit` (expected runtime artefact). Detected git-audit script parser limitations on bold-header File List entries (forward-pointer for APED engine).
+- **Rex** (git-auditor) — APPROVED, HIGH confidence. Out-of-scope: zero. 11/11 commits carry `feat(#2):` / `chore(#2):` / `fix(#2):` prefixes; linear history; no untracked-file pollution beyond `.cadenz/.last-test-exit` (expected runtime artefact). Detected git-audit script parser limitations on bold-header File List entries (forward-pointer for Cadenz engine).
 - **Kai** (devops-specialist) — APPROVED, HIGH confidence with 1 MAJOR forward-pointer (Story 0-11 `--staged` flag does NOT exist in `oxlint@1.62.0` / `oxfmt@0.47.0`; lefthook must use `{staged_files}` variable expansion). All end-to-end smokes PASS: `bun install --frozen-lockfile` exit 0, `bun run lint` / `lint:fix` / `format` / `format:check` exit 0.
 - **Lucas** (frontend-specialist) — initial: CHANGES_REQUESTED, HIGH confidence (3 MAJOR + 2 MINOR); post-fix re-run: APPROVED. Caught silent regression on `react/rules-of-hooks` (oxlint classes Pedantic, our category posture set pedantic:off → eslint-config-next gated as error → real correctness gap), 1386 obsolete `react/react-in-jsx-scope` warnings drowning signal, 21 false-positive `import/no-unassigned-import` hits on Next.js patterns.
 
@@ -859,7 +859,7 @@ Stage 1.5 (parallel adversarial reviewers) was OFF for this review (`config.yaml
 
 - **CR-1 [CRITICAL] AC-2 idempotence broken at branch HEAD `605b1d0`** — `bun run format` rewrote `docs/stories/0-2-oxc-toolchain.md` on every run (oxfmt markdown emphasis normalization: `*root*` → `_root_`, `packages/*` → `packages/\*` inside quoted strings). Task 7 verification was taken before the story file was committed in its final form, masking the breakage.
   - **Source:** Eva.
-  - **Resolution:** commit `3ab5ee9` `fix(#2): expand .oxfmtrc.json ignorePatterns + correct Task 7 AC-3c find` — added `docs/stories/` to `.oxfmtrc.json` ignorePatterns (matches existing `.aped/`, `docs/state.yaml` immutability posture). Re-verified `git status --porcelain` empty post-format.
+  - **Resolution:** commit `3ab5ee9` `fix(#2): expand .oxfmtrc.json ignorePatterns + correct Task 7 AC-3c find` — added `docs/stories/` to `.oxfmtrc.json` ignorePatterns (matches existing `.cadenz/`, `docs/state.yaml` immutability posture). Re-verified `git status --porcelain` empty post-format.
 
 - **CR-2 [CRITICAL → MINOR] Task 7 AC-3c `find` invocation stale** — story's literal `-path ./node_modules -prune -o` prunes only root `node_modules`; fails to hide vendored upstream Prettier configs in `apps/web/node_modules/{recast,zod-to-json-schema,tough-cookie-file-store}/`. Dev Agent Record corrected the invocation (line 728) but didn't patch Task 7.
   - **Source:** Eva.
@@ -867,7 +867,7 @@ Stage 1.5 (parallel adversarial reviewers) was OFF for this review (`config.yaml
 
 - **M-1 [MAJOR] `react/rules-of-hooks` silently dropped** — oxlint classes the rule under `Pedantic`, `.oxlintrc.json` set `pedantic: off`. eslint-config-next/core-web-vitals (the retired ruleset) gated rules-of-hooks as error via eslint-plugin-react-hooks. ADR-0004 promised "drop-in for the rules currently active" — exception not documented. Real correctness regression on a load-bearing React 19 invariant (hooks must not be called conditionally).
   - **Source:** Lucas.
-  - **Resolution:** commit `6c6cc8f` `fix(#2): tune .oxlintrc.json rules + ignorePatterns per aped-review findings` — promoted `react/rules-of-hooks` to `error` in `.oxlintrc.json` rules block. Post-fix re-run: 0 violations on current codebase (clean baseline; future changes now gated).
+  - **Resolution:** commit `6c6cc8f` `fix(#2): tune .oxlintrc.json rules + ignorePatterns per cadenz-review findings` — promoted `react/rules-of-hooks` to `error` in `.oxlintrc.json` rules block. Post-fix re-run: 0 violations on current codebase (clean baseline; future changes now gated).
 
 - **M-2 [MAJOR] 1386 `react/react-in-jsx-scope` warnings drown signal** — rule obsolete since React 17 automatic JSX runtime; React 19 (`19.2.4`) makes it dead code. Multi-specialist convergence (Lucas + Marcus + Kai). 97% of total warning count.
   - **Source:** Lucas, Marcus, Kai.
@@ -881,7 +881,7 @@ Stage 1.5 (parallel adversarial reviewers) was OFF for this review (`config.yaml
   - **Source:** Lucas.
   - **Resolution:** **NOT applied as designed in commit `6c6cc8f` — discovered during fix-cycle that oxlint REJECTS the array form `["off", { _reason: "..." }]` for rules without an options-schema** (error: `Rule does not accept configuration options`). Recorded as a lessons.md entry; story 0-12 (`@pekulo/oxlint-config`) should provide a centralized rule-rationale mechanism (sidecar doc keyed by rule name) instead of inlining. The story's Task 4 option 2 wording is incorrect; future story-template tweak should reflect this.
 
-- **m-6 [MINOR] `.oxlintrc.json` `ignorePatterns` asymmetric vs. `.oxfmtrc.json`** — `.oxfmtrc.json` excludes `.aped/`, `.agents/`, `docs/sync-logs/` (CLAUDE.md immutability posture), but `.oxlintrc.json` did not. Latent footgun.
+- **m-6 [MINOR] `.oxlintrc.json` `ignorePatterns` asymmetric vs. `.oxfmtrc.json`** — `.oxfmtrc.json` excludes `.cadenz/`, `.agents/`, `docs/sync-logs/` (CLAUDE.md immutability posture), but `.oxlintrc.json` did not. Latent footgun.
   - **Source:** Marcus, Kai.
   - **Resolution:** commit `6c6cc8f` — mirrored the immutability set into `.oxlintrc.json` ignorePatterns. Also added `docs/ux-preview/` (Marcus M-MINOR-1 — preview app has its own ESLint pipeline, off-scope for root oxlint).
 
@@ -893,7 +893,7 @@ Stage 1.5 (parallel adversarial reviewers) was OFF for this review (`config.yaml
 
 - **m-4 [MINOR] `--staged` CLI flag does not exist on `oxlint@1.62.0` / `oxfmt@0.47.0`** — story 0-11 (lefthook) and the architecture reference (line ~617-622) both quote literal `--staged` invocations that will fail with unknown-flag.
   - **Source:** Kai.
-  - **Resolution:** lessons.md entry (Scope: aped-arch, aped-story, aped-dev — story 0-11) + story line 227 patched to reflect lefthook variable expansion (`{staged_files}`). Architecture.md edit deferred to whoever lands first between 0-8 / 0-11.
+  - **Resolution:** lessons.md entry (Scope: cadenz-arch, cadenz-story, cadenz-dev — story 0-11) + story line 227 patched to reflect lefthook variable expansion (`{staged_files}`). Architecture.md edit deferred to whoever lands first between 0-8 / 0-11.
 
 - **m-7 [MINOR] `settings.react.version` hard-coded `"19.2.4"` — drift footgun on React bump** — Lucas suggested `"detect"`. Verified during fix-cycle: oxlint's schema enforces SemVer regex (`^[1-9]\d*(\.(0|[1-9]\d*))?(\.(0|[1-9]\d*))?$`); `"detect"` rejected at config-parse time.
   - **Source:** Marcus, Lucas.
@@ -913,7 +913,7 @@ Stage 1.5 (parallel adversarial reviewers) was OFF for this review (`config.yaml
 
 - **m-12 [MINOR] git-audit.sh script parser limitations** — false positives on File List bold headers; over-reports on the 149-file format-pass commit because story uses an aggregate marker rather than enumerating all 149 paths.
   - **Source:** Rex.
-  - **Rationale:** APED-tooling concern, not Pekulo code. Forward-pointer: a focused `chore(aped):` ticket on the APED-method repo (parser improvement: extract only backtick-wrapped names, OR add `<!-- file-list:start -->...<!-- file-list:end -->` block convention).
+  - **Rationale:** CADENZ-tooling concern, not Pekulo code. Forward-pointer: a focused `chore(cadenz):` ticket on the CADENZ-method repo (parser improvement: extract only backtick-wrapped names, OR add `<!-- file-list:start -->...<!-- file-list:end -->` block convention).
 
 - **R-INFO [pre-existing hygiene] `apps/web/supabase/.temp/linked-project.json` checked into git** — contains Supabase project ref + organization slug. Pre-existed in initial commit; only reformatted by `aba85c7`.
   - **Source:** Rex.
@@ -929,11 +929,11 @@ Stage 1.5 (parallel adversarial reviewers) was OFF for this review (`config.yaml
   AC-3a PASS · AC-3b PASS · AC-3c PASS · AC-3d PASS (lint=oxlint format=oxfmt).
   ```
 - **Visual verification:** N/A — config story, no UI render delta.
-- **Branch state:** working tree clean except `.aped/.last-test-exit` (expected runtime artefact); 11 commits since divergence; linear history; all `feat(#2):` / `chore(#2):` / `fix(#2):` prefixed.
+- **Branch state:** working tree clean except `.cadenz/.last-test-exit` (expected runtime artefact); 11 commits since divergence; linear history; all `feat(#2):` / `chore(#2):` / `fix(#2):` prefixed.
 
 ### Lessons captured (`docs/lessons.md`)
 
-3 entries added (Scope: aped-arch, aped-story, aped-dev — stories 0-11 + 0-12):
+3 entries added (Scope: cadenz-arch, cadenz-story, cadenz-dev — stories 0-11 + 0-12):
 
 1. `oxlint`/`oxfmt` have no `--staged` CLI flag (Story 0-11 must use lefthook `{staged_files}`).
 2. oxlint rejects `_reason` annotation on rules without options-schema (Story 0-2 Task 4 option 2 wording is incorrect).

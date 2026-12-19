@@ -15,9 +15,9 @@
     "corrections_count": { "type": "integer", "minimum": 0 },
 
     "pipeline": { "$ref": "#/$defs/pipeline" },
-    "sprint": { "$ref": "#/$defs/sprint" },
+    "sprint":   { "$ref": "#/$defs/sprint" },
 
-    "ticket_sync": { "$ref": "#/$defs/ticketSync" },
+    "ticket_sync":          { "$ref": "#/$defs/ticketSync" },
     "backlog_future_scope": { "$ref": "#/$defs/backlogFutureScope" }
   },
 
@@ -43,28 +43,17 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "status": {
-          "type": "string",
-          "enum": [
-            "not-started",
-            "in-progress",
-            "ready-for-dev",
-            "review",
-            "complete",
-            "done",
-            "blocked"
-          ]
-        },
-        "output": { "type": "string", "minLength": 1 },
-        "started_at": { "type": "string" },
-        "last_updated": { "type": "string" },
-        "completed_at": { "type": "string" },
-        "current_subphase": { "type": "string", "minLength": 1 },
+        "status":              { "type": "string", "enum": ["not-started", "in-progress", "ready-for-dev", "review", "complete", "done", "blocked"] },
+        "output":              { "type": "string", "minLength": 1 },
+        "started_at":          { "type": "string" },
+        "last_updated":        { "type": "string" },
+        "completed_at":        { "type": "string" },
+        "current_subphase":    { "type": "string", "minLength": 1 },
         "completed_subphases": { "type": "array", "items": { "type": "string" } },
 
-        "generated": { "type": "boolean" },
-        "path": { "type": "string", "minLength": 1 },
-        "type": { "type": "string", "enum": ["brownfield", "greenfield", "hybrid"] },
+        "generated":    { "type": "boolean" },
+        "path":         { "type": "string", "minLength": 1 },
+        "type":         { "type": "string", "enum": ["brownfield", "greenfield", "hybrid"] },
         "generated_at": { "type": "string" },
         "refreshed_at": { "type": "string" },
 
@@ -79,11 +68,11 @@
           "type": "array",
           "items": { "$ref": "#/$defs/adr" }
         },
-        "watch_items": { "type": "array", "items": { "type": "string" } },
-        "residual_gaps": { "type": "array", "items": { "type": "string" } },
+        "watch_items":       { "type": "array", "items": { "type": "string" } },
+        "residual_gaps":     { "type": "array", "items": { "type": "string" } },
         "epic_zero_stories": { "type": "array", "items": { "type": "string" } },
 
-        "epic_count": { "type": "integer", "minimum": 0 },
+        "epic_count":  { "type": "integer", "minimum": 0 },
         "story_count": { "type": "integer", "minimum": 0 },
         "fr_coverage": {
           "type": "object",
@@ -91,7 +80,7 @@
         },
 
         "ticket_sync": { "type": "string", "enum": ["synced", "skipped", "failed"] },
-        "synced_at": { "type": "string" }
+        "synced_at":   { "type": "string" }
       }
     },
 
@@ -100,10 +89,10 @@
       "additionalProperties": false,
       "required": ["id", "subject", "specialists", "verdict"],
       "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "subject": { "type": "string", "minLength": 1 },
+        "id":          { "type": "string", "minLength": 1 },
+        "subject":     { "type": "string", "minLength": 1 },
         "specialists": { "type": "array", "items": { "type": "string" } },
-        "verdict": { "type": "string", "minLength": 1 }
+        "verdict":     { "type": "string", "minLength": 1 }
       }
     },
 
@@ -112,10 +101,10 @@
       "additionalProperties": false,
       "required": ["id", "subject", "path"],
       "properties": {
-        "id": { "type": "string", "minLength": 1 },
+        "id":      { "type": "string", "minLength": 1 },
         "subject": { "type": "string", "minLength": 1 },
-        "path": { "type": "string", "minLength": 1 },
-        "author": { "type": "string" }
+        "path":    { "type": "string", "minLength": 1 },
+        "author":  { "type": "string" }
       }
     },
 
@@ -124,9 +113,9 @@
       "additionalProperties": false,
       "required": ["project", "active_epic", "stories"],
       "properties": {
-        "project": { "type": "string" },
-        "active_epic": { "type": ["integer", "null"], "minimum": 0 },
-        "umbrella_branch": { "type": ["string", "null"] },
+        "project":         { "type": "string" },
+        "active_epic":     { "type": ["integer", "null"], "minimum": 0 },
+        "umbrella_branch":     { "type": ["string", "null"] },
         "scope_change_active": { "type": "boolean" },
         "stories": {
           "type": "object",
@@ -134,7 +123,10 @@
         }
       },
       "not": {
-        "anyOf": [{ "required": ["parallel_limit"] }, { "required": ["review_limit"] }]
+        "anyOf": [
+          { "required": ["parallel_limit"] },
+          { "required": ["review_limit"] }
+        ]
       }
     },
 
@@ -146,22 +138,13 @@
       "properties": {
         "status": {
           "type": "string",
-          "enum": [
-            "pending",
-            "ready-for-dev",
-            "in-progress",
-            "dev-done",
-            "review-queued",
-            "review",
-            "review-done",
-            "done"
-          ]
+          "enum": ["pending", "ready-for-dev", "in-progress", "dev-done", "review-queued", "review", "review-done", "done"]
         },
-        "ticket": { "type": ["string", "null"] },
-        "worktree": { "type": ["string", "null"] },
-        "branch": { "type": ["string", "null"] },
-        "depends_on": { "type": "array", "items": { "type": "string" } },
-        "started_at": { "type": ["string", "null"] },
+        "ticket":               { "type": ["string", "null"] },
+        "worktree":             { "type": ["string", "null"] },
+        "branch":               { "type": ["string", "null"] },
+        "depends_on":           { "type": "array", "items": { "type": "string" } },
+        "started_at":           { "type": ["string", "null"] },
         "merged_into_umbrella": { "type": "boolean" }
       }
     },
@@ -172,14 +155,14 @@
       "additionalProperties": true,
       "properties": {
         "provider": { "type": "string", "enum": ["linear", "github", "gitlab", "jira"] },
-        "sync_id": { "type": "string" },
-        "synced_at": { "type": "string" },
-        "sync_log": { "type": "string" },
+        "sync_id":           { "type": "string" },
+        "synced_at":         { "type": "string" },
+        "sync_log":          { "type": "string" },
         "directive_version": { "type": "string" },
-        "projects": { "type": "object" },
-        "milestones": { "type": "object" },
-        "modified_tickets": { "type": "array", "items": { "type": "object" } },
-        "totals": { "type": "object" }
+        "projects":          { "type": "object" },
+        "milestones":        { "type": "object" },
+        "modified_tickets":  { "type": "array", "items": { "type": "object" } },
+        "totals":            { "type": "object" }
       }
     },
 
@@ -194,7 +177,7 @@
             "type": "object",
             "required": ["id"],
             "properties": {
-              "id": { "type": "string", "minLength": 1 },
+              "id":       { "type": "string", "minLength": 1 },
               "category": { "type": "string" }
             }
           }

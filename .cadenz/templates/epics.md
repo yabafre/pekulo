@@ -28,15 +28,12 @@
 **As a** {{role}}, **I want** {{capability}}, **so that** {{benefit}}.
 
 **Acceptance Criteria:**
-
 - **Given** {{context}}, **When** {{action}}, **Then** {{outcome}}
 
 **Tasks:**
-
 - [ ] {{task description}} [AC: {{ac_ref}}]
 
 **Dev Notes:**
-
 - Architecture: {{relevant patterns}}
 - Files: {{files to create/modify}}
 - Testing: {{test approach}}

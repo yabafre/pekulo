@@ -1,0 +1,1 @@
+{"id": "evt_mig_8eff64", "ts": "2026-05-16T17:34:50Z", "story": "2-2-account-balance-history", "kind": "status", "status": "done", "ticket": "#18", "depends_on": ["2-1-accounts-orpc-port"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 2}

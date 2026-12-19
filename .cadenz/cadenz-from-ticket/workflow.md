@@ -2,6 +2,7 @@
 
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
 
+
 # Cadenz From-Ticket — External Ticket Intake
 
 Bridge an external ticket (one that was NOT planned via `cadenz-epics`) into the project's story flow. The skill fetches the ticket, analyses the codebase context, drafts a project-conformant story, persists it under the right placement, and optionally posts a comment back on the source ticket.
@@ -9,7 +10,6 @@ Bridge an external ticket (one that was NOT planned via `cadenz-epics`) into the
 ## On Activation
 
 Before any other action, read `.cadenz/config.yaml` and resolve:
-
 - `{user_name}` — for greeting and direct address
 - `{communication_language}` — for ALL conversation with the user
 - `{document_output_language}` — for artefacts written under `docs/`
@@ -91,7 +91,6 @@ The user passes `<ticket-id-or-url>`. Accept all of:
 - Full URL: `https://linear.app/{team}/issue/LIN-1234/...`, `https://github.com/{owner}/{repo}/issues/42`, `https://gitlab.com/{owner}/{repo}/-/issues/42`, `https://{tenant}.atlassian.net/browse/PROJ-42`, `https://app.clickup.com/t/{task_id}`
 
 Parsing rules:
-
 - If a URL is given and its host doesn't match `ticket_system`: HALT, do NOT fall back. Tell the user: `"URL host doesn't match ticket_system={ticket_system}. Reconfigure Cadenz or pass an ID consistent with the configured provider."`
 - If only a number is given for `linear`/`jira`: HALT and ask the user for the team/project key prefix.
 - If no argument is given: ask the user interactively.
@@ -225,7 +224,7 @@ Update `docs/state.yaml`:
    ```yaml
    sprint:
      stories:
-       { story-key }:
+       {story-key}:
          status: ready-for-dev
          ticket: "{ticket_id}"
          source: from_ticket

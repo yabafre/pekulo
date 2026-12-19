@@ -1,0 +1,1 @@
+{"id": "evt_mig_5498e4", "ts": "2026-06-15T00:00:00Z", "story": "8-1-supabase-auth-flows", "kind": "status", "status": "done", "ticket": "#42", "depends_on": ["0-3-api-scaffold"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 8}

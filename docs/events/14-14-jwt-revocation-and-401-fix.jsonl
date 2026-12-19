@@ -1,0 +1,1 @@
+{"id": "evt_mig_76dbf4", "ts": "2026-12-19T13:25:37.000Z", "story": "14-14-jwt-revocation-and-401-fix", "kind": "status", "status": "pending", "ticket": "#189", "depends_on": ["13-3-api-cors-and-rate-limiting"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 14}

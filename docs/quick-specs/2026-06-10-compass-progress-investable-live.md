@@ -43,7 +43,7 @@ cap at 0 %". Investable-live makes the cap meaningful: 52 130 € / 200 000 € 
 5. `apps/web/src/app/(cap)/dashboard/_compass/_components/compass-section.a11y.test.tsx` — mock `useDashboardOverview` for the donut render.
 6. `apps/api/src/modules/dashboard/dashboard.integration.test.ts` — only if it asserts the `compass` shape.
 
-> **Scope note:** ~6 files (3 source + 3 test). Just over the aped-quick 5-file guideline; single cohesive change, no new patterns/deps, one session. No DB migration.
+> **Scope note:** ~6 files (3 source + 3 test). Just over the cadenz-quick 5-file guideline; single cohesive change, no new patterns/deps, one session. No DB migration.
 >
 > **Note:** `getCurrentProgress` (compass.service, snapshot path) becomes redundant for the donut. Left in place for now (still wired for the future trajectory/curve); not removed in this fix.
 

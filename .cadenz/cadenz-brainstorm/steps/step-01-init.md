@@ -16,14 +16,14 @@ Check for existing session, prompt for topic, prepare output directory.
 ## SETUP
 
 1. Check for existing session file: `docs/brainstorm/session-{date}.md`.
-   - If exists and < 7 days old: ask user — _"Resume previous session ({date})? Or start fresh?"_
+   - If exists and < 7 days old: ask user — *"Resume previous session ({date})? Or start fresh?"*
 2. Ensure output directory exists:
 
    ```bash
    mkdir -p docs/brainstorm
    ```
 
-3. If user passed a topic argument, use it. Else ask: _"What are we brainstorming today? One sentence."_
+3. If user passed a topic argument, use it. Else ask: *"What are we brainstorming today? One sentence."*
 
 ## NEXT STEP
 

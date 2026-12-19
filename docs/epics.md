@@ -13,14 +13,14 @@
 - Group B — Accounts: FR-9, FR-10, FR-11, FR-12
 - Group C — Holdings & Portfolio: FR-13, FR-14, FR-15, FR-16, FR-17, FR-18, FR-19, FR-20
 - Group D — Real-estate: FR-21, FR-22, FR-23, FR-24, FR-25, FR-26, FR-27
-- Group E — Transactions & LLM categorisation: FR-28, FR-29, FR-30, FR-31, FR-32, FR-33, FR-34, FR-35, FR-36, FR-60, FR-61, FR-62, FR-63, FR-64, FR-65 (FR-60+ added 2026-05-25 per ADR-0015 — bank-aggregator promotion to V1; FR-64/FR-65 added 2026-06-01 via aped-course)
+- Group E — Transactions & LLM categorisation: FR-28, FR-29, FR-30, FR-31, FR-32, FR-33, FR-34, FR-35, FR-36, FR-60, FR-61, FR-62, FR-63, FR-64, FR-65 (FR-60+ added 2026-05-25 per ADR-0015 — bank-aggregator promotion to V1; FR-64/FR-65 added 2026-06-01 via cadenz-course)
 - Group F — Monthly tracking: FR-37, FR-38, FR-39, FR-40
 - Group G — Dashboard & KPIs: FR-41, FR-42, FR-43, FR-44
 - Group H — Auth, settings, lifecycle: FR-45, FR-46, FR-47, FR-48, FR-49, FR-50, FR-51, FR-52
 - Group I — PWA, mobile, design system: FR-53, FR-54, FR-55, FR-56
 - Group J — Hypotheses & projections: FR-57, FR-58, FR-59
 
-**Total:** 65 FRs (59 original + 4 added 2026-05-25 per ADR-0015 + FR-64/FR-65 added 2026-06-01 via aped-course).
+**Total:** 65 FRs (59 original + 4 added 2026-05-25 per ADR-0015 + FR-64/FR-65 added 2026-06-01 via cadenz-course).
 
 ### Non-Functional Requirements
 
@@ -342,7 +342,7 @@ Every FR maps to exactly one owning story (the implementer). Surface stories tha
 
 **As a** Pekulo developer, **I want** the `@pekulo/ui` package built on Tamagui Core, with `docs/ux-preview/src/tokens/` ported into Tamagui themes and Pekulo\* primitives + components matching the UX spec catalog, plus a visual snapshot suite and vitest-axe a11y suite, **so that** every UI story in epics 1–9 + 11 has a stable component vocabulary.
 
-**Summary:** Multi-step port — tokens, primitives, Pekulo\* components, snapshot suite, a11y suite. Will likely sub-divide at `aped-story` time per the architecture's annotation. Reference: ADR-0007.
+**Summary:** Multi-step port — tokens, primitives, Pekulo\* components, snapshot suite, a11y suite. Will likely sub-divide at `cadenz-story` time per the architecture's annotation. Reference: ADR-0007.
 
 **Covered FRs:** (foundation — no direct FR; enables FR-55 enforcement)
 
@@ -472,7 +472,7 @@ Every FR maps to exactly one owning story (the implementer). Surface stories tha
 
 **As a** Pekulo user, **I want** the Cap view's compass surfaces — donut, milestone rows, edit form, milestone form, compass history panel, and the setup CTA — to render the live data, **so that** my compass is the first thing I see and edit.
 
-**Summary:** Implement `DonutCard`, `MilestonesSection` + `MilestoneRow` + `StaggerList`, `compass-edit-form`, `add-milestone-form`, `compass-history-panel`, `compass-setup-cta`. Wire React Query hooks via the oRPC client. Likely splits in `aped-story`.
+**Summary:** Implement `DonutCard`, `MilestonesSection` + `MilestoneRow` + `StaggerList`, `compass-edit-form`, `add-milestone-form`, `compass-history-panel`, `compass-setup-cta`. Wire React Query hooks via the oRPC client. Likely splits in `cadenz-story`.
 
 **Covered FRs:** FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-8 (UI surfaces)
 
@@ -627,7 +627,7 @@ Every FR maps to exactly one owning story (the implementer). Surface stories tha
 
 **As a** Pekulo user, **I want** the portefeuille screen with hero (total value + unrealised PnL), répartition by sub-class (ETF/Actions/Crypto), holding rows, plus create/lot/close forms, **so that** I can manage my placements end-to-end on web from V1.
 
-**Summary:** Implement the portefeuille screen layout, `ClassRow` mini-donut entries, `HoldingRow` rows, `holding-create-form.tsx`, `lot-form.tsx`, `holding-close-confirm.tsx`. Likely splits in `aped-story`.
+**Summary:** Implement the portefeuille screen layout, `ClassRow` mini-donut entries, `HoldingRow` rows, `holding-create-form.tsx`, `lot-form.tsx`, `holding-close-confirm.tsx`. Likely splits in `cadenz-story`.
 
 **Covered FRs:** FR-13, FR-14, FR-15, FR-16, FR-17, FR-18, FR-19, FR-20 (UI surfaces)
 
@@ -983,7 +983,7 @@ Every FR maps to exactly one owning story (the implementer). Surface stories tha
 
 **Complexity:** M
 
-<!-- Stories 6-7 → 6-10 added 2026-06-01 via aped-course (scope correction). Epic 5
+<!-- Stories 6-7 → 6-10 added 2026-06-01 via cadenz-course (scope correction). Epic 5
      is closed, so the two transaction-enrichment stories (6-9 month-navigator,
      6-10 merchant-logos) land here despite pushing Epic 6 to 10 stories — explicit
      [O]verride of the ≤8 soft cap, on the user's call. -->
@@ -1115,7 +1115,7 @@ Every FR maps to exactly one owning story (the implementer). Surface stories tha
 
 **Complexity:** L
 
-> **Realized scope (2026-06-05) — supersedes the summary above, does not replace it.** During the `aped-story` design gate the scope was expanded (user decision) from a fixed-order Cap page to a **configurable widget system**: every widget can be drag-reordered and shown/hidden, with the layout persisted **server-side per user** (new `dashboard_layout` table + `dashboard.getLayout`/`saveLayout` oRPC procedures). dnd-kit is lazy-loaded behind a `dynamic(ssr:false)` boundary so it never enters the default bundle (AC-3). `recentActivity` was added to the 7-1 dashboard overview DTO (server-resolved label/logo/direction). Composition + Recent-activity are shared between the Cap and Patrimoine views. FR-41 / U1 are guaranteed on the **default layout only** (customisation is opt-in) — see **ADR-0017**. The AC set is now **AC-1..AC-9** (default-order, nav, Lighthouse + dnd bundle isolation, reorder, visibility + reset, graceful fallback, data states, total-wealth source, composition). Shipped as one XL story; doc-sync paid in the same change (lesson 2026-05-31). Realized AC set lives in `docs/stories/7-2-dashboard-cap-page.md` and ticket #39.
+> **Realized scope (2026-06-05) — supersedes the summary above, does not replace it.** During the `cadenz-story` design gate the scope was expanded (user decision) from a fixed-order Cap page to a **configurable widget system**: every widget can be drag-reordered and shown/hidden, with the layout persisted **server-side per user** (new `dashboard_layout` table + `dashboard.getLayout`/`saveLayout` oRPC procedures). dnd-kit is lazy-loaded behind a `dynamic(ssr:false)` boundary so it never enters the default bundle (AC-3). `recentActivity` was added to the 7-1 dashboard overview DTO (server-resolved label/logo/direction). Composition + Recent-activity are shared between the Cap and Patrimoine views. FR-41 / U1 are guaranteed on the **default layout only** (customisation is opt-in) — see **ADR-0017**. The AC set is now **AC-1..AC-9** (default-order, nav, Lighthouse + dnd bundle isolation, reorder, visibility + reset, graceful fallback, data states, total-wealth source, composition). Shipped as one XL story; doc-sync paid in the same change (lesson 2026-05-31). Realized AC set lives in `docs/stories/7-2-dashboard-cap-page.md` and ticket #39.
 
 **Complexity:** XL (expanded from L)
 
@@ -1255,7 +1255,7 @@ Every FR maps to exactly one owning story (the implementer). Surface stories tha
 
 **Goal:** Reach visual parity between the web PWA and the V1.5 React Native app via per-component snapshot tests and a Maestro E2E suite — addresses FR-55 / FR-56 sequencing clauses and the G1 residual gap.
 
-**Sequencing:** **V1.5 deferred.** `10-1` (web snapshot suite) ships in V1; `10-2` (mobile bootstrap + Maestro) is gated on a re-run of `aped-arch` per G1.
+**Sequencing:** **V1.5 deferred.** `10-1` (web snapshot suite) ships in V1; `10-2` (mobile bootstrap + Maestro) is gated on a re-run of `cadenz-arch` per G1.
 
 #### Story 10-1-visual-snapshot-suite
 
@@ -1286,7 +1286,7 @@ Every FR maps to exactly one owning story (the implementer). Surface stories tha
 
 **As a** Pekulo user, **I want** the Pekulo native app to render the same Pekulo\* components as the web PWA with visual parity validated by Maestro, **so that** my experience is consistent across devices.
 
-**Summary:** **Deferred to V1.5.** Bootstrap `apps/mobile` (Expo + expo-router), wire the Tamagui native consumer, port the Pekulo\* components to native, write the Maestro E2E suite. The architecture explicitly defers detailed structure to a V1.5 `aped-arch` re-run (G1).
+**Summary:** **Deferred to V1.5.** Bootstrap `apps/mobile` (Expo + expo-router), wire the Tamagui native consumer, port the Pekulo\* components to native, write the Maestro E2E suite. The architecture explicitly defers detailed structure to a V1.5 `cadenz-arch` re-run (G1).
 
 **Covered FRs:** FR-56 (mobile parity)
 
@@ -1297,7 +1297,7 @@ Every FR maps to exactly one owning story (the implementer). Surface stories tha
 
 **Complexity:** L
 
-> **Realized scope (2026-11-16, Option A split) — supersedes the summary above without deleting it.** Rescoped at `aped-story` step-04 (user-approved) per Lesson 2026-06-05: `10-2` aligns the monorepo on `react@19.3.0` + `next@16.4.6` and delivers the `@pekulo/mobile` Expo SDK 58 Dev Build (`expo-dev-client`) + `expo-router` (`expo-router/native-tabs` + `Stack`, 5 tabs + Paramètres modal), the `@pekulo/ui` dual web/native foundation (`animations.{ts,native.ts}`, `fonts.{ts,native.ts}`, `provider/index.native.tsx`, `index.native.ts` via `"react-native"` export condition), Tamagui optimizing compiler (`@tamagui/babel-plugin` + `@tamagui/metro-plugin`), two cross-platform pilot components (`PekuloHero`, `PekuloStat`), Jest 30 / RNTL tests, and `.maestro/smoke.yaml`. Remaining V1.5 work is split into three follow-up stories below.
+> **Realized scope (2026-11-16, Option A split) — supersedes the summary above without deleting it.** Rescoped at `cadenz-story` step-04 (user-approved) per Lesson 2026-06-05: `10-2` aligns the monorepo on `react@19.3.0` + `next@16.4.6` and delivers the `@pekulo/mobile` Expo SDK 58 Dev Build (`expo-dev-client`) + `expo-router` (`expo-router/native-tabs` + `Stack`, 5 tabs + Paramètres modal), the `@pekulo/ui` dual web/native foundation (`animations.{ts,native.ts}`, `fonts.{ts,native.ts}`, `provider/index.native.tsx`, `index.native.ts` via `"react-native"` export condition), Tamagui optimizing compiler (`@tamagui/babel-plugin` + `@tamagui/metro-plugin`), two cross-platform pilot components (`PekuloHero`, `PekuloStat`), Jest 30 / RNTL tests, and `.maestro/smoke.yaml`. Remaining V1.5 work is split into three follow-up stories below.
 
 **Complexity:** M (rescoped from L via Option A split)
 

@@ -1,0 +1,1 @@
+{"id": "evt_mig_6b0947", "ts": "2026-06-04T15:28:11Z", "story": "7-1-dashboard-orchestration", "kind": "status", "status": "done", "ticket": "#38", "depends_on": ["1-1-compass-domain", "2-1-accounts-orpc-port", "3-1-holdings-orpc-port", "4-1-realestate-domain"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 7}

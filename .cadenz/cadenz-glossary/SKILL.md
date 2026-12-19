@@ -10,10 +10,12 @@ disable-model-invocation: true
 license: MIT
 metadata:
   author: yabafre
-  version: 7.3.2
+  version: 7.6.1
+superseded-by: cadenz-facilitate
 ---
-
 <!-- AUTO-GENERATED from SKILL.md.tmpl. Edits will be overwritten. Run: npm run gen:skill-docs -->
+
+> **Compatibility alias (v7.5):** Superseded by `cadenz-facilitate`. Automatic model routing is disabled (`disable-model-invocation: true`); explicit `/cadenz-glossary` invocation remains supported through v7.x and is scheduled for retirement in v8.0 (see `.cadenz/retired.toml`).
 
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
 
@@ -96,9 +98,9 @@ For each selected candidate, ask ONE question at a time. Pattern:
 
 Wait for the user's answer. Record their choice. Move to the next term.
 
-For DRIFT entries, additionally ask: _"The new usage [Y] differs from the glossary's [X]. Update the glossary to use [Y], retire [X] to Avoid, or keep [X] and flag [Y] as misuse?"_
+For DRIFT entries, additionally ask: *"The new usage [Y] differs from the glossary's [X]. Update the glossary to use [Y], retire [X] to Avoid, or keep [X] and flag [Y] as misuse?"*
 
-For STALE entries, ask: _"This term hasn't been used in the corpus since {date}. Retire it (move to `## Retired`) or keep it as future-reserved?"_
+For STALE entries, ask: *"This term hasn't been used in the corpus since {date}. Retire it (move to `## Retired`) or keep it as future-reserved?"*
 
 ### 4. Write
 
@@ -116,7 +118,7 @@ After write, list the skills that consume the glossary at runtime:
 - `cadenz-review` (Eva) — flags drift in reviewed code/tests against the glossary.
 - `cadenz-grill` — references glossary for term-precision questions.
 
-Report: _"Glossary now has N entries. Run `cadenz-prd`/`cadenz-story`/etc. to see updated discipline downstream."_
+Report: *"Glossary now has N entries. Run `cadenz-prd`/`cadenz-story`/etc. to see updated discipline downstream."*
 
 ## Output format
 
@@ -167,12 +169,12 @@ This is advisory in v6.0; structural enforcement (a hook that blocks edits intro
 
 When the session closes (user confirms write or abandons), summarise in one paragraph:
 
-> _"Glossary updated: N new entries, M revised, K retired. The next `cadenz-{prd, arch, story, review}` runs will use the new vocabulary."_
+> *"Glossary updated: N new entries, M revised, K retired. The next `cadenz-{prd, arch, story, review}` runs will use the new vocabulary."*
 
-If the session was abandoned mid-walk: _"Glossary unchanged. Resume with `cadenz-glossary` whenever ready."_
+If the session was abandoned mid-walk: *"Glossary unchanged. Resume with `cadenz-glossary` whenever ready."*
 
 ## What this skill is NOT
 
 - ❌ Not a brainstorm — terms come from the corpus, not divergent ideation. Use `cadenz-brainstorm` for that.
-- ❌ Not a critique — glossary doesn't judge whether the project's vocabulary is _good_, only that it's _consistent_. Use `cadenz-grill` for adversarial term-precision.
-- ❌ Not a code refactor tool — the glossary may say _the canonical name is X_ but won't rename `var Y` in your code. Pair with `cadenz-iterate` if a glossary update demands a rename.
+- ❌ Not a critique — glossary doesn't judge whether the project's vocabulary is *good*, only that it's *consistent*. Use `cadenz-grill` for adversarial term-precision.
+- ❌ Not a code refactor tool — the glossary may say *the canonical name is X* but won't rename `var Y` in your code. Pair with `cadenz-iterate` if a glossary update demands a rename.

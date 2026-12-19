@@ -1,6 +1,6 @@
 # Writing Discipline — Commits, PRs, Comments, Reviews, Tickets
 
-**Iron Law.** Short, sharp, slightly human. The diff proves the work — prose adds the _why_, never re-narrates the _what_. See [`ETHOS.md` § cadenz-skills-writing-discipline](../ETHOS.md#cadenz-skills-writing-discipline) for full rationale.
+**Iron Law.** Short, sharp, slightly human. The diff proves the work — prose adds the *why*, never re-narrates the *what*. See [`ETHOS.md` § cadenz-skills-writing-discipline](../ETHOS.md#cadenz-skills-writing-discipline) for full rationale.
 
 ## What this applies to
 
@@ -19,14 +19,14 @@ PRDs, stories, architecture docs, retros, project-context. Those are structured 
 ### Commits
 
 - **Subject:** one line, imperative, ≤ 70 chars, says the change in human terms.
-- **Body:** only if there is a non-obvious _why_. 2–4 sentences. No bullet inventories. No file lists. No test counts. No "boundaries respected" checkboxes.
+- **Body:** only if there is a non-obvious *why*. 2–4 sentences. No bullet inventories. No file lists. No test counts. No "boundaries respected" checkboxes.
 - A metaphor or framing line is welcome where it fits ("kill switch with memory", "drift gets a fence"). Don't force it.
 
 ### PRs
 
 - **Always open as draft.** Pass `--draft` to `gh pr create` (or `--draft` to `glab mr create`). Mark ready (`gh pr ready <n>` / `glab mr update --ready`) only once the validation block in the body has been re-run and is green.
 - **Title:** short and recognizable. Same rules as commit subject. ≤ 70 chars.
-- **No project-internal jargon in the body.** A reviewer who doesn't know this codebase must grasp the change without a glossary. Never let these terms reach the emitted body: `/cadenz-X` slash names, internal phase names, sprint-mode labels ("Path A"), and the words `AC`, `story`, `umbrella`, `baseline`, `FR`. Translate before writing: `AC` → describe the behaviour; `story` → "the change" / "the feature"; `umbrella` → "the integration branch"; `baseline` → "previous behaviour"; `FR` → name the requirement plainly. Describe what the _code_ does ("the parallel sprint dispatcher writes a worktree marker"), not which internal command runs.
+- **No project-internal jargon in the body.** A reviewer who doesn't know this codebase must grasp the change without a glossary. Never let these terms reach the emitted body: `/cadenz-X` slash names, internal phase names, sprint-mode labels ("Path A"), and the words `AC`, `story`, `umbrella`, `baseline`, `FR`. Translate before writing: `AC` → describe the behaviour; `story` → "the change" / "the feature"; `umbrella` → "the integration branch"; `baseline` → "previous behaviour"; `FR` → name the requirement plainly. Describe what the *code* does ("the parallel sprint dispatcher writes a worktree marker"), not which internal command runs.
 - **Body shape.** Five sections, in this order. Plain prose, why + how. Omit any section that has nothing to say (usually Notes):
 
   ```markdown
@@ -62,7 +62,7 @@ PRDs, stories, architecture docs, retros, project-context. Those are structured 
 
 ### Review reports / Review Records
 
-- Lead with the verdict and the _one thing_ that matters.
+- Lead with the verdict and the *one thing* that matters.
 - Findings: severity, file:line, one-sentence rationale, fix or defer. No padding.
 - "Minimum findings floor" doesn't mean "pad to N". If you genuinely have fewer, say so and stop.
 

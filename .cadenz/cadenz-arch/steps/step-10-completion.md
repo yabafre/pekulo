@@ -1,15 +1,15 @@
 ---
 step: 10
-reads:
+reads: 
   - ".cadenz/skills/cadenz-skills/checklist-arch.md"
-writes:
+writes: 
   - "state.yaml#pipeline.phases.arch"
 mutates_state: true
 ---
 
 # Step 10: Completion Gate
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 BEFORE declaring complete, Read `.cadenz/skills/cadenz-skills/checklist-arch.md` fresh and verify every item
 - 🚫 Do NOT auto-chain `cadenz-epics` — the user decides

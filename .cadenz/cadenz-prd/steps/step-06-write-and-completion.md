@@ -11,7 +11,7 @@ mutates_state: true
 
 # Step 6: Write Output, State Update, Stop Conditions, Completion Gate
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 BEFORE declaring complete, Read `.cadenz/skills/cadenz-skills/checklist-prd.md` fresh
 - 🚫 Do NOT auto-chain `cadenz-ux` / `cadenz-arch` / `cadenz-epics` — user decides
@@ -40,7 +40,7 @@ pipeline:
       output: "docs/prd.md"
       completed_at: "<ISO 8601 now>"
       fr_count: <int>
-      mode: "interactive" # interactive | headless
+      mode: "interactive"        # interactive | headless
 ```
 
 ### Field derivation
@@ -52,7 +52,7 @@ pipeline:
 
 The PRD generation ends when ANY of these fire:
 
-1. **User says _"done"_ / _"looks good"_ / _"ship it"_** — emit the file and stop.
+1. **User says *"done"* / *"looks good"* / *"ship it"*** — emit the file and stop.
 2. **4 consecutive `[C]ontinue` without user edits** — PRD is converged; offer to finalize.
 3. **All sections validated by oracle-prd.sh** — green oracle = done.
 4. **Token budget > 30k consumed in this skill invocation** — warn user that continued iteration risks context degradation; offer to save and `/clear`.

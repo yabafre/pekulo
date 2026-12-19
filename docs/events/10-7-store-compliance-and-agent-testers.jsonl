@@ -1,0 +1,1 @@
+{"id": "evt_mig_2ef235", "ts": "2026-11-25T18:38:00Z", "story": "10-7-store-compliance-and-agent-testers", "kind": "status", "status": "done", "ticket": "#163", "depends_on": ["10-5-mobile-parity-and-maestro"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 10}

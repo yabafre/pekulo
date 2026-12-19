@@ -2,6 +2,7 @@
 
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
 
+
 # Cadenz Ship — Sprint Umbrella → Base PR
 
 The end-of-sprint counterpart to `cadenz-sprint`. The umbrella branch (`sprint/epic-{N}`, created by cadenz-sprint at sprint start) has been accumulating story merges from cadenz-lead's au-fil-de-l'eau approvals. `cadenz-ship`'s job is the **final PR**: verify the umbrella is integration-complete, run the composite pre-push review on it, push, and print the `gh pr create --draft --base <base> --head sprint/epic-N` command for the user.
@@ -13,7 +14,6 @@ The end-of-sprint counterpart to `cadenz-sprint`. The umbrella branch (`sprint/e
 ## On Activation
 
 Before any other action, read `.cadenz/config.yaml` and resolve:
-
 - `{user_name}` — for greeting and direct address
 - `{communication_language}` — for ALL conversation with the user
 - `{document_output_language}` — for artefacts written under `docs/`
@@ -31,7 +31,7 @@ Before any other action, read `.cadenz/config.yaml` and resolve:
 - NEVER push directly to base from this skill. Base only ever sees commits via the umbrella PR — that's the umbrella convention.
 - NEVER skip the composite review, even if the user says "just open the PR". The review IS the ship gate; its summary becomes the PR body.
 - NEVER mutate the umbrella content here (no extra commits, no auto-fixes). The umbrella reflects cadenz-lead's merges; cadenz-ship is read-only on it apart from the push.
-- Support `--plan-only`: if the user passes the flag, run Setup → Integration Check → Composite Review → Findings Report, then **STOP before the GATE**. Do not push, do not print `gh pr create` as a recommendation, do not archive inboxes. Show what _would_ be done. Useful for pre-flight inspection on a sensitive sprint.
+- Support `--plan-only`: if the user passes the flag, run Setup → Integration Check → Composite Review → Findings Report, then **STOP before the GATE**. Do not push, do not print `gh pr create` as a recommendation, do not archive inboxes. Show what *would* be done. Useful for pre-flight inspection on a sensitive sprint.
 
 > **Setup pointer.** Reads `git_provider` and `ticket_system` from `.cadenz/config.yaml`. Opens the umbrella PR via `git_provider` (github / gitlab / bitbucket) and closes the matching tickets via `ticket_system` when configured. With both `none`, prints the manual commands and exits without push. Hard-dep matrix: `docs/skills-classification.md`.
 
@@ -142,7 +142,6 @@ trap - EXIT INT TERM                                        # clear trap once th
 If `TYPECHECK_RC != 0`, classify findings as BLOCKERs and continue to Lint (we want the full picture). The trap guarantees that even if the agent crashes mid-section, the working tree returns to the base branch on exit.
 
 Detect project type from root `package.json` and workspaces:
-
 - If root `package.json` has `scripts.typecheck` → `$PKG run typecheck`. **Never invent the runner** — `detect-package-runner.sh` is the single source of truth (the four "or equivalent" hallucinations from pre-4.9.0 are exactly this footgun).
 - Else, detect a TS monorepo (look for `turbo.json` with typecheck task, or workspaces with `tsc`).
 - Else, if `tsconfig.json` exists at root → `"$PKG" exec tsc --noEmit`.
@@ -168,7 +167,6 @@ Capture errors vs warnings.
 ### 5. Database regen
 
 Detect Prisma:
-
 - `apps/*/prisma/` or `prisma/` dir at root → Prisma project.
 - Root `scripts.db:generate` exists → run `pnpm db:generate` on the umbrella tip.
 - Else `pnpm exec prisma generate` in the relevant workspace.
@@ -191,7 +189,6 @@ Other ORMs (Drizzle, TypeORM with sync, etc.): surface the relevant regen/migrat
 ### 6. state.yaml consistency on umbrella
 
 Read `$docs/state.yaml` from the umbrella tip and verify:
-
 - Every `done` story has `merged_into_umbrella: true`.
 - No story with `status: in-progress` or `review-queued` remains in the active epic (those should block the ship — they're active work).
 - `sprint.umbrella_branch` matches the umbrella we're shipping.
@@ -249,7 +246,7 @@ Present three options:
 1. **Fix blockers first** (recommended when BLOCKERS > 0) — the user applies fixes on the umbrella branch directly (or on a story branch + rerun `cadenz-lead` to merge), then re-runs `cadenz-ship`. The composite review re-runs on the new tip.
 2. **Open the PR anyway** — only sensible when findings are all WARNINGS or INFO.
 
-   > **Writing discipline (PR title + body).** Before drafting either, read `.cadenz/cadenz-skills/writing-discipline.md` § PRs. Title: short, recognizable, ≤ 70 chars (epic slug + the _one_ lever the sprint pulled, not the kitchen sink). Body: the five-section shape — `## Summary` (what shipped, plain), `## Problems` (what was broken/missing), `## Solution` (what was done), `## Verification` (the exact commands a reviewer can run + coverage moved), `## Notes` (caveats/follow-ups, omit if empty). No `/cadenz-X` slash names, no internal phase labels, and none of the words `AC` / `story` / `umbrella` / `baseline` / `FR` in the prose — describe what the code does in terms a reviewer recognizes, not which internal command produced it.
+   > **Writing discipline (PR title + body).** Before drafting either, read `.cadenz/cadenz-skills/writing-discipline.md` § PRs. Title: short, recognizable, ≤ 70 chars (epic slug + the *one* lever the sprint pulled, not the kitchen sink). Body: the five-section shape — `## Summary` (what shipped, plain), `## Problems` (what was broken/missing), `## Solution` (what was done), `## Verification` (the exact commands a reviewer can run + coverage moved), `## Notes` (caveats/follow-ups, omit if empty). No `/cadenz-X` slash names, no internal phase labels, and none of the words `AC` / `story` / `umbrella` / `baseline` / `FR` in the prose — describe what the code does in terms a reviewer recognizes, not which internal command produced it.
 
    Print the exact commands:
 

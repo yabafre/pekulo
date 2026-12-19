@@ -10,10 +10,12 @@ disable-model-invocation: true
 license: MIT
 metadata:
   author: yabafre
-  version: 7.3.2
+  version: 7.6.1
+superseded-by: cadenz-customize
 ---
-
 <!-- AUTO-GENERATED from SKILL.md.tmpl. Edits will be overwritten. Run: npm run gen:skill-docs -->
+
+> **Compatibility alias (v7.5):** Superseded by `cadenz-customize`. Automatic model routing is disabled (`disable-model-invocation: true`); explicit `/cadenz-purge` invocation remains supported through v7.x and is scheduled for retirement in v8.0 (see `.cadenz/retired.toml`).
 
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
 
@@ -29,26 +31,26 @@ Read `.cadenz/config.yaml` and resolve `{user_name}` / `{communication_language}
 
 These paths under `docs/` are produced by Cadenz skills and considered canonical. Anything else is **unknown** until the user allowlists it.
 
-| Path / glob                         | Producer skill            | Notes                                                               |
-| ----------------------------------- | ------------------------- | ------------------------------------------------------------------- |
-| `state.yaml`                        | runtime / scaffolder      | Pipeline state.                                                     |
-| `state-corrections.yaml`            | `cadenz-course` / scripts | Append-only correction log (schema v2+).                            |
-| `product-brief.md`                  | `cadenz-analyze`          | One-shot brief.                                                     |
-| `prd.md`                            | `cadenz-prd`              | One-shot PRD.                                                       |
-| `ux/**`                             | `cadenz-ux`               | Sharded UX spec (design-spec, screen-inventory, components, flows). |
-| `architecture.md`                   | `cadenz-arch`             | Rolling architecture doc.                                           |
-| `adr/000N-*.md`                     | `cadenz-arch`             | Sharded ADRs (since 6.0.0).                                         |
-| `epics.md`                          | `cadenz-epics`            | Epic + story plan.                                                  |
-| `epics-context/epic-{N}-context.md` | `cadenz-story` (compiler) | Cache (since 6.2.0).                                                |
-| `stories/*.md`                      | `cadenz-story`            | One file per story.                                                 |
-| `retros/*.md`                       | `cadenz-retro`            | One file per retrospective.                                         |
-| `glossary.md`                       | `cadenz-glossary`         | Canonical domain glossary.                                          |
-| `lessons.md`                        | `cadenz-retro`            | Append-only lessons log.                                            |
-| `project-context.md`                | `cadenz-context`          | Brownfield project map.                                             |
-| `grill-summary.md`                  | `cadenz-grill`            | Latest alignment grilling summary (overwrite-each-run).             |
-| `INDEX.md`                          | `cadenz-purge`            | This skill's entry point output.                                    |
-| `.archive/**`                       | `cadenz-purge`            | Files archived by user choice via this skill.                       |
-| `archive/**`                        | various                   | Pre-existing manual archives — left as-is.                          |
+| Path / glob | Producer skill | Notes |
+|---|---|---|
+| `state.yaml` | runtime / scaffolder | Pipeline state. |
+| `state-corrections.yaml` | `cadenz-course` / scripts | Append-only correction log (schema v2+). |
+| `product-brief.md` | `cadenz-analyze` | One-shot brief. |
+| `prd.md` | `cadenz-prd` | One-shot PRD. |
+| `ux/**` | `cadenz-ux` | Sharded UX spec (design-spec, screen-inventory, components, flows). |
+| `architecture.md` | `cadenz-arch` | Rolling architecture doc. |
+| `adr/000N-*.md` | `cadenz-arch` | Sharded ADRs (since 6.0.0). |
+| `epics.md` | `cadenz-epics` | Epic + story plan. |
+| `epics-context/epic-{N}-context.md` | `cadenz-story` (compiler) | Cache (since 6.2.0). |
+| `stories/*.md` | `cadenz-story` | One file per story. |
+| `retros/*.md` | `cadenz-retro` | One file per retrospective. |
+| `glossary.md` | `cadenz-glossary` | Canonical domain glossary. |
+| `lessons.md` | `cadenz-retro` | Append-only lessons log. |
+| `project-context.md` | `cadenz-context` | Brownfield project map. |
+| `grill-summary.md` | `cadenz-grill` | Latest alignment grilling summary (overwrite-each-run). |
+| `INDEX.md` | `cadenz-purge` | This skill's entry point output. |
+| `.archive/**` | `cadenz-purge` | Files archived by user choice via this skill. |
+| `archive/**` | various | Pre-existing manual archives — left as-is. |
 
 If a project legitimately ships extra docs alongside Cadenz (a project-specific reference, a glossary supplement), surface them once, get user `[K]eep+allowlist`, and they're added to `INDEX.md`'s allowlist section so future runs don't re-flag them.
 
@@ -74,23 +76,23 @@ _Generated by cadenz-purge at {ISO 8601}. Re-run cadenz-purge to refresh._
 
 ## Canonical artefacts
 
-| Artefact           | Path                                                                    | Status                        |
-| ------------------ | ----------------------------------------------------------------------- | ----------------------------- | ------ |
-| Product brief      | `product-brief.md`                                                      | ✓ present (last edited {ISO}) | (none) |
-| PRD                | `prd.md`                                                                | …                             |
-| UX spec            | `ux/` ({K} files)                                                       | …                             |
-| Architecture       | `architecture.md`                                                       | …                             |
-| ADRs               | `adr/` ({M} entries)                                                    | …                             |
-| Epics              | `epics.md`                                                              | …                             |
-| Epic-context cache | `epics-context/` ({N} files)                                            | …                             |
-| Stories            | `stories/` ({S} files: {pending}/{ready}/{in-progress}/{review}/{done}) | …                             |
-| Retros             | `retros/` ({R} files)                                                   | …                             |
-| Glossary           | `glossary.md`                                                           | …                             |
-| Lessons            | `lessons.md` ({L} entries)                                              | …                             |
-| Project context    | `project-context.md`                                                    | …                             |
-| Grill summary      | `grill-summary.md`                                                      | …                             |
-| State              | `state.yaml` (schema_version: {V})                                      | …                             |
-| Corrections        | `state-corrections.yaml` ({C} entries)                                  | …                             |
+| Artefact | Path | Status |
+|---|---|---|
+| Product brief | `product-brief.md` | ✓ present (last edited {ISO}) | (none) |
+| PRD | `prd.md` | … |
+| UX spec | `ux/` ({K} files) | … |
+| Architecture | `architecture.md` | … |
+| ADRs | `adr/` ({M} entries) | … |
+| Epics | `epics.md` | … |
+| Epic-context cache | `epics-context/` ({N} files) | … |
+| Stories | `stories/` ({S} files: {pending}/{ready}/{in-progress}/{review}/{done}) | … |
+| Retros | `retros/` ({R} files) | … |
+| Glossary | `glossary.md` | … |
+| Lessons | `lessons.md` ({L} entries) | … |
+| Project context | `project-context.md` | … |
+| Grill summary | `grill-summary.md` | … |
+| State | `state.yaml` (schema_version: {V}) | … |
+| Corrections | `state-corrections.yaml` ({C} entries) | … |
 
 ## Sprint snapshot
 
@@ -112,7 +114,6 @@ _(Files moved to `.archive/` via cadenz-purge.)_
 ```
 
 For "Status" of each row, use:
-
 - ✓ present — file exists, list mtime
 - ⚠ stale — file exists but its mtime is older than the most recent canonical input that should have refreshed it (e.g. PRD edited but epics-context not refreshed)
 - ⚠ schema-violation — file exists and a structural validator is shipped for it (`.cadenz/scripts/validate-{artefact}.sh`), but exits non-zero (drift caught at audit time). Surface advisory; cadenz-purge is read-only — re-run the producing skill to fix. Validators present in 6.3.0: `validate-story.sh` for `stories/*.md`, `validate-epics.sh` for `epics.md`, `validate-epic-context.sh` for `epics-context/*.md`. If the validator is absent (older scaffold or stripped install), the row stays `✓ present` — no false negatives.
@@ -170,7 +171,7 @@ Surface the full path + size + the first 10 lines of the file. Require the user 
 
 Leave as unknown. The next `cadenz-purge` run will flag it again.
 
-### 4. Stale flag triage _(advisory, no auto-action)_
+### 4. Stale flag triage *(advisory, no auto-action)*
 
 For each ⚠ stale row in INDEX, surface to the user:
 

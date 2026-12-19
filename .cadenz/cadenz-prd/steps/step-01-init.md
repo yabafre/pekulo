@@ -11,7 +11,7 @@ mutates_state: false
 
 # Step 1: Init, Mode Detection, Domain Detection, Task Tracking
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 If `pipeline.phases.prd.status: done`, ask user: redo or skip?
 - 🛑 Detect `--headless` / `-H` flag — default is interactive
@@ -24,7 +24,7 @@ State check, mode detection, domain detection, task tracking.
 
 Read `docs/state.yaml`:
 
-- `pipeline.phases.prd.status: done` → ask _"PRD exists. Redo or skip?"_ If skip, STOP.
+- `pipeline.phases.prd.status: done` → ask *"PRD exists. Redo or skip?"* If skip, STOP.
 - Else → continue.
 
 ## MODE DETECTION

@@ -2,7 +2,7 @@
 
 **Epic:** Epic 6 — LLM auto-categorisation (transaction-enrichment bucket)
 **Status:** done
-**Ticket:** none — assigned at scheduling / `aped-ship` time (per `epics.md`)
+**Ticket:** none — assigned at scheduling / `cadenz-ship` time (per `epics.md`)
 **Branch:** feature/none-6-7-auto-categorise-on-import
 **Covered FRs:** FR-33 (amended bulk path; the interactive confirm/override path stays owned by 6-4)
 **Complexity:** M
@@ -702,9 +702,9 @@
   (a) `docs/stories/6-2-llm-categorise.md` — find the scope note stating bulk import keeps transfer-rule categorisation only / categorisation is create-path-only, and append (do NOT delete): `**Superseded by 6-7 (2026-06-02):** bulk import (csv/bridge) now AUTO-APPLIES the LLM category via the source-aware backfill; the create-path-only / suggest-only statement holds for source='manual' rows only.`
   (b) `docs/stories/6-4-llm-suggestion-ui.md` — in the Extension section that documents the import backfill, append: `**Amended by 6-7 (2026-06-02):** the import backfill now APPLIES the suggested category for csv/bridge rows (no pending state) via TransactionsRepository.applySuggestedCategory + the new transactions.source column; manual-origin rows keep the pending suggestion.`
   (c) `docs/adr/0008-llm-routing-server-audit-authority-async-attest.md` — in the Consequences section, add a bullet: `Story 6-7 (FR-33 amended): bulk-import (source ∈ {csv, bridge}) transactions auto-apply the suggested category as the final category (category = suggestedCategory, suggested_* kept as provenance); interactive (source='manual') rows keep the suggestion→confirm flow. The categorise call is still audited identically (no new outcome row — the apply is a category write, not an LLM call).`
-  (d) `docs/epics-context/epic-6-context.md` — under "Scope from PRD", on the FR-33 line, append `(amended bulk path owned by 6-7 — auto-apply on csv/bridge)`. Under "Previous stories — outcomes" leave 6-7 to `aped-review` (it appends on done). The "Lessons applicable" 6-7 fold is already present (compiled at story start).
-  (e) `docs/lessons.md` — add a new top entry dated 2026-06-02 capturing the rule: bulk-import auto-categorisation needs an explicit origin signal (a `source` column), because CSV rows are indistinguishable from manual rows by `provider` alone (both null); a global backlog sweep must read origin to decide apply-vs-suggest, or it silently auto-applies interactive rows. (Scope: aped-arch, aped-dev, aped-review.) Write the full Mistake/Correction/Rule entry in the house format.
-  Run: `bash .aped/scripts/validate-epic-context.sh docs/epics-context/epic-6-context.md`
+  (d) `docs/epics-context/epic-6-context.md` — under "Scope from PRD", on the FR-33 line, append `(amended bulk path owned by 6-7 — auto-apply on csv/bridge)`. Under "Previous stories — outcomes" leave 6-7 to `cadenz-review` (it appends on done). The "Lessons applicable" 6-7 fold is already present (compiled at story start).
+  (e) `docs/lessons.md` — add a new top entry dated 2026-06-02 capturing the rule: bulk-import auto-categorisation needs an explicit origin signal (a `source` column), because CSV rows are indistinguishable from manual rows by `provider` alone (both null); a global backlog sweep must read origin to decide apply-vs-suggest, or it silently auto-applies interactive rows. (Scope: cadenz-arch, cadenz-dev, cadenz-review.) Write the full Mistake/Correction/Rule entry in the house format.
+  Run: `bash .cadenz/scripts/validate-epic-context.sh docs/epics-context/epic-6-context.md`
   Expected: exit 0 (cache still conformant).
   Commit: `git add docs/stories/6-2-llm-categorise.md docs/stories/6-4-llm-suggestion-ui.md docs/adr/0008-llm-routing-server-audit-authority-async-attest.md docs/epics-context/epic-6-context.md docs/lessons.md && git commit -m "docs(6-7): supersede 6-2/6-4 bulk-suggest notes; ADR-0008 + lessons + cache sync (FR-33 amended)"`
 
@@ -734,7 +734,7 @@ The whole épic-6 flow produces **pending suggestions**, never an applied catego
 
 **6-7's change:** on the bulk paths (`csv` / `bridge` origin), **APPLY** the suggested category directly (`category = suggestedCategory`), so the row lands in Récentes already categorised — no pending state. The interactive path keeps the suggestion→confirm flow (6-4).
 
-### Locked design decisions (aped-story step 04)
+### Locked design decisions (cadenz-story step 04)
 
 1. **Origin column (user call — Option 2 over the no-migration variant).** A new `transactions.source` column (`'manual' | 'csv' | 'bridge'`) drives the policy: the categorisation engine **auto-applies for `csv`/`bridge`, suggests (pending) for `manual`**. This makes auto-apply *guaranteed* even when the LLM was down at import time (the hourly sweep auto-applies the bulk row later, because it reads `source`). `manual`-origin rows whose inline suggestion missed stay pending → the interactive confirm flow (AC-3) is strictly preserved.
 2. **Apply-all confidence (no threshold).** Any suggestion with `confidence > 0` is applied (the model abstains → row stays `autre`, stamped). Matches the epic AC ("persisted with its suggested category") + the "correctable anytime" notice.
@@ -871,7 +871,7 @@ async listAutreWithoutAttempt(userId, limit) {
 
 ### Commit prefix
 
-`feat(6-7): …` (ticketless story; matches the 6-9 convention). Final PR is opened at `aped-ship` (ticket assigned then), per `epics.md`.
+`feat(6-7): …` (ticketless story; matches the 6-9 convention). Final PR is opened at `cadenz-ship` (ticket assigned then), per `epics.md`.
 
 ## File List
 
@@ -951,7 +951,7 @@ New/changed coverage: `transactions-autoapply.test.ts` (3) · `transactions-back
 - **Verdict:** done (2026-06-03).
 - **Verification:** full cross-workspace sweep green — validators typecheck; api typecheck + prisma:check + 799 tests; ui 213 + headers/CSP 9; web typecheck + full suite (168). All 6 ACs trace to a citing test (AC-1 auto-apply bulk-origin, AC-2 notice copy + once-gated mount, AC-3 manual stays pending, AC-4 abstention/transport stop, AC-5 `category='autre'` guard, AC-6 `isAiApplied`/`aiApplied` hint).
 - **Migration + data:** the `20260602160000_add_transaction_source` migration was applied to the live Supabase DB; a one-off ops pass auto-accepted the 341 pre-existing bridge pending suggestions (`category = suggestedCategory`); 19 manual-origin rows correctly left pending (AC-3).
-- **Co-shipped on this branch (found during an aped-debug of a dev-CPU symptom on `/dashboard/transactions`, NONE touching 6-7's ACs — flagged for ship-time attribution like the 6-9/6-10 precedent):**
+- **Co-shipped on this branch (found during an cadenz-debug of a dev-CPU symptom on `/dashboard/transactions`, NONE touching 6-7's ACs — flagged for ship-time attribution like the 6-9/6-10 precedent):**
   - `fix(web)` — React Grab loaded from its pinned CDN global build instead of a Turbopack-bundled `import` (the bundled path routed react-grab + its source-maps through the dev server → ~7-core dev CPU on the heaviest route; verified back to 0%). The 6-7 auto-apply made the route heavier, which surfaced the latent issue.
   - `perf(transactions)` — month-scoped reads gated on the resolved month (`enabled: month != null`) to kill a load-time double-fetch, + regression test.
   - `fix(ui)` — `PekuloPagination` `borderRadius "$3" → "$md"` (invalid radius token).

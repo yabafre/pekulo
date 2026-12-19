@@ -8,17 +8,13 @@ forbid_id_prefixes: ["FR-", "STORY-"]
 # ADR-000N: Title
 
 ## Status & Context
-
 <!-- open -->
 
 ## Options Considered
-
 <!-- open -->
 
 ## Decision & Trade-offs
-
 <!-- open -->
 
 ## Consequences & Reversibility
-
 <!-- open -->

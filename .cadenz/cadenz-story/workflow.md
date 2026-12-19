@@ -18,15 +18,15 @@ This skill uses **micro-file architecture** for disciplined execution:
 - Sequential progression with user control at every load-bearing gate.
 - `stepsCompleted` tracked in the story file frontmatter.
 - Append-only document building through conversation.
-- You **NEVER** proceed to a step file if the current step indicates the user must approve and indicate continuation.
+- You **never** proceed to a step file if the current step indicates the user must approve and indicate continuation.
 
 ### Critical rules
 
-- **NEVER load multiple steps simultaneously** — load one step file, execute it fully, then load the next.
-- **ALWAYS read the complete step file** before taking any action — partial understanding leads to skipped instructions.
-- **NEVER skip a step** — the order is load-bearing.
+- **Never load multiple steps simultaneously** — load one step file, execute it fully, then load the next.
+- **Always read the complete step file** before taking any action — partial understanding leads to skipped instructions.
+- **Never skip a step** — the order is load-bearing.
 - **One story at a time** — never draft two stories in one invocation.
-- **Branch-per-story is inviolable** — `cadenz-story` creates the feature branch _before_ the story file exists. The dev agent never works on `main` / `master` / `prod` / `develop` / `release/*`.
+- **Branch-per-story is inviolable** — `cadenz-story` creates the feature branch *before* the story file exists. The dev agent never works on `main` / `master` / `prod` / `develop` / `release/*`.
 - **Schema-pinned headings stay verbatim in English** — keep every `##` / `###` heading from `story.schema.json` verbatim in English; write all section bodies in `{document_output_language}`.
 
 ### Iron Law

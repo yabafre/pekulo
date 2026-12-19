@@ -5,7 +5,7 @@
 **Source:** ticket
 **Ticket:** #114
 **Ticket URL:** https://github.com/yabafre/pekulo/issues/114
-**Origin:** aped-from-ticket
+**Origin:** cadenz-from-ticket
 **Branch:** feature/114-12-1-advisory-access-gate
 
 ## User Story
@@ -1470,7 +1470,7 @@
 - **`apps/api/src/modules/settings/settings.deletion.ts`** — single responsibility: enumerate what account deletion removes. Modification: add the advisory_access node. Outputs: `DELETION_NODES` consumed by the erasure and its guard.
 - **`apps/api/scripts/rls-audit.ts`** — single responsibility: hold the live RLS inventory. Modification: `advisory_access: 4`. Outputs: `EXPECTED_POLICY_COUNTS` consumed by the audit and the restore drill.
 - **`.env.example`** — single responsibility: document the env surface. Modification: the owner list block. Outputs: operator-facing documentation.
-- **`docs/state.yaml`** — single responsibility: pipeline state. Modification: story status to `ready-for-dev` after the file exists. Outputs: the state consumed by `aped-dev`.
+- **`docs/state.yaml`** — single responsibility: pipeline state. Modification: story status to `ready-for-dev` after the file exists. Outputs: the state consumed by `cadenz-dev`.
 
 ### Existing code at write time (Step-0 quotes)
 

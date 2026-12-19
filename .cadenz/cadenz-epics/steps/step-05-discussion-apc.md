@@ -10,7 +10,7 @@ mutates_state: false
 
 # Step 5: A/P/C Discussion Gate
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - ✋ HALT for the user's choice — do NOT write epics.md or seed tickets before `[C]` is selected
 - 🛑 Direct feedback is always accepted as a fallback — re-loop the menu after applying
@@ -56,8 +56,8 @@ Choose your next move:
 
 ## BEHAVIOUR BY CHOICE
 
-- `[A]` → invoke `cadenz-elicit` with the epic structure as target. When elicit returns enhanced content (e.g. _"Story 3 should be split — too many ACs touching different layers"_), apply the change and redisplay the menu.
-- `[P]` → dispatch Sam + Eva + the PM persona in parallel via the `Agent` tool, each with the epic structure + PRD excerpt + their persona's brief. Merge findings, present as _"Council says: …"_, ask _"Apply any of these? (numbers / all / none)"_. On selection, integrate; redisplay the menu.
+- `[A]` → invoke `cadenz-elicit` with the epic structure as target. When elicit returns enhanced content (e.g. *"Story 3 should be split — too many ACs touching different layers"*), apply the change and redisplay the menu.
+- `[P]` → dispatch Sam + Eva + the PM persona in parallel via the `Agent` tool, each with the epic structure + PRD excerpt + their persona's brief. Merge findings, present as *"Council says: …"*, ask *"Apply any of these? (numbers / all / none)"*. On selection, integrate; redisplay the menu.
 - `[C]` → mark the discussion task `completed`; proceed to step 06.
 - Direct feedback → apply the user's edit; redisplay the menu.
 

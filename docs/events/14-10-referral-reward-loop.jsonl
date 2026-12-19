@@ -1,0 +1,1 @@
+{"id": "evt_mig_49ac72", "ts": "2026-12-19T13:25:37.000Z", "story": "14-10-referral-reward-loop", "kind": "status", "status": "pending", "ticket": "#185", "depends_on": ["14-4-stripe-billing-entitlements"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 14}

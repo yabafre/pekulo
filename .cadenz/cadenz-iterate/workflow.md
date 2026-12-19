@@ -2,6 +2,7 @@
 
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
 
+
 # Cadenz Iterate — Post-Ship Router
 
 Routes a post-ship delta ("we shipped X, now we realise we need Y") to the correct downstream skill. Classifies the delta into Patch / Plan / Design level via a short interview, recommends the right Cadenz tool with rationale, then hands off — never implements the change itself.
@@ -9,7 +10,6 @@ Routes a post-ship delta ("we shipped X, now we realise we need Y") to the corre
 ## On Activation
 
 Before any other action, read `.cadenz/config.yaml` and resolve:
-
 - `{user_name}` — for greeting and direct address
 - `{communication_language}` — for ALL conversation with the user
 - `{document_output_language}` — for artefacts written under `docs/`
@@ -34,34 +34,34 @@ Before any other action, read `.cadenz/config.yaml` and resolve:
 
 Phrases that mean you are about to skip classification. If you catch yourself thinking any of these, stop.
 
-| Phrase                                       | Why it's wrong                                                                                                  |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| "This is obviously a quick fix"              | If it were obvious, the user would have run `cadenz-quick` directly.                                            |
-| "Sounds like a simple PRD update"            | "Sounds like" is the rationalisation. Run the questions.                                                        |
-| "Let me skip the interview, I'll just route" | The interview surfaces unknowns the user hadn't stated. Skipping ships the wrong recommendation.                |
-| "This is too small for an interview"         | The interview is 3 questions. The cost of skipping is rerouting once you discover the recommendation was wrong. |
-| "I'll route AND start implementing"          | This skill HALTS at the recommendation. Implementation belongs in the downstream skill.                         |
+| Phrase | Why it's wrong |
+|--------|----------------|
+| "This is obviously a quick fix" | If it were obvious, the user would have run `cadenz-quick` directly. |
+| "Sounds like a simple PRD update" | "Sounds like" is the rationalisation. Run the questions. |
+| "Let me skip the interview, I'll just route" | The interview surfaces unknowns the user hadn't stated. Skipping ships the wrong recommendation. |
+| "This is too small for an interview" | The interview is 3 questions. The cost of skipping is rerouting once you discover the recommendation was wrong. |
+| "I'll route AND start implementing" | This skill HALTS at the recommendation. Implementation belongs in the downstream skill. |
 
 ### Rationalizations
 
-| Excuse                                                                           | Reality                                                                                                                   |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| "The user said exactly which skill they wanted"                                  | They named the skill they think they want. The classification often surfaces a better fit they hadn't considered.         |
-| "I can run the interview faster by inferring answers from the delta description" | Inferring is guessing. Ask.                                                                                               |
-| "The handoff message is verbose, I'll trim it"                                   | The handoff message is the user's instructions for the next step. Trim and you ship a router that doesn't actually route. |
+| Excuse | Reality |
+|--------|---------|
+| "The user said exactly which skill they wanted" | They named the skill they think they want. The classification often surfaces a better fit they hadn't considered. |
+| "I can run the interview faster by inferring answers from the delta description" | Inferring is guessing. Ask. |
+| "The handoff message is verbose, I'll trim it" | The handoff message is the user's instructions for the next step. Trim and you ship a router that doesn't actually route. |
 
 ## Disposition vs `cadenz-course`
 
 `cadenz-course` and `cadenz-iterate` look similar but operate at different points in the pipeline:
 
-|               | `cadenz-course`                                                                                          | `cadenz-iterate`                                        |
-| ------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| When          | Mid-sprint, while a story is in-progress                                                                 | After a release / merge, nothing in-flight              |
-| Pre-condition | Active worktrees + sprint state populated                                                                | Recent merge or release; clean tree                     |
-| Side-effect   | Sets `sprint.scope_change_active: true`, posts notifications to active tickets, gates upstream-lock hook | None — read-only routing                                |
-| Output        | Updates PRD / architecture / UX inline, propagates to active worktrees                                   | Recommendation + handoff message — no artefact mutation |
+| | `cadenz-course` | `cadenz-iterate` |
+|---|---|---|
+| When | Mid-sprint, while a story is in-progress | After a release / merge, nothing in-flight |
+| Pre-condition | Active worktrees + sprint state populated | Recent merge or release; clean tree |
+| Side-effect | Sets `sprint.scope_change_active: true`, posts notifications to active tickets, gates upstream-lock hook | None — read-only routing |
+| Output | Updates PRD / architecture / UX inline, propagates to active worktrees | Recommendation + handoff message — no artefact mutation |
 
-If you find an active worktree (`sprint.stories.*.status` is `in-progress | review-queued | review` with a non-null `worktree`) when you start `cadenz-iterate`, HALT and tell the user: _"Active worktree detected for story `{key}`. Use `cadenz-course` for mid-sprint scope changes — `cadenz-iterate` is for post-ship reflection only."_
+If you find an active worktree (`sprint.stories.*.status` is `in-progress | review-queued | review` with a non-null `worktree`) when you start `cadenz-iterate`, HALT and tell the user: *"Active worktree detected for story `{key}`. Use `cadenz-course` for mid-sprint scope changes — `cadenz-iterate` is for post-ship reflection only."*
 
 ## Discovery
 
@@ -75,7 +75,6 @@ Before any classification, gather just enough state to make the recommendation g
 Present a compact discovery report (adapt to `communication_language`):
 
 > Discovery for `cadenz-iterate`:
->
 > - Last shipped: {{recent merge subject + short SHA}}
 > - Latest done artefact: {{title of last done story / quick-spec}}
 > - Active sprint stories: {{count and statuses, or "none"}}
@@ -185,15 +184,15 @@ Classification so far:
 
 Map the interview answers to a recommendation using this matrix as the **starting point**. Then write a one-paragraph rationale that names the specific signals from the interview.
 
-| Q1 layer              | Q2 blast         | Q3 reversibility   | Recommended skill                                                            |
-| --------------------- | ---------------- | ------------------ | ---------------------------------------------------------------------------- |
-| `[a]` existing FR/NFR | `[a]` ≤5 files   | `[a]` reversible   | `cadenz-quick`                                                               |
-| `[a]` existing FR/NFR | `[b]` 6–20 files | `[a]`–`[b]`        | `cadenz-epics` (re-plan affected stories)                                    |
-| `[a]` existing FR/NFR | any              | `[c]` irreversible | `cadenz-prd` (revise FR/NFR) → `cadenz-arch` if structural                   |
-| `[b]` new capability  | `[a]` ≤5 files   | `[a]` reversible   | `cadenz-quick` (carve a quick-spec) — flag for next epic                     |
-| `[b]` new capability  | any              | any                | `cadenz-prd` (add FR) → `cadenz-epics` (story breakdown)                     |
-| `[c]` architectural   | any              | any                | `cadenz-arch` (decision council) → `cadenz-prd` if NFRs shift                |
-| `[d]` mix             | any              | any                | `cadenz-prd` first to disentangle, then re-run `cadenz-iterate` on each goal |
+| Q1 layer | Q2 blast | Q3 reversibility | Recommended skill |
+|---|---|---|---|
+| `[a]` existing FR/NFR | `[a]` ≤5 files | `[a]` reversible | `cadenz-quick` |
+| `[a]` existing FR/NFR | `[b]` 6–20 files | `[a]`–`[b]` | `cadenz-epics` (re-plan affected stories) |
+| `[a]` existing FR/NFR | any | `[c]` irreversible | `cadenz-prd` (revise FR/NFR) → `cadenz-arch` if structural |
+| `[b]` new capability | `[a]` ≤5 files | `[a]` reversible | `cadenz-quick` (carve a quick-spec) — flag for next epic |
+| `[b]` new capability | any | any | `cadenz-prd` (add FR) → `cadenz-epics` (story breakdown) |
+| `[c]` architectural | any | any | `cadenz-arch` (decision council) → `cadenz-prd` if NFRs shift |
+| `[d]` mix | any | any | `cadenz-prd` first to disentangle, then re-run `cadenz-iterate` on each goal |
 
 If Q5 picked `[a]` (timeline pressure), bias one tier lighter when the matrix is borderline (e.g. recommend `cadenz-quick` instead of `cadenz-epics` if the user can defer the planning round to the next iteration).
 
@@ -205,7 +204,7 @@ If Q5 picked `[a]` (timeline pressure), bias one tier lighter when the matrix is
 >
 > **Rationale.** {{One paragraph naming the Q1 / Q2 / Q3 signals that drove the recommendation, and what the alternative skills would have done less well.}}
 >
-> **Invocation phrase.** Tell Claude Code: _"{{natural-language phrase that matches the recommended skill's description}}"_
+> **Invocation phrase.** Tell Claude Code: *"{{natural-language phrase that matches the recommended skill's description}}"*
 >
 > **What `{{recommended_skill}}` will do next.** {{2–3 bullets on the skill's first phase: the file it'll consume, the gate it'll halt at, the artefact it'll produce.}}
 >
@@ -217,9 +216,9 @@ If Q5 picked `[a]` (timeline pressure), bias one tier lighter when the matrix is
 
 ⏸ **HALT — wait for user A / P / C choice on the recommendation.**
 
-- `[A]` → print the invocation phrase verbatim, then add: _"Run that, and the recommended skill will pick up from here. `cadenz-iterate` is done — invoke me again if the next step surfaces a new layer of delta."_ Exit cleanly.
+- `[A]` → print the invocation phrase verbatim, then add: *"Run that, and the recommended skill will pick up from here. `cadenz-iterate` is done — invoke me again if the next step surfaces a new layer of delta."* Exit cleanly.
 - `[P]` → show the next-best two recommendations from the matrix with their rationale, then re-pose the A/P/C menu on the recommendation.
-- `[C]` → exit with: _"Iteration deferred. Re-invoke `cadenz-iterate` whenever you want to revisit."_
+- `[C]` → exit with: *"Iteration deferred. Re-invoke `cadenz-iterate` whenever you want to revisit."*
 
 **Do NOT auto-chain.** Even on `[A]`, the user invokes the next skill themselves. This skill is read-only on artefacts and never writes state.
 
@@ -243,10 +242,10 @@ User runs `cadenz-iterate "we shipped the dashboard but export to CSV is missing
 6. A/P/C after Q3: user picks `[C]` Continue.
 7. Recommendation: **`cadenz-quick`** — new capability but small blast and fully reversible, no need for a full PRD update unless the partner ask grows. Rationale names Q1 `[b]` + Q2 `[a]` + Q3 `[a]`.
 8. User picks `[A]` Apply.
-9. Handoff: _"Tell Claude Code: 'quick fix add CSV export to dashboard'. That'll invoke `cadenz-quick`."_
+9. Handoff: *"Tell Claude Code: 'quick fix add CSV export to dashboard'. That'll invoke `cadenz-quick`."*
 
 ## Next Step
 
-Tell the user: _"Recommendation made. Invoke the recommended skill yourself when ready. `cadenz-iterate` does not auto-chain."_
+Tell the user: *"Recommendation made. Invoke the recommended skill yourself when ready. `cadenz-iterate` does not auto-chain."*
 
 **Do NOT auto-chain.** The user decides when to proceed.

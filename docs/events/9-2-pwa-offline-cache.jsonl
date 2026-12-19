@@ -1,0 +1,1 @@
+{"id": "evt_mig_0a5a1c", "ts": "2026-07-25T20:50:00Z", "story": "9-2-pwa-offline-cache", "kind": "status", "status": "done", "ticket": "#45", "depends_on": ["9-1-pwa-manifest-and-install", "7-2-dashboard-cap-page", "3-4-portfolio-ui", "4-3-realestate-ui"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 9}

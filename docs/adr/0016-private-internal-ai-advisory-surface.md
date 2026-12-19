@@ -79,7 +79,7 @@ Route through the existing `apps/api/src/modules/llm/` (`llm.module` / `llm.serv
 
 ## Consequences
 
-- **New epic (internal / non-product)** with stories: deterministic analysis engine; advisory LLM surface + dedicated prompt builder; allowlist/ban authz + RLS table; encrypted persistence; the private page/route + UI. **Not** in the public V1 ramp tiering. (Owned by the `aped-epics` step that follows this ADR.)
+- **New epic (internal / non-product)** with stories: deterministic analysis engine; advisory LLM surface + dedicated prompt builder; allowlist/ban authz + RLS table; encrypted persistence; the private page/route + UI. **Not** in the public V1 ramp tiering. (Owned by the `cadenz-epics` step that follows this ADR.)
 - **Doc-sync obligations (lesson 2026-05-31 — tracked, paid in the epic step, NOT silently):**
   - PRD **DR-3** gains an annotated note: _"Scoped carve-out for the private internal advisory surface — see ADR-0016. The public ban stays total."_
   - PRD **NFR-12** gains the analogous scoped-exception note.

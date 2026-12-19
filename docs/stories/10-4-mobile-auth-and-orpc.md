@@ -3479,7 +3479,7 @@ export default function ParametresScreen() {
 - **Follow-up polish (2026-11-22):** language preference now drives the UI — new typed `lib/i18n` (fr source + en, per-area dictionaries, provider fed by `settings.lang`, `tNow` for alerts/action sheets); shared `@pekulo/ui` rows gained optional `labels` props whose French defaults keep web output identical (159 ui test files unchanged); native tab bar back to Cap-first with titles and HIG-sized SF Symbols (location.north.line, arrow.left.arrow.right, calendar, chart.pie, house) plus VoiceOver labels; Transactions search moved into the scroll content (Stack.SearchBar mis-inset the content on focus on iOS 26) and shows results only while searching; status-bar scrim on headerless screens; Paramètres sheet full height; Supabase "Invalid login credentials" mapped to a localised message; validator messages fall back to a localised hint outside French. Mobile Jest 12 suites / 86 tests.
 - **Known:** `PekuloPropertyCard` (shared `@pekulo/ui`) still renders the English label "EQUITY"; root `format:check` flags only the untracked third-party `.claude/skills/{ui-taste,ios-design}` files.
 
-### Review fixes (2026-11-22, aped-review pass 1 → `[F]`)
+### Review fixes (2026-11-22, cadenz-review pass 1 → `[F]`)
 
 Three auditors (Spec, Code, Edge & hallucination) returned CHANGES_REQUESTED; every finding was verified against the code before being fixed.
 

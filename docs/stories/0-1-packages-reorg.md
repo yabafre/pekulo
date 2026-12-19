@@ -848,8 +848,8 @@ ui: {}
 
 ### Debug Log
 
-- **state.yaml YAML lint fix.** MCP `aped_state.advance` initially failed with `yq parse error at line 242` because `6-1-llm-routing-and-providers:{ status: pending,` was missing the space between the key colon and the flow-style mapping `{`. Fixed in-place (1-char insertion) — pre-existing bug from `aped-epics`, not introduced by this story; flagged for follow-up.
-- **Bun `--cwd` after `run` is broken; the `cd` form is canonical.** Initial invocations used `bun --cwd packages/<pkg> run typecheck`; under Bun 1.3.13 this dumps the `bun run --help` text and **does not actually invoke `tsc`** — it exits 0 without running the script (Eva probed in aped-review by injecting `const x: string = 42` and confirmed the `--cwd`-after-`run` form silently passes while the `(cd packages/<pkg> && bun run typecheck)` form correctly raises `error TS2322`). The Dev Agent Record originally claimed both forms ran the script — that was wrong. All Run lines have been corrected to the `cd` form, and the verification block below was re-captured by the aped-review Lead using the `cd` form. Lesson: `bun --cwd` only works as a global flag _before_ the subcommand (e.g. `bun --cwd packages/zod install`); after `run`, Bun reinterprets `--cwd` as an unknown flag.
+- **state.yaml YAML lint fix.** MCP `cadenz_state.advance` initially failed with `yq parse error at line 242` because `6-1-llm-routing-and-providers:{ status: pending,` was missing the space between the key colon and the flow-style mapping `{`. Fixed in-place (1-char insertion) — pre-existing bug from `cadenz-epics`, not introduced by this story; flagged for follow-up.
+- **Bun `--cwd` after `run` is broken; the `cd` form is canonical.** Initial invocations used `bun --cwd packages/<pkg> run typecheck`; under Bun 1.3.13 this dumps the `bun run --help` text and **does not actually invoke `tsc`** — it exits 0 without running the script (Eva probed in cadenz-review by injecting `const x: string = 42` and confirmed the `--cwd`-after-`run` form silently passes while the `(cd packages/<pkg> && bun run typecheck)` form correctly raises `error TS2322`). The Dev Agent Record originally claimed both forms ran the script — that was wrong. All Run lines have been corrected to the `cd` form, and the verification block below was re-captured by the cadenz-review Lead using the `cd` form. Lesson: `bun --cwd` only works as a global flag _before_ the subcommand (e.g. `bun --cwd packages/zod install`); after `run`, Bun reinterprets `--cwd` as an unknown flag.
 
 ### Completion Notes
 
@@ -859,7 +859,7 @@ ui: {}
 - **Out-of-scope finding (not blocking, not fixed):** root `bun run typecheck` (= `turbo run typecheck`) fails with `Could not find task typecheck` because `turbo.json` declares the task as `check-types`, not `typecheck`. The Dev Notes flagged this divergence and stated turbo should pass-through unknown tasks — that's no longer true in Turbo 2.x. Verified the failure pre-existed before any commit on this branch (via `git stash` on the work-in-progress + re-run). AC-2 explicitly tests per-package invocation (`(cd packages/<pkg> && bun run typecheck)`) which all pass; this is properly out-of-scope and should be picked up by story 0-8 (CI workflows) or a focused follow-up.
 - No regressions: `apps/web` typecheck (`tsc --noEmit`) still exits 0; no source files in `apps/web` or `apps/prices` were touched.
 
-### Verification output (re-captured by aped-review Lead, `cd` form — supersedes the dev's original capture which used the broken `bun --cwd` form)
+### Verification output (re-captured by cadenz-review Lead, `cd` form — supersedes the dev's original capture which used the broken `bun --cwd` form)
 
 ```
 ===== AC-1: bun pm ls | grep '@pekulo/' | sort =====
@@ -901,7 +901,7 @@ ui: {}
 ## Review Record
 
 **Date:** 2026-05-03
-**Reviewer:** APED Lead Reviewer (Eva, Marcus, Rex, Diego)
+**Reviewer:** Cadenz Lead Reviewer (Eva, Marcus, Rex, Diego)
 **Verdict:** done — all findings either fixed in-branch or recorded as forward-pointers to downstream stories.
 
 ### Specialists dispatched
@@ -923,7 +923,7 @@ Stage 1.5 (parallel adversarial reviewers) was OFF for this review (`config.yaml
 
 - **M4 [MEDIUM] `docs/state.yaml` diff misclassified as "1-char insertion" by the Debug Log; actual diff is a ~50-line flow→block reformat** in the `sprint.stories` block (whitespace inside braces removed by the YAML lint pass). Semantically identical to the pre-branch state — every story still carries `status`, `depends_on`, `ticket`, `worktree`. Reviewers reading line-by-line would chase phantom changes.
   - **Source:** Marcus.
-  - **Resolution:** PR #54 body appended with an `## aped-review notes (post-implementation)` section explicitly flagging the reformat as cosmetic so reviewers can skip line-by-line scrutiny. No code change. (The Dev Agent Record line about "1-char insertion" remains as the dev's original observation; M4's correction is captured here in the Review Record.)
+  - **Resolution:** PR #54 body appended with an `## cadenz-review notes (post-implementation)` section explicitly flagging the reformat as cosmetic so reviewers can skip line-by-line scrutiny. No code change. (The Dev Agent Record line about "1-char insertion" remains as the dev's original observation; M4's correction is captured here in the Review Record.)
 
 #### Dismissed (recorded as forward-pointers)
 
@@ -937,11 +937,11 @@ Stage 1.5 (parallel adversarial reviewers) was OFF for this review (`config.yaml
 
 - **L1 [LOW] 9th commit `chore(#1): complete story 0-1-packages-reorg, advance to review-queued` exists despite Task 9 spec wording "no file commit needed".** The 9th commit is housekeeping doc-only (Dev Agent Record + state.yaml flips). Now superseded by a 10th commit (the M1 fix), so the branch carries 10 commits total at review close.
   - **Source:** Eva, Rex.
-  - **Rationale:** the housekeeping commit is structurally required by APED's workflow (state advancement + record). The story's Task 9 wording is the inaccuracy, not the commit. Forward-pointer: future story templates should declare _"Task 9 — verification + completion bookkeeping commit (state.yaml + Dev Agent Record)"_ rather than _"no commit"_.
+  - **Rationale:** the housekeeping commit is structurally required by Cadenz's workflow (state advancement + record). The story's Task 9 wording is the inaccuracy, not the commit. Forward-pointer: future story templates should declare _"Task 9 — verification + completion bookkeeping commit (state.yaml + Dev Agent Record)"_ rather than _"no commit"_.
 
-- **L2 [LOW] `.aped/aped-review/scripts/git-audit.sh` produces large false-positive lists** for two reasons: (a) range default `HEAD~10..HEAD` over-reaches by one commit on this branch (flags `docs/sync-logs/...json` which lives on `main`); (b) the script's literal-line matcher does not expand brace-shorthand `packages/<pkg>/{package.json, src/index.ts, tsconfig.json}` and treats markdown section headers (`*Deleted:**`, `*Modified:**`) as filenames.
+- **L2 [LOW] `.cadenz/cadenz-review/scripts/git-audit.sh` produces large false-positive lists** for two reasons: (a) range default `HEAD~10..HEAD` over-reaches by one commit on this branch (flags `docs/sync-logs/...json` which lives on `main`); (b) the script's literal-line matcher does not expand brace-shorthand `packages/<pkg>/{package.json, src/index.ts, tsconfig.json}` and treats markdown section headers (`*Deleted:**`, `*Modified:**`) as filenames.
   - **Source:** Rex.
-  - **Rationale:** APED-tooling concern, not Pekulo code. Forward-pointer: a focused `chore(aped):` ticket on the APED-method repo to (1) default the range to `$(git merge-base main HEAD)..HEAD`, (2) expand brace-shorthand before line-matching, (3) allow-list `docs/stories/*.md` (the story-self file should never be flagged out-of-scope). The Lead's manual cross-walk against `git diff main..HEAD --name-status` was clean, so this story is unaffected.
+  - **Rationale:** CADENZ-tooling concern, not Pekulo code. Forward-pointer: a focused `chore(cadenz):` ticket on the CADENZ-method repo to (1) default the range to `$(git merge-base main HEAD)..HEAD`, (2) expand brace-shorthand before line-matching, (3) allow-list `docs/stories/*.md` (the story-self file should never be flagged out-of-scope). The Lead's manual cross-walk against `git diff main..HEAD --name-status` was clean, so this story is unaffected.
 
 - **L3 [LOW] `@pekulo/tsconfig/package.json` has neither `"type": "module"` nor an explicit `exports` field.** Manifest is files-only; consumers reach the presets via `extends "@pekulo/tsconfig/<preset>.json"` which TypeScript resolves through Node-style filesystem lookup, not through `exports`.
   - **Source:** Marcus, Diego.
@@ -953,7 +953,7 @@ Stage 1.5 (parallel adversarial reviewers) was OFF for this review (`config.yaml
 
 ### Verification
 
-- **Test command:** AC-1/2/3 verifications run as fresh evidence by the aped-review Lead in step-08 (the project has no test runner — placeholders ship zero behavior — so the ACs themselves are the integration tests).
+- **Test command:** AC-1/2/3 verifications run as fresh evidence by the cadenz-review Lead in step-08 (the project has no test runner — placeholders ship zero behavior — so the ACs themselves are the integration tests).
 - **Test output (final pass, post M1 fix):**
   ```
   AC-1: bun pm ls | grep '@pekulo/' | sort  →  7/7 expected workspaces
@@ -967,5 +967,5 @@ Stage 1.5 (parallel adversarial reviewers) was OFF for this review (`config.yaml
 ### Ticket sync
 
 - **Ticket comment:** posted to [#1](https://github.com/yabafre/pekulo/issues/1) summarising the verdict + forward-pointers (see step-11 ticket comment).
-- **PR opened/updated:** [#54](https://github.com/yabafre/pekulo/pull/54) — body updated with `## aped-review notes (post-implementation)` section (M4 resolution + AC-2 form correction + forward-pointers index).
-- **Branch state at review close:** 10 commits (8 task scaffolds + 1 `.gitkeep` removal + 1 housekeeping + 1 `fix(#1)` from aped-review). Linear history. No force-pushes.
+- **PR opened/updated:** [#54](https://github.com/yabafre/pekulo/pull/54) — body updated with `## cadenz-review notes (post-implementation)` section (M4 resolution + AC-2 form correction + forward-pointers index).
+- **Branch state at review close:** 10 commits (8 task scaffolds + 1 `.gitkeep` removal + 1 housekeeping + 1 `fix(#1)` from cadenz-review). Linear history. No force-pushes.

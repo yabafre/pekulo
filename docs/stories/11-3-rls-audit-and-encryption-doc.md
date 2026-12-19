@@ -388,7 +388,7 @@ const svc = createBankAggregatorService({
 
 ### Summary
 
-Shipped the RLS gate as a static migration-SQL check (no DB) wired into CI, the two-user cross-tenant isolation test, `docs/security.md`, and the ADR-0013 wording fix. AC-1, AC-2, AC-3, AC-5 fully met; AC-4 met via ADR-0013 — the `architecture.md:139` mirror was blocked by the upstream-write guard and descoped to an `aped-course` follow-up per decision.
+Shipped the RLS gate as a static migration-SQL check (no DB) wired into CI, the two-user cross-tenant isolation test, `docs/security.md`, and the ADR-0013 wording fix. AC-1, AC-2, AC-3, AC-5 fully met; AC-4 met via ADR-0013 — the `architecture.md:139` mirror was blocked by the upstream-write guard and descoped to an `cadenz-course` follow-up per decision.
 
 ### Files changed
 
@@ -405,7 +405,7 @@ Shipped the RLS gate as a static migration-SQL check (no DB) wired into CI, the 
 - **Static migration-text gate** instead of a DB-backed CI job — the removed job needed a Supabase `auth` schema + a never-configured secret; the static parse catches the AC-1 case (forgotten RLS DDL on a new table) with zero DB. `rls-audit.ts` kept for post-deploy exact-count checks. (Locked at story design.)
 - **Exported pure `auditMigrationSql`** so the test exercises the real code, instead of the story's duplicated-parser-in-test (no drift between two copies).
 - **T4 is a characterization test** of already-correct isolation (no new production code) — witnessed teeth by temporarily sharing B's `providerItemId` with A (A flipped → RED), then reverted.
-- **AC-4 `architecture.md:139` DEFERRED** — the upstream-write guard blocked the edit mid-dev; descoped to an `aped-course` follow-up per user decision. ADR-0013 (the authoritative record) is corrected.
+- **AC-4 `architecture.md:139` DEFERRED** — the upstream-write guard blocked the edit mid-dev; descoped to an `cadenz-course` follow-up per user decision. ADR-0013 (the authoritative record) is corrected.
 - T1+T2 committed as one TDD unit (the test imports the script).
 
 ### Test output
@@ -425,7 +425,7 @@ Static gate: `bun --filter=@pekulo/api run db:rls-migration-audit` → `OK — 1
 
 - [BLOCKER] AC-4 incomplete — `docs/architecture.md:139` still claimed *"RLS catches the bug"* on the `apps/api` path (false on the service-role connection), and the CI-job description (lines 128/142/239/638) still described a `pg_tables` SQL probe as the CI gate. [docs/architecture.md]
   - Source: Spec, Code, Edge (all three) + manual scope audit (architecture.md declared in File List but absent from the diff)
-  - Resolution: landed via **aped-course** (the upstream-lock hook blocks architecture.md writes mid-sprint — same guard the dev hit; unlocked through the coordinated scope-change, correction logged in `docs/state-corrections.yaml`). `cf4a78a` — line 139 now states the service-role **bypasses RLS** and isolation is single-layer (lint rule + `where:{userId}`); CI description synced to the static `rls-migration-audit` gate (DB probe = local/post-deploy). ADR-0013's own stale CI sentence also corrected — `864045c`.
+  - Resolution: landed via **cadenz-course** (the upstream-lock hook blocks architecture.md writes mid-sprint — same guard the dev hit; unlocked through the coordinated scope-change, correction logged in `docs/state-corrections.yaml`). `cf4a78a` — line 139 now states the service-role **bypasses RLS** and isolation is single-layer (lint rule + `where:{userId}`); CI description synced to the static `rls-migration-audit` gate (DB probe = local/post-deploy). ADR-0013's own stale CI sentence also corrected — `864045c`.
 - [MINOR] Static gate false-negative — an unquoted `CREATE TABLE leaky (...)` slipped the quote-requiring regex; an empty migrations corpus printed a false green. [apps/api/scripts/rls-migration-audit.ts]
   - Source: Code, Edge
   - Resolution: `92e6a23` — quotes made optional (schema-qualified `"vault"."secrets"` still excluded, verified), empty-dir now fails closed, duplicated scan DRY'd into `createdTables()`. Mutation-verified: reverting the regex turns the new unquoted test RED; live gate still reports exactly 17 tables. `PARTITION OF` / CTAS left documented out-of-scope (Prisma never emits them; DB probe covers them).

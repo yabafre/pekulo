@@ -1,0 +1,1 @@
+{"id": "evt_mig_5acb7a", "ts": "2026-05-22T20:27:00Z", "story": "4-3-realestate-ui", "kind": "status", "status": "done", "ticket": "#26", "depends_on": ["4-1-realestate-domain", "4-2-realestate-derives", "0-10-pekulo-ui-migration"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 4}

@@ -2,7 +2,7 @@
 
 **Epic:** Epic 6 — LLM auto-categorisation (transaction-enrichment bucket)
 **Status:** done
-**Ticket:** none — assigned at scheduling / `aped-ship` time (per `epics.md`)
+**Ticket:** none — assigned at scheduling / `cadenz-ship` time (per `epics.md`)
 **Branch:** feature/none-6-9-month-navigator
 **Covered FRs:** FR-64
 **Complexity:** M
@@ -335,7 +335,7 @@
   Run: `bun --filter='@pekulo/api' run typecheck`
   Expected: exit 0 — the router now satisfies the full `transactionsContract` (a missing handler would be a TS error since `implement(contract)` requires every procedure).
   Commit: `git add apps/api/src/modules/transactions/transactions.routes.ts && git commit -m "feat(6-9): monthSummary route handler (FR-64)"`
-  > NOTE (for aped-qa / aped-review): add the HTTP-boundary test for `monthSummary` (401 <100 ms on missing JWT + per-user isolation) to `apps/api/src/modules/transactions/transactions.integration.test.ts`, mirroring the 401 coverage 6-3/6-4 review added for their new read endpoints. Not built here to avoid guessing the integration boot harness; flagged explicitly (no silent gap).
+  > NOTE (for cadenz-qa / cadenz-review): add the HTTP-boundary test for `monthSummary` (401 <100 ms on missing JWT + per-user isolation) to `apps/api/src/modules/transactions/transactions.integration.test.ts`, mirroring the 401 coverage 6-3/6-4 review added for their new read endpoints. Not built here to avoid guessing the integration boot harness; flagged explicitly (no silent gap).
 
 - [x] **T6 — Extend the transactions feature keys (month dimension + monthSummary)** [AC: AC-2, AC-4]
   In `apps/web/src/lib/zapaction/keys.ts`, REPLACE the `transactionsKeys` factory (lines ~91-104) with the version below. `list` gains a `month` segment so a month-scoped read caches separately from the unscoped recent window; `monthSummary` is the stat-card aggregate key. No registry edge change — the existing `[TRANSACTIONS_KEY]` bare-prefix edge (lines ~205-206) already invalidates every sub-key (same reasoning as `pending`):
@@ -1166,7 +1166,7 @@ export const transactionsTags = createFeatureTags(TRANSACTIONS_KEY, {
 - **Arrow-disabling at activity boundaries** (grey-out › when no newer month). Not an AC; navigating to an empty month correctly shows zeros + an empty Récentes (informative). Future enhancement.
 - **`/mensuel` (5-4) is untouched** — 6-9 scopes `/dashboard/transactions` only. It reuses the shared pure derive but writes NO `MonthlyRecord` rows.
 - **Account filter on the navigator** — `listTransactions` already supports `accountId`, but combining it with the month nav is not in FR-64.
-- **HTTP-boundary 401 test for `monthSummary`** — flagged in T5 for aped-qa/aped-review (mirrors 6-3/6-4 review additions); not built here to avoid guessing the integration harness.
+- **HTTP-boundary 401 test for `monthSummary`** — flagged in T5 for cadenz-qa/cadenz-review (mirrors 6-3/6-4 review additions); not built here to avoid guessing the integration harness.
 
 ## File List
 
@@ -1216,7 +1216,7 @@ See **File List** above — 28 files (validators + contract; api repository/serv
 - **`noUncheckedIndexedAccess`:** `monthKeyToRange` (repo) and `shiftMonth`/`monthDate` (`month-key.ts`) cast `split("-").map(Number) as [number, number]` — the story snippets omitted the cast; `month` is validated `YYYY-MM` upstream. The repo cast rode an amend of the T3 commit.
 - **nuqs install order:** the `bun add nuqs@2.8.9` half of T16 was pulled before T11 so T11–T15 typecheck against the resolved module; the `<NuqsAdapter>` wiring + the `package.json`/`bun.lock` commit stayed at T16.
 - **T12 navigator test:** `vi.hoisted` for `goPrev`/`goNext` (lesson 2026-05-20) — the story's plain `const` refs would hit the hoisting TDZ.
-- **T18 visual verification WAIVED** (user-confirmed) — `react-grab` MCP offline (as 6-3/6-4/6-8/6-10). Static design-law pass clean (grayscale chrome, aria-labelled ‹/› buttons, `aria-live` month label); T17 green. AC-5 (deep-link + back-button) has no automated test — its nuqs-URL integration was deferred by the story (T11) to visual; flagged for aped-qa/aped-review.
+- **T18 visual verification WAIVED** (user-confirmed) — `react-grab` MCP offline (as 6-3/6-4/6-8/6-10). Static design-law pass clean (grayscale chrome, aria-labelled ‹/› buttons, `aria-live` month label); T17 green. AC-5 (deep-link + back-button) has no automated test — its nuqs-URL integration was deferred by the story (T11) to visual; flagged for cadenz-qa/cadenz-review.
 
 ### Extension — Suggestions month-scope + caption (post-step-04, 2026-06-02, user call)
 
@@ -1280,7 +1280,7 @@ Adversarial review of the `review`-status branch (cross-layer). Implementation w
 #### Scope (git-audit)
 
 - [MEDIUM] Out-of-scope changes co-shipped on the 6-9 branch: commit `165f9a5` (RLS-on-no-policy for `merchant_logo_cache` / `provider_logo_cache` / `_prisma_migrations`, Supabase advisor 0013) touches `logos.prisma`, migration `20260602150000`, `rls-migration-audit.ts`, ADR-0007 — these belong to **6-10**, absent from 6-9's File List.
-  - Disposition: ACCEPTED (not reverted) — a live RLS hardening already validated + doc-synced on the branch (architecture L131, ADR-0015, lessons 2026-06-02). Flagged for attribution to the 6-10 follow-up at `aped-ship` time (PR split or commit note).
+  - Disposition: ACCEPTED (not reverted) — a live RLS hardening already validated + doc-synced on the branch (architecture L131, ADR-0015, lessons 2026-06-02). Flagged for attribution to the 6-10 follow-up at `cadenz-ship` time (PR split or commit note).
 
 ### Verification
 
@@ -1291,5 +1291,5 @@ Adversarial review of the `review`-status branch (cross-layer). Implementation w
 
 ### Ticket sync
 
-- Ticket: none (assigned at `aped-ship` per epics.md) — no comment posted.
-- PR: deferred to `aped-ship` (`umbrella_branch == main`; no dedicated umbrella — same disposition as 6-10).
+- Ticket: none (assigned at `cadenz-ship` per epics.md) — no comment posted.
+- PR: deferred to `cadenz-ship` (`umbrella_branch == main`; no dedicated umbrella — same disposition as 6-10).

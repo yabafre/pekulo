@@ -9,11 +9,11 @@ mutates_state: false
 
 # Step 6: Self-Review (run before user gate)
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 Each `[ ]` must flip to `[x]` or HALT — no item silently passes
 - 🛑 If lint exits 1, present its output verbatim and ask the user `[F]ix` / `[O]verride`
-- 🚫 NEVER present a story to the user with unchecked items
+- 🚫 Never present a story to the user with unchecked items
 
 ## CONTEXT BOUNDARIES
 
@@ -41,7 +41,7 @@ Walk the self-review checklist. Each item below maps to a Reader-persona failure
 
 - [ ] **Dependencies done** — every entry in `depends_on:` is a story whose status is `done` in `state.yaml`.
 
-- [ ] **Reader-persona check** — re-read the story top-to-bottom asking _"would the junior produce the right code from this?"_ If any answer is "probably not", fix.
+- [ ] **Reader-persona check** — re-read the story top-to-bottom asking *"would the junior produce the right code from this?"* If any answer is "probably not", fix.
 
 - [ ] **Task granularity contract** — every Execution task has all five must-haves (exact path, full code, exact test command, expected output, literal commit step) and is estimated 2–5 min for the junior persona. Split anything bigger; rewrite anything that matches a Forbidden pattern from the contract.
 
@@ -56,7 +56,7 @@ Walk the self-review checklist. Each item below maps to a Reader-persona failure
 
 ## FAILURE MODES
 
-❌ Silent pass on any item — the rationalization is _"close enough"_; reality is _"junior misreads"_.
+❌ Silent pass on any item — the rationalization is *"close enough"*; reality is *"junior misreads"*.
 ❌ Override without recording the reason — future debugging will find the override but not the why.
 ❌ Marking branch coherence ✓ while on `main` — that's the gate this whole skill exists to prevent.
 

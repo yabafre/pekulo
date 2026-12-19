@@ -13,7 +13,7 @@ mutates_state: false
 
 # Step 8: Phase 5 — Validation, Self-Review, Final A/C Gate
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 Surface every oracle ERROR verbatim and HALT
 - 🛑 Self-review checklist: each `[ ]` flips to `[x]` or HALT

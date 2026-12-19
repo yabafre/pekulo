@@ -3,7 +3,7 @@
 **Date:** 2026-11-26 · **Horizon:** 9 weeks (Nov 26, 2026 → Jan 31, 2027)
 **Complements:** `docs/gtm/2026-11-26-analyse-gtm-business-plan.md` · **Marketing context:** `.agents/product-marketing.md` (v2)
 
-> Quantitative assumptions are tagged **[H]**. Every engineering change goes through an APED story (proposed Epic 13 in §5).
+> Quantitative assumptions are tagged **[H]**. Every engineering change goes through an Cadenz story (proposed Epic 13 in §5).
 
 ---
 
@@ -161,15 +161,15 @@ Advisory LLM (Epic 12), AV-detail, PER, multiple scenarios, crypto via API, app 
 
 **Target funnel [H]:** ~5,000 visitors → ~600 signups (waitlist or account) → ~250 targets set → **50 paying** (≈ 8% of signups, realistic for a founding offer to a warm audience).
 
-| Week          | Product (APED)                                                                                              | Acquisition / sales                                                                                                                                                    | Measurable goal             |
-| ------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| **Nov 26–30** | Decisions: pricing, Bridge status, Stripe account, consumer mediator, custom SMTP. `aped-epics` for Epic 13 | "Hero 100" list: 100 targeted people (network, FIRE communities, Discords, LinkedIn). First "building Pekulo in public" post                                           | 100 names listed            |
-| **Dec 1–7**   | 13-1 landing with waitlist, 13-5 analytics                                                                  | 10 × 15-min interviews (verbatims for copy). LinkedIn & X posts; one high-value post on r/vosfinances **strictly respecting self-promo rules**                         | 150 waitlist signups        |
-| **Dec 8–14**  | 13-2 payment + cancellation, 13-4 legal, 13-3 onboarding, 13-13 demo mode, 13-14 security page, 13-12 CSP   | **Open founding offer** to waitlist and personal network (1-on-1 messages, no mass blasts)                                                                             | **10 paying**               |
-| **Dec 15–21** | 13-6 public calculator, 13-9 paywall, 13-10 2FA + alerts, 13-11 discreet mode                               | Content series « Combien pour ton cap 2027 ? » (slide carousels). Outreach to 10 French personal-finance micro-creators (20–30% affiliate, influencer-law disclosures) | 300 signups · **20 paying** |
-| **Dec 22–31** | 13-7 monthly digest (first send Jan 1), 13-8 shareable card                                                 | « Fixe ton cap 2027 » campaign: waitlist email (D-7, D-1)                                                                                                              | **30 paying**               |
-| **Jan 1–7**   | Fixes                                                                                                       | **Public launch day**: monthly digest sent, posts, communities, Indie Hackers / LinkedIn                                                                               | 500 signups · **40 paying** |
-| **Jan 8–31**  | Funnel-driven iterations                                                                                    | Personal follow-ups, referrals, **real** testimonials (with consent), "founding offer ends Jan 31" reminders                                                           | **50 paying**               |
+| Week          | Product (Cadenz)                                                                                              | Acquisition / sales                                                                                                                                                    | Measurable goal             |
+| ------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| **Nov 26–30** | Decisions: pricing, Bridge status, Stripe account, consumer mediator, custom SMTP. `cadenz-epics` for Epic 13 | "Hero 100" list: 100 targeted people (network, FIRE communities, Discords, LinkedIn). First "building Pekulo in public" post                                           | 100 names listed            |
+| **Dec 1–7**   | 13-1 landing with waitlist, 13-5 analytics                                                                    | 10 × 15-min interviews (verbatims for copy). LinkedIn & X posts; one high-value post on r/vosfinances **strictly respecting self-promo rules**                         | 150 waitlist signups        |
+| **Dec 8–14**  | 13-2 payment + cancellation, 13-4 legal, 13-3 onboarding, 13-13 demo mode, 13-14 security page, 13-12 CSP     | **Open founding offer** to waitlist and personal network (1-on-1 messages, no mass blasts)                                                                             | **10 paying**               |
+| **Dec 15–21** | 13-6 public calculator, 13-9 paywall, 13-10 2FA + alerts, 13-11 discreet mode                                 | Content series « Combien pour ton cap 2027 ? » (slide carousels). Outreach to 10 French personal-finance micro-creators (20–30% affiliate, influencer-law disclosures) | 300 signups · **20 paying** |
+| **Dec 22–31** | 13-7 monthly digest (first send Jan 1), 13-8 shareable card                                                   | « Fixe ton cap 2027 » campaign: waitlist email (D-7, D-1)                                                                                                              | **30 paying**               |
+| **Jan 1–7**   | Fixes                                                                                                         | **Public launch day**: monthly digest sent, posts, communities, Indie Hackers / LinkedIn                                                                               | 500 signups · **40 paying** |
+| **Jan 8–31**  | Funnel-driven iterations                                                                                      | Personal follow-ups, referrals, **real** testimonials (with consent), "founding offer ends Jan 31" reminders                                                           | **50 paying**               |
 
 **Warning signals & pivots:**
 

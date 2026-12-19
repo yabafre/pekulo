@@ -2007,7 +2007,7 @@ All must exit 0. The integration test's `.todo` markers must be replaced by actu
 - Post-deploy RLS audit (`bun run scripts/rls-audit.ts` against DIRECT_URL): drift list does NOT include `accounts` or `holdings` — both retain `rowsecurity=true` AND `policy count = 4` post-migration (AC-10 satisfied). Pre-existing drift on `kpis` / `monthly_tracking` / `hypotheses` (RLS disabled on those tables) is unrelated to this story — to be triaged separately.
 - Pre-existing 22 test failures in `bun test` from `apps/api` (compass + milestones modules) are NOT introduced by this story. Confirmed by `git stash` baseline: same 22 fail / 5 errors / 143 pass / 165 total before and after my changes. Looks like a test-ordering bug (`Cannot access 'impl' before initialization` in compass.routes.ts + milestones.routes.ts when run AFTER certain other suites). All 4 new accounts test files pass cleanly in isolation AND together (22/22).
 - Lint script note: the story references `bun --filter=api run lint`, but `apps/api/package.json` has no `lint` script — `oxlint` runs from repo root. Confirmed scoped `oxlint apps/api/src/modules/accounts …` exits 0 with zero warnings/errors.
-- **2026-05-16 — Checksum refresh for migration 20260515150000_accounts_uuid_to_text** (aped-review pass added defensive guards M1+M2 to the migration body via commit `c5ba17c`, changing the file's SHA-256 while the DB had already converged). Prisma 7.8's CLI cannot refresh a checksum on a successfully-applied migration: `migrate resolve --applied` returns **P3008** ("already recorded as applied"), `migrate resolve --rolled-back` returns **P3012** ("cannot be rolled back because it is not in a failed state"). Resolved via direct UPDATE on `_prisma_migrations.checksum`:
+- **2026-05-16 — Checksum refresh for migration 20260515150000_accounts_uuid_to_text** (cadenz-review pass added defensive guards M1+M2 to the migration body via commit `c5ba17c`, changing the file's SHA-256 while the DB had already converged). Prisma 7.8's CLI cannot refresh a checksum on a successfully-applied migration: `migrate resolve --applied` returns **P3008** ("already recorded as applied"), `migrate resolve --rolled-back` returns **P3012** ("cannot be rolled back because it is not in a failed state"). Resolved via direct UPDATE on `_prisma_migrations.checksum`:
   ```bash
   # Compute new checksum
   shasum -a 256 apps/api/prisma/migrations/20260515150000_accounts_uuid_to_text/migration.sql
@@ -2060,7 +2060,7 @@ All must exit 0. The integration test's `.todo` markers must be replaced by actu
 - `apps/api/src/bootstrap/runtime-dependencies.ts` — wire `createAccountsModule` + register `accounts:` on `orpcRouter` (T12)
 - `apps/api/src/common/errors/pekulo-error.ts` — add `ACCOUNT_NOT_FOUND` + `ACCOUNT_REFERENCED_FK` to union AND set (T3)
 - `apps/api/src/platform/http/error-mapper.ts` — map new codes → 404 / 409 (T3)
-- `docs/state.yaml` — flip `2-1-accounts-orpc-port` to `in-progress` (auto-flipped to `done` by aped-review on merge)
+- `docs/state.yaml` — flip `2-1-accounts-orpc-port` to `in-progress` (auto-flipped to `done` by cadenz-review on merge)
 
 **Untouched (defensively documented in story plan)**
 - `apps/api/prisma/schema/accounts.prisma` — already declares `id String @id`.

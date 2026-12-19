@@ -10,10 +10,12 @@ disable-model-invocation: true
 license: MIT
 metadata:
   author: yabafre
-  version: 7.3.2
+  version: 7.6.1
+superseded-by: cadenz-facilitate
 ---
-
 <!-- AUTO-GENERATED from SKILL.md.tmpl. Edits will be overwritten. Run: npm run gen:skill-docs -->
+
+> **Compatibility alias (v7.5):** Superseded by `cadenz-facilitate`. Automatic model routing is disabled (`disable-model-invocation: true`); explicit `/cadenz-grill` invocation remains supported through v7.x and is scheduled for retirement in v8.0 (see `.cadenz/retired.toml`).
 
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
 
@@ -38,15 +40,13 @@ If none of (3)-(6) exist, this is a cold-start grill. Surface that to the user e
 
 ## How a good grill question is shaped
 
-A _good_ grill question:
-
+A *good* grill question:
 - Surfaces a decision the user **also** has not made — they should answer "huh, hadn't thought about that".
 - Concerns scope, sequencing, edge cases, or downstream consequence — never UI colour or vocabulary.
 - Includes a **recommended answer** based on what's loaded so far. If the user agrees, one round done; if not, you learn the constraint that disagrees.
 - Single question, single decision. No multi-part questions.
 
-A _bad_ grill question:
-
+A *bad* grill question:
 - Targets the wrong audience (PO-domain question to a developer; tech-debt question to a stakeholder). When in doubt: ask the user "is this question for you, or for someone else?".
 - Asks for an opinion when code or a doc already answers (read first).
 - Re-asks something already answered earlier in the session.
@@ -130,10 +130,10 @@ stop_reason: <no-new-question | token-budget | user-halt | reframing>
 
 ## What this skill is NOT
 
-- Not divergent ideation. Use `cadenz-brainstorm` to _generate_ options; this skill _converges_ on decisions.
+- Not divergent ideation. Use `cadenz-brainstorm` to *generate* options; this skill *converges* on decisions.
 - Not critique elicitation. Use `cadenz-elicit` to apply named methods (Socratic, Six Thinking Hats, etc.) to existing output; this skill drives forward, not back.
 - Not a PRD writer. The summary it produces is **input** to `cadenz-prd`, not a substitute.
-- Not a domain-glossary author. Use `cadenz-context` Phase 5 (or a future `cadenz-grill-with-docs`) to update CONTEXT.md inline; this skill _reads_ CONTEXT.md to ground questions.
+- Not a domain-glossary author. Use `cadenz-context` Phase 5 (or a future `cadenz-grill-with-docs`) to update CONTEXT.md inline; this skill *reads* CONTEXT.md to ground questions.
 
 ## Common Issues
 

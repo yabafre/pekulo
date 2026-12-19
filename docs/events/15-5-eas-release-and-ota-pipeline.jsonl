@@ -1,0 +1,1 @@
+{"id": "evt_mig_128751", "ts": "2026-12-19T13:25:37.000Z", "story": "15-5-eas-release-and-ota-pipeline", "kind": "status", "status": "pending", "ticket": "#196", "depends_on": ["15-3-mobile-sentry-glitchtip"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 15}

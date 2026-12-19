@@ -10,7 +10,7 @@ mutates_state: false
 
 # Step 4: Phase 2 — Technology Decisions (5 categories)
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 EVERY decision cites the PRD FR/NFR IDs it satisfies — no vibes
 - 🛑 Record each decision in place IMMEDIATELY (do not buffer until end of phase)
@@ -28,35 +28,30 @@ Walk through the 5 technology categories collaboratively. Present options with t
 ## CATEGORIES
 
 ### Data Layer
-
 - Database type and choice (SQL, NoSQL, graph, …).
 - ORM/query builder.
 - Caching strategy.
 - Data validation approach.
 
 ### Authentication & Security
-
 - Auth strategy (session, JWT, OAuth, passkeys, …).
 - Authorization model (RBAC, ABAC, …).
 - Secrets management.
 - CORS / rate limiting.
 
 ### API Design
-
 - Architecture style (REST, GraphQL, tRPC, gRPC, …).
 - API versioning strategy.
 - Error handling conventions.
 - Pagination pattern.
 
 ### Frontend
-
 - Framework and rendering strategy (SSR, SPA, hybrid).
 - State management.
 - Component library / design system.
 - Form handling and validation.
 
 ### Infrastructure
-
 - Hosting and deployment (serverless, containers, PaaS, …).
 - CI/CD pipeline.
 - Monitoring and logging.
@@ -68,11 +63,9 @@ For each category:
 
 1. **Present 2–3 options** with pros/cons.
 2. **Make a recommendation** with rationale **citing the specific PRD FR/NFR IDs** the choice satisfies. Example:
-
    > Postgres recommended — satisfies NFR-3 (ACID), NFR-7 (relational analytics), FR-12 (audit log integrity).
 
    Decisions without FR/NFR citations are vibes, not architecture; surface that gap to the user instead of inventing one.
-
 3. **User decides**.
 4. **Record in place** — append the decision to its `### {Category}` subsection inside `## Phase 2 — Technology Decisions` of `architecture.md` IMMEDIATELY, before moving on. Do not buffer.
 5. **Bump `last_updated` in frontmatter** (no subphase advance until full Phase 2 gate clears).
@@ -93,7 +86,7 @@ For each decision that passes **all three** of:
 2. **Surprising without context** — a future reader will look at the code and wonder "why this way?"
 3. **Real trade-off** — there were genuine alternatives and you picked one for specific reasons.
 
-→ **ALSO write a separate ADR file** at `docs/adr/000N-{slug}.md` using the template at `.cadenz/templates/adr.md`. ADRs persist the _that_ and _why_ of the decision in a stable, citable artefact — `architecture.md` may be rewritten section-by-section over the project's life, but ADRs survive.
+→ **ALSO write a separate ADR file** at `docs/adr/000N-{slug}.md` using the template at `.cadenz/templates/adr.md`. ADRs persist the *that* and *why* of the decision in a stable, citable artefact — `architecture.md` may be rewritten section-by-section over the project's life, but ADRs survive.
 
 Numbering: scan `docs/adr/` for the highest existing `NNNN-` prefix and increment. The directory ships with a `.gitkeep` from the scaffolder; create the first ADR lazily on the first qualifying decision.
 
@@ -104,7 +97,6 @@ Skip the ADR for easy-to-reverse choices (e.g., logging library, error format) �
 ⏸ **GATE: User validates ALL technology decisions.**
 
 After validation, run the Incremental Tracking Contract writes:
-
 - Confirm all 5 `### {Category}` subsections are populated.
 - Advance `current_subphase` → `council-dispatches` (or directly → `implementation-patterns` if no Council needed).
 - Push `technology-decisions` onto `completed_subphases`.

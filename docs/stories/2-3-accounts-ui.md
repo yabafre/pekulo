@@ -2194,11 +2194,11 @@ Already wired by story 2-1. `recordBalanceChange` arrived with story 2-2's contr
 - `apps/web/src/app/(cap)/dashboard/parametres/page.tsx` (mount `<AccountsSection/>`)
 - `apps/web/src/lib/actions/portfolio.ts` (remove `accountRow`/`getAccounts`/`saveAccount`/`deleteAccount` — NFR-28)
 
-### Additional paths landed during post-completion polish + `aped-review` fix-cycle
+### Additional paths landed during post-completion polish + `cadenz-review` fix-cycle
 
 > Documented for downstream-story discoverability — they were not in the
 > original T1-T17 plan but are part of the shipped story scope. See
-> "Post-completion polish" and "aped-review fix-cycle" in the Dev Agent
+> "Post-completion polish" and "cadenz-review fix-cycle" in the Dev Agent
 > Record for context.
 
 - Created: `packages/ui/src/components/PekuloMobileBottomNav.tsx`
@@ -2288,7 +2288,7 @@ routing. NFR-28 closed — zero `from("accounts")` reads remain in `apps/web/src
   test for the navigation behavior. Manual / review-time verification only.
 - **React Grab MCP unavailable.** Visual Dev Loop fallback applied — no
   `mcp__react-grab-mcp__get_element_context` checks at GREEN. Deferred to
-  `aped-review` (Aria persona).
+  `cadenz-review` (Aria persona).
 - **Pre-existing oxlint warning untouched.** `apps/api/src/modules/accounts/
   accounts.module.test.ts:297` reports a `noUnderscoreDangle` warning on
   `__seenBalanceLogRows` (story 2-2 origin). Not a `pekulo/*` rule, not on a

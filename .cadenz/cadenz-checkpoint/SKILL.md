@@ -9,10 +9,13 @@ allowed-paths:
 license: MIT
 metadata:
   author: yabafre
-  version: 7.3.2
+  version: 7.6.1
+disable-model-invocation: true
+superseded-by: cadenz-walkthrough
 ---
-
 <!-- AUTO-GENERATED from SKILL.md.tmpl. Edits will be overwritten. Run: npm run gen:skill-docs -->
+
+> **Compatibility alias (v7.5):** Superseded by `cadenz-walkthrough`. Automatic model routing is disabled (`disable-model-invocation: true`); explicit `/cadenz-checkpoint` invocation remains supported through v7.x and is scheduled for retirement in v8.0 (see `.cadenz/retired.toml`).
 
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
 
@@ -45,13 +48,13 @@ Before summarising, note the session's approximate token usage. If the session h
 
 Before summarising, scan the recent assistant turns above this invocation for **any** of these drift triggers. Each one is a halt-and-re-anchor signal, not an "interesting observation". Discipline: correction happens inline, not by clearing — quote the trigger, name what should have happened, ask the user to confirm before continuing.
 
-| Trigger                           | What it looks like                                                                                                                           | Re-anchor to                                           |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| **Wrong artefact location**       | New file landed under a path the story / arch did not declare (e.g. `src/services/foo.ts` when story said `src/api/foo/handler.ts`)          | Story File List + Architecture component map           |
-| **Horizontal slice**              | Implementation mentions only one layer (db / api / ui) when the story is a vertical slice (db + api + ui together)                           | Story AC list — does each AC require all three layers? |
-| **Wrong-backend invocation**      | A `gh issue create`, `linear issues create`, `glab issue create`, `jira create` ran without first reading `ticket_system` from `config.yaml` | `.cadenz/config.yaml` `ticket_system` value            |
-| **Test-pass without RED witness** | Last test run reported "passing" but the assistant did not emit a `Confirmed RED:` token before the GREEN cycle                              | `cadenz-dev` § RED — was a witness emitted?            |
-| **Schema/identifier invention**   | A migration / table name / enum value appears in the diff that does not match the literal text of any PRD / story                            | PRD + story — does the identifier appear verbatim?     |
+| Trigger | What it looks like | Re-anchor to |
+|---|---|---|
+| **Wrong artefact location** | New file landed under a path the story / arch did not declare (e.g. `src/services/foo.ts` when story said `src/api/foo/handler.ts`) | Story File List + Architecture component map |
+| **Horizontal slice** | Implementation mentions only one layer (db / api / ui) when the story is a vertical slice (db + api + ui together) | Story AC list — does each AC require all three layers? |
+| **Wrong-backend invocation** | A `gh issue create`, `linear issues create`, `glab issue create`, `jira create` ran without first reading `ticket_system` from `config.yaml` | `.cadenz/config.yaml` `ticket_system` value |
+| **Test-pass without RED witness** | Last test run reported "passing" but the assistant did not emit a `Confirmed RED:` token before the GREEN cycle | `cadenz-dev` § RED — was a witness emitted? |
+| **Schema/identifier invention** | A migration / table name / enum value appears in the diff that does not match the literal text of any PRD / story | PRD + story — does the identifier appear verbatim? |
 
 If any single trigger fires, **HALT before producing the summary**, surface the trigger to the user with file:line evidence, and ask: "Re-anchor to {source}?". The summary that follows must reflect the re-anchored decision, not the drifted state.
 
@@ -60,7 +63,6 @@ If any single trigger fires, **HALT before producing the summary**, surface the 
 Present changes to the user ordered by **concern level** (highest first):
 
 ### Concern Types (priority order)
-
 1. **RISK** — Security, data loss, breaking change potential
 2. **ASSUMPTION** — Decision made without explicit user input
 3. **DEVIATION** — Diverged from spec, story, or established pattern
@@ -69,24 +71,19 @@ Present changes to the user ordered by **concern level** (highest first):
 ### Format
 
 **Needs Attention** (if any):
-
 - [RISK] Description [file:line]
 - [ASSUMPTION] Description [file:line]
 
 **Changes Made:**
-
 - [type] Description [files affected]
 
 **Artifacts Created/Updated:**
-
 - Path and what it contains
 
 **Decisions Made:**
-
 - What was decided and why
 
 ### Rules
-
 - Lead with concerns, not with a changelog
 - If there are no concerns, say so explicitly — do not manufacture them
 - Be specific: "Added user input to SQL query without parameterization" not "potential security issue"
@@ -98,13 +95,11 @@ Present changes to the user ordered by **concern level** (highest first):
 After presenting the summary, **stop and wait**.
 
 Do NOT:
-
 - Suggest next steps unprompted
 - Continue to the next story/phase
 - Ask "shall I proceed?" — just present and stop
 
 The user will respond with one of:
-
 - **Approve**: "looks good" / "proceed" / "ok"
 - **Request changes**: "fix the SQL injection" / "revert that file"
 - **Ask questions**: "why did you choose X over Y?"

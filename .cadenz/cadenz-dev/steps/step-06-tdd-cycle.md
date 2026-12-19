@@ -18,7 +18,7 @@ mutates_state: false
 ## MANDATORY EXECUTION RULES (READ FIRST):
 
 - 🛑 NEVER write production code before a failing test
-- 🛑 The witness token is mandatory at RED: _"Confirmed RED: <test-name> failed at <file:line> — <reason>"_
+- 🛑 The witness token is mandatory at RED: *"Confirmed RED: <test-name> failed at <file:line> — <reason>"*
 - 🛑 Schema-identifier grounding: never invent table / column / enum / API path names — grep upstream first
 - 🚫 NEVER use `git add .` — stage specific files only
 - 🚫 3 consecutive failures = HALT and invoke `cadenz-debug`, do NOT try fix #4
@@ -55,7 +55,7 @@ test("AC-3 — expired JWT returns ok:false reason:expired", () => {
 });
 ```
 
-The comment costs 3 lines and prevents the most common drift class: paraphrasing the AC during translation, then writing a test that exercises the _paraphrase_ rather than the AC. If the AC cannot be quoted verbatim because it's vague — that's a story bug, not a TDD bug; surface it to the user via re-running `cadenz-story` rather than inventing your own clearer wording.
+The comment costs 3 lines and prevents the most common drift class: paraphrasing the AC during translation, then writing a test that exercises the *paraphrase* rather than the AC. If the AC cannot be quoted verbatim because it's vague — that's a story bug, not a TDD bug; surface it to the user via re-running `cadenz-story` rather than inventing your own clearer wording.
 
 ## CYCLE PER TASK
 
@@ -115,7 +115,7 @@ git commit -m "feat({ticket}): <task description> [AC-N]"
 
 (Drop `({ticket})` if `ticket_system: none`.)
 
-> **Writing discipline.** Read `.cadenz/cadenz-skills/writing-discipline.md` before writing the message. Iron Law: subject is one human sentence, imperative, ≤ 70 chars. Body only if there's a non-obvious _why_ — never a bullet inventory of files, tests, or boundaries. Same rule for any inline code comments — only when WHY is non-obvious, never restate WHAT.
+> **Writing discipline.** Read `.cadenz/cadenz-skills/writing-discipline.md` before writing the message. Iron Law: subject is one human sentence, imperative, ≤ 70 chars. Body only if there's a non-obvious *why* — never a bullet inventory of files, tests, or boundaries. Same rule for any inline code comments — only when WHY is non-obvious, never restate WHAT.
 
 ## HALT CONDITIONS
 
@@ -135,7 +135,7 @@ In a worktree session, the user is in `cadenz-lead` in main, not watching this t
 bash ${project_root}/.cadenz/scripts/checkin.sh post {story-key} dev-blocked "<one-line reason — e.g. 'new dep needed: foo@^2.0'>"
 ```
 
-Then HALT and tell the user in this worktree: _"Posted dev-blocked check-in — Lead will see it on next cadenz-lead or cadenz-status. Waiting for instruction."_
+Then HALT and tell the user in this worktree: *"Posted dev-blocked check-in — Lead will see it on next cadenz-lead or cadenz-status. Waiting for instruction."*
 
 In classic (non-parallel) mode, just HALT inline — the user is here.
 

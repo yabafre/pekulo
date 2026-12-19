@@ -10,7 +10,7 @@ mutates_state: true
 
 # Step 6: Phase 3 — Implementation Patterns
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - ✋ HALT for the user gate before advancing
 - 🛑 Record each decision in its subsection IMMEDIATELY (do not buffer)
@@ -27,27 +27,23 @@ Define conventions ensuring consistency across agents and stories. Record each i
 ## CATEGORIES
 
 ### Naming Conventions
-
 - Files and directories (kebab-case, camelCase, …).
 - Components, functions, variables.
 - Database tables, columns.
 - API endpoints.
 
 ### Code Structure
-
 - Project directory tree (full layout).
 - Module/layer boundaries (where does business logic live?).
 - Import conventions.
 - Test file locations and naming.
 
 ### Communication Patterns
-
 - Error format (how errors flow from DB to API to UI).
 - Logging format and levels.
 - Event/message patterns (if applicable).
 
 ### Process Rules
-
 - Branch naming convention.
 - Commit message format.
 - PR/MR requirements.
@@ -62,7 +58,6 @@ Present each category. Discuss with user. **Record each decision in its `### {Pa
 ⏸ **GATE: User validates patterns.**
 
 After validation, run Incremental Tracking Contract writes:
-
 - Confirm all 4 pattern subsections populated.
 - Advance `current_subphase` → `structure-mapping`.
 - Push `implementation-patterns` to `completed_subphases`.

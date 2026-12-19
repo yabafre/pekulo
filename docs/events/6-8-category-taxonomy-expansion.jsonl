@@ -1,0 +1,1 @@
+{"id": "evt_mig_0292a9", "ts": "2026-06-01T12:31:41Z", "story": "6-8-category-taxonomy-expansion", "kind": "status", "status": "done", "ticket": null, "depends_on": ["6-2-llm-categorise", "6-4-llm-suggestion-ui"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 6}

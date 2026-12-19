@@ -2,6 +2,7 @@
 
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
 
+
 # Cadenz Arch Audit — Surface Deepening Candidates
 
 Audit an existing codebase for **deepening opportunities** — places where shallow modules (interface nearly as complex as the implementation) could be merged into deep ones for higher leverage and locality. The skill body inlines its own LANGUAGE / DEEPENING / INTERFACE-DESIGN vocabulary; multi-doc decomposition is Phase 2 work.
@@ -9,7 +10,6 @@ Audit an existing codebase for **deepening opportunities** — places where shal
 ## On Activation
 
 Before any other action, read `.cadenz/config.yaml` and resolve:
-
 - `{user_name}` — for greeting and direct address
 - `{communication_language}` — for ALL conversation with the user
 - `{document_output_language}` — for artefacts written under `docs/`
@@ -34,34 +34,34 @@ Before any other action, read `.cadenz/config.yaml` and resolve:
 
 Phrases that mean you are about to violate the Iron Law. If you catch yourself thinking any of these, stop.
 
-| Phrase                                                                | Why it's wrong                                                                             |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| "I can just merge the module right here while we discuss"             | The skill produces a report. Merging is a story for `cadenz-dev`, not this skill.          |
+| Phrase | Why it's wrong |
+|--------|----------------|
+| "I can just merge the module right here while we discuss" | The skill produces a report. Merging is a story for `cadenz-dev`, not this skill. |
 | "Let me sketch the deepened interface in the candidate's source file" | No edits to source files. Sketches go in the audit report at `docs/architecture-audit.md`. |
-| "This is obviously shallow, skip the deletion test"                   | The deletion test is the discipline. Shortcutting it ships false positives.                |
-| "Phase 5 sub-agents would be useful here, let me spawn them"          | Phase 5 is opt-in. Default-spawning makes the skill expensive and noisy.                   |
-| "Use `service` since that's what the codebase calls it"               | Vocabulary inconsistency is exactly what this skill exists to surface. Use `module`.       |
+| "This is obviously shallow, skip the deletion test" | The deletion test is the discipline. Shortcutting it ships false positives. |
+| "Phase 5 sub-agents would be useful here, let me spawn them" | Phase 5 is opt-in. Default-spawning makes the skill expensive and noisy. |
+| "Use `service` since that's what the codebase calls it" | Vocabulary inconsistency is exactly what this skill exists to surface. Use `module`. |
 
 ### Rationalizations
 
-| Excuse                                                           | Reality                                                                                               |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| "Three sub-agents in parallel will save time on Phase 5"         | They cost tokens; the user must opt in. Time saved is irrelevant if they didn't ask.                  |
-| "The user wants me to refactor, not just audit"                  | The user can run `cadenz-arch-audit` AND `cadenz-dev` separately. This skill's contract is the audit. |
-| "I'll relax the Vocabulary for one suggestion"                   | One slip leaks into every later suggestion. Hold the line.                                            |
-| "I can apply the deletion test mentally without writing it down" | The report needs the reasoning so the user can challenge it. Write it.                                |
+| Excuse | Reality |
+|--------|---------|
+| "Three sub-agents in parallel will save time on Phase 5" | They cost tokens; the user must opt in. Time saved is irrelevant if they didn't ask. |
+| "The user wants me to refactor, not just audit" | The user can run `cadenz-arch-audit` AND `cadenz-dev` separately. This skill's contract is the audit. |
+| "I'll relax the Vocabulary for one suggestion" | One slip leaks into every later suggestion. Hold the line. |
+| "I can apply the deletion test mentally without writing it down" | The report needs the reasoning so the user can challenge it. Write it. |
 
 ## Disposition vs `cadenz-arch`
 
 `cadenz-arch` and `cadenz-arch-audit` operate at different points and produce different artefacts:
 
-|             | `cadenz-arch`                                                              | `cadenz-arch-audit`                                                                  |
-| ----------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| When        | Before code exists, or when a major architectural decision is on the table | After code exists, when the codebase needs leverage / locality cleanup               |
-| Input       | PRD + UX + product brief                                                   | The codebase itself + (optional) `architecture.md` + (optional) `project-context.md` |
-| Output      | `docs/architecture.md` (greenfield arch decisions)                         | `docs/architecture-audit.md` (ranked deepening candidates)                           |
-| Side-effect | Writes the canonical architecture artefact                                 | Produces a report; mutates nothing else                                              |
-| Council     | Architecture personas (Winston, Lena, Raj, Nina, Maya)                     | Optional Phase 5 sub-agents only when the user opts in                               |
+| | `cadenz-arch` | `cadenz-arch-audit` |
+|---|---|---|
+| When | Before code exists, or when a major architectural decision is on the table | After code exists, when the codebase needs leverage / locality cleanup |
+| Input | PRD + UX + product brief | The codebase itself + (optional) `architecture.md` + (optional) `project-context.md` |
+| Output | `docs/architecture.md` (greenfield arch decisions) | `docs/architecture-audit.md` (ranked deepening candidates) |
+| Side-effect | Writes the canonical architecture artefact | Produces a report; mutates nothing else |
+| Council | Architecture personas (Winston, Lena, Raj, Nina, Maya) | Optional Phase 5 sub-agents only when the user opts in |
 
 Run `cadenz-arch` for new architecture decisions. Run `cadenz-arch-audit` when the architecture exists but feels shallow / hard to test / hard to navigate. Both can co-exist on the same project.
 
@@ -71,11 +71,11 @@ Every suggestion this skill makes uses these terms exactly. Inconsistent vocabul
 
 ### Terms
 
-- **Module** — anything with an interface and an implementation: a function, class, package, slice. Scale-agnostic. _Avoid_ `unit`, `component`, `service`.
-- **Interface** — everything a caller must know to use the module correctly: type signature, invariants, ordering constraints, error modes, required configuration, performance characteristics. _Avoid_ `API`, `signature` — those are too narrow (type-level surface only).
+- **Module** — anything with an interface and an implementation: a function, class, package, slice. Scale-agnostic. *Avoid* `unit`, `component`, `service`.
+- **Interface** — everything a caller must know to use the module correctly: type signature, invariants, ordering constraints, error modes, required configuration, performance characteristics. *Avoid* `API`, `signature` — those are too narrow (type-level surface only).
 - **Implementation** — what's inside the module. Distinct from `adapter`: a thing can be a small adapter with a large implementation (a Postgres repo) or a large adapter with a small implementation (an in-memory fake). Reach for `adapter` when the seam is the topic; `implementation` otherwise.
 - **Depth** — leverage at the interface. The amount of behaviour a caller (or test) can exercise per unit of interface they have to learn. **Deep** = large behaviour behind a small interface. **Shallow** = interface nearly as complex as the implementation.
-- **Seam** _(from Michael Feathers)_ — a place where you can alter behaviour without editing in that place. The _location_ at which a module's interface lives. Choosing where to put the seam is its own design decision, distinct from what goes behind it. _Avoid_ `boundary` — overloaded with DDD's bounded context.
+- **Seam** *(from Michael Feathers)* — a place where you can alter behaviour without editing in that place. The *location* at which a module's interface lives. Choosing where to put the seam is its own design decision, distinct from what goes behind it. *Avoid* `boundary` — overloaded with DDD's bounded context.
 - **Adapter** — a concrete thing that satisfies an interface at a seam. Describes role (what slot it fills), not substance (what's inside).
 - **Leverage** — what callers get from depth. More capability per unit of interface they have to learn. One implementation pays back across N call sites and M tests.
 - **Locality** — what maintainers get from depth. Change, bugs, knowledge, and verification concentrate at one place rather than spreading across callers. Fix once, fixed everywhere.
@@ -83,7 +83,7 @@ Every suggestion this skill makes uses these terms exactly. Inconsistent vocabul
 ### Principles
 
 - **Depth is a property of the interface, not the implementation.** A deep module can be internally composed of small, mockable, swappable parts — they just aren't part of the interface. A module can have **internal seams** (private to its implementation, used by its own tests) as well as the **external seam** at its interface.
-- **The interface is the test surface.** Callers and tests cross the same seam. If you want to test _past_ the interface, the module is probably the wrong shape.
+- **The interface is the test surface.** Callers and tests cross the same seam. If you want to test *past* the interface, the module is probably the wrong shape.
 - **One adapter means a hypothetical seam. Two adapters means a real one.** Don't introduce a seam unless something actually varies across it.
 
 ### The deletion test (one-line litmus)
@@ -106,14 +106,13 @@ Before any inventory work, gather just enough context to ground the audit.
 
 1. **Cadenz architecture artefact.** Read `docs/architecture.md` if it exists — note any pattern decisions the audit must respect. If the candidate would contradict an existing decision, mark it clearly in the report (e.g. _"contradicts architecture.md §2.2 — but worth reopening because…"_) and don't suggest contradicting decisions casually.
 2. **Brownfield context.** Read `docs/project-context.md` if it exists — extract the modules and integration points the existing codebase already documents.
-3. **Domain glossary (optional).** If the project has a `CONTEXT.md` at the root (not yet an Cadenz convention but compatible), read it. Use those domain terms when describing candidates ("the Order intake module", not "the FooBarHandler"). If absent, use names from the codebase's own folder structure.
+3. **Domain glossary (optional).** If the project has a `CONTEXT.md` at the root (not yet a Cadenz convention but compatible), read it. Use those domain terms when describing candidates ("the Order intake module", not "the FooBarHandler"). If absent, use names from the codebase's own folder structure.
 4. **Stack signals.** `Read package.json` / `pyproject.toml` / `Cargo.toml` / `go.mod` — note framework conventions (Next.js page router vs app router, NestJS modules, Django apps) so the audit talks in the codebase's idiom.
 5. **Argument scope.** If the user passed an argument like `[area]`, restrict Phase 1 inventory to that area. If no argument, propose to scan the highest-leverage areas first (route handlers, data access, service layer) and ask the user to confirm before walking the whole tree.
 
 Present a compact discovery report (adapt to `communication_language`):
 
 > Discovery for `cadenz-arch-audit`:
->
 > - Architecture artefact: {{path or "none — no upstream architecture decisions to respect"}}
 > - Project context: {{path or "none — greenfield audit"}}
 > - Stack signals: {{detected framework}}
@@ -216,7 +215,7 @@ Annotate each candidate from Phase 2 with its dependency category and the implie
 
 ## Phase 4 — Grilling Loop
 
-Present the ranked candidate list to the user and ask: _"Which one would you like to explore?"_ Then, for the chosen candidate, drop into a grilling conversation. Walk the design tree:
+Present the ranked candidate list to the user and ask: *"Which one would you like to explore?"* Then, for the chosen candidate, drop into a grilling conversation. Walk the design tree:
 
 - The constraints any deepened module would need to satisfy.
 - The shape of the deepened interface (in plain English; resist sketching code yet).
@@ -240,7 +239,7 @@ Choose:
 
 - `[A]` → write the agreed shape into the working report. Loop back to "which one next?".
 - `[P]` → proceed to Phase 5 for this candidate. Phase 5 returns a recommendation; write it into the report.
-- `[C]` → record rejection + reason. Offer: _"Add this to the OOS KB so future audits don't re-suggest it?"_ If yes, draft an entry at `.cadenz/.out-of-scope/{concept}.md` (don't write it yourself — show the proposed content and ask the user to drop it in). Loop back.
+- `[C]` → record rejection + reason. Offer: *"Add this to the OOS KB so future audits don't re-suggest it?"* If yes, draft an entry at `.cadenz/.out-of-scope/{concept}.md` (don't write it yourself — show the proposed content and ask the user to drop it in). Loop back.
 - Direct edit → apply, redisplay menu.
 
 Continue until the user runs out of candidates or says "enough".
@@ -263,10 +262,10 @@ Show this to the user, then proceed to Step 2 immediately. The user reads while 
 
 Spawn 3 (or 4 if the dependency category is `remote but owned`) sub-agents using the `Agent` tool with `subagent_type=Explore`. Each must produce a **radically different** interface for the deepened module. Give each a different design constraint:
 
-- **Agent 1**: _Minimize the interface — aim for 1–3 entry points max. Maximise leverage per entry point._
-- **Agent 2**: _Maximise flexibility — support many use cases and extension points._
-- **Agent 3**: _Optimise for the most common caller — make the default case trivial._
-- **Agent 4** _(only if dependency category is "remote but owned")_: _Design around ports & adapters for cross-seam dependencies._
+- **Agent 1**: *Minimize the interface — aim for 1–3 entry points max. Maximise leverage per entry point.*
+- **Agent 2**: *Maximise flexibility — support many use cases and extension points.*
+- **Agent 3**: *Optimise for the most common caller — make the default case trivial.*
+- **Agent 4** *(only if dependency category is "remote but owned")*: *Design around ports & adapters for cross-seam dependencies.*
 
 Pass each sub-agent: the file paths, coupling details, dependency category from Phase 3, what sits behind the seam, the Vocabulary for terminology consistency.
 
@@ -336,7 +335,7 @@ Update `docs/state.yaml` if applicable: log the audit timestamp under `arch_audi
 
 Tell the user:
 
-> _"Audit complete. {{N}} candidates accepted, {{M}} rejected, {{K}} deferred. Report at `docs/architecture-audit.md`. To act on a candidate: invoke `cadenz-story` with the candidate's name to draft the implementation story; the story will pull the candidate's solution sketch + dependency category from the report."_
+> *"Audit complete. {{N}} candidates accepted, {{M}} rejected, {{K}} deferred. Report at `docs/architecture-audit.md`. To act on a candidate: invoke `cadenz-story` with the candidate's name to draft the implementation story; the story will pull the candidate's solution sketch + dependency category from the report."*
 
 **Do NOT auto-chain.** This skill never invokes `cadenz-story` or `cadenz-dev` — the user decides which candidates to act on, and in what order.
 
@@ -364,10 +363,10 @@ User runs `cadenz-arch-audit "src/auth"`:
 6. Phase 4 grilling on `session.ts`: user wants to explore. We discuss the deepened interface (one `Session` module that owns CRUD + expiry + refresh, instead of 6 thin Redis wrappers). User picks `[P]` Phase 5.
 7. Phase 5: 3 sub-agents in parallel produce minimal / flexible / common-case-optimised designs. Recommendation: minimal interface (`getOrCreate`, `revoke`, `extend`) with internal seams for testability.
 8. Output: `docs/architecture-audit.md` lists `session.ts` as the single accepted candidate with the Phase 5 hybrid recommendation; `jwt.ts` and `permissions.ts` listed in "Rejected by deletion test".
-9. Handoff: _"Audit complete. 1 candidate accepted (`Session` module deepening). Report at `docs/architecture-audit.md`. Invoke `cadenz-story` with 'Session module deepening' to draft the implementation story."_
+9. Handoff: *"Audit complete. 1 candidate accepted (`Session` module deepening). Report at `docs/architecture-audit.md`. Invoke `cadenz-story` with 'Session module deepening' to draft the implementation story."*
 
 ## Next Step
 
-Tell the user: _"Audit shipped to `docs/architecture-audit.md`. Invoke `cadenz-story` per accepted candidate, when ready. `cadenz-arch-audit` does not auto-chain."_
+Tell the user: *"Audit shipped to `docs/architecture-audit.md`. Invoke `cadenz-story` per accepted candidate, when ready. `cadenz-arch-audit` does not auto-chain."*
 
 **Do NOT auto-chain.** The user decides when to proceed.

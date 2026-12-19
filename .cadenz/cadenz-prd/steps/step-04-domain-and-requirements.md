@@ -12,11 +12,11 @@ mutates_state: false
 
 # Step 4: Section 3 (Domain — conditional) + Section 4 (FRs + NFRs)
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - ✋ HALT for the A/P/C menu after each section in interactive mode
 - 🛑 EVERY FR matches `FR#: [Actor] can [capability]`
-- 🛑 EVERY NFR has a measurable threshold (no bare _"fast"_, _"scalable"_, _"secure"_)
+- 🛑 EVERY NFR has a measurable threshold (no bare *"fast"*, *"scalable"*, *"secure"*)
 - 🚫 No placeholders — Iron Law applies
 
 ## YOUR TASK
@@ -74,7 +74,7 @@ Section {N} of 4 — {section name} draft complete.
 
 ## FAILURE MODES
 
-❌ Vague NFRs (_"the system shall be fast"_) — fails oracle-prd.sh's NFR check.
+❌ Vague NFRs (*"the system shall be fast"*) — fails oracle-prd.sh's NFR check.
 ❌ FRs without `[Actor] can` — breaks `cadenz-epics`'s FR coverage matrix.
 ❌ Skipping Section 3 for healthcare/fintech — compliance gaps land in production.
 

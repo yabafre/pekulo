@@ -1,0 +1,1 @@
+{"id": "evt_mig_14f69f", "ts": "2026-11-22T21:25:00Z", "story": "10-5-mobile-parity-and-maestro", "kind": "status", "status": "done", "ticket": "#156", "depends_on": ["10-3-ui-native-parity", "10-4-mobile-auth-and-orpc"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 10}

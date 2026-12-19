@@ -2823,7 +2823,7 @@
   **Summary:** Implement `settings.service.deleteAccount` — Bridge erasure first (fail-closed), then an explicit `DELETION_NODES` fan-out over all 21 user-scoped tables in one transaction, then `auth.admin.deleteUser` — plus `delete-account-row.tsx` + `delete-account-confirm.tsx` (destructive variant, typed-email confirmation). Adds the four missing `auth.users` FK cascades and a static gate that keeps them. Honour the 60 s budget (NFR-7).
   ```
 
-  Run: `bash .aped/scripts/validate-epics.sh docs/epics.md`
+  Run: `bash .cadenz/scripts/validate-epics.sh docs/epics.md`
   Expected: exits 0.
   Commit: `git add docs/security.md docs/rgpd-readiness.md docs/architecture.md docs/epics.md docs/epics-context/epic-11-context.md && git commit -m "docs(#49): erasure posture, cascade gate, RGPD readiness, epic summary"`
 
@@ -3258,7 +3258,7 @@ exist here; the repo convention is `.env`. `docs/architecture.md`'s FR-50 row
 and the `settings-actions.ts` tree line still described the pre-story design
 (FK cascade only, a global action) and were corrected in T27's commit.
 `docs/epics-context/epic-11-context.md` was not hand-edited (its header
-forbids it) — `aped-story` regenerates it.
+forbids it) — `cadenz-story` regenerates it.
 
 **Tooling.** `bun --filter=@pekulo/ui test` runs Bun's own `bun test` across the
 repo rather than the package's vitest script; the ui gate was run as
@@ -3405,7 +3405,7 @@ None.
 ### Verification
 
 Captured fresh at ``31ba050``, working tree clean apart from the pre-existing
-untracked iCloud duplicates and `.aped/state.yaml.backup`.
+untracked iCloud duplicates and `.cadenz/state.yaml.backup`.
 
 - `cd apps/api && bun test` → **991 pass, 0 fail**, 2741 expect() · 113 files · exit 0
 - `cd apps/api && bun run db:rls-migration-audit` → `OK — 21 user-data tables, all RLS-guarded and all reachable by the auth.users cascade` · exit 0
@@ -3413,7 +3413,7 @@ untracked iCloud duplicates and `.aped/state.yaml.backup`.
 - `cd packages/ui && bunx vitest run` → **158 files, 294 passed | 1 skipped** · exit 0
 - `bunx tsc --noEmit` in `apps/api`, `apps/web`, `packages/contracts`, `packages/validators` → exit 0 ×4, no output
 - `bunx oxlint .` → 0 errors, 4 warnings (the same four warnings as on `main`, none in story files)
-- `bash .aped/scripts/validate-story.sh` → exit 0
+- `bash .cadenz/scripts/validate-story.sh` → exit 0
 
 Story-owned suites grew from 50 to **73 tests**: `+6` in
 `rls-migration-audit.test.ts` (DROP replay, re-add, foreign DROP, multi-clause,

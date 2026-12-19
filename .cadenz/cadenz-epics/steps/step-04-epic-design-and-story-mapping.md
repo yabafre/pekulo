@@ -9,11 +9,11 @@ mutates_state: false
 
 # Step 4: Epic Design + Story Mapping + Running FR Coverage Matrix
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 EVERY PRD FR maps to exactly one epic — no orphans, no phantoms
 - 🛑 Surface the running coverage matrix at end of every epic
-- 🚫 NEVER create story files here — `cadenz-story` does that one at a time later
+- 🚫 Never create story files here — `cadenz-story` does that one at a time later
 
 ## CONTEXT BOUNDARIES
 
@@ -40,21 +40,21 @@ For each epic, list the stories with:
 - **Title** — what the story achieves (user-facing outcome).
 - **Story key** — `{epic#}-{story#}-{slug}` (slug from title, lowercase, hyphens, max 30 chars).
 - **Summary** — 1-2 sentences of scope.
-- **FRs covered** — list explicit FR IDs from the PRD (e.g. `FR-1, FR-3, FR-7`), never vague descriptions like _"auth-related FRs"_. Every listed ID must exist in the loaded PRD.
+- **FRs covered** — list explicit FR IDs from the PRD (e.g. `FR-1, FR-3, FR-7`), never vague descriptions like *"auth-related FRs"*. Every listed ID must exist in the loaded PRD.
 - **Acceptance Criteria** — high-level Given/When/Then (will be refined in `cadenz-story`).
 - **Estimated complexity** — S / M / L.
 - **Depends on** — comma-separated list of story keys this one blocks on, or `none`.
 
-Pick dependencies conservatively: if story B _needs_ an artefact produced by story A (contract, schema, shared util), list A. If B only shares files with A but could technically be rebased after, no dep — parallel sprint wins. _"Pure foundation"_ stories (1-1 auth scaffold, 1-1 schema base) usually have `depends_on: none` and unlock a fan-out.
+Pick dependencies conservatively: if story B *needs* an artefact produced by story A (contract, schema, shared util), list A. If B only shares files with A but could technically be rebased after, no dep — parallel sprint wins. *"Pure foundation"* stories (1-1 auth scaffold, 1-1 schema base) usually have `depends_on: none` and unlock a fan-out.
 
 ## RUNNING FR COVERAGE MATRIX
 
 After completing each epic's story list (NOT only at the end of all epics), update a running FR-coverage matrix and surface it to the user before moving to the next epic. Three columns:
 
-| FR ID | Covered by                               | Status            |
-| ----- | ---------------------------------------- | ----------------- |
-| FR-1  | 1-1-init, 1-2-schema                     | ✓ covered         |
-| FR-2  | (none)                                   | ✗ uncovered       |
+| FR ID | Covered by | Status |
+|-------|------------|--------|
+| FR-1  | 1-1-init, 1-2-schema | ✓ covered |
+| FR-2  | (none)               | ✗ uncovered |
 | FR-3  | 1-1-init, 2-1-flow, 2-2-export, 3-1-bulk | ⚠ multi-cover (4) |
 
 Surface the matrix at three trigger points:
@@ -65,7 +65,7 @@ Surface the matrix at three trigger points:
 
 The end-of-skill `## FR Coverage Map` is the **final** coverage report (step 06); this running matrix is what the user sees during the design loop.
 
-Surfacing coverage early prevents the _"Story 14 is the only place FR-7 lands"_ surprise that is painful to fix late in the pipeline.
+Surfacing coverage early prevents the *"Story 14 is the only place FR-7 lands"* surprise that is painful to fix late in the pipeline.
 
 ## DO NOT CREATE STORY FILES
 
@@ -80,7 +80,7 @@ The user will run `cadenz-story` to create each one individually before implemen
 
 ## FAILURE MODES
 
-❌ Vague _"auth-related FRs"_ citations — breaks coverage validation downstream.
+❌ Vague *"auth-related FRs"* citations — breaks coverage validation downstream.
 ❌ Forward dependencies (story 1 in epic 1 depending on a story in epic 3) — restructure or merge.
 ❌ Creating `docs/stories/*.md` — that's `cadenz-story`'s job, not this skill's.
 

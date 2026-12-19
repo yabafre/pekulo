@@ -1546,7 +1546,7 @@ Implemented story `10-7-store-compliance-and-agent-testers` (`#163`) end-to-end 
 - **Preview-mode preservation in `ParametresScreen#handleThirdPartyChange` (`apps/mobile/app/parametres.tsx`):** Kept unauthenticated preview toggles routing directly through `run(() => llm.setThirdParty(next))` so the Maestro `preview-guard.yaml` E2E flow still sees the sign-in prompt immediately, while authenticated toggles from off → on display the Apple 5.1.2(i) provider-naming consent modal (honouring AC-5 verbatim).
 - **Extra unit test file (`apps/mobile/__tests__/haptics.test.ts`):** Added dedicated RED→GREEN Jest coverage for AC-6 (`hapticSuccess`/`hapticError`/`hapticWarning`/`hapticSelection` non-throwing guarantees and `confirmDestructive` wiring).
 - **Node-free tsconfig typing (`apps/mobile/__tests__/store-compliance.test.ts`):** Typed `node:fs` / `node:path` inline and resolved `MOBILE_ROOT` via `require.resolve("../package.json")` (matching `maestro-ds-gallery-flow.test.ts`) because `apps/mobile/tsconfig.json` scopes `"types": ["jest"]` without `@types/node`.
-- **Visual verification (React Grab MCP):** React Grab MCP was unavailable in this session (and does not apply to React Native); visual verification for the 4 static web `(legal)` pages is deferred to `aped-review`.
+- **Visual verification (React Grab MCP):** React Grab MCP was unavailable in this session (and does not apply to React Native); visual verification for the 4 static web `(legal)` pages is deferred to `cadenz-review`.
 
 ### Test output
 

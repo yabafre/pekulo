@@ -8,10 +8,13 @@ allowed-paths:
 license: MIT
 metadata:
   author: yabafre
-  version: 7.3.2
+  version: 7.6.1
+disable-model-invocation: true
+superseded-by: cadenz-customize
 ---
-
 <!-- AUTO-GENERATED from SKILL.md.tmpl. Edits will be overwritten. Run: npm run gen:skill-docs -->
+
+> **Compatibility alias (v7.5):** Superseded by `cadenz-customize`. Automatic model routing is disabled (`disable-model-invocation: true`); explicit `/cadenz-write-skill` invocation remains supported through v7.x and is scheduled for retirement in v8.0 (see `.cadenz/retired.toml`).
 
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
 
@@ -22,7 +25,6 @@ Walk the user through writing a new Claude Code skill that follows Cadenz conven
 ## On Activation
 
 Before any other action, read `.cadenz/config.yaml` and resolve:
-
 - `{user_name}` — for greeting and direct address
 - `{communication_language}` — for ALL conversation with the user
 - `{document_output_language}` — for artefacts written under `docs/`
@@ -68,13 +70,12 @@ keep-coding-instructions: true
 description: 'Use when user says "trigger phrase 1", "trigger phrase 2", or invokes cadenz-{slug}. Anti-trigger / scope qualifier / negative case.'
 license: MIT
 metadata:
-  author: { user_name }
+  author: {user_name}
   version: 1.0.0
 ---
 ```
 
 Description requirements (Cadenz's lint tests enforce these):
-
 - Wrapped in **single quotes** (avoids the unquoted-`: ` silent-skip footgun where YAML parses the value as a nested mapping and the skill silently fails to register).
 - ≤ 1024 characters.
 - Includes 2+ trigger phrases the user would actually say.
@@ -98,7 +99,6 @@ Body sections in order (skip what doesn't apply):
 10. **Common Issues** — known footguns + fixes.
 
 Each step:
-
 - Names the agent's action explicitly ("Read X", "Ask the user Y", "Write Z").
 - Cites concrete file paths using `.cadenz` / `docs` placeholders. **Always insert an explicit slash** between the placeholder and the next path segment — `.cadenz/cadenz-X/SKILL.md`. The placeholder substitutes raw to the configured directory name (default `.cadenz`, no trailing slash), so a missing slash collapses two segments into one broken path; Cadenz's `tests/scaffold-references.test.js` blocks any such occurrence in CI (the 4.2.1 substitution-bug class).
 - Includes ⏸ gates where user input is required.

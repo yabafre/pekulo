@@ -5,7 +5,7 @@
 **Source:** ticket
 **Ticket:** #115
 **Ticket URL:** https://github.com/yabafre/pekulo/issues/115
-**Origin:** aped-from-ticket
+**Origin:** cadenz-from-ticket
 **Branch:** feature/115-12-2-advisory-analysis-engine
 
 ## User Story
@@ -2830,7 +2830,7 @@ import { createAdvisoryService } from "./advisory.service";
 
 **`docs/state.yaml`** — modify (12-2 status → `ready-for-dev` after the story file exists)
 - **Decision:** flip `status: pending` to `status: ready-for-dev`, keeping `depends_on`, `ticket` and `worktree`.
-- **Why:** the state ledger is the source of truth for the pipeline; `aped-story` and `aped-sprint` read it.
+- **Why:** the state ledger is the source of truth for the pipeline; `cadenz-story` and `cadenz-sprint` read it.
 - **Risk if omitted:** the pipeline never offers this story to a worktree.
 
 ## File List
@@ -2927,10 +2927,10 @@ Implemented the deterministic advisory snapshot (schema, types, pure engine), ex
 #### Resolved
 - [NIT] Outer parameter shadowing in runtime-dependencies [apps/api/src/bootstrap/runtime-dependencies.ts:311,316]
   - Source: Spec, Code, Edge & Hallucination
-  - Resolution: 85381aa fix(#115): avoid shadowing input in advisory wiring [aped-review]
+  - Resolution: 85381aa fix(#115): avoid shadowing input in advisory wiring [cadenz-review]
 - [NIT] Identifier collation in position tie-breaking [apps/api/src/common/derive/advisory-snapshot.ts:83]
   - Source: Edge & Hallucination
-  - Resolution: a1d5e99 fix(#115): strict ascii string comparison on holdingId [aped-review]
+  - Resolution: a1d5e99 fix(#115): strict ascii string comparison on holdingId [cadenz-review]
 
 #### Dismissed
 none

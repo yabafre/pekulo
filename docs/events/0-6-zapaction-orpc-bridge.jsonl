@@ -1,0 +1,1 @@
+{"id": "evt_mig_490fbd", "ts": "2026-05-04T22:00:00Z", "story": "0-6-zapaction-orpc-bridge", "kind": "status", "status": "done", "ticket": "#6", "depends_on": ["0-5-orpc-contracts-scaffold"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 0}

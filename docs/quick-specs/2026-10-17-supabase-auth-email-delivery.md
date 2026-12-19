@@ -57,5 +57,5 @@ The built-in Supabase sender only delivers to addresses in the project's organis
 - `auth-actions.test.ts` — 2 new cases, RED → GREEN: `:79` (dedicated unconfirmed line, no raw leak), `:116` (`emailRedirectTo` goes through `/callback`).
 - `fr.json` / `en.json` — `emailNotConfirmed` + spam-mention in `checkEmails` (`:74`, `:94` both; key parity verified).
 - `docs/security.md` — custom-SMTP bullet in § Auth flows (`:93`).
-- Evidence: file suite 17/17; full `apps/web` vitest 116 files / 397 tests green (exit 0, `.aped/.last-test-exit = 0`); `@pekulo/web` typecheck exit 0; oxlint 0/0 on the changed TS files.
+- Evidence: file suite 17/17; full `apps/web` vitest 116 files / 397 tests green (exit 0, `.cadenz/.last-test-exit = 0`); `@pekulo/web` typecheck exit 0; oxlint 0/0 on the changed TS files.
 - **Dashboard ops (Alex)**: provider SMTP + domain + templates + rate limit configured and tested on 2026-10-17 — all flows working.

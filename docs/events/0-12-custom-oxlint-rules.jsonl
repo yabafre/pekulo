@@ -1,0 +1,1 @@
+{"id": "evt_mig_04e656", "ts": "2026-05-09T00:00:00Z", "story": "0-12-custom-oxlint-rules", "kind": "status", "status": "done", "ticket": "#12", "depends_on": ["0-2-oxc-toolchain", "0-10-pekulo-ui-migration"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 0}

@@ -1286,7 +1286,7 @@
   gh issue edit 48 --repo yabafre/pekulo --remove-label "tier/backlog" --add-label "tier/v1"
   ```
 
-  Run: `bash .aped/scripts/validate-epics.sh docs/epics.md`
+  Run: `bash .cadenz/scripts/validate-epics.sh docs/epics.md`
   Expected: exit 0.
   Commit: `git add docs/epics.md docs/rgpd-readiness.md && git commit -m "docs(#48): realign epic-11 tiering — 11-1/11-2/11-4 are V1 (a)"`
 
@@ -1429,7 +1429,7 @@ export * from "./settings.schemas";
 - **Account deletion** (`11-2` / #49). The ux-preview « Vos données » section shows a second, destructive row; it belongs to that story. Adding it here is scope creep.
 - **A ZIP archive or a README inside the export.** JSON alone satisfies GDPR's "structured, commonly used, machine-readable" requirement. Decided at the step-04 gate.
 - **Field-level encryption or IBAN redaction.** `docs/security.md` records field-level IBAN encryption as deferred future hardening; this story exports what the database holds.
-- **Fixing `EXPECTED_POLICY_COUNTS` in `apps/api/scripts/rls-audit.ts`.** `dashboard_layout` is genuinely missing from that list (20 entries, 21 tables) and the DB-backed probe therefore never checks it. It is **not** a security hole — migration `20260604172000_dashboard_layout` enables RLS with 3 policies — and it is not this story's job. Raise it via `aped-triage` as an 11-3 follow-up.
+- **Fixing `EXPECTED_POLICY_COUNTS` in `apps/api/scripts/rls-audit.ts`.** `dashboard_layout` is genuinely missing from that list (20 entries, 21 tables) and the DB-backed probe therefore never checks it. It is **not** a security hole — migration `20260604172000_dashboard_layout` enables RLS with 3 policies — and it is not this story's job. Raise it via `cadenz-triage` as an 11-3 follow-up.
 
 ## File List
 
@@ -1466,9 +1466,9 @@ export * from "./settings.schemas";
   browser makes no oRPC call, so ADR-0010's triad does not apply)
 
 Both were added mid-flight and recorded only in the Dev Agent Record; the
-2026-05-31 lesson requires them here too. Listed during aped-review.
+2026-05-31 lesson requires them here too. Listed during cadenz-review.
 
-**Added or moved during aped-review**
+**Added or moved during cadenz-review**
 
 - `apps/api/src/modules/settings/settings.export.schema.test.ts` (NEW) — validates a
   generated document against `docs/exports/schema-v1.json` itself (AC-1)
@@ -1532,7 +1532,7 @@ apps/web suite went from an indefinite hang at 0 % CPU to 59 s.
 - `apps/web/messages/{fr,en}.json` — `settings.data.*`
 - `.gitleaks.toml` — allow one dotted segment in the apps/api integration-test path
 - `docs/epics.md`, `docs/rgpd-readiness.md`, `docs/architecture.md` — tiering + FR-49 mapping realignment
-- `docs/state.yaml`, `docs/epics-context/epic-11-context.md`, `docs/stories/11-1-data-export.md` — APED state
+- `docs/state.yaml`, `docs/epics-context/epic-11-context.md`, `docs/stories/11-1-data-export.md` — Cadenz state
 
 ### Deviations
 
@@ -1750,7 +1750,7 @@ Captured fresh at `8bd3318`, working tree clean apart from unrelated untracked i
 - `cd packages/ui && bunx vitest run` → **158 files, 294 passed | 1 skipped** · exit 0
 - `bunx oxlint .` → 0 errors, 4 warnings — all four present identically on `main` (verified by checkout), none in story files
 - `tsc --noEmit` → exit 0 in `apps/api`, `apps/web` and `packages/validators`
-- `bash .aped/scripts/validate-architecture.sh` → exit 0 · `validate-story.sh` → exit 0
+- `bash .cadenz/scripts/validate-architecture.sh` → exit 0 · `validate-story.sh` → exit 0
 
 Story-owned suites grew from 21 to **34 tests**: `settings.export.test.ts` 7 ·
 `settings.export-map.guard.test.ts` 7 · `settings.export.schema.test.ts` 10 ·

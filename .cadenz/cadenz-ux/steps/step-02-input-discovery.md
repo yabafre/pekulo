@@ -1,6 +1,6 @@
 ---
 step: 2
-reads:
+reads: 
   - "docs/**"
   - ".cadenz/**"
   - "docs/lessons.md"
@@ -10,7 +10,7 @@ mutates_state: false
 
 # Step 2: Input Discovery
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 The PRD is required (✱) — HALT if missing
 - 🚫 Never reference the PRD in prose without loading it (causes hallucinated content)
@@ -26,7 +26,6 @@ Discover and load upstream Cadenz artefacts. Bias the rest of the workflow.
 Search in order: `docs/**`, `.cadenz/**`, `docs/**`.
 
 Look for (✱ = required):
-
 - PRD — `*prd*.md` or `prd.md` ✱
 - Product Brief — `*brief*.md` or `product-brief.md`
 - Project Context — `*context*.md` or `project-context.md`
@@ -35,9 +34,8 @@ Look for (✱ = required):
 ### 2. Required-input validation
 
 For ✱ PRD:
-
 - Found → continue.
-- Missing → HALT: _"UX design requires a PRD — every screen, journey, and FR reference is grounded in it. Run `cadenz-prd` first."_
+- Missing → HALT: *"UX design requires a PRD — every screen, journey, and FR reference is grounded in it. Run `cadenz-prd` first."*
 
 ### 3. Load + report
 
@@ -46,7 +44,6 @@ Brownfield is detected via `project-context.md` presence.
 > Welcome {user_name}! Setting up `cadenz-ux` for {project_name}.
 >
 > **Documents discovered:**
->
 > - PRD: {N} files {✓ loaded | ✱ MISSING — HALT}
 > - Product Brief: {N} files {✓ loaded — informs tone | (none)}
 > - Project Context: {N} files {✓ loaded (brownfield) — existing design system constraints applied | (none)}

@@ -3122,13 +3122,13 @@ BRIDGE_REFRESH_CRON_HOURS=6
 **File:** `docs/lessons.md` — prepend (top of file, newest entry first per existing convention):
 
 ```markdown
-### 2026-05-27 — Every new feature route in `apps/web` lives under `(cap)/dashboard/*`, not `(cap)/*` directly (Scope: aped-story, aped-arch, aped-dev — every story prescribing apps/web route placement)
+### 2026-05-27 — Every new feature route in `apps/web` lives under `(cap)/dashboard/*`, not `(cap)/*` directly (Scope: cadenz-story, cadenz-arch, cadenz-dev — every story prescribing apps/web route placement)
 
 **Rule:** `CapShell` (header + nav rail + bottom nav) mounts at `apps/web/src/app/(cap)/dashboard/layout.tsx`. A route prescribed at `(cap)/<feature>/` renders without the shell — accident in 5-4 (`mensuel`) and almost reproduced in 5-6 (`parametres/bank/callback`).
 
-**Why:** the brownfield grouped every authenticated route under `dashboard/` for inheritance. Story-time prescriptions that omit `dashboard/` produce diff-noise during aped-review (file move) or worse — production routes rendered without the global chrome.
+**Why:** the brownfield grouped every authenticated route under `dashboard/` for inheritance. Story-time prescriptions that omit `dashboard/` produce diff-noise during cadenz-review (file move) or worse — production routes rendered without the global chrome.
 
-**How to apply:** when authoring a story Dev Notes section that prescribes a new route, cross-check `docs/ux-preview/src/App.tsx` for the equivalent screen, then mirror the path under `(cap)/dashboard/`. If `aped-story` step-04 surfaces a path at `(cap)/<feature>/` directly, treat it as a draft error and fix before the GATE.
+**How to apply:** when authoring a story Dev Notes section that prescribes a new route, cross-check `docs/ux-preview/src/App.tsx` for the equivalent screen, then mirror the path under `(cap)/dashboard/`. If `cadenz-story` step-04 surfaces a path at `(cap)/<feature>/` directly, treat it as a draft error and fix before the GATE.
 ```
 
 **Test:** `bash -c "head -1 docs/lessons.md | grep -F '2026-05-27' && echo OK"`
@@ -3165,7 +3165,7 @@ git diff --exit-code packages/ui/public/tamagui.generated.css
 
 ## File List
 
-Populated post-review aped-review (2026-05-27). Snapshot at the end of the review fix-cycle.
+Populated post-review cadenz-review (2026-05-27). Snapshot at the end of the review fix-cycle.
 
 ### New files — apps/api
 
@@ -3298,7 +3298,7 @@ Iron Law sweep — see `## Review Record` block below for the captured Bun/vites
 
 ## Review Record
 
-`aped-review 5-6` — Pass 1: 2026-05-27 · Reviewer: Claude (Opus 4.7, fresh session). 3 auditors dispatched in parallel (Spec + Code + Edge & hallucination) + inline git-audit. All three returned `CHANGES_REQUESTED` (HIGH confidence). User chose `[F] Fix tout` — every finding addressed in a single fix-cycle on the same branch, then status flipped `review → done`. Pass 2 (post-fix): verified green via the Iron Law sweep under `### Verification`.
+`cadenz-review 5-6` — Pass 1: 2026-05-27 · Reviewer: Claude (Opus 4.7, fresh session). 3 auditors dispatched in parallel (Spec + Code + Edge & hallucination) + inline git-audit. All three returned `CHANGES_REQUESTED` (HIGH confidence). User chose `[F] Fix tout` — every finding addressed in a single fix-cycle on the same branch, then status flipped `review → done`. Pass 2 (post-fix): verified green via the Iron Law sweep under `### Verification`.
 
 ### Findings
 

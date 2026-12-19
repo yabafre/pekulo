@@ -1,6 +1,6 @@
 # Out-of-scope knowledge base
 
-This directory holds APED's persistent rejection memory. Each `<concept>.md` file
+This directory holds Cadenz's persistent rejection memory. Each `<concept>.md` file
 captures a scope decision that should not be re-litigated next sprint.
 
 ## Format
@@ -28,23 +28,23 @@ decided_by: <name>
 - YYYY-MM-DD -- initial decision (PRD section reference).
 ```
 
-## How APED uses this directory
+## How Cadenz uses this directory
 
-`aped-from-ticket` and `aped-quick` scan these entries before drafting a story
+`cadenz-from-ticket` and `cadenz-quick` scan these entries before drafting a story
 or quick-spec. If the incoming request matches a filename token (exact word
 equality, see those skills for the heuristic), the user is offered:
 
 - `[K]` Keep the refusal -- abort the draft with a clear refusal message.
 - `[O]` Override -- append the new request to the entry's "Prior requests"
-  list and continue with the draft.
+        list and continue with the draft.
 - `[U]` Update -- the rejection is stale; rename the entry to
-  `<concept>-resolved-YYYY-MM-DD.md` and continue with the draft.
+        `<concept>-resolved-YYYY-MM-DD.md` and continue with the draft.
 
-`aped-prd` Section 2 (Out of Scope) lets you promote a per-PRD decision to
+`cadenz-prd` Section 2 (Out of Scope) lets you promote a per-PRD decision to
 this KB for cross-PRD persistence.
 
 ## Conventions
 
 - Resolved entries are renamed, never deleted -- the audit trail survives.
 - This directory is committed to the repo; the KB is shared across the team.
-- Empty KB (only this README present) is the default shape after `npx aped-method`.
+- Empty KB (only this README present) is the default shape after `npx cadenz`.

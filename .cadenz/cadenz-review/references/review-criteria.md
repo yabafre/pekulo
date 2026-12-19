@@ -2,12 +2,12 @@
 
 ## Severity Definitions
 
-| Severity     | Definition                                                                       | Action               |
-| ------------ | -------------------------------------------------------------------------------- | -------------------- |
-| **CRITICAL** | Task marked done with no code evidence, security vulnerability, data loss risk   | Must fix immediately |
-| **HIGH**     | AC not implemented, files in story but no changes, broken functionality          | Must fix before done |
-| **MEDIUM**   | Files changed but not in story list, code quality issues, missing error handling | Fix or document      |
-| **LOW**      | Minor improvements, style inconsistencies, optional optimizations                | Note for future      |
+| Severity | Definition | Action |
+|----------|-----------|--------|
+| **CRITICAL** | Task marked done with no code evidence, security vulnerability, data loss risk | Must fix immediately |
+| **HIGH** | AC not implemented, files in story but no changes, broken functionality | Must fix before done |
+| **MEDIUM** | Files changed but not in story list, code quality issues, missing error handling | Fix or document |
+| **LOW** | Minor improvements, style inconsistencies, optional optimizations | Note for future |
 
 ## Review Protocols
 
@@ -41,7 +41,6 @@ For EACH task marked `[x]` in the story:
 ### 3. Code Quality Checklist
 
 #### Security
-
 - [ ] All user inputs validated and sanitized
 - [ ] No SQL injection vectors (parameterized queries)
 - [ ] No command injection (no `eval`, no unescaped shell commands)
@@ -52,7 +51,6 @@ For EACH task marked `[x]` in the story:
 - [ ] HTTPS enforced for sensitive data
 
 #### Performance
-
 - [ ] No N+1 query patterns
 - [ ] Appropriate database indexes
 - [ ] No unnecessary data fetching (select only needed fields)
@@ -61,7 +59,6 @@ For EACH task marked `[x]` in the story:
 - [ ] Pagination for list endpoints
 
 #### Reliability
-
 - [ ] Error handling on all external calls (DB, API, filesystem)
 - [ ] Graceful degradation on failure
 - [ ] No swallowed exceptions (catch without logging/handling)
@@ -70,7 +67,6 @@ For EACH task marked `[x]` in the story:
 - [ ] Retry logic where appropriate
 
 #### Test Quality
-
 - [ ] Real assertions (not `expect(true).toBe(true)`)
 - [ ] Edge cases tested (empty, null, boundary values)
 - [ ] Error paths tested (not just happy path)
@@ -83,7 +79,6 @@ For EACH task marked `[x]` in the story:
 **3 findings minimum.** If after thorough review you have fewer than 3:
 
 Re-examine these areas:
-
 1. **Edge cases**: What happens with empty inputs? Maximum values? Concurrent access?
 2. **Architecture violations**: Does the code follow the patterns established in project-context?
 3. **Test gaps**: Are there untested code paths? Missing error scenario tests?
@@ -93,19 +88,16 @@ Re-examine these areas:
 ## Fix vs Defer Decision
 
 ### Fix Immediately (this review cycle)
-
 - CRITICAL findings — always
 - HIGH findings where fix is straightforward (< 30 min)
 - Security vulnerabilities
 
 ### Defer to Dev (add [AI-Review] items)
-
 - HIGH findings requiring significant refactoring
 - Findings that need user input or architectural decisions
 - Issues that might break other stories if fixed now
 
 ### Format for Deferred Items
-
 ```
 [AI-Review][HIGH] Missing input validation on email field [src/auth/register.ts:42]
 [AI-Review][CRITICAL] Task 3 marked done but no test exists [src/api/users.test.ts]

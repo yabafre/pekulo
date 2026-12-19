@@ -1,0 +1,1 @@
+{"id": "evt_mig_c7788f", "ts": "2026-05-29T00:00:00Z", "story": "11-3-rls-audit-and-encryption-doc", "kind": "status", "status": "done", "ticket": "#50", "depends_on": ["0-3-api-scaffold", "0-12-custom-oxlint-rules"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 11}

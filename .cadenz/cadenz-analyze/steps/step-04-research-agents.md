@@ -1,7 +1,7 @@
 ---
 step: 4
 reads: []
-writes:
+writes: 
   - "subagent/mary"
   - "subagent/derek"
   - "subagent/tom"
@@ -35,7 +35,7 @@ Read `.cadenz/cadenz-analyze/references/research-prompts.md` for detailed agent 
 
 ### Agent 1 — Mary (Strategic Business Analyst)
 
-> _"Show me the data, not opinions."_
+> *"Show me the data, not opinions."*
 
 - `subagent_type: "Explore"`
 - Customer behavior and pain points in target segment.
@@ -46,7 +46,7 @@ Read `.cadenz/cadenz-analyze/references/research-prompts.md` for detailed agent 
 
 ### Agent 2 — Derek (Domain Expert, industry veteran)
 
-> _"I know where the bodies are buried."_
+> *"I know where the bodies are buried."*
 
 - `subagent_type: "Explore"`
 - Industry analysis and key trends.
@@ -57,7 +57,7 @@ Read `.cadenz/cadenz-analyze/references/research-prompts.md` for detailed agent 
 
 ### Agent 3 — Tom (Technical Architect, pragmatist)
 
-> _"Boring tech for MVP. Cleverness costs."_
+> *"Boring tech for MVP. Cleverness costs."*
 
 - `subagent_type: "Explore"`
 - Technology stack options with trade-offs.

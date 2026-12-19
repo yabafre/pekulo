@@ -50,14 +50,12 @@ Load each of these (✱ = required):
 ### 2. Required-input validation (hard-stop)
 
 For ✱ Story file:
-
 - Found → continue.
-- Missing → HALT: _"No story file found at `docs/stories/{story-key}.md`. Run `cadenz-story` first to prepare it."_
+- Missing → HALT: *"No story file found at `docs/stories/{story-key}.md`. Run `cadenz-story` first to prepare it."*
 
 For ✱ Epic context cache:
-
 - Found → continue.
-- Missing → HALT: _"No epic context cache found at `docs/epics-context/epic-{N}-context.md`. Run `cadenz-story` first — it compiles the cache so `cadenz-dev` can stay token-light. Do not work around this by loading PRD/UX/architecture raw — that's exactly the drift the cache exists to prevent."_
+- Missing → HALT: *"No epic context cache found at `docs/epics-context/epic-{N}-context.md`. Run `cadenz-story` first — it compiles the cache so `cadenz-dev` can stay token-light. Do not work around this by loading PRD/UX/architecture raw — that's exactly the drift the cache exists to prevent."*
 
 ### 3. Load + report
 
@@ -76,7 +74,7 @@ Loaded artefacts inform every TDD cycle:
 - Tests assert behaviour described in the story's ACs, which reference FR IDs from the cache's "Scope from PRD" section.
 - Implementation respects naming conventions, layering, and patterns from `architecture.md` (full load — patterns are LAW for dev) and the cache's "Architecture references" cross-references.
 - Frontend tasks render the components listed in the cache's "UX references" section.
-- Brownfield context lives in the cache's "Project context" section — if non-empty, _Existing Patterns Are Law_ (see step 03 Guiding Principles).
+- Brownfield context lives in the cache's "Project context" section — if non-empty, *Existing Patterns Are Law* (see step 03 Guiding Principles).
 - **Lessons are enforced, not advisory.** For each loaded lesson with scope `cadenz-dev` or `all`:
   - The `Rule:` becomes a check in the Pre-Implementation Checklist (step 03).
   - When the lesson's `Mistake:` matches a pattern detectable in the current task, surface it before writing code.
@@ -86,7 +84,7 @@ Loaded artefacts inform every TDD cycle:
 
 Read every required file fresh in this skill — story file, epic-context cache, architecture, lessons, last done story. Never trust a cached or compacted summary in your conversation memory. If your context shows you a "summary of the cache" instead of the file content, Read the file from disk. The TDD discipline below depends on grounding tests in real ACs, real FR IDs, real architecture decisions — not on agent memory of them.
 
-The epic-context cache itself is a _distillate_, not a _summary in your head_ — it's a real file on disk produced by `cadenz-story` and re-read at every skill entry.
+The epic-context cache itself is a *distillate*, not a *summary in your head* — it's a real file on disk produced by `cadenz-story` and re-read at every skill entry.
 
 ## SUCCESS METRICS
 

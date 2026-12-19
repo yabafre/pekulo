@@ -8,7 +8,7 @@ mutates_state: false
 
 # Step 4: Phase 2 — Reproduce
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 The loop must produce the failure mode the USER described
 - ✋ HALT until reproduction is confirmed

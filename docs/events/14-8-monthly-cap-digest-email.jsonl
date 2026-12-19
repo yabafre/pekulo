@@ -1,0 +1,1 @@
+{"id": "evt_mig_174f27", "ts": "2026-12-19T13:25:37.000Z", "story": "14-8-monthly-cap-digest-email", "kind": "status", "status": "pending", "ticket": "#183", "depends_on": ["14-1-shared-finance-real-projection", "14-5-paywall-and-downgrade-safety"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 14}

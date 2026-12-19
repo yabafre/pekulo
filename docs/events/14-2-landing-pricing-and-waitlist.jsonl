@@ -1,0 +1,1 @@
+{"id": "evt_mig_51fa6f", "ts": "2026-12-13T16:37:00Z", "story": "14-2-landing-pricing-and-waitlist", "kind": "status", "status": "done", "ticket": "#177", "depends_on": ["13-3-api-cors-and-rate-limiting"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 14}

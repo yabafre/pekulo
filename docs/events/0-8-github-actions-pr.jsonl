@@ -1,0 +1,1 @@
+{"id": "evt_mig_600e23", "ts": "2026-05-05T22:30:00Z", "story": "0-8-github-actions-pr", "kind": "status", "status": "done", "ticket": "#8", "depends_on": ["0-2-oxc-toolchain"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 0}

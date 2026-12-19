@@ -61,5 +61,5 @@ Adopt **Option A\*** — **reusable Postgres `webhook_inbox` + Elysia in-process
 ## References
 
 - `docs/triage-decision.md` (Lot A items A1, A5, A6; Lot B B5)
-- `.aped/.out-of-scope/2026-11-27-durable-job-queue.md`
+- `.cadenz/.out-of-scope/2026-11-27-durable-job-queue.md`
 - `docs/architecture.md` § Phase 2b — Council Dispatch C5

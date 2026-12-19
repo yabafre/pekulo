@@ -23,7 +23,7 @@
 
 ## Tasks
 
-> Commit prefix: `feat(#41): …` / `docs(#41): …` (github-issues — see `.aped/aped-dev/references/ticket-git-workflow.md`).
+> Commit prefix: `feat(#41): …` / `docs(#41): …` (github-issues — see `.cadenz/cadenz-dev/references/ticket-git-workflow.md`).
 > `tsc` is NOT in the commit gate — run the package `typecheck` before every commit (lesson 2026-06-01).
 
 - [x] **T1 — Add `HypothesisGap` to `@pekulo/types` [AC: AC-3]**
@@ -968,12 +968,12 @@
   **Visual verification:** at GREEN, open `/dashboard/parametres`, confirm the "Hypothèse de projection" section shows the two read-only rows (no edit affordance).
   Commit: `git add "apps/web/src/app/(cap)/dashboard/_hypothesis/_components/hypothesis-settings.tsx" "apps/web/src/app/(cap)/dashboard/parametres/page.tsx" && git commit -m "feat(#41): read-only Hypothèse section in Paramètres (FR-57)"`
 
-- [x] **T15 — Doc-sync: architecture Group J FR-59 (DEFERRED to aped-review) [AC: AC-3]**
-  The upstream-doc write guard blocks `docs/architecture.md` while a story is in-progress (7-1 T11 / 7-2 / 7-3 T10 precedent, lessons 2026-05-31 / 06-05). The epic-7 cache is already refreshed (this story's prep). **Do NOT edit `architecture.md` during dev** — queue the exact edit here for `aped-review` to apply:
+- [x] **T15 — Doc-sync: architecture Group J FR-59 (DEFERRED to cadenz-review) [AC: AC-3]**
+  The upstream-doc write guard blocks `docs/architecture.md` while a story is in-progress (7-1 T11 / 7-2 / 7-3 T10 precedent, lessons 2026-05-31 / 06-05). The epic-7 cache is already refreshed (this story's prep). **Do NOT edit `architecture.md` during dev** — queue the exact edit here for `cadenz-review` to apply:
   - **FR-59** (Group J table, `docs/architecture.md:1133`): API module → `dashboard.service.ts#getHypothesisGap(userId, currentWealthEur)` → full `HypothesisGap` (gapEurPerMonth + reachesCap + projectedFinalEur + requiredFinalEur + deltaAtCapEur + horizonYears + linear `requiredPoints`), null when no compass; pure math in `derive/hypothesis-gap.ts` (`computeMonthlyGap` + `computeRequiredCurve`); web surface → `dashboard/_hypothesis/_components/hypothesis-card.tsx` (`PekuloProjectionChart` + `PekuloHypothesisVerdict` with the new `gapEurPerMonth` line) + read-only `hypothesis-settings.tsx` in Paramètres.
   - No new ADR (a derive + one procedure on an existing module + a DS prop — no new subsystem).
   - If any step-04 decision was deviated from during dev, record it in `docs/lessons.md` per the mid-flight-scope rule (lesson 2026-05-31).
-  No commit in this task (the deferred edit lands in aped-review; the epic-7 cache was committed with the story prep).
+  No commit in this task (the deferred edit lands in cadenz-review; the epic-7 cache was committed with the story prep).
 
 ## Dev Notes
 
@@ -1055,7 +1055,7 @@
 - `apps/web/src/app/(cap)/dashboard/_widgets/widget-registry.tsx` *(M)* — widget SSOT. Out: live `HypothesisWidget` render.
 - `apps/web/src/app/(cap)/dashboard/_hypothesis/_components/hypothesis-settings.tsx` *(C)* — read-only Paramètres section. Out: `HypothesisSettings`.
 - `apps/web/src/app/(cap)/dashboard/parametres/page.tsx` *(M)* — Paramètres shell. Out: renders `<HypothesisSettings/>`.
-- `docs/architecture.md` *(M — deferred to aped-review)* — Group J FR-59 driver-line sync.
+- `docs/architecture.md` *(M — deferred to cadenz-review)* — Group J FR-59 driver-line sync.
 
 ## File List
 
@@ -1081,12 +1081,12 @@
 - `apps/web/src/app/(cap)/dashboard/_widgets/widget-registry.tsx` *(M)*
 - `apps/web/src/app/(cap)/dashboard/_hypothesis/_components/hypothesis-settings.tsx` *(C)*
 - `apps/web/src/app/(cap)/dashboard/parametres/page.tsx` *(M)*
-- `docs/architecture.md` *(M — deferred to aped-review)*
+- `docs/architecture.md` *(M — deferred to cadenz-review)*
 - `docs/epics-context/epic-7-context.md` *(already refreshed in story prep)*
 
 ## Dev Agent Record
 
-_Populated by aped-dev during implementation (Summary / Files changed / Deviations / Test output)._
+_Populated by cadenz-dev during implementation (Summary / Files changed / Deviations / Test output)._
 
 - **Agent model:** claude-opus-4-8[1m] (fast mode)
 - **Mode:** classic single-session (solo)
@@ -1147,19 +1147,19 @@ lesson 2026-05-31, is not triggered) — they are test-fix / commit-granularity
 adjustments forced by the type system. No new ADR (a derive + one procedure on an
 existing module + an optional DS prop).
 
-**Visual verification DEFERRED to aped-review.** AC-4 / AC-5 / AC-6 / AC-7 are
+**Visual verification DEFERRED to cadenz-review.** AC-4 / AC-5 / AC-6 / AC-7 are
 visual-render ACs (each T-task specifies a React Grab check at GREEN). The
 `mcp__react-grab-mcp__*` server is not available in this session, so the pixel-level
 check could not run (same posture as 7-2, user-waived). Their logic/contract IS
 covered (typecheck on the DS prop contracts + `build-chart-model` AC-9 mapping test +
-the verdict snapshot/a11y). Aria (aped-review) should run the visual pass: both curves
+the verdict snapshot/a11y). Aria (cadenz-review) should run the visual pass: both curves
 draw, the cap marker is outlined, the verdict + €/month line read correctly, the card
 fills its desktop bento cell without collapsing the mobile column ($lg gate), and the
 Paramètres section shows two read-only rows with no edit affordance.
 
 **T15 (architecture doc-sync) is queued, not applied** — the upstream-doc write guard
 blocks `docs/architecture.md` during dev. The exact Group J FR-59 edit is in the T15
-task body for aped-review to apply.
+task body for cadenz-review to apply.
 
 ### Test output
 

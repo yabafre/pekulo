@@ -154,7 +154,7 @@ So the story ships **two** independent layers:
 
   In `docs/epics.md`, replace:
   ```markdown
-  **Summary:** Implement `apps/web/src/sw.ts` + an encrypted IndexedDB cache scoped per userId per ADR-0003. Honour the 60-minute staleness ceiling (NFR-20). Likely splits in `aped-story`.
+  **Summary:** Implement `apps/web/src/sw.ts` + an encrypted IndexedDB cache scoped per userId per ADR-0003. Honour the 60-minute staleness ceiling (NFR-20). Likely splits in `cadenz-story`.
   ```
   with:
   ```markdown
@@ -2056,7 +2056,7 @@ So the story ships **two** independent layers:
 
 ## File List
 
-_Expected files created/modified by this story (final list confirmed by aped-dev):_
+_Expected files created/modified by this story (final list confirmed by cadenz-dev):_
 
 - `docs/adr/0018-pwa-offline-cache-revised-for-httponly-sessions.md` (new)
 - `docs/adr/0003-pwa-offline-cache-encrypted-indexeddb.md` (modified — superseded)
@@ -2090,12 +2090,12 @@ _Expected files created/modified by this story (final list confirmed by aped-dev
 - `apps/web/messages/en.json` (modified)
 - `apps/web/package.json` (modified)
 - `bun.lock` (modified — root monorepo lockfile; there is no `apps/web/bun.lock`)
-- `docs/epics-context/epic-9-context.md` (modified — lessons refresh by aped-story)
+- `docs/epics-context/epic-9-context.md` (modified — lessons refresh by cadenz-story)
 - `docs/state.yaml` (sprint status `pending` → `in-progress`; `active_epic` 8 → 9)
 - `.gitignore` (modified at T16 — `*.nosync` iCloud-eviction guard, see the T16 record)
 - `scripts/dev-tunnel.sh` (untracked dev tooling — the cloudflared named tunnel the T16
   live pass runs against. Predates 9-2; declared here because the branch carries it)
-- `apps/web/src/app/(cap)/_actions/offline-actions.ts` (new at aped-review — renamed from
+- `apps/web/src/app/(cap)/_actions/offline-actions.ts` (new at cadenz-review — renamed from
   `offline-identity.ts` for the `<feature>-actions.ts` convention, and reworked to answer
   three states so a Supabase outage can no longer read as a sign-out)
 
@@ -2197,7 +2197,7 @@ None is caused by this story's code; each was isolated by bisection.**
 10. **The upstream-doc write guard blocked `docs/architecture.md`** (it arms as soon as a story
     is `in-progress` — i.e. this story's own state transition armed it). On the user's explicit
     instruction, the story status was temporarily flipped back to `ready-for-dev`, the four
-    edits applied, and the status restored — rather than running `aped-course` (which would
+    edits applied, and the status restored — rather than running `cadenz-course` (which would
     have posted ticket comments with no active worktree to notify) or deferring to review
     (the 7-1 precedent). Recorded here because it bypassed a project control.
 11. **T6 has no commit of its own** — `offline-identity.ts` landed inside T5's commit
@@ -2230,7 +2230,7 @@ RED before its GREEN; T11's ten tests passed on first run, so RED was witnessed 
 `sw.js`'s `method !== "GET"` guard (AC-5 went red, then the file was restored byte-identical
 to its commit).
 
-**NOT run — outstanding gates for `aped-review`:**
+**NOT run — outstanding gates for `cadenz-review`:**
 
 - `bun run test` (full suite, expected 109 files / 338 tests) — the Tamagui setup hangs.
 - `bun run typecheck` — hangs (deviation 2). **No task in this story has a verified typecheck.**
@@ -2238,7 +2238,7 @@ to its commit).
 - `sign-out-button.test.tsx` (2 tests) — never executed (deviation 4).
 - **The mandatory live visual pass (lesson 2026-07-13) was NOT performed.** The react-grab MCP
   disconnected mid-session and the dev server was killed. This is exactly the pass whose
-  deferral shipped story 9-1's banner in serif. `aped-review` MUST force it: `bun run build &&
+  deferral shipped story 9-1's banner in serif. `cadenz-review` MUST force it: `bun run build &&
   bun run start`, sign in, DevTools → Network → Offline, reload `/dashboard`, and confirm the
   banner renders in Geist (not serif), clears the install prompt, that the dashboard still
   shows values, that `/sw.js` is **activated** under Application → Service Workers, and that
@@ -2338,7 +2338,7 @@ should reword T16.
 
 Eleven tests were added for these three fixes (RED witnessed before each GREEN).
 
-### Still outstanding for `aped-review`
+### Still outstanding for `cadenz-review`
 
 - **AC-1 offline reload and AC-5** were not exercised end-to-end: both need the Service Worker,
   hence a production build, and the session ended in the dev run used for the banner work.
@@ -2354,7 +2354,7 @@ Eleven tests were added for these three fixes (RED witnessed before each GREEN).
 handlers, so a failing Server Action becomes an unhandled rejection: no toast, no message, the
 button simply re-arms and the user sees nothing happen. Observed live as a 500 from
 `resolveOrigin()` when `NEXT_PUBLIC_SITE_URL` was unset in a production run. Worth an
-`aped-triage` entry.
+`cadenz-triage` entry.
 
 ## Review Record
 

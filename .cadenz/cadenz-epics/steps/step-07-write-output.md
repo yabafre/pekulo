@@ -1,8 +1,8 @@
 ---
 step: 7
-reads:
+reads: 
   - ".cadenz/templates/epics.md"
-writes:
+writes: 
   - "docs/epics.md"
   - "state.yaml#pipeline.phases.epics"
 mutates_state: true
@@ -10,7 +10,7 @@ mutates_state: true
 
 # Step 7: Write Output (epics.md + state.yaml)
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 ONLY write after validation + self-review + spec-reviewer pass
 - 🚫 Do NOT create `docs/stories/` files — that's `cadenz-story`'s job
@@ -34,7 +34,7 @@ Write the final `docs/epics.md` with:
 - Final FR Coverage Map.
 - File structure design summary from step 03.
 
-Every story entry MUST include a `**Depends on:**` line (with `none` if no deps). Required for `cadenz-sprint`.
+Every story entry must include a `**Depends on:**` line (with `none` if no deps). Required for `cadenz-sprint`.
 
 ## SCHEMA VALIDATION (WARN-only in 6.3.0)
 
@@ -57,7 +57,7 @@ Immediately after the write, run `bash .cadenz/scripts/validate-epics.sh docs/ep
       1-1-project-setup:
         status: pending
         depends_on: []
-        ticket: null # filled by step 08 if ticket_system != none
+        ticket: null   # filled by step 08 if ticket_system != none
         worktree: null
   ```
 

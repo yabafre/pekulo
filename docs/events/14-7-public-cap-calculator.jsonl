@@ -1,0 +1,1 @@
+{"id": "evt_mig_2be137", "ts": "2026-12-19T13:25:37.000Z", "story": "14-7-public-cap-calculator", "kind": "status", "status": "pending", "ticket": "#182", "depends_on": ["14-1-shared-finance-real-projection", "14-2-landing-pricing-and-waitlist", "14-6-onboarding-and-demo-mode"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 14}

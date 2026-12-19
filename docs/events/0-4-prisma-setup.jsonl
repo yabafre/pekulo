@@ -1,0 +1,1 @@
+{"id": "evt_mig_36bf90", "ts": "2026-05-04T10:00:00Z", "story": "0-4-prisma-setup", "kind": "status", "status": "done", "ticket": "#4", "depends_on": ["0-3-api-scaffold"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 0}

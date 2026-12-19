@@ -22,7 +22,7 @@ This skill uses **micro-file architecture**:
 ### Critical rules
 
 - **EVERY FR maps to exactly one epic** — no orphans, no phantoms.
-- **Epics describe USER VALUE, not technical layers** — _"User Authentication"_ not _"Database Setup"_.
+- **Epics describe USER VALUE, not technical layers** — *"User Authentication"* not *"Database Setup"*.
 - **This skill creates the PLAN, not the story files** — `cadenz-story` creates one story file at a time.
 - **Quality > speed** — coverage validation is mandatory.
 - **Schema-pinned headings stay verbatim in English** — keep every `##` / `###` heading from `epics.schema.json` verbatim in English; write all section bodies in `{document_output_language}`.
@@ -32,7 +32,6 @@ This skill uses **micro-file architecture**:
 ## Activation
 
 Before any other action, read `.cadenz/config.yaml` and resolve:
-
 - `{user_name}` — for greeting and direct address
 - `{communication_language}` — for ALL conversation with the user
 - `{document_output_language}` — for artefacts written under `docs/`

@@ -2,12 +2,12 @@
 
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
 
+
 # Cadenz Retro — Post-Epic Review & Next-Epic Readiness
 
 ## On Activation
 
 Before any other action, read `.cadenz/config.yaml` and resolve:
-
 - `{user_name}` — for greeting and direct address
 - `{communication_language}` — for ALL conversation with the user
 - `{document_output_language}` — for artefacts written under `docs/`
@@ -17,30 +17,26 @@ Before any other action, read `.cadenz/config.yaml` and resolve:
 ✅ YOU MUST write artefact content in `{document_output_language}`.
 ✅ If `.cadenz/config.yaml` is missing or unreadable, HALT and tell the user to run `npx cadenz`.
 
-## Critical Rules
+## Core Principles
 
-- NEVER name individuals as failure causes — focus on systems, processes, and patterns
-- NEVER mark a retro complete without at least 3 concrete action items with owners
-- NEVER skip the readiness assessment — a "done" epic that isn't production-ready blocks the next one
-- ALWAYS check if retro discoveries require updates to the next epic's plan
-- Persist all lessons to `docs/lessons.md` — retros must be actionable across epics
+- Focus on systems, processes, and patterns rather than blaming individuals.
+- Conclude every retro with at least 3 concrete, owned action items so learnings turn into durable improvements.
+- Run the readiness assessment before closing — a "done" epic that is not production-ready blocks the next one.
+- Check whether retro discoveries require updating the next epic's plan.
+- Persist distilled lessons to `docs/lessons.md` and run `node .cadenz/scripts/cadenz-rt.mjs dream --output-dir docs` to surface `>= 2`-story `REVIEW.md` rule candidates and stale path references.
 
 ## Guiding Principles
 
 ### 1. Systems Over People
-
 Every "mistake" is a system gap. If the dev struggled with migrations, the doc was insufficient or the review process missed a signal. Root-cause the system, not the human.
 
 ### 2. Continuity Matters
-
 Retros without follow-through are theater. Always cross-reference the previous retro's action items — did we do them? Did they help?
 
 ### 3. Forward and Backward
-
 Half of a retro is looking back (what did we learn). The other half is looking forward (what does the next epic need). Both halves are mandatory.
 
 ### 4. Specific Examples Beat Generalizations
-
 "Testing was hard" is useless. "Story 1-3 had 5 review rounds because the AC wording allowed two valid interpretations" is actionable.
 
 ## Setup
@@ -70,9 +66,7 @@ Half of a retro is looking back (what did we learn). The other half is looking f
 Dispatch 3 specialists in parallel via `Agent` tool (`subagent_type: Explore`, `run_in_background: false`):
 
 ### Specialist A — Struggle Analyzer (Mia)
-
 > You are **Mia**, a systemic analyst reading post-mortem data. Read every story file in `docs/stories/` with prefix `{epic-number}-`. Extract:
->
 > - **Dev Notes / Implementation Notes / Development Log** — where devs struggled, unexpected complexity, failed technical decisions
 > - **Review Feedback patterns** — recurring findings across stories
 > - **Lessons Learned sections** — explicit takeaways
@@ -81,9 +75,7 @@ Dispatch 3 specialists in parallel via `Agent` tool (`subagent_type: Explore`, `
 > Synthesize: what patterns appear in 2+ stories? What systemic gaps do they reveal? Return a structured report — no blame, no individuals, only patterns.
 
 ### Specialist B — Velocity & Quality Analyzer (Leo)
-
 > You are **Leo**, a delivery analyst. Read every story file with prefix `{epic-number}-` and related ticket data (via `gh` CLI if `ticket_system: github`, or `linear-cli` for Linear).
->
 > - Count review rounds per story — which stories needed the most iteration?
 > - Classify each story's complexity vs actual effort (tasks count, files touched, commits)
 > - Identify quality signals — bugs found in review, regressions caught, test coverage shifts
@@ -92,9 +84,7 @@ Dispatch 3 specialists in parallel via `Agent` tool (`subagent_type: Explore`, `
 > Return a structured report of velocity patterns and quality signals.
 
 ### Specialist C — Previous-Retro Auditor (Ava)
-
 > You are **Ava**, a continuity auditor. Check if `docs/retros/epic-{N-1}-retro.md` exists.
->
 > - If yes: extract every action item, lesson, and team agreement from the previous retro
 > - Cross-reference against `docs/stories/` for epic {N} — was each action item applied? What's the evidence?
 > - For each prior action item: mark ✅ Completed / ⏳ In Progress / ❌ Not Addressed with evidence
@@ -109,7 +99,6 @@ Wait for all 3 to complete.
 Read `docs/epics.md` (or `docs/epics/epic-{N+1}.md` if sharded) to surface the next epic's outline.
 
 Analyze:
-
 - **Dependencies on epic {N}** — what does epic {N+1} rely on that we just built?
 - **Technical prerequisites** — APIs, schemas, infra that must be ready
 - **Knowledge gaps** — topics the team hasn't touched yet
@@ -122,7 +111,6 @@ If no epic {N+1} exists: note "final epic — no forward dependencies to check".
 Present to the user, structured:
 
 ### Section A — Epic {N} Summary
-
 - Stories completed: {count}/{total}
 - Review iterations: avg {N} per story, worst: story {K} with {M} rounds
 - Technical debt logged: {count} items
@@ -131,9 +119,7 @@ Present to the user, structured:
 - Previous-retro follow-through from Ava: {summary}
 
 ### Section B — Discussion Prompts
-
 Ask the user directly (adapt to `communication_language`):
-
 1. "What went well? Cite a specific story or moment."
 2. "What didn't go well? Same — cite specifics."
 3. "What surprised you? (positive or negative)"
@@ -145,8 +131,7 @@ Ask the user directly (adapt to `communication_language`):
 
 Based on Phase 1 specialist reports + Phase 3 user input, draft action items.
 
-Each action item MUST be SMART:
-
+Each action item should be SMART:
 - **Specific:** Clear, unambiguous
 - **Measurable:** Can verify completion
 - **Achievable:** Realistic given constraints
@@ -154,7 +139,6 @@ Each action item MUST be SMART:
 - **Time-bound:** Has a deadline tied to epic {N+1}
 
 Categorize:
-
 - **Process improvements** (review process, story splitting, ticket format)
 - **Technical debt** (items to address before epic {N+1} to avoid blockers)
 - **Documentation** (missing docs that caused struggle)
@@ -190,7 +174,6 @@ Check against these triggers (be honest — don't suppress to avoid scope change
 - Integration assumption proven incorrect
 
 If ANY trigger fires:
-
 - Present to the user as `🚨 Significant Discovery`
 - Recommend: update epic {N+1} definition, hold a planning-review session, OR invoke `cadenz-course` to formally pivot
 - Add "Epic {N+1} planning review" to the critical path
@@ -228,7 +211,6 @@ Write `docs/retros/epic-{N}-retro-{date}.md`:
 # Epic {N} Retrospective — {date}
 
 ## Summary
-
 - Stories: {count}
 - Duration: {span from first to last merge}
 - Patterns: {top 3 from Mia}
@@ -236,44 +218,36 @@ Write `docs/retros/epic-{N}-retro-{date}.md`:
 - Previous retro follow-through: {summary from Ava}
 
 ## What Went Well
-
 {bullet list — cite stories}
 
 ## What Didn't
-
 {bullet list — cite stories}
 
 ## Key Lessons
-
 {distilled — 3-5 bullets}
 
 ## Action Items
-
-| #   | Action | Owner | Deadline | Category | Success Criteria |
-| --- | ------ | ----- | -------- | -------- | ---------------- |
-| 1   | ...    | ...   | ...      | ...      | ...              |
+| # | Action | Owner | Deadline | Category | Success Criteria |
+|---|---|---|---|---|---|
+| 1 | ... | ... | ... | ... | ... |
 
 ## Significant Discoveries
-
 {none | list + impact on epic N+1}
 
 ## Readiness Assessment — Epic {N}
-
-| Dimension        | Status   | Notes |
-| ---------------- | -------- | ----- |
-| Testing          | ✅/⚠️/❌ | ...   |
-| Deployment       | ...      | ...   |
-| Acceptance       | ...      | ...   |
-| Technical health | ...      | ...   |
-| Blockers forward | ...      | ...   |
+| Dimension | Status | Notes |
+|---|---|---|
+| Testing | ✅/⚠️/❌ | ... |
+| Deployment | ... | ... |
+| Acceptance | ... | ... |
+| Technical health | ... | ... |
+| Blockers forward | ... | ... |
 
 ## Critical Path Before Epic {N+1}
-
 {ordered list with owners + deadlines — empty if none}
 ```
 
 Ensure output directory:
-
 ```bash
 mkdir -p docs/retros
 ```
@@ -284,11 +258,9 @@ Append distilled lessons to `docs/lessons.md`:
 
 ```markdown
 ---
-
 ## Epic {N} — {date}
 
 ### Mistake: {systemic pattern from retro}
-
 **Correction:** {what should change}
 **Rule:** {pattern to apply going forward}
 **Scope:** {affects cadenz-dev | cadenz-review | cadenz-story | all}
@@ -304,25 +276,23 @@ Update `docs/state.yaml`:
 pipeline:
   phases:
     sprint:
-      active_epic: { N+1 if exists, else null }
+      active_epic: {N+1 if exists, else null}
       retros:
         epic_{N}:
           status: done
           file: docs/retros/epic-{N}-retro-{date}.md
-          action_items_count: { N }
-          critical_path_count: { N }
-          significant_discoveries: { bool }
-          completed_at: { date }
+          action_items_count: {N}
+          critical_path_count: {N}
+          significant_discoveries: {bool}
+          completed_at: {date}
 ```
 
 ## Next Step
 
 Tell the user (adapt to `communication_language`):
-
 > "Retro saved at `docs/retros/epic-{N}-retro-{date}.md`. Lessons appended to `docs/lessons.md`.
 >
 > Next: {depending on outcomes}
->
 > - No significant discoveries + no critical path → `cadenz-story` to start epic {N+1}'s first story
 > - Critical path items → address them in order, then `cadenz-story`
 > - Significant discoveries → `cadenz-course` to formally pivot OR re-run `cadenz-epics` to update the epic plan"

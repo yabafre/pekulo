@@ -1,0 +1,1 @@
+{"id": "evt_mig_4f3ea9", "ts": "2026-05-19T08:57:26Z", "story": "3-3-portfolio-fx", "kind": "status", "status": "done", "ticket": "#22", "depends_on": ["3-1-holdings-orpc-port", "3-2-prices-fallback-chain"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 3}

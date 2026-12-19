@@ -182,30 +182,25 @@ Rules ranked by impact. Apply in order — never skip a higher-priority rule for
 ## Screen Types
 
 ### Form Screens
-
 - **Login/Register**: email + password, social auth buttons, forgot link
 - **Settings**: grouped sections, save/cancel, inline validation
 - **Wizard/Multi-step**: progress indicator, back/next, step validation
 - **Search + Filters**: search bar, filter sidebar/chips, results list
 
 ### List Screens
-
 - **Data Table**: sortable headers, row actions, pagination, bulk select
 - **Card Grid**: image + title + meta, responsive columns, load more
 - **Feed/Timeline**: chronological, infinite scroll, activity items
 
 ### Detail Screens
-
 - **Profile/Entity**: header (avatar, name, stats), tabbed content, actions
 - **Article/Content**: title, meta, body, sidebar, related items
 
 ### Dashboard Screens
-
 - **Analytics**: stat cards, charts, date range picker, export
 - **Admin**: sidebar nav, content area, notification badge
 
 ### Utility Screens
-
 - **Empty State**: illustration, message, CTA button
 - **Error Page**: error code, message, back/home links
 - **Loading**: skeleton screens, progress bar, spinner
@@ -215,7 +210,6 @@ Rules ranked by impact. Apply in order — never skip a higher-priority rule for
 ## Pre-Delivery Checklist
 
 ### Visual Quality
-
 - [ ] SVG icons only — no emoji as structural elements
 - [ ] Consistent icon family and stroke width
 - [ ] Press states don't shift layout or cause jitter
@@ -223,7 +217,6 @@ Rules ranked by impact. Apply in order — never skip a higher-priority rule for
 - [ ] Official brand assets with correct proportions
 
 ### Interaction
-
 - [ ] All tappable elements provide press feedback
 - [ ] Touch targets ≥ 44x44pt / 48x48dp
 - [ ] Micro-interactions 150-300ms with native easing
@@ -232,7 +225,6 @@ Rules ranked by impact. Apply in order — never skip a higher-priority rule for
 - [ ] No gesture conflicts between app and system
 
 ### Light/Dark Mode
-
 - [ ] Primary text ≥ 4.5:1 contrast in both modes
 - [ ] Secondary text ≥ 3:1 contrast in both modes
 - [ ] Borders/dividers distinguishable in both modes
@@ -240,7 +232,6 @@ Rules ranked by impact. Apply in order — never skip a higher-priority rule for
 - [ ] Both themes tested independently
 
 ### Layout
-
 - [ ] Safe areas respected for fixed elements
 - [ ] Scroll content not hidden behind fixed bars
 - [ ] Tested: small phone, large phone, tablet (portrait + landscape)
@@ -248,7 +239,6 @@ Rules ranked by impact. Apply in order — never skip a higher-priority rule for
 - [ ] Long-form text readable on larger screens
 
 ### Accessibility
-
 - [ ] Meaningful images/icons have labels
 - [ ] Form fields have labels, hints, clear errors
 - [ ] Color not sole indicator of state

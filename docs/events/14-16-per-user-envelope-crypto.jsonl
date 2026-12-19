@@ -1,0 +1,1 @@
+{"id": "evt_mig_db0f06", "ts": "2026-12-19T13:25:37.000Z", "story": "14-16-per-user-envelope-crypto", "kind": "status", "status": "pending", "ticket": "#191", "depends_on": ["13-1-advisory-crypto-and-consent", "13-2-iban-blind-index-and-logs"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 14}

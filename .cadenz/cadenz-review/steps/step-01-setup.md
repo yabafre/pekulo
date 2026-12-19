@@ -38,8 +38,8 @@ Verify the current branch matches the story's expected feature branch (`feature/
 
 ## Required inputs (HALT on missing)
 
-- ✱ **Story file** — `docs/stories/{story-key}.md`. Missing → _"No story file. Run `cadenz-story` first."_
-- ✱ **Epic-context cache** — `docs/epics-context/epic-{N}-context.md` (N = epic number from story key). Missing → _"No epic context cache. Run `cadenz-story` first — never work around with raw PRD/UX loads, that's the drift the cache exists to prevent."_
+- ✱ **Story file** — `docs/stories/{story-key}.md`. Missing → *"No story file. Run `cadenz-story` first."*
+- ✱ **Epic-context cache** — `docs/epics-context/epic-{N}-context.md` (N = epic number from story key). Missing → *"No epic context cache. Run `cadenz-story` first — never work around with raw PRD/UX loads, that's the drift the cache exists to prevent."*
 
 ## Soft inputs (load if present)
 

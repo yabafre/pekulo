@@ -1,0 +1,1 @@
+{"id": "evt_mig_7b597c", "ts": "2026-10-27T15:00:00Z", "story": "12-2-advisory-analysis-engine", "kind": "status", "status": "done", "ticket": "#115", "depends_on": ["12-1-advisory-access-gate", "1-1-compass-domain", "3-1-holdings-orpc-port", "4-1-realestate-domain", "5-1-transactions-record"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 12}

@@ -321,8 +321,8 @@ The `WealthHistoryProvider` import is added alongside the existing `CompassReade
 
 ### Lessons re-applied
 
-- **L8 — 2026-05-04 — Elysia 1.4 `Elysia` type is invariant** (Scope: aped-arch, aped-story, aped-dev — explicitly lists story 1-1, applies forward to every compass-module change including this one). The router type continues to be inferred via `ReturnType<typeof createCompassRouter>` in `compass.module.ts:15`. The new handler in `compass.routes.ts` does not annotate any Elysia / oRPC implementation type.
-- **L24 — 2026-05-04 — `Number(decimal)` silently truncates above MAX_SAFE_INTEGER** (Scope: aped-arch, aped-dev — applies to every `Decimal` boundary). The wealth provider adapter (T9) uses `decimalToNumber(row.capitalTotal, 0)`. The pure helper does NOT touch Decimal — it operates on already-coerced JS numbers. Test AC-9 pins the boundary.
+- **L8 — 2026-05-04 — Elysia 1.4 `Elysia` type is invariant** (Scope: cadenz-arch, cadenz-story, cadenz-dev — explicitly lists story 1-1, applies forward to every compass-module change including this one). The router type continues to be inferred via `ReturnType<typeof createCompassRouter>` in `compass.module.ts:15`. The new handler in `compass.routes.ts` does not annotate any Elysia / oRPC implementation type.
+- **L24 — 2026-05-04 — `Number(decimal)` silently truncates above MAX_SAFE_INTEGER** (Scope: cadenz-arch, cadenz-dev — applies to every `Decimal` boundary). The wealth provider adapter (T9) uses `decimalToNumber(row.capitalTotal, 0)`. The pure helper does NOT touch Decimal — it operates on already-coerced JS numbers. Test AC-9 pins the boundary.
 - **L23 — 2026-05-04 — Bun `--frozen-lockfile` workspace coverage** — N/A: no new workspace member added; only new files inside existing `apps/api`, `packages/validators`, `packages/types`, `packages/contracts`.
 - **L25 — 2026-05-04 — `AsyncLocalStorage.enterWith` correctness rests on Next.js per-request isolation** — N/A: API-only story, no `apps/web` work.
 - **2026-05-07 — `bun test` ≠ `vitest run`** — `apps/api`'s package script `test` runs `bun test` (Bun's native runner). All new `*.test.ts` under `apps/api/src/**` use `import { describe, expect, test } from "bun:test"`.
@@ -437,7 +437,7 @@ Workspace typecheck: `bun run typecheck` → 8/8 successful.
 - `apps/api/src/bootstrap/runtime-dependencies.ts` — Prisma-backed `WealthHistoryProvider` closure over `monthlyTracking.findMany` (uses `decimalToNumber`, 28-of-month UTC anchor).
 - `docs/state.yaml` — story `1-3-compass-curve` flipped `ready-for-dev` → `in-progress` → `review` → `done`; `started_at` recorded.
 
-**Added during aped-review (commit `fcebf70`, F5 in-scope override accepted):**
+**Added during cadenz-review (commit `fcebf70`, F5 in-scope override accepted):**
 
 - `apps/api/prisma/migrations/20260510130000_index_monthly_tracking_curve/migration.sql` — index `(user_id, year, month_num)` on `monthly_tracking` to align with the wealth-provider `orderBy [year asc, monthNum asc]`. RLS policy count unchanged (3); rls-audit untouched.
 - `apps/api/prisma/schema/monthly.prisma` — `@@index([userId, year, monthNum])` declaration.

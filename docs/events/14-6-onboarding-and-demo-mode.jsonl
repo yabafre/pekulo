@@ -1,0 +1,1 @@
+{"id": "evt_mig_a6dd25", "ts": "2026-12-19T13:25:37.000Z", "story": "14-6-onboarding-and-demo-mode", "kind": "status", "status": "pending", "ticket": "#181", "depends_on": ["14-1-shared-finance-real-projection", "14-2-landing-pricing-and-waitlist"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 14}

@@ -45,7 +45,7 @@ This story modifies eight existing files and creates seventeen new files. The ei
 
 #### `apps/api/src/config/env.ts` (current — modified by Task 1)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```ts
 import { z } from "zod";
 
@@ -76,13 +76,13 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   return parsed.data;
 }
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 This story adds `SUPABASE_JWT_SECRET: z.string().min(32)` to the schema (Task 1).
 
 #### `apps/api/src/platform/index.ts` (current — modified by Task 4)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```ts
 // Placeholder for apps/api/src/platform/. Cross-cutting infra modules land here:
 //
@@ -100,13 +100,13 @@ This story adds `SUPABASE_JWT_SECRET: z.string().min(32)` to the schema (Task 1)
 // See ADR-0009 + docs/architecture.md L786-796 for the canonical layout.
 export {};
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 The "story 0-5: jwt-verifier + requireUserContext" line is incorrect — 0-5 only shipped `error-mapper` + `orpc-mount`. Task 4 corrects the comment to read "story 0-6: jwt-verifier + requireUserContext" and otherwise leaves the file unchanged (still `export {}`).
 
 #### `apps/api/src/platform/http/orpc-mount.ts` (current — modified by Task 11)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```ts
 // apps/api/src/platform/http/orpc-mount.ts
 // Mount the oRPC fetch handler at /rpc/v1/* on an Elysia app.
@@ -181,13 +181,13 @@ export function mountOrpc(app: AnyElysia) {
   });
 }
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 Task 11 refactors this file to: (1) accept `deps: { jwtVerifier: JwtVerifier; orpcRouter: PekuloRpcRouter }` so the assembled router carries actual procedures (instead of `{}`), (2) build a fresh `RPCHandler(deps.orpcRouter)` per `mountOrpc` call (one per process, still stateless), (3) extract `Authorization` from request headers and pass `{ userId, email }` as the oRPC `context`, (4) wrap `handler.handle` in a request-log timer that emits the structured log line per AC-1.
 
 #### `apps/api/src/bootstrap/runtime-dependencies.ts` (current — modified by Task 12)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```ts
 import type { Env } from "../config/env";
 import { createPrismaService, type PrismaService } from "../database";
@@ -234,13 +234,13 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
   return { env: input.env, readiness, prismaService };
 }
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 Task 12 extends `RuntimeDeps` with `jwtVerifier: JwtVerifier` and `orpcRouter: PekuloRpcRouter`, instantiates the JWT verifier from `env.SUPABASE_JWT_SECRET`, instantiates `createHypothesisModule({ prismaService })`, and assembles the router as `{ hypothesis: hypothesisModule.router }`.
 
 #### `apps/api/src/app.ts` (current — modified by Task 13)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```ts
 import { Elysia } from "elysia";
 import { loadEnv } from "./config/env";
@@ -297,13 +297,13 @@ export async function startServer(): Promise<ServerHandle> {
   };
 }
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 Task 13 changes only line 37 from `mountOrpc(app);` to `mountOrpc(app, { jwtVerifier: deps.jwtVerifier, orpcRouter: deps.orpcRouter });`. **L2 enforcement: `const app = new Elysia()...` stays inferred — do NOT annotate.** No other line in this file changes.
 
 #### `apps/web/src/lib/zapaction/context.ts` (current — modified by Task 15)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```ts
 import "server-only";
 import { setActionContext } from "@zapaction/core";
@@ -331,13 +331,13 @@ setActionContext<ActionContext>(async () => {
   };
 });
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 Task 15 swaps `auth.getUser()` for `auth.getSession()` (we need the `access_token`), keeps `supabase` in `ActionContext` for backward compat with the brownfield actions that haven't been ported yet (`portfolio.ts`, `transactions.ts`, `monthly.ts`, `holding-lots.ts`), AND calls `requestContextStore.enterWith({ accessToken, userId, email })` from the resolver so the AsyncLocalStorage propagates to the oRPC client's `headers` thunk.
 
 #### `apps/web/src/lib/orpc/client.ts` (current — modified by Task 15)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```ts
 // apps/web/src/lib/orpc/client.ts
 // Server-only oRPC HTTP link to apps/api. Used by every typed module client
@@ -371,13 +371,13 @@ export const orpcLink = new RPCLink({
   // headers: () => ({}) — auth header forwarding wired in story 0-6.
 });
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 Task 15 closes the deferred-work comment on line 29: replaces it with a `headers: () => ({ Authorization: \`Bearer ${getRequestContext().accessToken}\` })` thunk. The comment header on line 3 is updated to remove the "lands in story 0-6" forward pointer (it's landing now).
 
 #### `apps/web/src/lib/actions/hypotheses.ts` (current — replaced by Task 16)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```ts
 "use server";
 
@@ -483,13 +483,13 @@ export const saveHypotheses = defineAction<Hypotheses, Hypotheses, ActionContext
   },
 });
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 Task 16 replaces the entire body. Both `dbToCamel` and `camelToDb` move to `apps/api/src/modules/hypothesis/hypothesis.service.ts` (the apps/api side now owns the row → DTO mapping). The action becomes ~30 lines: just `defineAction` declarations that delegate to `hypothesisClient.get()` / `hypothesisClient.save(input)`. Tags + `revalidatePath` are retained.
 
 #### `apps/web/src/lib/data/hypotheses.ts` (current — modified by Task 16)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```ts
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
@@ -562,13 +562,13 @@ export async function readHypotheses(): Promise<{
   }
 }
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 Four RSC pages call `readHypotheses()` — `apps/web/src/app/dashboard/page.tsx:31`, `apps/web/src/app/dashboard/parametres/page.tsx:7`, `apps/web/src/app/dashboard/mensuel/page.tsx:11`, `apps/web/src/app/api/dashboard/route.ts:21`. None of them actually use `source`/`error` (they all destructure `{ hypotheses }` only). Task 16 preserves the outer return shape (so the 4 RSC callers stay byte-identical) but switches the implementation to call `await ensureRequestContext(); return { hypotheses: await hypothesisClient.get(), source: "db" };`. The 70-line `dbToCamel` body disappears (apps/api now owns it).
 
 #### `apps/web/src/lib/schemas/hypotheses.ts` (current — modified by Task 6)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```ts
 import { z } from "zod";
 
@@ -606,13 +606,13 @@ export const hypothesesSchema = z.object({
 
 export type HypothesesInput = z.infer<typeof hypothesesSchema>;
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 Task 6 moves the body verbatim to `packages/validators/src/hypothesis.ts` and replaces this file with a one-line re-export (`export { hypothesesSchema, type HypothesesInput } from "@pekulo/validators";`) so existing consumers (`apps/web/src/app/dashboard/parametres/_components/hypotheses-form.tsx:14`, `apps/web/src/lib/actions/hypotheses.ts:7`) keep working without import churn.
 
 #### `packages/contracts/src/hypothesis.contract.ts` (current — replaced by Task 7)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```ts
 // packages/contracts/src/hypothesis.contract.ts
 // Hypothesis module oRPC contract — empty scaffold; procedures land with feature
@@ -626,13 +626,13 @@ export const hypothesisContractMeta = {
   version: "v1",
 } as const;
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 Task 7 replaces the empty `{}` with two procedures: `get` (no input, hypothesis output) and `save` (hypothesis input, hypothesis output) using the `oc` builder from `@orpc/contract`. The metadata block is preserved.
 
 #### `apps/api/package.json` (current — modified by Task 1, Task 6, Task 10)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```json
 {
   "name": "@pekulo/api",
@@ -673,7 +673,7 @@ Task 7 replaces the empty `{}` with two procedures: `get` (no input, hypothesis 
   }
 }
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 Task 1 adds `"jose": "5.9.6"` (exact-pinned, runtime dep — JWT verification). Task 6 adds `"@pekulo/validators": "workspace:*"` to `dependencies`. Task 10 doesn't touch this file (just consumes the deps). No `^` ever.
 
@@ -683,7 +683,7 @@ The web tier already has `@orpc/client@1.14.1` and `@orpc/contract@1.14.1` from 
 
 #### `.env.example` (current — modified by Task 2)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```
 # ============================================================
 # Plan Financier — root .env
@@ -733,7 +733,7 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres
 # Local dev default matches apps/api's PORT=3001 from src/config/env.ts.
 API_BASE_URL=http://127.0.0.1:3001
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 Task 2 appends a new section at the end:
 
@@ -2312,7 +2312,7 @@ _Preserved verbatim from the pre-6.3.0 Tasks section._
 
 ### Lessons Emerged
 
-> Captured by `aped-review` after the dev pass. New patterns / corrections that warrant a `docs/lessons.md` entry land here.
+> Captured by `cadenz-review` after the dev pass. New patterns / corrections that warrant a `docs/lessons.md` entry land here.
 
 Candidate lessons surfaced during dev (review will validate):
 - **L6 candidate** — `@orpc/server@1.14.x` exposes `implement(contract)` not `os.contract(...)`. Story specs should quote the exact symbol from the pinned package's `.d.ts`, not paraphrase from the docs site.
@@ -2330,7 +2330,7 @@ The original L6/L7/L8 dev candidates above are deferred to Epic 0 retro — revi
 ## Review Record
 
 **Date:** 2026-05-04
-**Reviewer:** APED Lead Reviewer (Eva, Marcus, Rex, Diego, Lucas, Sam)
+**Reviewer:** Cadenz Lead Reviewer (Eva, Marcus, Rex, Diego, Lucas, Sam)
 **Verdict:** done
 **Tests verification (final):** `bun --cwd apps/api test` → **49 pass / 0 fail / 128 expect() / 9 files**. `bun --cwd apps/api run typecheck` → exit 0. `bun --cwd apps/web run typecheck` → exit 0. L2 grep gate (`grep -rnE ': Elysia\b' apps/api/src`) → 0 matches.
 
@@ -2410,7 +2410,7 @@ None — Alex elected to fix all 14 findings.
 #### Informational (no fix, recorded for posterity)
 
 - Dead `if (!context.userId)` branch in `hypothesis.routes.ts:23,29` — defensive but unreachable; left as belt+suspenders, no commit.
-- `bun.lock`, `docs/state.yaml`, story file changed but not in story File List — expected APED-pipeline meta-artifacts; tooling false positive.
+- `bun.lock`, `docs/state.yaml`, story file changed but not in story File List — expected CADENZ-pipeline meta-artifacts; tooling false positive.
 - ADR-0010 boundary: `hypotheses-form.tsx:13` imports the action directly without a custom hook tier — pre-existing brownfield state, lint enforcement ships in story 0-12.
 - Git-audit script generates false positives from markdown bullet parsing — tooling issue, out of scope for 0-6.
 - `jose` resolves to two versions in `bun.lock` (5.9.6 direct + 6.2.2 transitive via MCP SDK) — namespaced, not a regression.
@@ -2427,4 +2427,4 @@ None — Alex elected to fix all 14 findings.
 ### Ticket sync
 
 - Ticket comment posted: deferred — branch not yet pushed; awaiting Alex's authorization to push + comment on `#6`.
-- PR opened/updated: deferred — no `sprint.umbrella_branch` in `state.yaml` (matches 0-2 / 0-4 pattern); Alex to choose target (`main` direct or new umbrella) at `aped-ship` time.
+- PR opened/updated: deferred — no `sprint.umbrella_branch` in `state.yaml` (matches 0-2 / 0-4 pattern); Alex to choose target (`main` direct or new umbrella) at `cadenz-ship` time.

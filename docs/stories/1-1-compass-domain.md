@@ -1514,7 +1514,7 @@ git commit -m "feat(#13): T12 — compass module + integration tests (AC-7)"
 - `apps/api/src/database/id-prefixes.config.ts` (`cph` already registered; no edit needed)
 - `apps/api/src/modules/hypothesis/*` (reference shape for module factory + routes; do NOT edit — refactor to consume the extracted `decimalToNumber` is OUT OF SCOPE)
 
-> Final list filled by `aped-dev` in `## Dev Agent Record > File List` after implementation, including any deviations.
+> Final list filled by `cadenz-dev` in `## Dev Agent Record > File List` after implementation, including any deviations.
 
 ---
 

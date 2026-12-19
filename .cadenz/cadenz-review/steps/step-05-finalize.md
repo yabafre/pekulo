@@ -16,7 +16,6 @@ mutates_state: true
 # Step 5: Finalize — Remote, Story File, Cache, State, Check-in
 
 **Iron Laws:**
-
 - Update remote (ticket + PR) BEFORE local state. Remote failures are recoverable; state.yaml getting ahead of reality is not.
 - Review Record lives INSIDE the story file. Never write a separate `docs/reviews/...` file.
 - NEVER merge the PR here — that's `cadenz-lead`'s job.
@@ -93,36 +92,31 @@ Open `docs/stories/{story-key}.md`, append after the existing `## Dev Agent Reco
 **Date:** {YYYY-MM-DD}
 **Auditors:** Spec, Code, Edge & Hallucination{, Aria}
 **Verdict:** done | stays-review
-{- **Override:** AC gap accepted — reason: "{OVERRIDE_REASON}" (only if [O] was chosen)}
+{- **Override:** AC gap accepted — reason: "{OVERRIDE_REASON}"  (only if [O] was chosen)}
 
 ### Findings
 
 #### Resolved
-
 - [SEVERITY] {description} [file:line]
   - Source: {auditor}
   - Resolution: {fix commit SHA + 1-line summary}
 
 #### Dismissed
-
 - [SEVERITY] {description} [file:line]
   - Source: {auditor}
   - Rationale: {why dismissed — required, captured at decision time}
 
 #### Unresolved (story stays in `review`)
-
 - [SEVERITY] {description} [file:line]
   - Source: {auditor}
   - Next: {what dev needs to do}
 
 ### Verification
-
 - Test command: `{command}`
 - Test output (final pass): {pass line + key counts}
 - Visual verification: {Aria's note — validated, re-inspected because {reason}, or deferred + ISO}
 
 ### Ticket sync
-
 - Ticket comment posted: {URL or YES}
 - PR opened/updated: {URL}
 ```
@@ -171,6 +165,6 @@ Then in the worktree session:
 
 ## Output messages
 
-- Story → `done`, solo mode: _"Review done. Story `{key}` flipped to `done`. PR opened/updated at `{url}`. Run `cadenz-ship` when the sprint is ready, or queue another story via `cadenz-story`."_
-- Story → `done`, worktree mode: _"Review done. `review-done` check-in posted. Lead will merge."_
-- Story stays `review`: _"Review unresolved. {N} findings open. Run `cadenz-receive-review` to address them, then re-run `cadenz-review`."_
+- Story → `done`, solo mode: *"Review done. Story `{key}` flipped to `done`. PR opened/updated at `{url}`. Run `cadenz-ship` when the sprint is ready, or queue another story via `cadenz-story`."*
+- Story → `done`, worktree mode: *"Review done. `review-done` check-in posted. Lead will merge."*
+- Story stays `review`: *"Review unresolved. {N} findings open. Run `cadenz-receive-review` to address them, then re-run `cadenz-review`."*

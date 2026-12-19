@@ -15,7 +15,7 @@ mutates_state: false
 
 # Step 5: Phase 2b — Architecture Council (major decisions only)
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 Council only for major decisions (DB, auth, API paradigm, FE framework, infra)
 - 🛑 Specialists dispatched in PARALLEL via single Agent message — no convergence pressure
@@ -33,30 +33,24 @@ For each major decision pending: dispatch the Council, merge verdicts, present t
 
 ## COUNCIL ROSTER (pick 3–4 per major decision)
 
-**Winston — Systems Architect** _(always include)_
-
-> `subagent_type: Explore`. _"Boring tech for MVP. Cleverness costs operationally."_ Focus: scalability, reliability, operational burden, known failure modes.
+**Winston — Systems Architect** *(always include)*
+> `subagent_type: Explore`. *"Boring tech for MVP. Cleverness costs operationally."* Focus: scalability, reliability, operational burden, known failure modes.
 
 **Lena — Pragmatic Engineer**
-
-> `subagent_type: Explore`. _"What ships fastest without regret?"_ Focus: developer ergonomics, iteration speed, ecosystem maturity, hiring pool.
+> `subagent_type: Explore`. *"What ships fastest without regret?"* Focus: developer ergonomics, iteration speed, ecosystem maturity, hiring pool.
 
 **Raj — Security & Compliance Reviewer**
-
-> `subagent_type: Explore`. _"Assume breach. Assume audit."_ Focus: threat model, data flows, compliance gaps (GDPR, HIPAA, SOC2 as applicable), supply chain risk.
+> `subagent_type: Explore`. *"Assume breach. Assume audit."* Focus: threat model, data flows, compliance gaps (GDPR, HIPAA, SOC2 as applicable), supply chain risk.
 
 **Nina — Cost & Ops Analyst**
-
-> `subagent_type: Explore`. _"What does this cost at 10× scale? When does it page us at 3am?"_ Focus: unit economics, operational cadence, lock-in, migration cost.
+> `subagent_type: Explore`. *"What does this cost at 10× scale? When does it page us at 3am?"* Focus: unit economics, operational cadence, lock-in, migration cost.
 
 **Maya — Edge Case Hunter**
-
-> `subagent_type: Explore`. _"Where does this break?"_ Focus: boundary conditions, failure modes, unusual use cases the PRD doesn't mention but will appear.
+> `subagent_type: Explore`. *"Where does this break?"* Focus: boundary conditions, failure modes, unusual use cases the PRD doesn't mention but will appear.
 
 ## DISPATCH PATTERN (per major decision)
 
 1. **Frame** the decision in one paragraph with the candidate options:
-
    > Primary database: Postgres vs FoundationDB vs managed DynamoDB. PRD context: {summary}. NFR context: {summary}.
 
 2. **Dispatch** the selected specialists in a SINGLE message, in parallel, via `Agent` tool calls. Each gets:
@@ -87,7 +81,7 @@ After validation, append a new `### {Decision name}` subsection of `## Phase 2b 
 
 **Also write an ADR** at `docs/adr/000N-{slug}.md` using `.cadenz/templates/adr.md` — every Council-dispatched decision passes the three ADR criteria by definition (Council is reserved for hard-to-reverse, surprising, trade-off-laden choices). The ADR captures the verdict in a stable artefact independent of `architecture.md`'s rolling structure.
 
-Bump `last_updated`. Do **NOT** advance `current_subphase` until _all_ major decisions have been dispatched; only then push `council-dispatches` to `completed_subphases` and advance to `implementation-patterns`. Mirror in `state.yaml`.
+Bump `last_updated`. Do **NOT** advance `current_subphase` until *all* major decisions have been dispatched; only then push `council-dispatches` to `completed_subphases` and advance to `implementation-patterns`. Mirror in `state.yaml`.
 
 ## RE-DISPATCH CONDITIONS
 

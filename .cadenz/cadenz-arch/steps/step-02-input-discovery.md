@@ -1,6 +1,6 @@
 ---
 step: 2
-reads:
+reads: 
   - "docs/**"
   - ".cadenz/**"
   - "docs/lessons.md"
@@ -10,7 +10,7 @@ mutates_state: false
 
 # Step 2: Input Discovery
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 The PRD is required (✱) — HALT if missing
 - 📖 Load every discovered file completely (no offset/limit)
@@ -48,9 +48,8 @@ For sharded UX folders, load `index.md` first if present, then all referenced fi
 ### 2. Required-input validation
 
 For ✱ PRD:
-
 - Found → continue.
-- Missing → HALT: _"Architecture requires a PRD to work from. FRs and NFRs drive every architectural decision. Run `cadenz-prd` first."_
+- Missing → HALT: *"Architecture requires a PRD to work from. FRs and NFRs drive every architectural decision. Run `cadenz-prd` first."*
 
 Do NOT auto-generate a missing PRD.
 
@@ -63,7 +62,6 @@ Discovery report:
 > Welcome {user_name}! Setting up `cadenz-arch` for {project_name}.
 >
 > **Documents discovered:**
->
 > - PRD: {N} files {✓ loaded | ✱ MISSING — HALT}
 > - UX Spec: {N} files {✓ loaded — frontend constraints applied | (none)}
 > - Product Brief: {N} files {✓ loaded — vision/scale context | (none)}

@@ -13,15 +13,15 @@ Paginate the "Suggestions IA" section 10 per page with **numbered pages** (1·2�
 
 `listPendingSuggestions` currently returns the full pending set (pagination was deferred in story 6-4). With the import backfill now populating the `autre`+suggestion backlog (a Bridge user can have hundreds of pending rows), the section renders everything at once — bad UX/perf. The user explicitly chose numbered pages over load-more.
 
-## ⚠️ Scope-check verdict (aped-quick envelope EXCEEDED — recorded honestly)
+## ⚠️ Scope-check verdict (cadenz-quick envelope EXCEEDED — recorded honestly)
 
-aped-quick is for ≤ 5 files, no new architectural pattern, no new dependency. This change:
+cadenz-quick is for ≤ 5 files, no new architectural pattern, no new dependency. This change:
 
 - Touches **~15 files** (new DS component + validators→contract→repo→service→routes + web action/hook/keys/section + tests).
 - Adds a **new DS component** (`PekuloPagination`).
-- Introduces a **deliberate NFR-16 deviation**: numbered pages with random page-jump require a total count + `skip/take` (offset). NFR-16 mandates keyset/never-offset — but it targets the 50k-row append-only logs (`llm_call_log`, `transactions` feed); the pending-suggestions list is a **small, bounded triage subset** (`category='autre' AND suggestedCategory != null`) that needs random-access numbered pages. The offset is sound here and is recorded so the next `aped-review` treats it as a conscious decision, not a violation.
+- Introduces a **deliberate NFR-16 deviation**: numbered pages with random page-jump require a total count + `skip/take` (offset). NFR-16 mandates keyset/never-offset — but it targets the 50k-row append-only logs (`llm_call_log`, `transactions` feed); the pending-suggestions list is a **small, bounded triage subset** (`category='autre' AND suggestedCategory != null`) that needs random-access numbered pages. The offset is sound here and is recorded so the next `cadenz-review` treats it as a conscious decision, not a violation.
 
-→ Strictly, this warrants a small **story** (aped-story → aped-dev → aped-review). It is presented at the gate as an extended quick change because it mirrors an already-shipped pattern (Récentes pagination, commit `2a43ef1`) and the user is iterating fast. **The gate decides:** proceed-as-quick vs promote-to-story.
+→ Strictly, this warrants a small **story** (cadenz-story → cadenz-dev → cadenz-review). It is presented at the gate as an extended quick change because it mirrors an already-shipped pattern (Récentes pagination, commit `2a43ef1`) and the user is iterating fast. **The gate decides:** proceed-as-quick vs promote-to-story.
 
 ## Acceptance Criteria
 
@@ -61,4 +61,4 @@ Shipped as an extended quick change (gate choice [A]). All 4 AC met.
 - **Server** — `listPendingSuggestions({page,pageSize}) → {items,totalCount,page,pageSize}`; repo `listPendingByUser` uses `skip/take` + `count()` over `where {userId, category:"autre", suggestedCategory:{not:null}}`, `orderBy (suggestedAt desc, id desc)`. **Deliberate NFR-16 deviation** (offset, not keyset) — documented on the schema + here; the pending triage set is small/bounded and numbered pages need random access. No Prisma migration.
 - **Web** — action input `{page,pageSize}` (keeps `output:`); `usePendingSuggestions(page,pageSize=10)`; `transactionsKeys.pending(page)`; section holds `page` state, renders `PekuloPagination`, shows `totalCount` in the header, and clamps the page when the current one empties after a confirm.
 - **Verification (fresh):** typecheck types·validators·contracts·api·web·ui → all exit 0; `@pekulo/ui` PekuloPagination a11y 3/3; `@pekulo/api` repo+integration 50/0 (offset skip/take/count + `listPendingSuggestions` 401); `@pekulo/web` section envelope 4/4 (incl. AC-3 pagination) + a11y 1/1; `oxlint` 0 errors. Removed a now-unused `z` import in the web action (was only `z.void()`).
-- **Files:** PekuloPagination (×3) + ui barrel; validators schema; contract; transactions repository/service/routes (+ repo test); web action/hook/keys/section (+ envelope test). ~14 files (exceeded the strict aped-quick ≤5 envelope, accepted at the gate).
+- **Files:** PekuloPagination (×3) + ui barrel; validators schema; contract; transactions repository/service/routes (+ repo test); web action/hook/keys/section (+ envelope test). ~14 files (exceeded the strict cadenz-quick ≤5 envelope, accepted at the gate).

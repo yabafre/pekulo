@@ -1,0 +1,1 @@
+{"id": "evt_mig_4176cc", "ts": "2026-11-16T17:37:31Z", "story": "10-3-ui-native-parity", "kind": "status", "status": "done", "ticket": "#154", "depends_on": ["10-2-mobile-app-bootstrap"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 10}

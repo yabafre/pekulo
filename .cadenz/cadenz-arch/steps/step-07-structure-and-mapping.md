@@ -12,7 +12,7 @@ mutates_state: true
 
 # Step 7: Phase 4 — Structure & Mapping
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 FR → File mapping uses PRD FR IDs verbatim
 - 🛑 UX components from spec are reflected in the directory tree
@@ -43,7 +43,6 @@ Present to user. Populate the four `## Phase 4 — Structure & Mapping` subsecti
 ⏸ **GATE: User validates structure.**
 
 After validation, run Incremental Tracking Contract writes:
-
 - Advance `current_subphase` → `validation`.
 - Push `structure-mapping` to `completed_subphases`.
 - Mirror in `state.yaml`.

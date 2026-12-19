@@ -3078,7 +3078,7 @@
   ```yaml
   4-3-realestate-ui: {status: review, depends_on: [4-1-realestate-domain, 4-2-realestate-derives, 0-10-pekulo-ui-migration], ticket: "#26", worktree: null, started_at: "<ISO timestamp at first GREEN>", completed_at: "<ISO timestamp at quality-gate-green>"}
   ```
-  (No commit for state.yaml here — `aped-review` owns the final status flip after PR merge.)
+  (No commit for state.yaml here — `cadenz-review` owns the final status flip after PR merge.)
 
 ## Dev Notes
 
@@ -3306,7 +3306,7 @@ T19 ONLY updates the comment block to record that 4-3 consumers (`useProperties`
 
 ## Dev Agent Record
 
-_Populated by `aped-dev` on 2026-05-21T15:50:00Z. Branch `feature/26-4-3-realestate-ui` pushed to origin; PR not yet opened (handed to `aped-review`)._
+_Populated by `cadenz-dev` on 2026-05-21T15:50:00Z. Branch `feature/26-4-3-realestate-ui` pushed to origin; PR not yet opened (handed to `cadenz-review`)._
 
 ### Summary
 
@@ -3357,7 +3357,7 @@ Implemented the full Immobilier route in `apps/web` (31 NEW files + 3 MODIFIED) 
 - **T16-T21 (test gates)** — story spec uses `bun --filter='@pekulo/web' test PATH` ; that path resolves to bun's native `bun test` runner, which dies on the `server-only` import in `lib/zapaction/context.ts`. Switched to `cd apps/web && bun run test PATH` (invokes the `vitest run` script per package.json). Lesson candidate for `docs/lessons.md`.
 - **T22 (commit `0bdb51d`)** — AC-8 grep counted `realestateTags.list()` as a literal string match. The original docstring quoted the symbol-with-parens, inflating the count to 10. Reworded the comment to use natural language ("the realestate aggregate `list` tag"); the 9 envelope SA declarations now stand alone. AC-9's `flexBasis: 0` / `minWidth: 0` greps return 4 each instead of the story-spec-expected 2 — the loading skeleton mirrors the same 7/5 hero shell (avoiding layout shift between loading and loaded states); the additional 2 matches reflect intentional design parity, not drift.
 
-### Post-implementation drift addressed via aped-review (2026-05-22)
+### Post-implementation drift addressed via cadenz-review (2026-05-22)
 
 The branch shipped 95 changed files vs the story File List's 34 — the discrepancy is real and was masked by silent migrations + post-T23 fix commits. Tracked here so future reviewers don't trip on the gap.
 
@@ -3366,9 +3366,9 @@ The branch shipped 95 changed files vs the story File List's 34 — the discrepa
 - **T12 deviation (PekuloPropertyCard dropped)** — story spec T12 says "route-local wrapper around `PekuloPropertyCard`". The shipped `property-card.tsx` inline-renders with `PekuloDonut` instead; comment at L183-189 documents the reason (the DS card always rendered the dette/mensualité/ans block, even on bare properties — actively misleading). The AC-1 donut math is still honored at L119 (`clamp01(netEquity / property.currentValuation)`). Follow-up: patch `PekuloPropertyCard` to gate the dette block on `hasMortgage`, then this route can re-adopt the DS primitive.
 - **Sibling form migrations (out-of-scope but shipped on this branch)** — `account-balance-form`, `account-create-form`, `account-edit-form`, `compass-edit-form` under `parametres/_components/`; `holding-close-confirm`, `holding-create-form`, `lot-form` under `portefeuille/_components/`; `add-milestone-form` under `dashboard/_components/`. All migrated to PekuloField as part of the DS layer landing; they would have failed typecheck once `form-primitives.tsx` was deleted, hence the in-place fix. Tracked here so the next reviewer knows why these untracked files appear in `git diff main..HEAD`.
 
-### aped-review fix commits (2026-05-22)
+### cadenz-review fix commits (2026-05-22)
 
-Applied in `aped-review` after the auditors (Spec / Code / Edge / Aria) flagged drift between story claims and implementation. Each fix carries `[aped-review]` in its subject:
+Applied in `cadenz-review` after the auditors (Spec / Code / Edge / Aria) flagged drift between story claims and implementation. Each fix carries `[cadenz-review]` in its subject:
 
 - `8cc7131` — registry edge SSOT in `lib/zapaction/keys.ts` now maps `realestateTags.list()` → `[REALESTATE_KEY]` (bare feature prefix). The 9 mutation hooks revert to single-line `useActionMutation(...)` calls — `useQueryClient` + manual `invalidateQueries({queryKey:[REALESTATE_KEY]})` was a workaround for the original registry shape, which only matched the `["realestate","list"]` literal and missed `byId`/`valuations`. Restores R3/R4 + lesson 2026-05-20 conformance. Closes AC-8 + B1.
 - `2159722` — `lint: bunx oxlint src` added to `apps/web/package.json`. AC-11's `bun --filter='@pekulo/web' run lint` now exits 0 against 142 files. Closes B2.
@@ -3398,7 +3398,7 @@ Full quality gate (T23):
 
 - AC-7 `^\s+output:` in realestate-actions.ts → **3** (expected 3) ✓
 - AC-8 `realestateTags.list()` in realestate-actions.ts → **9** (expected 9) ✓
-- AC-9 `flexBasis: 0` in realestate-section.tsx → **4** (expected 4 — 2 hero + 2 skeleton mirror, story spec updated 2026-05-22 via aped-review L1)
+- AC-9 `flexBasis: 0` in realestate-section.tsx → **4** (expected 4 — 2 hero + 2 skeleton mirror, story spec updated 2026-05-22 via cadenz-review L1)
 - AC-9 `minWidth: 0` in realestate-section.tsx → **4** (same as above)
 - AC-10 `from "zod"` across story-modified surface → **0** (expected 0) ✓
 
@@ -3435,7 +3435,7 @@ Full quality gate (T23):
 
 - **[HIGH] H4 / scope drift** — 95 files changed vs 34 declared; Dev Agent Record was an unfaithful audit trail — [story doc + git diff main..HEAD]
   - Source: Spec + git-audit + Code
-  - Resolution: `236964d` — Dev Agent Record now carries a "Post-implementation drift addressed via aped-review" block documenting the DS primitive layer landing (~22 new `Pekulo*` files), the T6-T9 form-primitives → PekuloField migration, T12 PekuloPropertyCard drop with rationale, and 8 sibling form migrations. Recommends retroactive story `0-11-pekulofield-migration` for the DS work.
+  - Resolution: `236964d` — Dev Agent Record now carries a "Post-implementation drift addressed via cadenz-review" block documenting the DS primitive layer landing (~22 new `Pekulo*` files), the T6-T9 form-primitives → PekuloField migration, T12 PekuloPropertyCard drop with rationale, and 8 sibling form migrations. Recommends retroactive story `0-11-pekulofield-migration` for the DS work.
 
 - **[MEDIUM] M1 / T6-T9 deviation** — forms migrated to `PekuloField*` family + `PekuloSubmitButton` not declared
   - Source: Spec
@@ -3492,7 +3492,7 @@ Full quality gate (T23):
 
 ### Post-finalize patch log (2026-05-22 → 2026-05-24)
 
-11 commits landed AFTER the Review Record was first written (commit `c00102c`), driven by hands-on visual verification, an opportunistic DS hardening pass, and one CI build-artifact regression. All carry `[aped-review]` / `[aped-review L6]` / `[aped-review followup]` markers in their subject:
+11 commits landed AFTER the Review Record was first written (commit `c00102c`), driven by hands-on visual verification, an opportunistic DS hardening pass, and one CI build-artifact regression. All carry `[cadenz-review]` / `[cadenz-review L6]` / `[cadenz-review followup]` markers in their subject:
 
 - `52ebe4e` · **PekuloDatePicker range — defer close one macrotask** — first fix attempt for the "popover closes on first click" range-mode bug (later revealed to be a deeper rdp v10 default). `setTimeout(0)` defer pattern kept as belt-and-suspenders.
 - `b04f31f` · **PekuloDatePicker — `min={1}` forward** — real root cause of the first-click close: rdp v10's `addToRange.js:19-22` with default `min=0` sets `to: from` on click 1, producing a "complete" single-day range. `min={1}` restores the conventional click1=from / click2=to UX. Adds `PekuloDatePicker.test.tsx` (9 tests).
@@ -3502,7 +3502,7 @@ Full quality gate (T23):
 - `36763ec` · **PekuloPopover — `allowFlip` + `stayInFrame` + visible border** — Tamagui Popper `allowFlip={true}` (flip to top when no viewport space below) + `stayInFrame={true}` (shift horizontally to stay in viewport) + `offset={6}` enabled by default on PekuloPopover.Root. All downstream consumers benefit (DatePicker, kebab menus, future dropdowns). Adds 1px `$borderDefault` outline to Content for floating-overlay separation from the near-black page bg. Also fixes a CI-blocking unused `Text` import in `PekuloEmpty.tsx`.
 - `d595124` · **PekuloPopover — stronger border + drop shadow** — bumped border to `$borderStrong` + added contained drop shadow for clearer lift. Reverted in the working tree by Alex (TR-strict preference for no shadow chrome); the actual root cause for the "invisible popover" was downstream — see `6eb6cbf` below.
 - `6eb6cbf` · **Regenerate `tamagui.generated.css`** — root cause of every "missing background" / "transparent overlay" symptom this loop. `apps/web` runs `TamaguiProvider` with `disableInjectCSS` and reads styles from the pre-generated CSS file. That file hadn't been regenerated since the original DS migration (`2716d48`, May 7) — six months of new `styled()` + variants + theme tokens (`$backgroundOverlay` from `b2e06f3` notably) never made it into production CSS, so JSX props like `backgroundColor="$backgroundElevated"` resolved to class names with no matching rules. Five separate debug attempts blamed Tamagui's dismissable layer, popover border color, react-day-picker rendering before the actual build-artifact drift was caught via `git log -- packages/ui/public/tamagui.generated.css`.
-- `5050bfb` · **Lesson — `tamagui.generated.css` drift** — codifies the build-artifact-drift failure mode (silent invisible styles; typecheck + lint + tests all pass because Tamagui in jsdom uses a different runtime path). Three-layer defense: immediate regen, pre-commit hook in `lefthook.yml`, CI `tamagui-css-fresh` guard asserting `git diff --exit-code` after a fresh regen. General rule for committed build-time artifacts: regenerate automatically OR CI-gate. Scope: aped-arch, aped-dev, aped-review, aped-debug.
+- `5050bfb` · **Lesson — `tamagui.generated.css` drift** — codifies the build-artifact-drift failure mode (silent invisible styles; typecheck + lint + tests all pass because Tamagui in jsdom uses a different runtime path). Three-layer defense: immediate regen, pre-commit hook in `lefthook.yml`, CI `tamagui-css-fresh` guard asserting `git diff --exit-code` after a fresh regen. General rule for committed build-time artifacts: regenerate automatically OR CI-gate. Scope: cadenz-arch, cadenz-dev, cadenz-review, cadenz-debug.
 - `7368b8a` · **Re-export `DateRange` from `@pekulo/ui`** — CI typecheck regression: `apps/web/src/app/dev/primitives/page.tsx` imported `DateRange` directly from `react-day-picker`, a transitive dep hoisted in local dev but unresolvable under CI's strict `bun install`. Fixed at the DS boundary (re-export from `PekuloDatePicker.tsx`) so consumers go through `@pekulo/ui` only — keeps rdp as an internal DS concern.
 - `2a19e1b` · **PropertyCard — mobile layout single-column rewrite** — visible mobile bug: VALORISATION / DETTE RESTANTE labels overlapped, equity values rendered on top of each other. Root cause: previous 2-column body (`$lg={{flexDirection:"row"}}` responsive override) didn't reliably reset on the small media query. Rewritten mobile-first single-column at every breakpoint per ui-ux-pro-max §5 content-priority — VALORISATION as hero (`$h1` + tabular-nums), EQUITY / DETTE / Cash-flow as label↔value rows (`row + space-between + baseline`). `tabular-nums` on every monetary value (§6) prevents jitter as values change. 3-property a11y fixture still passes.
 

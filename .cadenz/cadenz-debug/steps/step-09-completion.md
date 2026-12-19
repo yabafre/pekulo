@@ -10,7 +10,7 @@ mutates_state: false
 
 # Step 9: Self-Review & Completion Gate
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 BEFORE declaring complete, Read `.cadenz/skills/cadenz-skills/checklist-debug.md` fresh
 - 🚫 Do NOT auto-chain — return control per invocation context
@@ -35,7 +35,7 @@ Each `[ ]` must flip to `[x]` or HALT.
 
 After step 08 verifies, return control:
 
-- **Standalone** → tell the user: _"Bug fixed. Cause + falsified hypotheses captured in the commit message. {{handoff recommendation if any: 'Recommend cadenz-arch-audit on <area>' or 'Recommend cadenz-retro at the next epic boundary'}}."_
+- **Standalone** → tell the user: *"Bug fixed. Cause + falsified hypotheses captured in the commit message. {{handoff recommendation if any: 'Recommend cadenz-arch-audit on <area>' or 'Recommend cadenz-retro at the next epic boundary'}}."*
 - **From `cadenz-dev`** → resume the next TDD task (the 3-failed-fixes rule may have re-cleared the assumption that was blocking).
 - **From `cadenz-review`** → append the step 06 cause statement to the review report as Eva's / Marcus's evidence; resume the review.
 

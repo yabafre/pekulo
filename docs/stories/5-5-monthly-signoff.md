@@ -2780,9 +2780,9 @@ T18 wraps each row in a flex-row with an action-button trigger for signed-off ro
 
 **Post-T20 (ui-ux-pro-max review fixes)**
 
-26. `apps/web/src/app/(cap)/dashboard/mensuel/_components/dialog-close-x.tsx` — NEW (then DELETED in aped-review F8 promotion). Local wrapper around `PekuloDialog.Close` for the visible top-right close affordance.
+26. `apps/web/src/app/(cap)/dashboard/mensuel/_components/dialog-close-x.tsx` — NEW (then DELETED in cadenz-review F8 promotion). Local wrapper around `PekuloDialog.Close` for the visible top-right close affordance.
 
-**Post-aped-review (this pass)**
+**Post-cadenz-review (this pass)**
 
 27. `packages/ui/src/primitives/PekuloDialogCloseX.tsx` — NEW (review F8 promotion). Promoted the local mensuel/immobilier copies to a shared `@pekulo/ui` primitive after the two-consumer threshold was met. Adds hover/focus-visible affordances (F11) and explicit `color="var(--colorTertiary)"` on the lucide X (F13).
 28. `packages/ui/src/primitives/index.ts` — MODIFY. Export `PekuloDialogCloseX`.
@@ -2853,7 +2853,7 @@ oxlint 0 errors / 0 warnings ✅, Tamagui CSS clean (no diff after regen) ✅.
 - **FakeDate constructor relaxed to `unknown[]` args** in `monthly.service.test.ts`. Story prescribed `ConstructorParameters<typeof realDate>` but the Date type has a union of overload tuples that TS strict mode refused to spread. The behavioural shape is unchanged (default-construct pins to fixedNow; other call shapes pass through).
 - **Dialogs use plain `PekuloButton type="submit"`, not `PekuloSubmitButton`** as the story prescribed. The story-prescribed pattern would have required a primitive whose `loading` vs `isPending` prop name was uncertain — the simpler `<PekuloButton type="submit" disabled={isPending}>` shape ships the same UX with fewer moving parts. (Correction: an earlier version of this §Deviations claimed they corrected to `loading` — that was wrong, they shipped plain PekuloButton.)
 - **In-memory monthly repo extension (story T11 prescription) lifted into the T10 commit** because the new `setSignedOffAt` method on `MonthlyRepository` is required for typecheck to pass after T10's route wiring — the integration test's `inMemoryMonthlyRepository()` is a `MonthlyRepository` implementation. The repo extension landed atomically with T10's route handlers.
-- **The 3 wall-clock-gated integration scenarios were re-architected in aped-review (F3) to use a factory-level clock seam** (`createMonthlyService({ repository, clock: () => mockClock.now })`). Original integration tests bailed wall-clock with `if (...) return;` and silently no-op'd ~24 days per month. Post-F3 they pin `mockClock.now` to a date inside the May 2026 close window so AC-1 / AC-2 / AC-3 exercise the full path on every CI run. AC-5 (OUT_OF_WINDOW) targets `now + 6 months` which is certainly outside any window — deterministic.
+- **The 3 wall-clock-gated integration scenarios were re-architected in cadenz-review (F3) to use a factory-level clock seam** (`createMonthlyService({ repository, clock: () => mockClock.now })`). Original integration tests bailed wall-clock with `if (...) return;` and silently no-op'd ~24 days per month. Post-F3 they pin `mockClock.now` to a date inside the May 2026 close window so AC-1 / AC-2 / AC-3 exercise the full path on every CI run. AC-5 (OUT_OF_WINDOW) targets `now + 6 months` which is certainly outside any window — deterministic.
 
 ### Test output
 

@@ -41,7 +41,7 @@ This story modifies four existing files and creates twenty-one new files. The fo
 
 #### `apps/api/src/app.ts` (current — modified by Task 9)
 
-<!-- aped-lint-disable -->
+<!-- cadenz-lint-disable -->
 ```ts
 import { Elysia } from "elysia";
 import { loadEnv } from "./config/env";
@@ -94,7 +94,7 @@ export async function startServer(): Promise<ServerHandle> {
   };
 }
 ```
-<!-- aped-lint-enable -->
+<!-- cadenz-lint-enable -->
 
 This story removes the deferred-work comment shown verbatim above (line 16 of the quoted block) and the inline `.onError(...)` body, replacing them with `app.onError(({ error, set }) => mapErrorToOrpcResponse(error).body /* with set.status assigned */)` and adds `mountOrpc(app)` after `.use(healthModule.router)`. The chained call must remain inferred — **L2 enforcement: do NOT annotate `const app:` or any return type with bare `Elysia`.**
 
@@ -277,7 +277,7 @@ These are the exact symbols the dev should import. All quoted from the oRPC docs
 
 ### Test framework choice
 
-The brownfield project ships no test framework (per `docs/project-context.md`). Story 0-5 introduces one targeted unit test (`apps/api/src/platform/http/error-mapper.test.ts`) covering AC-3. Framework: **`bun:test`** — Bun's built-in runner, **zero install** (it's part of the Bun runtime). This precedes the formal `aped-qa` framework decision but is consistent with apps/api having no `vitest`/`jest` deps. AC-1, AC-2, AC-4 are verified without a test framework: AC-1/AC-2 = `tsc --noEmit`, AC-4 = `curl` smoke.
+The brownfield project ships no test framework (per `docs/project-context.md`). Story 0-5 introduces one targeted unit test (`apps/api/src/platform/http/error-mapper.test.ts`) covering AC-3. Framework: **`bun:test`** — Bun's built-in runner, **zero install** (it's part of the Bun runtime). This precedes the formal `cadenz-qa` framework decision but is consistent with apps/api having no `vitest`/`jest` deps. AC-1, AC-2, AC-4 are verified without a test framework: AC-1/AC-2 = `tsc --noEmit`, AC-4 = `curl` smoke.
 
 ### Lessons applied
 
@@ -1260,7 +1260,7 @@ _Preserved verbatim from the pre-6.3.0 Tasks section._
 ## Review Record
 
 **Date:** 2026-05-04
-**Reviewer:** APED Lead Reviewer (Eva, Marcus, Rex, Diego, Lucas, Sam)
+**Reviewer:** Cadenz Lead Reviewer (Eva, Marcus, Rex, Diego, Lucas, Sam)
 **Verdict:** done
 
 ### Specialists dispatched
@@ -1344,6 +1344,6 @@ None — Alex chose "fix tout".
 
 ### Tooling notes (non-findings, recorded for follow-up)
 
-- **`git-audit.sh` parser bug** (Rex) — markdown headers `**Created**` / `**Modified**` and parenthetical annotations `(Task NN — …)` leak into the "missing in git" arm. Manual cross-check confirmed zero out-of-scope changes for this review. Worth patching the script before the next aped-review pass; out of scope for this story.
+- **`git-audit.sh` parser bug** (Rex) — markdown headers `**Created**` / `**Modified**` and parenthetical annotations `(Task NN — …)` leak into the "missing in git" arm. Manual cross-check confirmed zero out-of-scope changes for this review. Worth patching the script before the next cadenz-review pass; out of scope for this story.
 - **Brownfield oxfmt commit `bd0f274`** — Marcus + Rex audited hunk-by-hunk all 11 files: pure line-wrap + key reorder + markdown padding. Zero logic, zero type changes. Acknowledged.
 - **Seam 6 — error-shape parity** (Sam, INFO) — `OrpcErrorBody` lives in `apps/api` with no `apps/web`-side mirror today. Forward-pointer for story 0-6 (zapaction-orpc-bridge): export the shared type via `@pekulo/contracts` (or a dedicated `@pekulo/errors`) so both apps consume the same shape.

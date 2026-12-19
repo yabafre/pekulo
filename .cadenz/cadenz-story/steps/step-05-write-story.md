@@ -9,7 +9,7 @@ mutates_state: false
 
 # Step 5: Write Story File
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 The branch must already be checked out (step 03)
 - 🛑 The user must have validated scope (step 04 GATE)

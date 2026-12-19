@@ -9,10 +9,10 @@ mutates_state: false
 
 # Step 1: Initialization & State Check
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 If `pipeline.phases.epics.status` is `done`, ask user: redo or skip?
-- 📖 ALWAYS read the complete step file before acting
+- 📖 Always read the complete step file before acting
 
 ## CONTEXT BOUNDARIES
 
@@ -27,7 +27,7 @@ Check pipeline state, set up task tracking, decide whether to proceed.
 
 Read `docs/state.yaml`:
 
-- If `pipeline.phases.epics.status` is `done` → ask the user: _"Epics already exist. Redo (rewrite epics.md and re-sync tickets) or skip (continue with current epics.md)?"_ If skip, STOP.
+- If `pipeline.phases.epics.status` is `done` → ask the user: *"Epics already exist. Redo (rewrite epics.md and re-sync tickets) or skip (continue with current epics.md)?"* If skip, STOP.
 - Else → continue.
 
 ## TASK TRACKING

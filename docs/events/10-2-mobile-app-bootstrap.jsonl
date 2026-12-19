@@ -1,0 +1,1 @@
+{"id": "evt_mig_55936e", "ts": "2026-11-16T13:07:00Z", "story": "10-2-mobile-app-bootstrap", "kind": "status", "status": "done", "ticket": "#47", "depends_on": ["10-1-visual-snapshot-suite", "0-10-pekulo-ui-migration"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 10}

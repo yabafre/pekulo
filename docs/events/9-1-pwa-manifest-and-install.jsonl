@@ -1,0 +1,1 @@
+{"id": "evt_mig_901b87", "ts": "2026-07-12T16:58:15Z", "story": "9-1-pwa-manifest-and-install", "kind": "status", "status": "done", "ticket": "#44", "depends_on": ["0-10-pekulo-ui-migration"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 9}

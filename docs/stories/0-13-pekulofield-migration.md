@@ -13,7 +13,7 @@
 
 This file documents — after the fact — a significant DS layer migration that landed under story **4-3-realestate-ui** (PR #89, merged 2026-05-23). The DS work should have ridden under its own story but was discovered mid-implementation when story 4-3 needed shadcn-parity form primitives that 0-10 had not yet shipped. Rather than block 4-3, the DS layer landed inside the same branch.
 
-Recording this story separately gives future devs / reviewers a single keyword search (`0-13` / `PekuloField`) to find why a sprawling set of DS primitives appeared in the May-23 squash without their own PR. It also closes the audit gap flagged in `docs/stories/4-3-realestate-ui.md` § "Post-implementation drift addressed via aped-review (2026-05-22)".
+Recording this story separately gives future devs / reviewers a single keyword search (`0-13` / `PekuloField`) to find why a sprawling set of DS primitives appeared in the May-23 squash without their own PR. It also closes the audit gap flagged in `docs/stories/4-3-realestate-ui.md` § "Post-implementation drift addressed via cadenz-review (2026-05-22)".
 
 ---
 
@@ -114,6 +114,6 @@ Branching out at each discovery would have meant 4-3 blocking on 4-5 separate DS
 
 ## Review Record
 
-**Status:** done (no separate review — work was reviewed inline during `aped-review` of 4-3, see `docs/stories/4-3-realestate-ui.md` § Post-finalize patch log).
+**Status:** done (no separate review — work was reviewed inline during `cadenz-review` of 4-3, see `docs/stories/4-3-realestate-ui.md` § Post-finalize patch log).
 
 This story is documentation-only. No code changes ship under `0-13` — every artefact already landed on `main` via commit `a303e4a`.

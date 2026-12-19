@@ -1730,7 +1730,7 @@ Full test suite:
   @pekulo/web: 116 passed (395 tests)
   All lint, format:check, and typecheck checks green (exit 0).
 
-Review fixes (aped-review, 2026-10-16, commits aaed0a1..55f1d15):
+Review fixes (cadenz-review, 2026-10-16, commits aaed0a1..55f1d15):
   @pekulo/ui: colors.contrast.test.ts 47 passed (warning × 4 surfaces; lift to #AB4F08)
   @pekulo/web: ci-axe-gate.test.ts 2 passed (block-scoped assertions)
   axe-a11y E2E: 22 passed in 32.2s on fresh 127.0.0.1-bound stack; 0 API 500s; transactions profiles 1.3s (was 16.4s)

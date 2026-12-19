@@ -6,13 +6,13 @@
 **Branch:** feature/34-6-3-llm-opt-in
 **Covered FRs:** FR-34 (third-party LLM opt-in toggle, default off)
 **Binds:** NFR-13 (0 third-party prompt without opt-in; state surfaced 100 % of the time) · DR-7 (explicit per-user opt-in, server-side)
-**Commit prefix:** `feat(#34): …` — the PR (after `aped-review`) carries `Fixes #34` in the body.
+**Commit prefix:** `feat(#34): …` — the PR (after `cadenz-review`) carries `Fixes #34` in the body.
 
 ## User Story
 
 **As a** Pekulo user, **I want** an opt-in toggle in Settings for the third-party LLM API (default OFF) backed by a server-side guard that prevents any prompt from leaving without my opt-in, **so that** I keep full control over data egress to third-party models.
 
-> **Scope guard (locked at aped-story step 04):** this story ships FR-34 only — the **per-user opt-in write path** (`llm.setOptIn`), its **read** (`llm.getOptIn`), the first **client-facing oRPC procedures** on `/rpc/v1/llm`, and the **Paramètres → Intelligence artificielle** toggle that surfaces the state. The server-side guard (`requireThirdPartyOptIn`) and the opt-in **read** already shipped in story 6-1; this story adds the write + the UI + the build-failing route guard test. It does **NOT** ship: the `ollama → third_party` low-confidence escalation policy that would actually *route* a call to `third_party` (deferred in 6-1 AND 6-2 — see *Out of scope*), the AI transparency notice (FR-33/DR-12 → story 6-4), the LLM activity-log view (FR-36 → story 6-5), or the client-side Zustand opt-in mirror for the route badge (→ story 6-4).
+> **Scope guard (locked at cadenz-story step 04):** this story ships FR-34 only — the **per-user opt-in write path** (`llm.setOptIn`), its **read** (`llm.getOptIn`), the first **client-facing oRPC procedures** on `/rpc/v1/llm`, and the **Paramètres → Intelligence artificielle** toggle that surfaces the state. The server-side guard (`requireThirdPartyOptIn`) and the opt-in **read** already shipped in story 6-1; this story adds the write + the UI + the build-failing route guard test. It does **NOT** ship: the `ollama → third_party` low-confidence escalation policy that would actually *route* a call to `third_party` (deferred in 6-1 AND 6-2 — see *Out of scope*), the AI transparency notice (FR-33/DR-12 → story 6-4), the LLM activity-log view (FR-36 → story 6-5), or the client-side Zustand opt-in mirror for the route badge (→ story 6-4).
 
 ## Acceptance Criteria
 
@@ -901,7 +901,7 @@ Commit (if the visual-verification note is the only working-tree change): `git c
 
 - `apps/api/src/modules/llm/llm.routes.ts`
 - `apps/api/src/modules/llm/llm-opt-in.test.ts`
-- `apps/api/src/modules/llm/llm.integration.test.ts` *(added at aped-review — AC-5 router 401/isolation HTTP-boundary test)*
+- `apps/api/src/modules/llm/llm.integration.test.ts` *(added at cadenz-review — AC-5 router 401/isolation HTTP-boundary test)*
 - `apps/web/src/app/(cap)/dashboard/_llm/_actions/llm-actions.ts`
 - `apps/web/src/app/(cap)/dashboard/_llm/_hooks/use-llm-opt-in.ts`
 - `apps/web/src/app/(cap)/dashboard/_llm/_hooks/use-llm-opt-in.test.tsx`
@@ -992,7 +992,7 @@ from the index, then completing the interface + propagating the widened
   axe-clean, `onChange(true)` on click), the component type-checks, and the full
   `@pekulo/web` vitest suite is green. **Follow-up:** complete the react-grab
   visual capture once the MCP server is connected with an authenticated dev
-  session (or at `aped-review`).
+  session (or at `cadenz-review`).
 
 ### Test output
 

@@ -3,7 +3,7 @@
 #
 # Two outputs per fire:
 #   1. `additionalContext` — the SKILL-INDEX.md content, injected into
-#      Claude's context window so the agent sees an Cadenz skill inventory
+#      Claude's context window so the agent sees a Cadenz skill inventory
 #      at the start of every session/clear/compact event.
 #   2. `systemMessage` — a one-line user-visible banner ("✓ Cadenz v4.X.Y
 #      loaded · N skills · tickets: <provider> · git: <provider>") so the
@@ -58,7 +58,7 @@ if [[ -f "$CLAUDE_MD" ]]; then
 fi
 CADENZ_BLOCK_WARNING=""
 if [[ "$CADENZ_BLOCK_PRESENT" -eq 0 ]]; then
-  CADENZ_BLOCK_WARNING=" ⚠ CLAUDE.md missing Cadenz block — run cadenz-claude to inject it"
+  CADENZ_BLOCK_WARNING=" ⚠ CLAUDE.md missing Cadenz block — run cadenz-customize to inject it"
 fi
 
 # Build the user-visible banner.

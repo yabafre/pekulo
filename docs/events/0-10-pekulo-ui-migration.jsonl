@@ -1,0 +1,1 @@
+{"id": "evt_mig_47ac36", "ts": "2026-05-06T00:00:00Z", "story": "0-10-pekulo-ui-migration", "kind": "status", "status": "done", "ticket": "#10", "depends_on": ["0-9-tamagui-spike"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 0}

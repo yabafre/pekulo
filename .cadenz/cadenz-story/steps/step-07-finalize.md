@@ -12,10 +12,10 @@ mutates_state: true
 
 # Step 7: Finalize (commit, ticket sync, check-in)
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
-- 🛑 Worktree mode: the story file MUST be committed on the feature branch before posting `story-ready`
-- 🚫 NEVER use `git add .` — stage specific files only
+- 🛑 Worktree mode: the story file must be committed on the feature branch before posting `story-ready`
+- 🚫 Never use `git add .` — stage specific files only
 - ❌ FORBIDDEN to overwrite the ticket body — use comments
 
 ## CONTEXT BOUNDARIES

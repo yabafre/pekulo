@@ -1,0 +1,1 @@
+{"id": "evt_mig_6b32b8", "ts": "2026-12-19T13:25:37.000Z", "story": "14-5-paywall-and-downgrade-safety", "kind": "status", "status": "pending", "ticket": "#180", "depends_on": ["14-4-stripe-billing-entitlements"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 14}

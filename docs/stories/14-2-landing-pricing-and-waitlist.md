@@ -1750,7 +1750,7 @@
 ## Dev Notes
 
 - **Architecture:**
-  - Commit prefix: `feat(#177): ...` / `fix(#177): ...` (per `.aped/aped-dev/references/ticket-git-workflow.md`).
+  - Commit prefix: `feat(#177): ...` / `fix(#177): ...` (per `.cadenz/cadenz-dev/references/ticket-git-workflow.md`).
   - **API perimeter (ADR-0022, story 13-3):** `POST /v1/waitlist` uses `createPublicIpRateLimiter` (`15 req / 60 s`, Caddy-pinned `TRUSTED_CLIENT_IP_HEADER`) and returns `rateLimitedResponse(decision)` on 429.
   - **CSP invariant (`apps/web/src/lib/security/headers.ts`):** `apps/api` stays excluded from `connect-src`. The browser submits to same-origin `POST /v1/waitlist` (`apps/web/src/app/v1/waitlist/route.ts`), which validates with `@pekulo/validators` and relays to `${API_BASE_URL}/v1/waitlist`.
   - **Non-user table RLS & guards (ADR-0012, ADR-0013, lessons 2026-06-02 / 2026-06-05):** `waitlist_entries` runs `ENABLE ROW LEVEL SECURITY` with **0 policies** (deny-all to PostgREST `anon`/`authenticated`; service-role bypasses RLS) and is registered in `ID_PREFIXES` (`"wle"`), `NON_USER_TABLES`, `NON_USER_MODELS` (both export and deletion guards), and `.oxlintrc.json` `unscopedModels`.
@@ -1761,7 +1761,7 @@
   - `@pekulo/validators`: `bun --filter=@pekulo/validators run test` (vitest)
   - `@pekulo/api`: `bun --filter=@pekulo/api test` (bun test) + `bun --filter=@pekulo/api run db:rls-migration-audit`
   - `@pekulo/web`: `bun --filter=@pekulo/web run test` (vitest + Testing Library)
-  - Visual verification at GREEN (APED rule): verify `/` and `/securite` in the browser (dark & light mode, mobile 375px & desktop 1280px) and run Lighthouse on `/` for Performance ≥ 90 (NFR-3).
+  - Visual verification at GREEN (Cadenz rule): verify `/` and `/securite` in the browser (dark & light mode, mobile 375px & desktop 1280px) and run Lighthouse on `/` for Performance ≥ 90 (NFR-3).
 - **Dependencies:** Depends on `13-3-api-cors-and-rate-limiting` (merged on `main`). Zero new npm dependencies required.
 
 ### Existing code at write time (Step-0 verbatim quotes)
@@ -2027,7 +2027,7 @@ Implemented story `14-2-landing-pricing-and-waitlist` (#177) end-to-end across `
 - **R1 (`@pekulo/zod`)**: Imported `z` from `@pekulo/zod` in `packages/validators/src/waitlist/waitlist.schemas.ts` instead of direct `"zod"`, per `docs/architecture.md` R1.
 - **`packages/validators` test script**: Added `"test": "vitest run"` and workspace-already-installed `"vitest": "^3.2.6"` to `packages/validators/package.json` (zero new external packages in `bun.lock`) so `bun --filter=@pekulo/validators run test` and `typecheck` run cleanly, matching `packages/observability/package.json`.
 - **Prefixed-ID create typing**: Cast `waitlistEntry.create` `data` via `as unknown as Parameters<typeof ...>[0]["data"]`, matching `accounts.repository.ts`, because `prefixed-ids.extension.ts` injects `id` at runtime.
-- **Visual verification (React Grab MCP)**: React Grab MCP was not configured in this session; live visual inspection (dark/light, 375px/1280px, Lighthouse ≥ 90) is deferred to `aped-review` (Aria).
+- **Visual verification (React Grab MCP)**: React Grab MCP was not configured in this session; live visual inspection (dark/light, 375px/1280px, Lighthouse ≥ 90) is deferred to `cadenz-review` (Aria).
 
 ### Test output
 
@@ -2041,7 +2041,7 @@ Implemented story `14-2-landing-pricing-and-waitlist` (#177) end-to-end across `
 **Date:** 2026-12-13
 **Auditors:** Spec, Code, Edge & Hallucination, Aria
 **Verdict:** done
-- **Override:** AC gap accepted — reason: "Fix all findings directly inside the aped-review session (user: fix tout ici)"
+- **Override:** AC gap accepted — reason: "Fix all findings directly inside the cadenz-review session (user: fix tout ici)"
 
 ### Findings
 

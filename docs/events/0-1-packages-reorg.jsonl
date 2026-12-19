@@ -1,0 +1,1 @@
+{"id": "evt_mig_d6dbd8", "ts": "2026-05-03T00:00:00Z", "story": "0-1-packages-reorg", "kind": "status", "status": "done", "ticket": "#1", "depends_on": [], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 0}

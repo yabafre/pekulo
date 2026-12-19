@@ -1923,7 +1923,7 @@ Beyond the UI scope, this story closes the brownfield circuit opened by 3-1/3-2/
   Run: `bun --filter=@pekulo/web run typecheck && bun --filter=@pekulo/web run lint`. Expected: exit 0; lint shows zero errors. Then `rg --no-heading -n 'from\("holdings"\)|from\("holding_lots"\)' apps/web/src` — expected: no matches (AC-6).
   Commit: `git add -A && git commit -m "chore(#23): T14 — retire lib/actions/ + delete 14 brownfield files + clean lib/types.ts holding entries (AC-6, AC-7)"`. [AC: AC-6, AC-7, AC-9]
 
-- [ ] **T15 — Visual verification via react-grab-mcp.** Deferred at dev time (MCP server failed to connect) and re-attempted during `aped-review`; the MCP server remained unavailable across both sessions. Static palette + dimension checks performed via code grep + ux-preview cross-reference (see Review Record Verification block). Live multi-viewport verification owed when the MCP comes back online. Per `CLAUDE.md` rule "Frontend = visual verification", spin the dev server and inspect the rendered portfolio screen.
+- [ ] **T15 — Visual verification via react-grab-mcp.** Deferred at dev time (MCP server failed to connect) and re-attempted during `cadenz-review`; the MCP server remained unavailable across both sessions. Static palette + dimension checks performed via code grep + ux-preview cross-reference (see Review Record Verification block). Live multi-viewport verification owed when the MCP comes back online. Per `CLAUDE.md` rule "Frontend = visual verification", spin the dev server and inspect the rendered portfolio screen.
 
   Step 1 — Start dev server (background):
 
@@ -1971,7 +1971,7 @@ Beyond the UI scope, this story closes the brownfield circuit opened by 3-1/3-2/
 
   Step 3 — Final commit (only if all checks pass):
 
-  Commit: `git commit --allow-empty -m "feat(#23): T16 — AC-sealing cross-workspace verification PASS"` (allow-empty because all real changes were committed in T1–T14; this commit is the explicit pass marker referenced by aped-review).
+  Commit: `git commit --allow-empty -m "feat(#23): T16 — AC-sealing cross-workspace verification PASS"` (allow-empty because all real changes were committed in T1–T14; this commit is the explicit pass marker referenced by cadenz-review).
 
   [AC: AC-6, AC-7, AC-9, AC-10, AC-11]
 
@@ -1990,16 +1990,16 @@ Beyond the UI scope, this story closes the brownfield circuit opened by 3-1/3-2/
 - `docs/adr/0010-hooks-orchestration-boundary.md` — Component → Hook → SA hard boundary. Cross-feature data fetches at hook layer only.
 - `docs/adr/0011-packages-reorg-pekulo-namespace.md` — types in `@pekulo/types`, validators in `@pekulo/validators`, contracts in `@pekulo/contracts`.
 
-### Lessons re-applied (verbatim filter — Scope: `aped-story` or `all` or `aped-dev`)
+### Lessons re-applied (verbatim filter — Scope: `cadenz-story` or `all` or `cadenz-dev`)
 
-- **L1 (Scope: aped-story, aped-arch, aped-dev) — `docs/ux-preview/src/App.tsx` is the AUTHORITATIVE design intent.** Applied: the `PortfolioScreen` at line 1449 of `App.tsx` is the canonical layout — hero with `grid-cols-12` 7/5 split, then `Section "Lignes"` with `HeaderAction Plus "Ajouter"`. Forms are NOT in ux-preview — derived from the `account-*-form` precedent in `parametres/_components/` per Fred's validation in story preparation.
-- **L2 (Scope: aped-story, aped-dev, aped-review) — `bun --filter=@pekulo/<short>` is the correct filter syntax.** Applied: every command in T1–T16 uses `bun --filter=@pekulo/web` or `bun --filter='@pekulo/*'`. Story 3-3 surfaced `bun --filter=api` which fails with `No packages matched the filter` — that pitfall is avoided here.
-- **L25 (Scope: aped-arch, aped-dev) — `ensureRequestContext()` is the defensive boundary on every SA.** Applied: every delegator in `holdings-actions.ts` (T1) calls `await ensureRequestContext()` before the oRPC client invocation.
-- **`pekuloColors` 1:1 mirror SSOT** (Scope: aped-dev, aped-arch, aped-review) — applied to the TR-strict palette usage: `$color`, `$colorSecondary`, `$colorTertiary`, `$colorMuted`, `$backgroundCard`, `$backgroundMuted`. `$danger` for destructive states. `$accent` (emerald) reserved STRICTLY for monetary deltas (PnL +/-). No card borders.
-- **TR-strict palette — `$accent` reserved for ± monetary deltas** (Scope: aped-dev, aped-review). Applied: hero PnL color is `$accent` for ≥ 0, `$danger` for < 0. HoldingRow PnL uses the same rule. Confirmation states use `$success` (not `$accent`).
-- **Zero `*.types.ts` inside the route** (Scope: aped-arch, aped-dev, aped-review). Applied: AC-10 enforces this with a `find` grep. Co-located envelope types (`CreateHoldingResult`, `RecordLotResult`, `CloseHoldingResult`) live INSIDE `holdings-actions.ts`.
-- **Typed-error envelopes through the SA boundary** (Scope: aped-arch, aped-dev — precedent: 2-3 T2). Applied: 3 of the 5 delegators (create / recordLot / close) catch `ORPCError` and return `{ ok: false, code, message }`. The hooks narrow on `result.ok` to surface the localised error inline.
-- **No `Number(decimal)`** (Scope: aped-arch, aped-dev — stories 0-6, 1-2, 2-1, 3-1, 5-1, 7-1, 7-3) — N/A here: this story consumes already-coerced numbers from the API (3-1 enforced `decimalToNumber` at the repository boundary). The web tier receives `number` values from `holdingSchema`.
+- **L1 (Scope: cadenz-story, cadenz-arch, cadenz-dev) — `docs/ux-preview/src/App.tsx` is the AUTHORITATIVE design intent.** Applied: the `PortfolioScreen` at line 1449 of `App.tsx` is the canonical layout — hero with `grid-cols-12` 7/5 split, then `Section "Lignes"` with `HeaderAction Plus "Ajouter"`. Forms are NOT in ux-preview — derived from the `account-*-form` precedent in `parametres/_components/` per Fred's validation in story preparation.
+- **L2 (Scope: cadenz-story, cadenz-dev, cadenz-review) — `bun --filter=@pekulo/<short>` is the correct filter syntax.** Applied: every command in T1–T16 uses `bun --filter=@pekulo/web` or `bun --filter='@pekulo/*'`. Story 3-3 surfaced `bun --filter=api` which fails with `No packages matched the filter` — that pitfall is avoided here.
+- **L25 (Scope: cadenz-arch, cadenz-dev) — `ensureRequestContext()` is the defensive boundary on every SA.** Applied: every delegator in `holdings-actions.ts` (T1) calls `await ensureRequestContext()` before the oRPC client invocation.
+- **`pekuloColors` 1:1 mirror SSOT** (Scope: cadenz-dev, cadenz-arch, cadenz-review) — applied to the TR-strict palette usage: `$color`, `$colorSecondary`, `$colorTertiary`, `$colorMuted`, `$backgroundCard`, `$backgroundMuted`. `$danger` for destructive states. `$accent` (emerald) reserved STRICTLY for monetary deltas (PnL +/-). No card borders.
+- **TR-strict palette — `$accent` reserved for ± monetary deltas** (Scope: cadenz-dev, cadenz-review). Applied: hero PnL color is `$accent` for ≥ 0, `$danger` for < 0. HoldingRow PnL uses the same rule. Confirmation states use `$success` (not `$accent`).
+- **Zero `*.types.ts` inside the route** (Scope: cadenz-arch, cadenz-dev, cadenz-review). Applied: AC-10 enforces this with a `find` grep. Co-located envelope types (`CreateHoldingResult`, `RecordLotResult`, `CloseHoldingResult`) live INSIDE `holdings-actions.ts`.
+- **Typed-error envelopes through the SA boundary** (Scope: cadenz-arch, cadenz-dev — precedent: 2-3 T2). Applied: 3 of the 5 delegators (create / recordLot / close) catch `ORPCError` and return `{ ok: false, code, message }`. The hooks narrow on `result.ok` to surface the localised error inline.
+- **No `Number(decimal)`** (Scope: cadenz-arch, cadenz-dev — stories 0-6, 1-2, 2-1, 3-1, 5-1, 7-1, 7-3) — N/A here: this story consumes already-coerced numbers from the API (3-1 enforced `decimalToNumber` at the repository boundary). The web tier receives `number` values from `holdingSchema`.
 
 ### Decisions re-applied from earlier Epic 3 stories
 
@@ -2337,11 +2337,11 @@ The create-form (T6) does NOT enforce `holding.currency === account.currency`. T
 
 ### Ticket sync (post-merge)
 
-After all 16 tasks land and `aped-review` passes, follow `.aped/aped-dev/references/ticket-git-workflow.md`:
+After all 16 tasks land and `cadenz-review` passes, follow `.cadenz/cadenz-dev/references/ticket-git-workflow.md`:
 
 - Close ticket #23 with a comment linking to the merge commit + PR.
 - Update `state.yaml` `sprint.stories.3-4-portfolio-ui.status` to `done` and stamp `completed_at`.
-- `aped-review` (next step) appends a "Story 3-4-portfolio-ui — done" block to `docs/epics-context/epic-3-context.md` § "Previous stories — outcomes" with the canonical fields (Decisions / Files / Contracts / Deviations).
+- `cadenz-review` (next step) appends a "Story 3-4-portfolio-ui — done" block to `docs/epics-context/epic-3-context.md` § "Previous stories — outcomes" with the canonical fields (Decisions / Files / Contracts / Deviations).
 
 ## File List
 
@@ -2446,7 +2446,7 @@ Implemented the `/dashboard/portefeuille` screen end-to-end (hero + répartition
 - **`PekuloPopover.Trigger asChild` does not exist** — the primitive already wraps its children in a `<button>` internally (see `packages/ui/src/primitives/PekuloPopover.tsx:10-33`). The story spec called `<PekuloPopover.Trigger asChild><button …>` which TypeScript rejects (`Property 'asChild' does not exist on type ButtonHTMLAttributes<HTMLButtonElement>`). Resolved by passing `aria-label` + `style` directly to `PekuloPopover.Trigger` (precedent: `parametres/_components/accounts-section.tsx:229`).
 - **`pekuloRadius` import in `lot-form.tsx`** flagged unused by oxlint — story spec imported it but never used it (the radius is consumed inside `form-primitives`, not at the call-site). Removed.
 - **No per-workspace `lint` script** — story spec wrote `bun --filter=@pekulo/web run lint`; the lint script lives only at the monorepo root (`npm run lint` invokes oxlint across all 443 files). Used the root command.
-- **T15 visual verification via `mcp__react-grab-mcp__*`** deferred — the MCP server was listed as "still connecting" at session start and never came online. Surfaced via HTTP probe of `/dashboard/portefeuille` (307 → /login on unauth, expected) and via browser feedback from Alex (post-merge polish pass). `aped-review` should pick up the visual audit.
+- **T15 visual verification via `mcp__react-grab-mcp__*`** deferred — the MCP server was listed as "still connecting" at session start and never came online. Surfaced via HTTP probe of `/dashboard/portefeuille` (307 → /login on unauth, expected) and via browser feedback from Alex (post-merge polish pass). `cadenz-review` should pick up the visual audit.
 - **`apps/api` port moved 3001 → 3005** (set in `.env.local` only — gitignored). Local 3001 was squatted by another Bun dev server outside the Pekulo repo; `apps/api`'s `env.PORT` default of 3001 reads from env, so adding `PORT=3005` + `API_BASE_URL=http://127.0.0.1:3005` to `.env.local` rerouted both sides without code changes.
 - **Post-feedback polish (6 commits after T16 AC-sealing)** : `125b4e8` scrollable dialog forms (8-field form was overflowing), `421d7ab` cap-shell route-aware nav + hide top-tabs off-root, `1bee1eb` sticky submit footer outside scroll area, `dd3d5f0` form-primitives padding bump, `dbca221` submit pill 44px + centered + hover/focus/active states via `submit-pill.module.css`. Driven by Alex's review feedback + `ui-ux-pro-max` + `web-design-guidelines` skill guidance. None of these touch ACs; they polish UX gaps the story spec did not enumerate.
 - **`cap-shell.tsx` nav rail "Cap" no-op fix** is pre-existing scope creep (the bug was latent since 1-4 — clicking "Cap" did nothing). Surfaced because 3-4 added the first cross-route navigation source. Fix: `handleNav("cap")` now `router.push("/dashboard")` ; top-tabs Cap/Patrimoine hidden via `usePathname()` on sub-routes; `navActiveKey` derived from pathname.
@@ -2496,7 +2496,7 @@ AC-sealing greps (T16):
 - AC-7 PASS — `ls apps/web/src/lib/actions` returns "No such file or directory"
 - AC-10 PASS — `find apps/web/src/app/(cap)/dashboard/portefeuille -name "*.types.ts"` returns empty
 
-T15 visual verification deferred to `aped-review` (react-grab MCP server never connected this session); Alex did a manual browser pass and reported 3 UX issues that were addressed in the post-feedback polish commits (form overflow, cap-shell nav, submit CTA proportions).
+T15 visual verification deferred to `cadenz-review` (react-grab MCP server never connected this session); Alex did a manual browser pass and reported 3 UX issues that were addressed in the post-feedback polish commits (form overflow, cap-shell nav, submit CTA proportions).
 
 ## Review Record
 

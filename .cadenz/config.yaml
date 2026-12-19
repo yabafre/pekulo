@@ -5,7 +5,7 @@ communication_language: french
 document_output_language: english
 cadenz_path: .cadenz
 output_path: docs
-cadenz_version: 7.3.2
+cadenz_version: 7.6.1
 
 # Integrations
 ticket_system: github-issues
@@ -160,3 +160,9 @@ sync_logs:
 # Default tracks `output_path` so the sister file lives next to state.yaml.
 state:
   corrections_path: "docs/state-corrections.yaml"
+
+# Skill catalog mode (7.5.0).
+#   compat    — scaffolds all 45 skills (20 canonical + 25 non-auto-routed compat aliases)
+#   canonical — scaffolds ONLY the 20 canonical skills (switch via `cadenz --update --prune-retired`)
+skills:
+  mode: compat

@@ -1,0 +1,1 @@
+{"id": "evt_mig_eefed0", "ts": "2026-10-22T20:04:00Z", "story": "11-5-ai-transparency-notice", "kind": "status", "status": "done", "ticket": "#52", "depends_on": ["6-3-llm-opt-in", "6-4-llm-suggestion-ui"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 11}

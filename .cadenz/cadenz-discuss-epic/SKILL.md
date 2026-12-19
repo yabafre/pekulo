@@ -9,10 +9,13 @@ allowed-paths:
 license: MIT
 metadata:
   author: yabafre
-  version: 7.3.2
+  version: 7.6.1
+disable-model-invocation: true
+superseded-by: cadenz-epics
 ---
-
 <!-- AUTO-GENERATED from SKILL.md.tmpl. Edits will be overwritten. Run: npm run gen:skill-docs -->
+
+> **Compatibility alias (v7.5):** Superseded by `cadenz-epics`. Automatic model routing is disabled (`disable-model-invocation: true`); explicit `/cadenz-discuss-epic` invocation remains supported through v7.x and is scheduled for retirement in v8.0 (see `.cadenz/retired.toml`).
 
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
 
@@ -94,7 +97,6 @@ You are a spec document reviewer. Verify these epic-level implementation decisio
 ```
 
 When the reviewer returns:
-
 - **Approved** — proceed to step 5. Surface recommendations (advisory) but do not block.
 - **Issues Found** — fix flagged issues inline (or `[O]verride` with a recorded reason), then re-dispatch ONCE. If the second pass still flags issues, HALT and present them to the user for adjudication.
 

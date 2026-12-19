@@ -17,7 +17,7 @@ mutates_state: false
 
 The Review Record will be persisted in step 05 (inside the story file). **Do not write a separate file.**
 
-> **Writing discipline.** Read `.cadenz/cadenz-skills/writing-discipline.md` before drafting. Lead with the verdict and the _one thing_ that matters. Per-finding lines: severity + file:line + one-sentence rationale + fix-or-defer. No padding.
+> **Writing discipline.** Read `.cadenz/cadenz-skills/writing-discipline.md` before drafting. Lead with the verdict and the *one thing* that matters. Per-finding lines: severity + file:line + one-sentence rationale + fix-or-defer. No padding.
 
 If `OVERRIDE_REASON` was captured in step 03, the report opens with:
 
@@ -37,12 +37,11 @@ Then the report:
 ### Findings
 
 #### {SEVERITY}
-
 - {1-sentence description} [file:line]
   - Source: {auditor}
   - Suggested fix: {how}
   - Decision: [pending]
-    …
+…
 ```
 
 Show this inline. **Do not change story status here.**

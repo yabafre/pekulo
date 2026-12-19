@@ -49,25 +49,25 @@ Three consecutive test failures on the same task means your approach is wrong, n
 
 ## RED FLAGS — STOP IF YOU CATCH YOURSELF THINKING THESE
 
-| Phrase                                             | Why it's wrong                                                                                                                                                                                                                  |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| "Test framework unavailable, I'll add tests after" | Tests-after is a different skill from TDD. The 5-gate is non-negotiable.                                                                                                                                                        |
-| "This change is too small to need a test"          | Small changes are where untested regressions hide.                                                                                                                                                                              |
-| "The existing code has no tests so it's fine"      | The deficit is the bug. Add tests for what you touch.                                                                                                                                                                           |
-| "I'll just add a `// TODO: test this`"             | TODO is a banned placeholder, not a plan.                                                                                                                                                                                       |
-| "I already manually tested it"                     | Manual testing is not regression coverage.                                                                                                                                                                                      |
-| "Tests pass on first run"                          | First-run pass means no RED was witnessed — likely tests-after dressed up as TDD. Re-read the test, intentionally break the implementation it covers, and re-run; you must see it go RED before you trust GREEN.                |
-| "I'll create a helper to handle this"              | Capability substitution: absorbing target-system responsibility into a helper instead of forcing structure into schema/state/policy. If the spec says "the database enforces X", write a migration — don't wrap it in a helper. |
-| "Let me check the codebase first"                  | Frozen-codebase risk: if you haven't run `git pull` or `git log -1` since session start, your mental model may be stale. Run a freshness probe before any file read.                                                            |
+| Phrase | Why it's wrong |
+|--------|----------------|
+| "Test framework unavailable, I'll add tests after" | Tests-after is a different skill from TDD. The 5-gate is non-negotiable. |
+| "This change is too small to need a test" | Small changes are where untested regressions hide. |
+| "The existing code has no tests so it's fine" | The deficit is the bug. Add tests for what you touch. |
+| "I'll just add a `// TODO: test this`" | TODO is a banned placeholder, not a plan. |
+| "I already manually tested it" | Manual testing is not regression coverage. |
+| "Tests pass on first run" | First-run pass means no RED was witnessed — likely tests-after dressed up as TDD. Re-read the test, intentionally break the implementation it covers, and re-run; you must see it go RED before you trust GREEN. |
+| "I'll create a helper to handle this" | Capability substitution: absorbing target-system responsibility into a helper instead of forcing structure into schema/state/policy. If the spec says "the database enforces X", write a migration — don't wrap it in a helper. |
+| "Let me check the codebase first" | Frozen-codebase risk: if you haven't run `git pull` or `git log -1` since session start, your mental model may be stale. Run a freshness probe before any file read. |
 
 ## RATIONALIZATIONS — RECOGNIZE AND REJECT
 
-| Excuse                                   | Reality                                                              |
-| ---------------------------------------- | -------------------------------------------------------------------- |
-| "Tests after achieve the same goal"      | Tests-after rarely fail on the right path the first time.            |
-| "I'll fix the test in the next task"     | You won't. Next-task you is busy with next-task work.                |
-| "The dev agent reported tests passing"   | If you didn't capture the output in this message, it's not evidence. |
-| "Just this once, I'll skip the RED step" | "Just this once" appears every time and erodes the discipline.       |
+| Excuse | Reality |
+|--------|---------|
+| "Tests after achieve the same goal" | Tests-after rarely fail on the right path the first time. |
+| "I'll fix the test in the next task" | You won't. Next-task you is busy with next-task work. |
+| "The dev agent reported tests passing" | If you didn't capture the output in this message, it's not evidence. |
+| "Just this once, I'll skip the RED step" | "Just this once" appears every time and erodes the discipline. |
 
 ## PRE-IMPLEMENTATION CHECKLIST
 
@@ -79,7 +79,7 @@ Verify you can check every box. If you can't, go back and gather more context.
 - [ ] **Test strategy clear** — you know WHERE to put tests and WHAT to assert for each AC.
 - [ ] **No ambiguity** — if anything is unclear, HALT and ask before proceeding.
 - [ ] **Branch verified** — feature branch checked out (verified in step 01), clean working tree confirmed via `git status --porcelain | grep -v '^??' | head -1` empty.
-- [ ] **Lessons applied** — each loaded lesson with scope `cadenz-dev` or `all` is reflected as a check above (e.g. _"Per Epic 1's lesson, error states test exists?"_).
+- [ ] **Lessons applied** — each loaded lesson with scope `cadenz-dev` or `all` is reflected as a check above (e.g. *"Per Epic 1's lesson, error states test exists?"*).
 
 ## REVIEW CONTINUATION CHECK
 

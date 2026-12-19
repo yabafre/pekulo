@@ -5,7 +5,7 @@
 **Source:** ticket
 **Ticket:** #117
 **Ticket URL:** https://github.com/yabafre/pekulo/issues/117
-**Origin:** aped-story
+**Origin:** cadenz-story
 **Branch:** feature/117-12-4-advisory-private-page
 
 ## User Story

@@ -5,7 +5,7 @@
 **Source:** ticket
 **Ticket:** #116
 **Ticket URL:** https://github.com/yabafre/pekulo/issues/116
-**Origin:** aped-story
+**Origin:** cadenz-story
 **Branch:** feature/116-12-3-advisory-llm-surface
 
 ## User Story
@@ -908,25 +908,25 @@ Successfully implemented Story 12-3 (advisory LLM surface):
 #### Resolved
 - [HIGH] Grounding validator false-positives on recommendation IDs > 10, tickers and holding labels [apps/api/src/modules/advisory/advisory-grounding-validator.ts:92-112]
   - Source: Code & Edge Auditor
-  - Resolution: `5083cbf` fix(116): eliminate grounding validator false-positives [aped-review]
+  - Resolution: `5083cbf` fix(116): eliminate grounding validator false-positives [cadenz-review]
 - [HIGH] Grounding validator failure on negative numbers / losses in financial snapshot [apps/api/src/modules/advisory/advisory-grounding-validator.ts:10-18]
   - Source: Edge Auditor
-  - Resolution: `5083cbf` fix(116): eliminate grounding validator false-positives [aped-review]
+  - Resolution: `5083cbf` fix(116): eliminate grounding validator false-positives [cadenz-review]
 - [HIGH] Fragile markdown code-fence parsing in advisory LLM service [apps/api/src/modules/advisory/advisory-llm.service.ts:96-99]
   - Source: Code & Edge Auditor
-  - Resolution: `5d6c79b` fix(116): harden json fence parsing and client timeout [aped-review]
+  - Resolution: `5d6c79b` fix(116): harden json fence parsing and client timeout [cadenz-review]
 - [LOW] Hardcoded 10-second timeout on 2048-token advisory LLM client [apps/api/src/modules/llm/services/third-party-client.ts:19, 26-30]
   - Source: Edge Auditor
-  - Resolution: `5d6c79b` fix(116): harden json fence parsing and client timeout [aped-review]
+  - Resolution: `5d6c79b` fix(116): harden json fence parsing and client timeout [cadenz-review]
 - [LOW] Substring matching in provider posture assertion [apps/api/src/modules/advisory/advisory-posture.ts:22-24]
   - Source: Edge Auditor
-  - Resolution: `5d6c79b` fix(116): harden json fence parsing and client timeout [aped-review]
+  - Resolution: `5d6c79b` fix(116): harden json fence parsing and client timeout [cadenz-review]
 - [LOW] Advisory LLM types not re-exported from `@pekulo/types` [packages/types/src/advisory/advisory.types.ts:1-19]
   - Source: Code Auditor
-  - Resolution: `75a5ec1` fix(116): re-export advisory LLM types and clean module stub [aped-review]
+  - Resolution: `75a5ec1` fix(116): re-export advisory LLM types and clean module stub [cadenz-review]
 - [LOW] Unconfigured fallback stub in advisory module queries database with empty userId [apps/api/src/modules/advisory/advisory.module.ts:71]
   - Source: Edge Auditor
-  - Resolution: `75a5ec1` fix(116): re-export advisory LLM types and clean module stub [aped-review]
+  - Resolution: `75a5ec1` fix(116): re-export advisory LLM types and clean module stub [cadenz-review]
 
 #### Dismissed
 - [LOW] Pre-existing doc-sync gap for ADR-0016 in PRD and Architecture [docs/epics-context/epic-12-context.md:9]

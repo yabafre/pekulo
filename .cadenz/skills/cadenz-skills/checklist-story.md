@@ -1,6 +1,6 @@
 # cadenz-story — Completion Gate
 
-- [ ] **Branch refusal-on-main respected** — never created a story on main/master/prod/production/develop/release/\*/DETACHED
+- [ ] **Branch refusal-on-main respected** — never created a story on main/master/prod/production/develop/release/*/DETACHED
 - [ ] **Feature branch created** before writing the story file (solo mode) OR pre-existing in worktree mode
 - [ ] **Branch name follows convention** feature/{ticket}-{slug} (or feature/none-{slug} when ticket_system=none)
 - [ ] **Step-0 quote** present in Dev Notes for every modified file (or "none — new file" for greenfield)

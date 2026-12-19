@@ -1,0 +1,1 @@
+{"id": "evt_mig_e1c591", "ts": "2026-06-17T09:19:36Z", "story": "8-2-theme-language-prefs", "kind": "status", "status": "done", "ticket": "#43", "depends_on": ["8-1-supabase-auth-flows", "0-10-pekulo-ui-migration"], "worktree": null, "note": "Migrated from docs/state.yaml", "epic": 8}

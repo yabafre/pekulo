@@ -13,7 +13,7 @@ mutates_state: false
 
 # Step 2: Discovery + Out-of-Scope KB Scan
 
-## MANDATORY EXECUTION RULES (READ FIRST):
+## Execution Rules
 
 - 🛑 If `.cadenz/.last-test-exit` is missing, run `run-tests.sh` once before continuing
 - 🛑 OOS-KB match → present user `[K]` / `[O]` / `[U]` menu; `[K]` aborts immediately

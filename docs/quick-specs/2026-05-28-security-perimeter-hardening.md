@@ -51,7 +51,7 @@ deps, and introduce no new architectural pattern.
 - Vitest unit: invoke `proxy(request)` for an authed and an anon request; assert all AC-2 headers + the CSP-Report-Only header on the returned response (and on the redirect path).
 - API: assert `/openapi` is absent (404) under a production-like `NODE_ENV` and present under `development` (test the gate predicate, not Scalar internals).
 - Manual smoke (dev): load the app, open the console, confirm the Report-Only CSP fires no violation that would break Tamagui styling or the theme script before any future flip-to-enforce.
-- Regression: full `bash .aped/aped-dev/scripts/run-tests.sh` green.
+- Regression: full `bash .cadenz/cadenz-dev/scripts/run-tests.sh` green.
 
 ## Result
 
@@ -76,7 +76,7 @@ AC verification:
 - **AC-4** ⚠️ config gate `app.ts` `enabled` flag (confirmed in `@elysiajs/openapi@1.4.15` types) + `tsc --noEmit` green. NOT covered by an automated test — booting the server to assert `/openapi` → 404 would need an exported app factory (out of quick scope). Recommend a manual `curl` against a prod-env boot during the smoke test.
 - **AC-5** ✅ `.env.example` `ALLOWED_ORIGIN=https://app.pekulo.example` + comment.
 
-Evidence: new tests 11/11; full web suite 62 files / 126 tests green; api suite 636 / 0 fail; `tsc --noEmit` green on both web + api. `.aped/.last-test-exit = 0`.
+Evidence: new tests 11/11; full web suite 62 files / 126 tests green; api suite 636 / 0 fail; `tsc --noEmit` green on both web + api. `.cadenz/.last-test-exit = 0`.
 
 Follow-ups (routed OUT of this quick):
 

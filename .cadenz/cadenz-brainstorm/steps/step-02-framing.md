@@ -24,7 +24,6 @@ At the top of `docs/brainstorm/session-{date}.md`:
 
 ```markdown
 # Brainstorm — {topic}
-
 Date: {date}
 Target: {what}
 Lens: {perspective}

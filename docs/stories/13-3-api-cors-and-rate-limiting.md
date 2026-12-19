@@ -9,7 +9,7 @@ stepsCompleted: [1, 2, 3, 4, 5, 6]
 **Source:** ticket
 **Ticket:** #173
 **Ticket URL:** https://github.com/yabafre/pekulo/issues/173
-**Origin:** aped-story
+**Origin:** cadenz-story
 **Branch:** feature/173-13-3-api-cors-and-rate-limiting
 **Complexity:** M
 
@@ -2565,7 +2565,7 @@ Every task is TDD: write the test block first, run it RED, write the implementat
   - Lesson 2026-05-04: never annotate Elysia returns with bare `: Elysia` (use inferred returns; `AnyElysia` at boundaries).
   - Lesson 2026-06-02: test window expiry with an injected clock, never `sleep`.
   - Lesson 2026-06-01: run `bun --filter='@pekulo/api' run typecheck` explicitly before committing.
-- **Commit prefix:** `feat(#173): …`, `chore(#173): …`, `docs(#173): …` (per `.aped/aped-dev/references/ticket-git-workflow.md`).
+- **Commit prefix:** `feat(#173): …`, `chore(#173): …`, `docs(#173): …` (per `.cadenz/cadenz-dev/references/ticket-git-workflow.md`).
 
 ### File Structure Decisions
 

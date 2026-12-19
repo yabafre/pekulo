@@ -9,9 +9,8 @@ allowed-paths:
 license: MIT
 metadata:
   author: yabafre
-  version: 7.3.2
+  version: 7.6.1
 ---
-
 <!-- AUTO-GENERATED from SKILL.md.tmpl. Edits will be overwritten. Run: npm run gen:skill-docs -->
 
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
@@ -23,7 +22,6 @@ Live dashboard for the pipeline and parallel sprint. Read-only — never writes,
 ## On Activation
 
 Before any other action, read `.cadenz/config.yaml` and resolve:
-
 - `{user_name}` — for greeting and direct address
 - `{communication_language}` — for ALL conversation with the user
 - `{document_output_language}` — for artefacts written under `docs/`
@@ -49,7 +47,6 @@ Before any other action, read `.cadenz/config.yaml` and resolve:
      REVIEW_LIMIT=$(yq '.sprint.review_limit // 2' docs/state.yaml)
    fi
    ```
-
 2. Read `.cadenz/cadenz-status/references/status-format.md` for display conventions
 3. Probe optional tooling once: `command -v workmux >/dev/null` — if available, surface a "Live agents: `workmux dashboard`" hint in the header so the user knows where the fuller TUI view is.
 
@@ -94,14 +91,12 @@ For each story with `status in {in-progress, review-queued, review}` AND a non-n
 ```
 
 Gather this by:
-
 - `git -C {worktree} log -1 --format='%ar — %s'` for last commit
 - `git -C {worktree} status --porcelain | wc -l` for dirty count
 - Read **`<worktree>/.cadenz/.last-test-exit`** (canonical path; written by `.cadenz/cadenz-dev/scripts/run-tests.sh` after every run). If absent or older than 10 min: mark `tests: unknown` (do not re-run from cadenz-status). If present and fresh: parse the file's first line as `<exit-code>` and report `tests: ✓ passing` for `0`, `tests: ✗ failing` for any non-zero. Never invent a different cache file (legacy paths like `coverage/lcov.info` or `tap-output.txt` are not the source of truth — `.cadenz/.last-test-exit` is).
 - Ticket status via `gh`/`glab`/linear as per `ticket_system`
 
 For stories in `review`, also show:
-
 ```
   Review: 5 findings (HIGH×2, MEDIUM×2, LOW×1) · auditors: Spec, Code, Edge
 ```
@@ -192,12 +187,12 @@ else
 fi
 ```
 
-| Local                   | Remote expected |
-| ----------------------- | --------------- |
-| pending / ready-for-dev | Backlog / Todo  |
-| in-progress             | In Progress     |
-| review-queued / review  | In Review       |
-| done                    | Done            |
+| Local | Remote expected |
+|-------|-----------------|
+| pending / ready-for-dev | Backlog / Todo |
+| in-progress | In Progress |
+| review-queued / review | In Review |
+| done | Done |
 
 If divergent, surface: `⚠ 1-2 local=in-progress, ticket=Done — investigate`. Do not fix automatically.
 

@@ -71,11 +71,18 @@ fi
 STATE_FILE="$PROJECT_ROOT/$OUTPUT_PATH/state.yaml"
 OUTPUT_DIR="$PROJECT_ROOT/$OUTPUT_PATH"
 
-# ── Read + validate current phase ──────────────────────────────────────────
-# Whitelist guards against garbage (or injected) values in state.yaml flowing
-# into the context we hand back to Claude.
+# ── Read + validate current phase (JSONL primary, state.yaml fallback) ─────
+# Whitelist guards against garbage (or injected) values flowing into the
+# context we hand back to Claude.
 CURRENT_PHASE="none"
-if [[ -f "$STATE_FILE" ]]; then
+PIPELINE_JSONL="$OUTPUT_DIR/events/_pipeline.jsonl"
+if [[ -f "$PIPELINE_JSONL" ]]; then
+  RAW_PHASE=$(grep -o '"phase"[[:space:]]*:[[:space:]]*"[^"]*"' "$PIPELINE_JSONL" 2>/dev/null | tail -n 1 | sed 's/.*"phase"[[:space:]]*:[[:space:]]*"//;s/"$//' || true)
+  case "$RAW_PHASE" in
+    none|brainstorm|analyze|context|prd|ux|arch|architecture|epics|stories|sprint|dev|review|ship|retro) CURRENT_PHASE="$RAW_PHASE" ;;
+    *)                                                                                                  CURRENT_PHASE="none" ;;
+  esac
+elif [[ -f "$STATE_FILE" ]]; then
   RAW_PHASE=$(grep 'current_phase:' "$STATE_FILE" 2>/dev/null | head -n 1 | sed 's|.*current_phase:[[:space:]]*||;s|["'\'']||g;s|[[:space:]]*$||' || true)
   case "$RAW_PHASE" in
     none|brainstorm|analyze|context|prd|ux|arch|architecture|epics|stories|sprint|dev|review|ship|retro) CURRENT_PHASE="$RAW_PHASE" ;;

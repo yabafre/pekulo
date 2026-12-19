@@ -6,9 +6,12 @@ allowed-tools: "Read Edit Write Bash Grep Glob"
 allowed-paths:
   write: ["docs/**", ".cadenz/**"]
   read-only: ["src/**", "tests/**", "package.json"]
+disable-model-invocation: true
+superseded-by: cadenz-from-ticket
 ---
-
 <!-- AUTO-GENERATED from SKILL.md.tmpl. Edits will be overwritten. Run: npm run gen:skill-docs -->
+
+> **Compatibility alias (v7.5):** Superseded by `cadenz-from-ticket`. Automatic model routing is disabled (`disable-model-invocation: true`); explicit `/cadenz-triage` invocation remains supported through v7.x and is scheduled for retirement in v8.0 (see `.cadenz/retired.toml`).
 
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
 
@@ -28,13 +31,13 @@ See [`ETHOS.md` § cadenz-triage](../ETHOS.md#cadenz-triage) — three laws: evi
 
 Read the issue/bug/request. Extract:
 
-| Field                 | Source                                                       |
-| --------------------- | ------------------------------------------------------------ |
-| **Title**             | Issue title or user description                              |
-| **Reporter**          | Who surfaced this (user, CI, monitor, self)                  |
-| **Reproduction**      | Steps to reproduce, or "not applicable" for feature requests |
-| **Evidence**          | Error output, screenshot, log line, test failure             |
-| **Affected artefact** | Which file/skill/hook/script is involved                     |
+| Field | Source |
+|---|---|
+| **Title** | Issue title or user description |
+| **Reporter** | Who surfaced this (user, CI, monitor, self) |
+| **Reproduction** | Steps to reproduce, or "not applicable" for feature requests |
+| **Evidence** | Error output, screenshot, log line, test failure |
+| **Affected artefact** | Which file/skill/hook/script is involved |
 
 If ANY field is missing, ask the user before proceeding. Do not infer.
 
@@ -47,7 +50,6 @@ Read the current sprint/epic scope:
 3. If either file is missing, report "scope unknown — ask user" (never assume in-scope).
 
 **Decision gate:**
-
 - If the affected artefact is NOT in the current epic's file set → **OUT OF SCOPE** → Step 5.
 - If the affected artefact IS in scope → continue to Step 3.
 - If uncertain → ask the user. Never assume scope.
@@ -56,27 +58,27 @@ Read the current sprint/epic scope:
 
 Assign classification based on evidence (not intuition):
 
-| Classification | Criteria                                                                    |
-| -------------- | --------------------------------------------------------------------------- |
-| **REGRESSION** | Worked before, broken now. `git bisect` identifies the breaking commit.     |
-| **BUG**        | Never worked as specified. The spec says X, the code does Y. Cite both.     |
-| **FEATURE**    | Not in any spec. The user wants new behavior.                               |
-| **QUESTION**   | Ambiguity in spec or docs. No code change needed — docs/spec clarification. |
-| **DUPLICATE**  | Same root cause as an existing triage record. Cite the original.            |
+| Classification | Criteria |
+|---|---|
+| **REGRESSION** | Worked before, broken now. `git bisect` identifies the breaking commit. |
+| **BUG** | Never worked as specified. The spec says X, the code does Y. Cite both. |
+| **FEATURE** | Not in any spec. The user wants new behavior. |
+| **QUESTION** | Ambiguity in spec or docs. No code change needed — docs/spec clarification. |
+| **DUPLICATE** | Same root cause as an existing triage record. Cite the original. |
 
 ### Step 4: Route
 
 Based on classification + scope:
 
-| Classification | In Scope | Route                                                            |
-| -------------- | -------- | ---------------------------------------------------------------- |
-| REGRESSION     | yes      | **BLOCKER** → `cadenz-debug` immediately. Block current story.   |
-| BUG            | yes      | **HIGH** → create story via `cadenz-story`, add to current epic. |
-| BUG            | no       | **DEFER** → Step 5 (out-of-scope).                               |
-| FEATURE        | yes      | **MEDIUM** → `cadenz-brainstorm` → PRD flow.                     |
-| FEATURE        | no       | **DEFER** → Step 5.                                              |
-| QUESTION       | any      | **LOW** → resolve inline, update docs. No story needed.          |
-| DUPLICATE      | any      | **CLOSE** → link to original, no action.                         |
+| Classification | In Scope | Route |
+|---|---|---|
+| REGRESSION | yes | **BLOCKER** → `cadenz-debug` immediately. Block current story. |
+| BUG | yes | **HIGH** → create story via `cadenz-story`, add to current epic. |
+| BUG | no | **DEFER** → Step 5 (out-of-scope). |
+| FEATURE | yes | **MEDIUM** → `cadenz-brainstorm` → PRD flow. |
+| FEATURE | no | **DEFER** → Step 5. |
+| QUESTION | any | **LOW** → resolve inline, update docs. No story needed. |
+| DUPLICATE | any | **CLOSE** → link to original, no action. |
 
 ### Step 5: Out-of-Scope Routing
 
@@ -122,9 +124,9 @@ Write `docs/triage-decision.md`:
 
 ## Red Flags
 
-| Thought                    | Problem                                                      |
-| -------------------------- | ------------------------------------------------------------ |
-| "This is obviously a P1"   | No evidence cited. Do Step 1 first.                          |
+| Thought | Problem |
+|---|---|
+| "This is obviously a P1" | No evidence cited. Do Step 1 first. |
 | "I'll just fix it quickly" | Triage first. Quick fixes without triage create scope drift. |
-| "It's probably in scope"   | Check the epics file. "Probably" is not evidence.            |
-| "I'll defer this later"    | Route to .out-of-scope NOW. "Later" means "never".           |
+| "It's probably in scope" | Check the epics file. "Probably" is not evidence. |
+| "I'll defer this later" | Route to .out-of-scope NOW. "Later" means "never". |
