@@ -2274,3 +2274,79 @@ Extracted the projection/gap/compass math into a zero-dependency `@pekulo/financ
 - `bun --filter='@pekulo/web' run test` → 132/134 files passed before fixing test `cleanup()` / nbsp regex; targeted re-run `hypothesis-card.test.tsx` + `hypothesis-settings.test.tsx` → 8 passed (2 files, exit 0)
 - `node .cadenz/scripts/cadenz-rt.mjs ui-lint <6 changed UI files>` → 0 issues (exit 0)
 
+## Review Record
+
+**Date:** 2026-12-19
+**Auditors:** Spec, Code, Edge & Hallucination, Aria
+**Verdict:** APPROVED (pending user confirmation to flip story status `review` → `done`)
+
+### Findings
+
+#### Resolved (`632d074f`)
+
+- [MAJOR] `PekuloSegmentedControl` web icons frozen to dark-mode hex colors (`1.17:1` active icon contrast in light mode) [packages/ui/src/components/PekuloSegmentedControl/PekuloSegmentedControl.tsx:118-121]
+  - Source: Aria
+  - Resolution: `632d074f` — removed `useTheme()`, switched icon stroke to `var(--color)` / `var(--colorSecondary)`, updated snapshot & added CSS-var assertion in `PekuloSegmentedControl.a11y.test.tsx`.
+- [MAJOR] `recordProjection` with negative `perfEtfAnnuelle` broke `hypothesis.get` oRPC output validation (HTTP 500) [apps/api/src/modules/hypothesis/hypothesis.service.ts:97-102]
+  - Source: Edge & Hallucination
+  - Resolution: `632d074f` — clamped `rowToHypotheses` `perfEtfAnnuelle` with `Math.max(0, decimalToNumber(...))` + regression unit test.
+- [MAJOR] AC-3 real-basis invariance and transparency copy lacked test proof [apps/api/src/modules/dashboard/dashboard.service.test.ts:501-523, apps/web/src/app/(cap)/dashboard/_hypothesis/_components/hypothesis-card.test.tsx]
+  - Source: Spec, Code
+  - Resolution: `632d074f` — added nominal-mode `getHypothesisGap` test (`finalEur: 950_000 > objectif: 800_000 > realFinalEur: 700_000`) and full `HypothesisCard` tests covering explainer, AMF disclaimer, legend, and toggle stability.
+- [MAJOR] AC-8 `apps/web` declared `@pekulo/finance` without importing it and duplicated `(1 + inflationRate) ** p.year` [packages/finance/src/math.ts:55-70, apps/web/src/app/(cap)/dashboard/_hypothesis/_lib/build-chart-model.ts:1-60]
+  - Source: Spec
+  - Resolution: `632d074f` — exported `scaleByInflation` from `@pekulo/finance` and used it in both `projection.ts` and `build-chart-model.ts` (`apps/web` now compiles and executes `@pekulo/finance`).
+- [MAJOR] Real-service DB column read (`Prisma.Decimal` / `"nominal"`), `annualFeeDrag` → `feeDrag`, and `finance-error.ts` lacked test coverage [apps/api/src/modules/hypothesis/hypothesis.service.test.ts, apps/api/src/common/finance-error.test.ts]
+  - Source: Code
+  - Resolution: `632d074f` — added non-default `Prisma.Decimal` / nominal `getProjection`, non-default `annualFeeDrag` upsert, `toHypothesisError` integration test, and `finance-error.test.ts`.
+- [MINOR] Sub-euro shortfall could render `"Il manque 0 € / mois"` / `"0 € vs required cap"` [apps/web/src/app/(cap)/dashboard/_hypothesis/_components/hypothesis-card.tsx:101-108]
+  - Source: Code, Edge & Hallucination
+  - Resolution: `632d074f` — rounded misses up with `Math.ceil(Math.abs(delta))` and gated `showGap` on `Math.round(gapEur) > 0`.
+- [MINOR] `PekuloSegmentedControl` 375px wrapping/clipping risk, dead `tabIndex` on unmatched value, CSS `/ 0` on empty `options`, missing `Home`/`End` & keyboard tests, native `paddingHorizontal` [packages/ui/src/components/PekuloSegmentedControl/PekuloSegmentedControl.tsx]
+  - Source: Aria, Edge & Hallucination
+  - Resolution: `632d074f` — added `minWidth: 0`, `minHeight: 36`, `whiteSpace="nowrap"`, `numberOfLines={1}`, empty-options `return null`, `tabIndex={index === activeIndex ? 0 : -1}`, `Home`/`End` navigation, native parity, and a11y unit tests.
+- [MINOR] Scenario band & toggle lacked legend, descriptive `chartAria`, and `aria-live` announcement [apps/web/src/app/(cap)/dashboard/_hypothesis/_components/hypothesis-card.tsx:136-181]
+  - Source: Aria
+  - Resolution: `632d074f` — added TR-strict monochrome legend, parameterized `card.chartAria` with `{mode}`, and polite `role="status"` live announcement.
+- [MINOR] `scenarioSpread` unit in `HypothesisSettings` mismatched `± pts`/`pp` [apps/web/src/app/(cap)/dashboard/_hypothesis/_components/hypothesis-settings.tsx:84]
+  - Source: Aria
+  - Resolution: `632d074f` — added `settings.spreadValue` (`±\u00a0{spread}\u00a0pts` / `±\u00a0{spread}\u00a0pp`) and nbsp after `±` in `fr.json`/`en.json`.
+- [MINOR] `buildChartModel` did not guard `projection.points.length < gap.requiredPoints.length` [apps/web/src/app/(cap)/dashboard/_hypothesis/_lib/build-chart-model.ts:43-52]
+  - Source: Edge & Hallucination
+  - Resolution: `632d074f` — aligned series to `sharedLength = Math.min(...)` with regression test.
+- [MINOR] AC-5 / AC-9 / AC-1 / AC-2 / AC-4 / AC-7 test-depth gaps [packages/finance/src/projection.test.ts, packages/validators/src/hypothesis/hypothesis.schemas.test.ts, apps/api/src/modules/hypothesis/hypothesis.integration.test.ts]
+  - Source: Spec
+  - Resolution: `632d074f` — asserted per-scenario `annualRate`/`netRate`/`realRate` (Fisher), all-scenario AC-1 parity & AC-2 uncompounded offset, per-year AC-4 linear limit, and AC-7 `-0.5`/`-0.49`/`1`/`1.01` bounds.
+- [MINOR] `toCompassError` collapsed non-wealth `FinanceErrorCode`s to `INVALID_TARGET` [apps/api/src/common/finance-error.ts:19-20]
+  - Source: Code
+  - Resolution: `632d074f` — documented intentional HTTP 400 collapse matching existing `CompassError` surface.
+- [MINOR] Story doc-sync & traceability drift after `ce99e2ef` [docs/stories/14-1-shared-finance-real-projection.md]
+  - Source: Spec
+  - Resolution: `632d074f` — synced frontmatter `status: review`, removed duplicate blank `## Dev Agent Record`, reconciled `## File List` / `### Files changed` (0 missing / 0 extra vs `git diff main...HEAD`), and refreshed test output.
+- [LOW] Unused `objectif: true` select in `getProjection`, stale `HypothesisGap.projectedFinalEur` JSDoc, `-0,00` % formatting, unmemoized `Intl.NumberFormat`, stale `hypothesis-actions.envelope.test.ts` mock fixture
+  - Source: Spec, Code, Edge & Hallucination
+  - Resolution: `632d074f` — all cleaned up; 0 regressions.
+
+#### Noted / Pre-Deploy Reminder
+
+- [MINOR] Migration `20261209120000_add_hypothesis_real_projection` has no SQL `CHECK` constraints (left forward-only) and live `prisma migrate deploy` + real DB write verification must run against target DB before production release.
+  - Source: Code
+- [LOW] Non-blocking notes: `build-chart-model.ts:28` reverse `nominal → real` division inline; `projection.ts:163-170` two linear passes in nominal mode; `build-chart-model.ts:67` `capMarker.year` during transient truncation; pre-existing `chartPlan` SSOT contrast token; reverted `.aped/checkins/10-7-...jsonl` commit churn.
+
+### Verification
+
+- `bun run typecheck` → `11 successful, 11 total` (exit `0`)
+- `bun run lint` → `0 errors, 3 warnings` (pre-existing, 1338 files, exit `0`)
+- `bun --filter='@pekulo/finance' run test` → `25 passed` (4 files, exit `0`)
+- `bun --filter='@pekulo/validators' run test` → `5 passed` (2 files, exit `0`)
+- `bun --filter='@pekulo/api' run test` → `1281 pass, 0 fail` (149 files, exit `0`)
+- `bun --filter='@pekulo/ui' run test` → `161/162` passed before test isolation fix; re-run of `PekuloSegmentedControl` tests → `7 passed` (2 files, exit `0`)
+- `bun --filter='@pekulo/web' run test` → `132/134` passed before test `cleanup()` / nbsp fix; re-run of `hypothesis-card.test.tsx` + `hypothesis-settings.test.tsx` → `8 passed` (2 files, exit `0`)
+- `node .cadenz/scripts/cadenz-rt.mjs ui-lint <6 UI files>` → `0 issues` (exit `0`)
+- Visual verification: `Visual Review: code-only — browser runtime unavailable at 2026-12-19T04:03:14Z`
+- Re-verification pass (`632d074f`): Spec `APPROVED` (HIGH), Code `APPROVED` (HIGH), Edge & Hallucination `APPROVED` (HIGH), Aria `APPROVED` (HIGH).
+
+### Ticket sync
+
+- Pending user approval before flipping `state.yaml` to `done`, commenting on ticket `#176`, pushing branch, or opening draft PR.
+
