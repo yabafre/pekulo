@@ -151,6 +151,16 @@ export const DELETION_NODES: readonly DeletionNode[] = [
     model: "AdvisorySession",
     remove: (client, userId) => client.advisorySession.deleteMany({ where: { userId } }),
   },
+  {
+    key: "subscription_grants",
+    model: "SubscriptionGrant",
+    remove: (client, userId) => client.subscriptionGrant.deleteMany({ where: { userId } }),
+  },
+  {
+    key: "founder_reservations",
+    model: "FounderReservation",
+    remove: (client, userId) => client.founderReservation.deleteMany({ where: { userId } }),
+  },
 ];
 
 /**
@@ -196,10 +206,10 @@ export interface LocalErasureResult {
 }
 
 // Prisma's default interactive-transaction timeout is 5 s. NFR-7 budgets 60 s
-// for the WHOLE deletion — provider erasure, this transaction, identity
-// erasure — and settings.deletion-budget.test.ts adds every bounded phase up
-// and fails the build if the sum crosses 60 s. Raise one, lower another.
-export const DELETION_TX_TIMEOUT_MS = 30_000;
+// for the WHOLE deletion — Stripe cancellation (6 s, story 14-4), Bridge
+// erasure (16 s), this transaction (27 s), and identity erasure (8.25 s) —
+// totaling 57.25 s < 60 s in settings.deletion-budget.test.ts.
+export const DELETION_TX_TIMEOUT_MS = 24_000;
 export const DELETION_TX_MAX_WAIT_MS = 3_000;
 
 /**

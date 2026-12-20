@@ -21,6 +21,7 @@ import { createReadiness } from "./bootstrap/readiness";
 import type { Env } from "./config/env";
 import type { ExtendedPrismaClient } from "./database";
 import { createBridgeWebhookRouter } from "./modules/bank-aggregator/services/bridge-webhook-router";
+import { createStripeWebhookRouter } from "./modules/billing/services/stripe-webhook-router";
 import { createHealthModule } from "./modules/health/health.module";
 import { createLlmAttestRouter } from "./modules/llm/llm.attest-router";
 import type { LlmService } from "./modules/llm/llm.service";
@@ -34,6 +35,7 @@ import { createPublicIpRateLimiter, createUserRateLimiter } from "./platform/htt
 import type { JwtVerifier } from "./platform/security";
 
 const WEBHOOK_SECRET = "fake-webhook-secret-for-13-3-perimeter";
+const STRIPE_WEBHOOK_SECRET = "fake-stripe-webhook-secret-for-14-4-perimeter";
 const USER_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const USER_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 
@@ -87,6 +89,17 @@ function buildPerimeterApp() {
       enqueue: async () => {
         webhookDispatches += 1;
         return { inserted: true, id: `whk_${webhookDispatches}` };
+      },
+    },
+  });
+
+  let stripeWebhookDispatches = 0;
+  const stripeWebhookRouter = createStripeWebhookRouter({
+    env: { STRIPE_WEBHOOK_SECRET } as unknown as Env,
+    inbox: {
+      enqueue: async () => {
+        stripeWebhookDispatches += 1;
+        return { inserted: true, id: `whk_stripe_${stripeWebhookDispatches}` };
       },
     },
   });
@@ -170,6 +183,7 @@ function buildPerimeterApp() {
     corsOrigins: new Set(["https://pekulo.app"]),
     healthRouter: healthModule.router,
     webhookRouter,
+    stripeWebhookRouter,
     attestRouter,
     logoRoutes,
     exportRoutes,
@@ -180,7 +194,12 @@ function buildPerimeterApp() {
     userRateLimiter,
   });
 
-  return { app, getWebhookDispatches: () => webhookDispatches, funnelEvents };
+  return {
+    app,
+    getWebhookDispatches: () => webhookDispatches,
+    getStripeWebhookDispatches: () => stripeWebhookDispatches,
+    funnelEvents,
+  };
 }
 
 describe("apps/api full perimeter (story 13-3)", () => {
@@ -425,5 +444,45 @@ describe("apps/api full perimeter (story 13-3)", () => {
       }),
     );
     expect(rejected.status).toBe(400);
+  });
+
+  test("story 14-4 AC-5: POST /internal/stripe/webhook verifies raw-body HMAC under active CORS without interfering with Bridge or JSON routes", async () => {
+    const { app, getStripeWebhookDispatches } = buildPerimeterApp();
+    const ts = Math.floor(Date.now() / 1000);
+    const body = JSON.stringify({
+      id: "evt_perimeter_1",
+      type: "customer.subscription.deleted",
+      created: ts,
+      data: { object: { id: "sub_perim_1", status: "canceled" } },
+    });
+    const sig = createHmac("sha256", STRIPE_WEBHOOK_SECRET).update(`${ts}.${body}`).digest("hex");
+
+    // Bad signature -> 401, zero dispatches
+    const invalid = await app.handle(
+      new Request("http://localhost/internal/stripe/webhook", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "stripe-signature": `t=${ts},v1=${"0".repeat(64)}`,
+        },
+        body,
+      }),
+    );
+    expect(invalid.status).toBe(401);
+    expect(getStripeWebhookDispatches()).toBe(0);
+
+    // Valid signature -> 204, enqueued without being blocked by CORS or rate limits
+    const valid = await app.handle(
+      new Request("http://localhost/internal/stripe/webhook", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "stripe-signature": `t=${ts},v1=${sig}`,
+        },
+        body,
+      }),
+    );
+    expect(valid.status).toBe(204);
+    expect(getStripeWebhookDispatches()).toBe(1);
   });
 });

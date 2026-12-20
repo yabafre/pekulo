@@ -9,6 +9,7 @@
 import { pekuloSpacing } from "@pekulo/ui";
 import { AccountSection } from "../_account/_components/account-section";
 import { SessionSection } from "../_account/_components/session-section";
+import { BillingSection } from "../_billing/_components/billing-section";
 import { AppearanceSection } from "../_appearance/_components/appearance-section";
 import { CompassEditForm } from "../_compass/_components/compass-edit-form";
 import { CompassHistoryPanel } from "../_compass/_components/compass-history-panel";
@@ -46,6 +47,7 @@ export default function ParametresPage() {
         }}
       >
         <AccountSection />
+        <BillingSection />
         <AppearanceSection />
         <LlmOptInToggle />
         <LlmActivityLogLink />

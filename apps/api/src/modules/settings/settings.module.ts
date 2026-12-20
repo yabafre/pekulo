@@ -20,6 +20,7 @@ import type { UserRateLimiter } from "../../platform/http/rate-limit";
 import { createSettingsRepository } from "./settings.repository";
 import {
   createSettingsService,
+  type BillingErasurePort,
   type IdentityErasurePort,
   type ProviderErasurePort,
   type SettingsService,
@@ -39,6 +40,7 @@ export function createSettingsModule(deps: {
   prismaService: PrismaService;
   jwtVerifier: JwtVerifier;
   advisoryDecryptor: AdvisoryPayloadDecryptor;
+  billingErasure: BillingErasurePort;
   providerErasure: ProviderErasurePort;
   authAdmin: IdentityErasurePort;
   userRateLimiter?: UserRateLimiter;
@@ -46,6 +48,7 @@ export function createSettingsModule(deps: {
   const repository = createSettingsRepository({ client: deps.prismaService.client });
   const service = createSettingsService({
     repository,
+    billingErasure: deps.billingErasure,
     providerErasure: deps.providerErasure,
     localData: { erase: (userId) => deleteUserData(deps.prismaService.client, userId) },
     authAdmin: deps.authAdmin,

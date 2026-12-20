@@ -19,3 +19,4 @@ export * from "./transactions";
 export * from "./waitlist";
 
 export * from "./analytics";
+export * from "./billing";

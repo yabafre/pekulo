@@ -200,6 +200,15 @@ export const settingsTags = createFeatureTags("settings", {
   current: () => ["current"] as const,
 });
 
+// Story 14-4 (ADR-0021) — server-authoritative billing entitlement & Founder
+// remaining spots. Cancellation invalidates the entitlement query cleanly.
+export const billingKeys = createFeatureKeys("billing", {
+  entitlement: () => ["entitlement"] as const,
+});
+export const billingTags = createFeatureTags("billing", {
+  entitlement: () => ["entitlement"] as const,
+});
+
 setTagRegistry({
   [dashboardLayoutTags.current()]: [dashboardLayoutKeys.layout()],
   [settingsTags.current()]: [settingsKeys.current()],
@@ -322,4 +331,6 @@ setTagRegistry({
   // Story 12-4 — advisory session invalidation. Only the latest-session read
   // has a consumer; the snapshot cache key returns when a UI actually reads it.
   [advisoryTags.session()]: [advisoryKeys.latestSession()],
+  // Story 14-4 — Stripe billing entitlement invalidation after cancellation.
+  [billingTags.entitlement()]: [billingKeys.entitlement()],
 });

@@ -1,0 +1,32 @@
+/* Story 14-4 — focus rings and checkbox restoration over @pekulo/ui/reset.css. */
+.focusRing:focus-visible {
+  outline: 2px solid var(--color);
+  outline-offset: 2px;
+}
+
+.checkbox {
+  appearance: auto;
+  -webkit-appearance: checkbox;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  margin-top: 2px;
+  accent-color: var(--color);
+  cursor: pointer;
+}
+
+.checkbox:focus-visible {
+  outline: 2px solid var(--color);
+  outline-offset: 2px;
+}
+
+.inlineLink {
+  color: var(--color);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.inlineLink:focus-visible {
+  outline: 2px solid var(--color);
+  outline-offset: 2px;
+}

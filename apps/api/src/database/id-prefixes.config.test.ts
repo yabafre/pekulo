@@ -17,8 +17,8 @@ describe("id-prefixes.config", () => {
   // AC-3 (verbatim from story 14-2-landing-pricing-and-waitlist:16):
   //   the waitlist table enforces deny-all RLS for public PostgREST roles while
   //   passing all repository schema, RLS, GDPR, and lint gates.
-  it("exposes exactly 28 model entries (27 existing + 14-3 FunnelEvent:fte)", () => {
-    expect(Object.keys(ID_PREFIXES)).toHaveLength(28);
+  it("exposes exactly 30 model entries (28 existing + 14-4 SubscriptionGrant:subg, FounderReservation:fndr)", () => {
+    expect(Object.keys(ID_PREFIXES)).toHaveLength(30);
   });
 
   it("every prefix matches /^[a-z]{2,4}$/ (or is null for brownfield models)", () => {
@@ -70,6 +70,8 @@ describe("id-prefixes.config", () => {
       "WaitlistEntry",
       "FunnelEvent",
       "WebhookInbox",
+      "SubscriptionGrant",
+      "FounderReservation",
     ].sort();
     expect(Object.keys(ID_PREFIXES).sort()).toEqual(expected);
   });
@@ -164,5 +166,10 @@ describe("id-prefixes.config", () => {
 
   it("FunnelEvent prefix resolves to fte (story 14-3)", () => {
     expect(getPrefix("FunnelEvent")).toBe("fte");
+  });
+
+  it("SubscriptionGrant and FounderReservation prefixes resolve to subg and fndr (story 14-4)", () => {
+    expect(getPrefix("SubscriptionGrant")).toBe("subg");
+    expect(getPrefix("FounderReservation")).toBe("fndr");
   });
 });
