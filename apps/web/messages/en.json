@@ -765,5 +765,93 @@
     "fallbackAria": "Approximate exchange rate warning",
     "fallbackBody": "Exchange rates unavailable — foreign-currency assets are shown using an approximate 1:1 EUR conversion.",
     "fallbackBodyWithCurrencies": "Exchange rates unavailable for {currencies} — using an approximate 1:1 EUR conversion."
+  },
+  "onboarding": {
+    "ariaLabel": "Guided cap onboarding",
+    "badge": "Guided setup · under 3 minutes",
+    "skip": "Skip for now",
+    "steps": {
+      "cap": "1. Your cap",
+      "milestone": "2. First milestone",
+      "account": "3. Account or CSV",
+      "verdict": "Verdict"
+    },
+    "step1": {
+      "title": "Set your financial cap",
+      "subtitle": "Define your target capital and horizon. You can adjust them at any time.",
+      "prefillBanner": "Your assumptions have been prefilled automatically. Review them before continuing.",
+      "helperTitle": "Calculate your cap from your expenses",
+      "helperSubtitle": "25× annual expenses rule (adjustable to your safety margin).",
+      "monthlyExpensesLabel": "Monthly expenses (€/month)",
+      "multiplierLabel": "Annual multiple",
+      "helperPreview": "Suggested cap: {amount}",
+      "applyHelper": "Apply this cap",
+      "objectifLabel": "Target cap (€)",
+      "horizonLabel": "Horizon (years)",
+      "monthlyLabel": "Target monthly savings (€/month)",
+      "rateLabel": "Assumed annual return (%)",
+      "advancedToggle": "Advanced assumptions (fees, inflation, scenarios)",
+      "feesLabel": "Annual fees (%)",
+      "inflationLabel": "Annual inflation (%)",
+      "spreadLabel": "Scenario spread (± pts)",
+      "submit": "Continue to first milestone",
+      "saving": "Saving cap…"
+    },
+    "step2": {
+      "title": "Add your first milestone",
+      "subtitle": "An intermediate milestone makes your progress concrete right away.",
+      "capitalLabel": "Milestone capital (€)",
+      "yearLabel": "Target year ({min} – {max})",
+      "labelLabel": "Label (optional)",
+      "defaultLabel": "First milestone",
+      "back": "Back",
+      "submit": "Save milestone",
+      "saving": "Saving milestone…"
+    },
+    "step3": {
+      "title": "Add your first account or import a CSV",
+      "subtitle": "Enter a starting manual balance or import a CSV file to compute your first verdict.",
+      "tabManual": "Manual account",
+      "tabCsv": "Import CSV",
+      "accountLabel": "Account name",
+      "accountPlaceholder": "e.g. PEA, Savings, Checking",
+      "typeLabel": "Account type",
+      "balanceLabel": "Current balance (€)",
+      "currencyLabel": "Currency",
+      "submitManual": "Add account and see my verdict",
+      "savingAccount": "Adding account…",
+      "csvHint": "Import your transactions from a CSV (format: date, amount, label, account name). If the account does not exist yet, create it in the Manual account tab first.",
+      "openCsv": "Open CSV import",
+      "goVerdict": "See my verdict",
+      "continueZero": "Continue with €0",
+      "types": {
+        "pea": "PEA",
+        "livret": "Savings",
+        "cto": "Brokerage",
+        "av": "Life insurance",
+        "banque": "Checking",
+        "autre": "Other"
+      }
+    },
+    "verdict": {
+      "title": "Your first real-euros verdict",
+      "subtitle": "Computed from your cap, first milestone, and current wealth.",
+      "wealthLabel": "Current wealth",
+      "progressLabel": "Cap progress",
+      "milestoneLabel": "First milestone",
+      "explainerSummary": "How this is calculated",
+      "cta": "Go to my dashboard"
+    },
+    "errors": {
+      "invalidObjectif": "Enter a target cap greater than €0.",
+      "invalidHorizon": "Horizon must be between {min} and {max} years.",
+      "invalidMonthly": "Monthly savings must be €0 or more.",
+      "invalidRate": "Assumed annual return must be between −49% and 100%.",
+      "invalidMilestoneCapital": "Enter a target capital greater than €0.",
+      "invalidMilestoneYear": "Target year must be between {min} and {max}.",
+      "invalidAccountLabel": "Enter an account name.",
+      "invalidBalance": "Balance must be €0 or more.",
+      "generic": "Something went wrong. Please try again."
+    }
   }
 }
