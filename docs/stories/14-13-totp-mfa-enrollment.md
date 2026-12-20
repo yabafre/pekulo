@@ -3,7 +3,7 @@ story: 14-13-totp-mfa-enrollment
 epic: 14
 ticket: "#188"
 branch: yabafre/14-13-totp-mfa
-status: ready-for-dev
+status: done
 depends_on: []
 stepsCompleted:
   - step-01-init
@@ -12,13 +12,14 @@ stepsCompleted:
   - step-04-collaborative-design
   - step-05-write-story
   - step-06-self-review
-deferred_items: []
+deferred_items:
+  - "Live browser + hosted Supabase Auth TOTP smoke verification (QR scan + AAL1→AAL2 cookie round-trip) on preview/staging deployment (code-only visual review; no local preview server or live Supabase Auth credentials in worktree)."
 ---
 
 # Story: 14-13-totp-mfa-enrollment — Add Supabase TOTP 2FA enrollment, login challenge, and post-bank-link prompt on web
 
 **Epic:** Epic 14 — Web pre-sale, Stripe billing, real-euros projection & launch security
-**Status:** ready-for-dev
+**Status:** done
 **Ticket:** #188
 **Branch:** `yabafre/14-13-totp-mfa`
 
@@ -38,21 +39,21 @@ deferred_items: []
 
 ## Tasks
 
-- [ ] **T1 — Add TOTP MFA Zod validators and unit tests in `@pekulo/validators`** [AC: AC-1, AC-2]
+- [x] **T1 — Add TOTP MFA Zod validators and unit tests in `@pekulo/validators`** [AC: AC-1, AC-2]
   - Update `packages/validators/src/auth/auth.schemas.ts` with `TOTP_CODE_LENGTH`, `totpCodeSchema`, `mfaEnrollInputSchema`, `mfaVerifyInputSchema`, `mfaUnenrollInputSchema` and inferred types.
   - Add `packages/validators/src/auth/auth.schemas.test.ts` verifying 6-digit codes, whitespace normalization, and invalid-code rejections.
   - Run: `bun --filter=@pekulo/validators run test && bun --filter=@pekulo/validators run typecheck`
   - Expected: All validator tests pass and typecheck exits 0.
   - Commit: `git add packages/validators/src/auth && git commit -m "feat(#188): add TOTP MFA validators and tests"`
 
-- [ ] **T2 — Add server-side AAL2 & QR URI normalization helper in `apps/web/src/lib/auth/mfa-aal.ts`** [AC: AC-1, AC-2, AC-3]
+- [x] **T2 — Add server-side AAL2 & QR URI normalization helper in `apps/web/src/lib/auth/mfa-aal.ts`** [AC: AC-1, AC-2, AC-3]
   - Create `apps/web/src/lib/auth/mfa-aal.ts` with `getVerifiedTotpFactors`, `hasVerifiedMfaFactor`, `isMfaChallengeRequired` (using `user.factors` + `supabase.auth.getClaims()` with fail-closed fallback, never touching `session.user`), and `normalizeQrCodeDataUri`.
   - Create `apps/web/src/lib/auth/mfa-aal.test.ts`.
   - Run: `bun --filter=@pekulo/web run test -- src/lib/auth/mfa-aal.test.ts`
   - Expected: All helper tests pass.
   - Commit: `git add apps/web/src/lib/auth/mfa-aal.ts apps/web/src/lib/auth/mfa-aal.test.ts && git commit -m "feat(#188): add MFA AAL2 assurance and QR normalization helpers"`
 
-- [ ] **T3 — Enforce AAL2 gating in `proxy.ts`, `DashboardLayout`, and `/login` TOTP challenge flow** [AC: AC-2]
+- [x] **T3 — Enforce AAL2 gating in `proxy.ts`, `DashboardLayout`, and `/login` TOTP challenge flow** [AC: AC-2]
   - Update `apps/web/src/proxy.ts` to compute `mfaPending` via `isMfaChallengeRequired(supabase, user)`, reject `/v1/export` with 401 when `mfaPending`, redirect protected routes and `/signup` to `/login` when `mfaPending`, and keep `/login` accessible while `mfaPending`.
   - Update `apps/web/src/app/(cap)/dashboard/layout.tsx` to enforce `isMfaChallengeRequired` defense-in-depth and pass `hasMfaEnabled` to `CapShell`.
   - Update `apps/web/src/app/(auth)/_actions/auth-actions.ts` (`signIn` returns `{ ok: true, mfaRequired: true, factorId }` when a verified TOTP factor exists; add `verifyMfaLogin(factorId, code)` calling `mfa.challenge` + `mfa.verify` with sanitised errors).
@@ -64,7 +65,7 @@ deferred_items: []
   - Expected: All proxy, auth action, and login form tests pass.
   - Commit: `git add apps/web/src/proxy.ts apps/web/src/proxy.mfa.test.ts apps/web/src/app/\(cap\)/dashboard/layout.tsx apps/web/src/app/\(auth\) apps/web/src/components/auth-form.tsx apps/web/src/components/auth-form.mfa.test.tsx apps/web/messages && git commit -m "feat(#188): enforce AAL2 gating and login TOTP challenge"`
 
-- [ ] **T4 — Build Settings → Sécurité TOTP enrollment & unenrollment UI and server actions** [AC: AC-1]
+- [x] **T4 — Build Settings → Sécurité TOTP enrollment & unenrollment UI and server actions** [AC: AC-1]
   - Create `apps/web/src/app/(cap)/dashboard/_security/_actions/mfa-actions.ts` (`enrollTotpMfa` with stale unverified cleanup, `verifyTotpEnrollment`, `unenrollTotpMfa`) and `mfa-actions.test.ts`.
   - Create `apps/web/src/app/(cap)/dashboard/_security/_hooks/use-totp-mfa.ts`.
   - Create `security-section.tsx`, `totp-mfa-row.tsx`, `totp-enroll-dialog.tsx`, `totp-disable-confirm.tsx`, and `totp-mfa-row.test.tsx`.
@@ -74,7 +75,7 @@ deferred_items: []
   - Expected: All Settings → Sécurité unit & component tests pass.
   - Commit: `git add apps/web/src/app/\(cap\)/dashboard/_security apps/web/src/app/\(cap\)/dashboard/parametres/page.tsx apps/web/messages && git commit -m "feat(#188): add Settings Security TOTP enrollment and unenrollment"`
 
-- [ ] **T5 — Wire post-bank-link 2FA prompt and update security docs** [AC: AC-3]
+- [x] **T5 — Wire post-bank-link 2FA prompt and update security docs** [AC: AC-3]
   - Update `apps/web/src/app/(cap)/dashboard/bank/callback/page.tsx` to detect first bank connection (`connections.length === 1`) and redirect to `/dashboard?tab=patrimoine&bankLinked=1`, plus add `page.test.tsx`.
   - Create `apps/web/src/app/(cap)/dashboard/_security/_components/mfa-post-bank-prompt.tsx` (with guarded `localStorage` state, `clearPendingMfaPrompt` helper called on MFA activation, zero hydration mismatch, dismissible) and `mfa-post-bank-prompt.test.tsx`.
   - Wire `<MfaPostBankPrompt hasMfaEnabled={hasMfaEnabled} />` into `apps/web/src/app/(cap)/dashboard/_components/cap-shell.tsx` on `/dashboard`.
@@ -84,7 +85,7 @@ deferred_items: []
   - Expected: Callback and post-bank prompt tests pass.
   - Commit: `git add apps/web/src/app/\(cap\)/dashboard/bank/callback apps/web/src/app/\(cap\)/dashboard/_security apps/web/src/app/\(cap\)/dashboard/_components/cap-shell.tsx apps/web/messages docs/security.md && git commit -m "feat(#188): add post-bank-link 2FA prompt and security docs"`
 
-- [ ] **T6 — Simplify, lint, typecheck, test, build, and run Cadenz verification/review pass** [AC: AC-1, AC-2, AC-3]
+- [x] **T6 — Simplify, lint, typecheck, test, build, and run Cadenz verification/review pass** [AC: AC-1, AC-2, AC-3]
   - Run `cadenz-code-simplifier` pass on changed files.
   - Run `node .cadenz/scripts/cadenz-rt.mjs ui-lint <changed-ui-files>`.
   - Run full `@pekulo/validators` and `@pekulo/web` tests, typecheck, oxlint, format:check, and `@pekulo/web` build.
@@ -176,6 +177,7 @@ deferred_items: []
 ### Plan Change Log
 
 - _2026-12-20 — Initial plan drafted with full Plan Contract (`<frozen-after-approval>`, Code Map, Plan Change Log) conforming to `story.schema.json`. Owner pre-approved Epic 14 Wave 1 at Step 1 orchestration gate._
+- _2026-12-20 — Simplification & review pass: extracted `challengeAndVerifyTotp` into `mfa-aal.ts` (KEEP: all sanitised error messages and separate challenge/verify failure mapping); added `security-controls.module.css` for WCAG 2.4.7 `:focus-visible` outlines and `font_body` on native buttons/links; added StrictMode/close race guard in `TotpEnrollDialog`; cleared MFA prompt `localStorage` flags on sign-out (`SignOutButton`) and cleared AAL1 session cookie on `signIn` `listFactors` error._
 
 ## File List
 
@@ -194,6 +196,7 @@ deferred_items: []
 - `apps/web/src/app/(cap)/dashboard/_security/_actions/mfa-actions.ts`
 - `apps/web/src/app/(cap)/dashboard/_security/_actions/mfa-actions.test.ts`
 - `apps/web/src/app/(cap)/dashboard/_security/_hooks/use-totp-mfa.ts`
+- `apps/web/src/app/(cap)/dashboard/_security/_components/security-controls.module.css`
 - `apps/web/src/app/(cap)/dashboard/_security/_components/security-section.tsx`
 - `apps/web/src/app/(cap)/dashboard/_security/_components/totp-mfa-row.tsx`
 - `apps/web/src/app/(cap)/dashboard/_security/_components/totp-enroll-dialog.tsx`
@@ -201,6 +204,7 @@ deferred_items: []
 - `apps/web/src/app/(cap)/dashboard/_security/_components/totp-mfa-row.test.tsx`
 - `apps/web/src/app/(cap)/dashboard/_security/_components/mfa-post-bank-prompt.tsx`
 - `apps/web/src/app/(cap)/dashboard/_security/_components/mfa-post-bank-prompt.test.tsx`
+- `apps/web/src/app/(cap)/dashboard/_account/_components/sign-out-button.tsx`
 - `apps/web/src/app/(cap)/dashboard/parametres/page.tsx`
 - `apps/web/src/app/(cap)/dashboard/bank/callback/page.tsx`
 - `apps/web/src/app/(cap)/dashboard/bank/callback/page.test.tsx`
@@ -208,3 +212,92 @@ deferred_items: []
 - `apps/web/messages/fr.json`
 - `apps/web/messages/en.json`
 - `docs/security.md`
+
+## Dev Agent Record
+
+### Summary
+
+Implemented Supabase Auth TOTP 2FA end to end on web (`14-13-totp-mfa-enrollment`, #188) under `httpOnly` session cookies: TOTP validators in `@pekulo/validators`, server-side AAL2 assurance & QR data URI normalization helpers (`mfa-aal.ts`), AAL2 enforcement in `proxy.ts` and `DashboardLayout`, `/login` TOTP verification challenge (with reload/redirect recovery and switch-account sign-out), Settings → Sécurité TOTP enrollment (QR code on white quiet-zone + copyable manual secret + stale unverified factor cleanup) and confirmed unenrollment, and a non-blocking, dismissible post-first-bank-link 2FA prompt on `/dashboard`.
+
+### Files changed
+
+- `packages/validators/src/auth/auth.schemas.ts`
+- `packages/validators/src/auth/auth.schemas.test.ts`
+- `apps/web/src/lib/auth/mfa-aal.ts`
+- `apps/web/src/lib/auth/mfa-aal.test.ts`
+- `apps/web/src/proxy.ts`
+- `apps/web/src/proxy.mfa.test.ts`
+- `apps/web/src/app/(cap)/dashboard/layout.tsx`
+- `apps/web/src/app/(auth)/_actions/auth-actions.ts`
+- `apps/web/src/app/(auth)/_actions/auth-actions.test.ts`
+- `apps/web/src/app/(auth)/login/page.tsx`
+- `apps/web/src/components/auth-form.tsx`
+- `apps/web/src/components/auth-form.mfa.test.tsx`
+- `apps/web/src/app/(cap)/dashboard/_security/_actions/mfa-actions.ts`
+- `apps/web/src/app/(cap)/dashboard/_security/_actions/mfa-actions.test.ts`
+- `apps/web/src/app/(cap)/dashboard/_security/_hooks/use-totp-mfa.ts`
+- `apps/web/src/app/(cap)/dashboard/_security/_components/security-controls.module.css`
+- `apps/web/src/app/(cap)/dashboard/_security/_components/security-section.tsx`
+- `apps/web/src/app/(cap)/dashboard/_security/_components/totp-mfa-row.tsx`
+- `apps/web/src/app/(cap)/dashboard/_security/_components/totp-enroll-dialog.tsx`
+- `apps/web/src/app/(cap)/dashboard/_security/_components/totp-disable-confirm.tsx`
+- `apps/web/src/app/(cap)/dashboard/_security/_components/totp-mfa-row.test.tsx`
+- `apps/web/src/app/(cap)/dashboard/_security/_components/mfa-post-bank-prompt.tsx`
+- `apps/web/src/app/(cap)/dashboard/_security/_components/mfa-post-bank-prompt.test.tsx`
+- `apps/web/src/app/(cap)/dashboard/_account/_components/sign-out-button.tsx`
+- `apps/web/src/app/(cap)/dashboard/parametres/page.tsx`
+- `apps/web/src/app/(cap)/dashboard/bank/callback/page.tsx`
+- `apps/web/src/app/(cap)/dashboard/bank/callback/page.test.tsx`
+- `apps/web/src/app/(cap)/dashboard/_components/cap-shell.tsx`
+- `apps/web/messages/fr.json`
+- `apps/web/messages/en.json`
+- `docs/security.md`
+
+### Deviations
+
+- Added `security-controls.module.css` and `sign-out-button.tsx` cleanup during the Cadenz simplification/review pass (restoring WCAG 2.4.7 `:focus-visible` outlines on native buttons/links and clearing post-bank-link prompt flags on sign-out).
+- `bun --bun next build` hits a known Bun 1.3.13 CJS wrapper runtime bug during page-data collection on untouched `/v1/export`; production build was verified end to end under Node 22 (`node ./node_modules/.bin/next build` → 29/29 routes built cleanly).
+
+### Test output
+
+- `bun --filter=@pekulo/validators run test` → 4 files, 12 tests passed; `typecheck` exit 0.
+- `bun --filter=@pekulo/web run test` → 150 files, 569 tests passed (including `vitest-axe` zero violations on `TotpMfaRow` and `MfaPostBankPrompt`).
+- `bun --filter=@pekulo/web run typecheck` → exit 0.
+- `bun --filter=@pekulo/web run lint` → exit 0 (0 errors, 2 pre-existing warnings in untouched dashboard files).
+- `bun run format:check` → all 1644 matched files formatted cleanly.
+- `node .cadenz/scripts/cadenz-rt.mjs ui-lint` → 9 UI files scanned, 0 issues.
+- `cd apps/web && node ./node_modules/.bin/next build` → exit 0 (compiled in 6.5s, 29/29 pages generated).
+
+## Review Record
+
+### Findings
+
+#### Resolved
+
+- **[Important] StrictMode / close-before-resolve race in `TotpEnrollDialog` could leave orphaned unverified factors or mutate closed-dialog state** (`apps/web/src/app/(cap)/dashboard/_security/_components/totp-enroll-dialog.tsx`)
+  - Lenses: `cadenz-edge-case-hunter`, `cadenz-blind-hunter` · Verdict: `Important` → `patch`
+  - Resolution: Added `requestSeqRef` + `isOpenRef` guard with effect cleanup so superseded or post-close enrollment resolves cancel the orphaned factor and skip state updates.
+- **[Important] Missing WCAG 2.4.7 `:focus-visible` outlines and `font_body` on native `<button>` / `<Link>` controls** (`totp-enroll-dialog.tsx`, `totp-disable-confirm.tsx`, `mfa-post-bank-prompt.tsx`, `auth-form.tsx`)
+  - Lens: `cadenz-ui-auditor` · Verdict: `Important` → `patch`
+  - Resolution: Replaced switch-account button in `auth-form.tsx` with Tamagui `<View render="button" focusVisibleStyle={...}>` + `<Text>`, and added `security-controls.module.css` (`.focusable:focus-visible`) + `font_body` on all native Security buttons/links.
+- **[Important] Dangling AAL1 session cookie when `mfa.listFactors()` errors in `signIn`** (`apps/web/src/app/(auth)/_actions/auth-actions.ts`)
+  - Lenses: `cadenz-blind-hunter`, `cadenz-edge-case-hunter` · Verdict: `Important` → `patch`
+  - Resolution: Added best-effort `await supabase.auth.signOut().catch(() => undefined)` before returning the generic error; covered by `auth-actions.test.ts`.
+- **[Important] Post-bank-link prompt `localStorage` flags survived sign-out on shared browsers and `TotpMfaRow` ignored RSC prop refreshes** (`mfa-post-bank-prompt.tsx`, `sign-out-button.tsx`, `totp-mfa-row.tsx`)
+  - Lens: `cadenz-edge-case-hunter` · Verdict: `Important` → `patch`
+  - Resolution: Added `clearMfaPromptState()` called from `SignOutButton` and `useEffect` prop sync on `TotpMfaRow`.
+- **[Nit] Duplicated `mfa.challenge` → `mfa.verify` flow across `auth-actions.ts` and `mfa-actions.ts`**
+  - Lens: `cadenz-code-simplifier` · Verdict: `Nit` → `patch`
+  - Resolution: Extracted shared `challengeAndVerifyTotp` helper into `apps/web/src/lib/auth/mfa-aal.ts` with dedicated unit tests.
+
+#### Dismissed
+
+- **Server-side AAL2 check inside `unenrollTotpMfa`** (`mfa-actions.ts`): Rejected (`Rejected`) — `unenrollTotpMfa` also cleans up unverified factors when a user cancels initial enrollment at AAL1; Supabase GoTrue natively enforces AAL2 for unenrolling verified factors and `proxy.ts` blocks `/dashboard/parametres` at AAL1.
+
+### Verification
+
+- `cadenz-verify-app`: **PASS** — `@pekulo/validators` (4 files, 12 tests), `@pekulo/web` (150 files, 569 tests), `typecheck`, `oxlint`, `format:check`, `next build` (29/29 routes), `verify-diff --base main` (`ok: true`, `findings: []`, `policyTampered: false`).
+- `cadenz-blind-hunter`: **PASS** — 0 unresolved defects after patching AAL1 sign-out and enroll race.
+- `cadenz-edge-case-hunter`: **PASS** — 0 unresolved boundary/race/contract regressions.
+- `cadenz-ui-auditor`: **PASS** — `ui-lint` 9 files scanned, 0 issues; `vitest-axe` 0 violations; `Visual Review: code-only — browser runtime unavailable`.
+- `cadenz-verifier-voter`: **PASS** — Review Triage Log: 4 `Important` patched & verified, 1 `Nit` patched, 1 `Rejected` with code evidence, 0 open blockers.
