@@ -101,6 +101,17 @@
     "signOut": {
       "title": "Sign out",
       "label": "Sign out"
+    },
+    "mfa": {
+      "title": "Two-factor verification",
+      "subtitle": "Enter the 6-digit code from your authenticator app",
+      "codeLabel": "Authentication code (6 digits)",
+      "submit": "Verify",
+      "rejected": "Verification refused",
+      "invalidFormat": "The code must be 6 digits.",
+      "invalidCode": "Invalid or expired code. Please try again.",
+      "verifyError": "Unable to verify the code. Please try again.",
+      "switchAccount": "Switch account"
     }
   },
   "common": {

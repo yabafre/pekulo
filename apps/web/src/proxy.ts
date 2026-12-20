@@ -5,6 +5,7 @@ import {
   buildSecurityHeaders,
   CSP_ENFORCED_HEADER,
 } from "@/lib/security/headers";
+import { isMfaChallengeRequired } from "@/lib/auth/mfa-aal";
 
 // Story 10-7 (AC-1) + Story 14-2 (AC-1, AC-2, AC-4) — public marketing,
 // security, and legal pages. Exact path match only so sibling prefixes stay
@@ -117,6 +118,10 @@ export async function proxy(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  // Story 14-13 (FR-46 / NFR-11): enforce AAL2 when the user has a verified
+  // MFA factor enrolled. Only invokes getClaims() when user.factors holds at
+  // least one verified factor, so non-MFA sessions pay zero extra overhead.
+  const mfaPending = user ? await isMfaChallengeRequired(supabase, user) : false;
   const pathname = request.nextUrl.pathname;
   // Public (auth) route-group paths — reachable without a session. The route
   // group `(auth)` is invisible in the URL, so these are bare top-level paths
@@ -133,24 +138,24 @@ export async function proxy(request: NextRequest) {
   const isStatic = pathname.startsWith("/_next") || pathname.includes(".");
 
   if (!isStatic) {
-    // Story 11-1 (FR-49) — the GDPR export is FETCHED as a file, never
-    // navigated to. A redirect here is followed by the `<a download>` anchor
-    // and saved to disk, so an expired session handed the user a
-    // pekulo-export-<date>.json containing the login page's HTML. Answer a
-    // status the caller can act on instead. EXACT path match, like the
-    // /v1/logos bypass above, so this can never widen to a `/v1/export*`
-    // sibling — and note this only ever REPLACES a redirect with a 401: the
-    // endpoint stays behind the session check either way. (aped-review 11-1.)
-    if (!user && pathname === "/v1/export") {
+    // Story 11-1 (FR-49) + Story 14-13 (AC-2) — the GDPR export is FETCHED as
+    // a file, never navigated to. Reject both unauthenticated and AAL1
+    // MFA-pending sessions with 401 so financial data never leaves before AAL2.
+    if ((!user || mfaPending) && pathname === "/v1/export") {
       return withSecurity(new NextResponse("unauthorized", { status: 401 }));
     }
-    if (!user && !isPublicAuthPath && !isApi) {
+    if ((!user || mfaPending) && !isPublicAuthPath && !isApi) {
       return withSecurity(NextResponse.redirect(new URL("/login", request.url)));
     }
-    // Bounce signed-in users off login/signup ONLY. NOT `/recover` — a
-    // password-recovery session legitimately lands there to set a new
+    // Keep /login accessible while MFA verification is pending so the user can
+    // complete the TOTP challenge; bounce pending users off /signup to /login.
+    if (user && mfaPending && pathname === "/signup") {
+      return withSecurity(NextResponse.redirect(new URL("/login", request.url)));
+    }
+    // Bounce fully authenticated users off login/signup ONLY. NOT `/recover` —
+    // a password-recovery session legitimately lands there to set a new
     // password (AC-6). NOT `/callback` — it must run its code exchange first.
-    if (user && (pathname === "/login" || pathname === "/signup")) {
+    if (user && !mfaPending && (pathname === "/login" || pathname === "/signup")) {
       return withSecurity(NextResponse.redirect(new URL("/dashboard", request.url)));
     }
   }

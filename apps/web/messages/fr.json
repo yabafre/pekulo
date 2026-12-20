@@ -101,6 +101,17 @@
     "signOut": {
       "title": "Déconnexion",
       "label": "Se déconnecter"
+    },
+    "mfa": {
+      "title": "Vérification en deux étapes",
+      "subtitle": "Saisis le code à 6 chiffres de ton application d'authentification",
+      "codeLabel": "Code d'authentification (6 chiffres)",
+      "submit": "Vérifier",
+      "rejected": "Vérification refusée",
+      "invalidFormat": "Le code doit contenir 6 chiffres.",
+      "invalidCode": "Code invalide ou expiré. Réessaie.",
+      "verifyError": "Impossible de vérifier le code. Réessaie.",
+      "switchAccount": "Changer de compte"
     }
   },
   "common": {
