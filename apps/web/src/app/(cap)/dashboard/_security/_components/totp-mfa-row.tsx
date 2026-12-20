@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ComponentRef } from "react";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { ShieldCheck, ShieldOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { PekuloSettingRow } from "@pekulo/ui";
@@ -27,6 +27,9 @@ export interface TotpMfaRowProps {
 export function TotpMfaRow({ initialFactor }: TotpMfaRowProps) {
   const t = useTranslations("settings.security");
   const [factor, setFactor] = useState<ActiveTotpFactor | null>(initialFactor);
+  useEffect(() => {
+    setFactor(initialFactor);
+  }, [initialFactor]);
   const [enrollOpen, setEnrollOpen] = useState(false);
   const [disableOpen, setDisableOpen] = useState(false);
   const triggerRef = useRef<ComponentRef<typeof View>>(null);

@@ -167,22 +167,28 @@ export function AuthForm({ mode, initialMfaFactorId = null }: AuthFormProps) {
               </Text>
             </AuthSubmitButton>
             <View alignItems="center">
-              <button
-                type="button"
-                onClick={handleCancelMfa}
+              <View
+                render="button"
+                onPress={() => void handleCancelMfa()}
+                aria-label={t("mfa.switchAccount")}
                 disabled={loading}
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  color: "var(--colorSecondary)",
-                  fontSize: pekuloFontSizes.caption,
-                  cursor: loading ? "default" : "pointer",
-                  minHeight: 36,
-                  padding: "0 8px",
+                cursor={loading ? "default" : "pointer"}
+                backgroundColor="transparent"
+                borderWidth={0}
+                paddingHorizontal="$2"
+                justifyContent="center"
+                style={{ minHeight: 36 }}
+                focusVisibleStyle={{
+                  outlineColor: "$borderFocus",
+                  outlineStyle: "solid",
+                  outlineWidth: 2,
+                  outlineOffset: 2,
                 }}
               >
-                {t("mfa.switchAccount")}
-              </button>
+                <Text color="$colorSecondary" fontSize="$caption" hoverStyle={{ color: "$color" }}>
+                  {t("mfa.switchAccount")}
+                </Text>
+              </View>
             </View>
           </View>
         </form>

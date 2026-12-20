@@ -17,7 +17,7 @@ import {
   type MfaVerifyInput,
 } from "@pekulo/validators";
 import { createClient } from "@/lib/supabase/server";
-import { normalizeQrCodeDataUri } from "@/lib/auth/mfa-aal";
+import { challengeAndVerifyTotp, normalizeQrCodeDataUri } from "@/lib/auth/mfa-aal";
 
 export type EnrollTotpResult =
   | { ok: true; factorId: string; qrCode: string; secret: string }
@@ -112,20 +112,11 @@ export async function verifyTotpEnrollment(input: MfaVerifyInput): Promise<Verif
     return { ok: false, code: "UNAUTHORIZED", message: t("verifyError") };
   }
 
-  const { data: challengeData, error: challengeError } = await supabase.auth.mfa.challenge({
-    factorId: parsed.data.factorId,
-  });
-  if (challengeError || !challengeData) {
-    return { ok: false, code: "MFA_ERROR", message: t("verifyError") };
-  }
-
-  const { error: verifyError } = await supabase.auth.mfa.verify({
-    factorId: parsed.data.factorId,
-    challengeId: challengeData.id,
-    code: parsed.data.code,
-  });
-  if (verifyError) {
-    return { ok: false, code: "INVALID_CODE", message: t("invalidCode") };
+  const outcome = await challengeAndVerifyTotp(supabase, parsed.data.factorId, parsed.data.code);
+  if (!outcome.ok) {
+    return outcome.stage === "challenge"
+      ? { ok: false, code: "MFA_ERROR", message: t("verifyError") }
+      : { ok: false, code: "INVALID_CODE", message: t("invalidCode") };
   }
 
   return { ok: true };

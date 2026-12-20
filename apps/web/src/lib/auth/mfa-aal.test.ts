@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  challengeAndVerifyTotp,
   getVerifiedTotpFactors,
   hasVerifiedMfaFactor,
   isMfaChallengeRequired,
@@ -93,5 +94,33 @@ describe("mfa-aal helpers (story 14-13)", () => {
 
     expect(normalizeQrCodeDataUri("javascript:alert(1)")).toBeNull();
     expect(normalizeQrCodeDataUri("https://evil.example/qr.svg")).toBeNull();
+  });
+
+  it("distinguishes challenge vs verify failures in challengeAndVerifyTotp", async () => {
+    const challenge = vi.fn().mockResolvedValue({ data: null, error: new Error("down") });
+    const verify = vi.fn();
+    expect(
+      await challengeAndVerifyTotp({ auth: { mfa: { challenge, verify } } }, "f1", "123456"),
+    ).toEqual({
+      ok: false,
+      stage: "challenge",
+    });
+    expect(verify).not.toHaveBeenCalled();
+
+    challenge.mockResolvedValue({ data: { id: "c1" }, error: null });
+    verify.mockResolvedValue({ error: new Error("wrong code") });
+    expect(
+      await challengeAndVerifyTotp({ auth: { mfa: { challenge, verify } } }, "f1", "123456"),
+    ).toEqual({
+      ok: false,
+      stage: "verify",
+    });
+
+    verify.mockResolvedValue({ error: null });
+    expect(
+      await challengeAndVerifyTotp({ auth: { mfa: { challenge, verify } } }, "f1", "123456"),
+    ).toEqual({
+      ok: true,
+    });
   });
 });

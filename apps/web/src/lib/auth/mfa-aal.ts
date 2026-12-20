@@ -65,6 +65,47 @@ export async function isMfaChallengeRequired(
   return data.claims.aal !== "aal2";
 }
 
+export interface MfaVerifyClientLike {
+  auth: {
+    mfa: {
+      challenge: (params: { factorId: string }) => Promise<{
+        data: { id: string } | null;
+        error: unknown;
+      }>;
+      verify: (params: {
+        factorId: string;
+        challengeId: string;
+        code: string;
+      }) => Promise<{ error: unknown }>;
+    };
+  };
+}
+
+export type ChallengeVerifyOutcome = { ok: true } | { ok: false; stage: "challenge" | "verify" };
+
+/** Shared TOTP challenge → verify sequence used by login and Settings enrollment. */
+export async function challengeAndVerifyTotp(
+  supabase: MfaVerifyClientLike,
+  factorId: string,
+  code: string,
+): Promise<ChallengeVerifyOutcome> {
+  const { data: challengeData, error: challengeError } = await supabase.auth.mfa.challenge({
+    factorId,
+  });
+  if (challengeError || !challengeData) {
+    return { ok: false, stage: "challenge" };
+  }
+  const { error: verifyError } = await supabase.auth.mfa.verify({
+    factorId,
+    challengeId: challengeData.id,
+    code,
+  });
+  if (verifyError) {
+    return { ok: false, stage: "verify" };
+  }
+  return { ok: true };
+}
+
 const SVG_DATA_URI_PREFIX = "data:image/svg+xml";
 const UTF8_SVG_PREFIX = "data:image/svg+xml;utf-8,";
 

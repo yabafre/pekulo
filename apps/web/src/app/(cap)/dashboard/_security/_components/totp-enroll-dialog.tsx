@@ -16,6 +16,7 @@ import {
 import { Text, View } from "@pekulo/ui/client";
 import { totpCodeSchema } from "@pekulo/validators";
 import { useTotpMfa, type TotpEnrollmentPayload } from "../_hooks/use-totp-mfa";
+import styles from "./security-controls.module.css";
 
 const CODE_INPUT_ID = "totp-enroll-code";
 
@@ -78,29 +79,47 @@ export function TotpEnrollDialog({ open, onOpenChange, onEnrolled }: TotpEnrollD
   const [copied, setCopied] = useState(false);
   const activeFactorRef = useRef<string | null>(null);
   const enrolledSuccessRef = useRef(false);
+  const requestSeqRef = useRef(0);
+  const isOpenRef = useRef(open);
+  isOpenRef.current = open;
 
   const loadEnrollment = useCallback(async () => {
+    const seq = ++requestSeqRef.current;
     setErrorMessage(null);
     setPayload(null);
     setCode("");
     setCopied(false);
     const res = await startEnrollment();
+    // Ignore stale responses if the dialog was closed or a newer enrollment
+    // request superseded this one (e.g. React StrictMode double-effect or
+    // closing before enroll completes), and clean up any orphaned factor.
+    if (seq !== requestSeqRef.current || !isOpenRef.current) {
+      if (res.ok) {
+        void cancelEnrollment(res.factorId);
+      }
+      return;
+    }
     if (!res.ok) {
       setErrorMessage(res.message);
       return;
     }
     activeFactorRef.current = res.factorId;
     setPayload({ factorId: res.factorId, qrCode: res.qrCode, secret: res.secret });
-  }, [startEnrollment]);
+  }, [startEnrollment, cancelEnrollment]);
 
   useEffect(() => {
     if (!open) return;
     enrolledSuccessRef.current = false;
     void loadEnrollment();
+    return () => {
+      // Invalidate any in-flight request when unmounting or closing.
+      requestSeqRef.current += 1;
+    };
   }, [open, loadEnrollment]);
 
   const handleOpenChange = (next: boolean) => {
     if (!next) {
+      requestSeqRef.current += 1;
       const pendingFactorId = activeFactorRef.current;
       activeFactorRef.current = null;
       if (pendingFactorId && !enrolledSuccessRef.current) {
@@ -173,6 +192,7 @@ export function TotpEnrollDialog({ open, onOpenChange, onEnrolled }: TotpEnrollD
                 </Text>
                 <button
                   type="button"
+                  className={`${styles.focusable} font_body`}
                   onClick={() => void loadEnrollment()}
                   style={primaryBtn(false)}
                 >
@@ -228,6 +248,7 @@ export function TotpEnrollDialog({ open, onOpenChange, onEnrolled }: TotpEnrollD
                       </Text>
                       <button
                         type="button"
+                        className={`${styles.focusable} font_body`}
                         onClick={() => void handleCopySecret()}
                         style={copyBtn}
                         aria-label={t("copySecretAria")}
@@ -266,6 +287,7 @@ export function TotpEnrollDialog({ open, onOpenChange, onEnrolled }: TotpEnrollD
                   <View flexDirection="row" gap="$3" alignItems="center">
                     <button
                       type="submit"
+                      className={`${styles.focusable} font_body`}
                       disabled={verifying || code.trim().length === 0}
                       aria-busy={verifying}
                       style={primaryBtn(verifying || code.trim().length === 0)}

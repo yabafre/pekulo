@@ -1,0 +1,6 @@
+/* Native <button> and <Link> controls inside Security dialogs and banners
+   restore a WCAG 2.4.7 keyboard focus ring stripped by reset.css. */
+.focusable:focus-visible {
+  outline: 2px solid var(--color);
+  outline-offset: 2px;
+}

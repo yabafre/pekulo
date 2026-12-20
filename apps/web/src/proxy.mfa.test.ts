@@ -103,11 +103,9 @@ describe("proxy AAL2 MFA gating (story 14-13, AC-2)", () => {
     createServerClientMock.mockReset();
     createServerClientMock.mockReturnValue({
       auth: {
-        getUser: vi
-          .fn()
-          .mockResolvedValue({
-            data: { user: { id: "user-2", email: "b@pekulo.app", factors: [] } },
-          }),
+        getUser: vi.fn().mockResolvedValue({
+          data: { user: { id: "user-2", email: "b@pekulo.app", factors: [] } },
+        }),
         getClaims,
       },
     });

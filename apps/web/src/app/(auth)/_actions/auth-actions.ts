@@ -10,6 +10,7 @@ import {
   signupSchema,
 } from "@pekulo/validators";
 import { createClient } from "@/lib/supabase/server";
+import { challengeAndVerifyTotp } from "@/lib/auth/mfa-aal";
 import { RECOVERY_MARKER_COOKIE } from "../recovery-marker";
 
 export type AuthResult = { ok: true } | { ok: false; message: string };
@@ -40,9 +41,10 @@ export async function signIn(email: string, password: string): Promise<SignInRes
 
   // Story 14-13 (FR-46 / AC-2): inspect verified TOTP factors right after
   // password authentication. Fail closed if factor lookup errors so an enrolled
-  // user is never silently routed past MFA.
+  // user is never silently routed past MFA, and clear the AAL1 session cookie.
   const { data: factorsData, error: factorsError } = await supabase.auth.mfa.listFactors();
   if (factorsError) {
+    await supabase.auth.signOut().catch(() => undefined);
     const t = await getTranslations("auth.signInError");
     return { ok: false, message: t("generic") };
   }
@@ -61,22 +63,13 @@ export async function verifyMfaLogin(factorId: string, code: string): Promise<Au
   }
 
   const supabase = await createClient();
-  const { data: challengeData, error: challengeError } = await supabase.auth.mfa.challenge({
-    factorId: parsed.data.factorId,
-  });
-  if (challengeError || !challengeData) {
+  const outcome = await challengeAndVerifyTotp(supabase, parsed.data.factorId, parsed.data.code);
+  if (!outcome.ok) {
     const t = await getTranslations("auth.mfa");
-    return { ok: false, message: t("verifyError") };
-  }
-
-  const { error: verifyError } = await supabase.auth.mfa.verify({
-    factorId: parsed.data.factorId,
-    challengeId: challengeData.id,
-    code: parsed.data.code,
-  });
-  if (verifyError) {
-    const t = await getTranslations("auth.mfa");
-    return { ok: false, message: t("invalidCode") };
+    return {
+      ok: false,
+      message: outcome.stage === "challenge" ? t("verifyError") : t("invalidCode"),
+    };
   }
   return { ok: true };
 }

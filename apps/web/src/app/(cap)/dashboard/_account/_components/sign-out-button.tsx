@@ -8,6 +8,7 @@ import { useToast } from "@pekulo/ui";
 import { Text, View } from "@pekulo/ui/client";
 import { signOut } from "@/app/(auth)/_actions/auth-actions";
 import { purgeOfflineCache } from "@/lib/offline/cache-db";
+import { clearMfaPromptState } from "../../_security/_components/mfa-post-bank-prompt";
 
 export function SignOutButton() {
   const t = useTranslations("auth.signOut");
@@ -31,6 +32,7 @@ export function SignOutButton() {
       // from this side too: the server session is ALREADY destroyed by now, so
       // a storage failure must never cost the user the navigation below.
       await purgeOfflineCache().catch(() => undefined);
+      clearMfaPromptState();
       router.push("/login");
       router.refresh();
     } finally {

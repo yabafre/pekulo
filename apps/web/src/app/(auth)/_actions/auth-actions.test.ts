@@ -128,14 +128,16 @@ describe("signIn (server action)", () => {
     });
   });
 
-  test("14-13 AC-2 — fails closed when mfa.listFactors errors after password sign-in", async () => {
+  test("14-13 AC-2 — fails closed and clears AAL1 session when mfa.listFactors errors after password sign-in", async () => {
     signInWithPassword.mockResolvedValue({ error: null });
+    signOut.mockResolvedValue({ error: null });
     mfaListFactors.mockResolvedValue({
       data: null,
       error: { message: "mfa backend error" },
     });
     const res = await signIn("a@b.fr", "right");
     expect(res).toEqual({ ok: false, message: "Connexion impossible. Réessaie plus tard." });
+    expect(signOut).toHaveBeenCalledTimes(1);
   });
 });
 

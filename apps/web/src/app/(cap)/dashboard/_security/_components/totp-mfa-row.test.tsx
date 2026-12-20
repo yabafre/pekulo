@@ -111,4 +111,39 @@ describe("TotpMfaRow (story 14-13, AC-1)", () => {
       expect(screen.getByText(/activer/i)).toBeInTheDocument();
     });
   });
+
+  it("shows inline alert on invalid code and cleans up unverified factor when cancelled", async () => {
+    mocks.enrollTotpMfa.mockResolvedValue({
+      ok: true,
+      factorId: "fac-temp-1",
+      qrCode: "data:image/svg+xml;charset=utf-8,%3Csvg%3E%3C/svg%3E",
+      secret: "JBSWY3DPEHPK3PXP",
+    });
+    mocks.verifyTotpEnrollment.mockResolvedValue({
+      ok: false,
+      code: "INVALID_CODE",
+      message: "Code invalide ou expiré. Vérifie l'heure de ton appareil et réessaie.",
+    });
+    mocks.unenrollTotpMfa.mockResolvedValue({ ok: true });
+
+    renderRow(null);
+    fireEvent.click(screen.getByRole("button", { name: /authentification à deux facteurs/i }));
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(/code à 6 chiffres/i)).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByLabelText(/code à 6 chiffres/i), { target: { value: "999999" } });
+    fireEvent.click(screen.getByRole("button", { name: /confirmer et activer/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent(/code invalide/i);
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /annuler/i }));
+
+    await waitFor(() => {
+      expect(mocks.unenrollTotpMfa).toHaveBeenCalledWith({ factorId: "fac-temp-1" });
+    });
+  });
 });

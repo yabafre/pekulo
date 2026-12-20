@@ -16,6 +16,7 @@ import { ShieldCheck, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { pekuloFontSizes, pekuloRadius } from "@pekulo/ui";
 import { Text, View } from "@pekulo/ui/client";
+import styles from "./security-controls.module.css";
 
 const PENDING_KEY = "pekulo:mfa-prompt-pending";
 const DISMISSED_KEY = "pekulo:mfa-prompt-dismissed";
@@ -47,6 +48,12 @@ function removeFlag(key: string): void {
 /** Clears the pending post-bank-link prompt once the user activates 2FA. */
 export function clearPendingMfaPrompt(): void {
   removeFlag(PENDING_KEY);
+}
+
+/** Clears both pending and dismissed flags on sign-out (shared browser hygiene). */
+export function clearMfaPromptState(): void {
+  removeFlag(PENDING_KEY);
+  removeFlag(DISMISSED_KEY);
 }
 
 const ctaLinkStyle: CSSProperties = {
@@ -147,11 +154,16 @@ export function MfaPostBankPrompt({ hasMfaEnabled }: MfaPostBankPromptProps) {
       </View>
 
       <View flexDirection="row" alignItems="center" gap="$2">
-        <Link href="/dashboard/parametres#securite" style={ctaLinkStyle}>
+        <Link
+          href="/dashboard/parametres#securite"
+          className={`${styles.focusable} font_body`}
+          style={ctaLinkStyle}
+        >
           {t("cta")}
         </Link>
         <button
           type="button"
+          className={`${styles.focusable} font_body`}
           onClick={handleDismiss}
           aria-label={t("dismiss")}
           style={dismissBtnStyle}

@@ -12,6 +12,7 @@ import {
 } from "@pekulo/ui";
 import { Text, View } from "@pekulo/ui/client";
 import { useTotpMfa } from "../_hooks/use-totp-mfa";
+import styles from "./security-controls.module.css";
 
 const FOCUS_RING = {
   outlineWidth: 2,
@@ -93,6 +94,7 @@ export function TotpDisableConfirm({
             <View flexDirection="row" gap="$3" alignItems="center">
               <button
                 type="button"
+                className={`${styles.focusable} font_body`}
                 onClick={() => void handleConfirm()}
                 disabled={unenrolling}
                 aria-busy={unenrolling}
