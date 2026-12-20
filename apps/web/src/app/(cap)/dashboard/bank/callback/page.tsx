@@ -15,7 +15,10 @@ import { type CSSProperties } from "react";
 import { getTranslations } from "next-intl/server";
 import { Text, View } from "@pekulo/ui/client";
 import { pekuloFontSizes, pekuloRadius } from "@pekulo/ui";
-import { completeBankConnection } from "../../_bank/_actions/bank-aggregator-actions";
+import {
+  completeBankConnection,
+  listBankConnections,
+} from "../../_bank/_actions/bank-aggregator-actions";
 import { classifyBridgeCallback, type BridgeCallbackParams } from "./classify-callback";
 
 // Connections live in the Patrimoine view since 5-7 (T13) — NOT /parametres,
@@ -96,7 +99,12 @@ export default async function BridgeCallbackPage({
   });
 
   if (result.ok) {
-    redirect(CONNECTIONS_HREF);
+    // Story 14-13 (AC-3): signal a user's first completed bank connection so
+    // the dashboard surfaces a non-blocking 2FA encouragement prompt when MFA
+    // is disabled. A transient list error must never block the redirect.
+    const connections = await listBankConnections(undefined).catch(() => null);
+    const isFirstBankLink = connections !== null && connections.length === 1;
+    redirect(isFirstBankLink ? `${CONNECTIONS_HREF}&bankLinked=1` : CONNECTIONS_HREF);
   }
 
   return (

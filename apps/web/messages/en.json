@@ -13,6 +13,13 @@
     "iosHint": "Tap Share, then \"Add to Home Screen\".",
     "dismiss": "Dismiss"
   },
+  "mfaPrompt": {
+    "aria": "Protect your account with 2FA",
+    "title": "Secure your account with 2FA",
+    "body": "Your first bank is connected. Enable two-factor authentication to protect your financial data.",
+    "cta": "Enable 2FA",
+    "dismiss": "Dismiss"
+  },
   "settings": {
     "security": {
       "title": "Security",

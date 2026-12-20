@@ -129,6 +129,15 @@ load-bearing for NFR-11 and must be set on every environment:
   callback path `<origin>/callback` (story 8-1 moved `auth/` → the `(auth)`
   route group, so the URL is `/callback`, not `/auth/callback`). The
   password-reset email links to `<origin>/callback?next=/recover`.
+- **TOTP 2FA / AAL2 enforcement (story 14-13, FR-46, NFR-11):** users can enroll
+  an authenticator-app TOTP factor in Settings → Sécurité (`/dashboard/parametres#securite`)
+  via server-side Supabase Auth MFA actions (`mfa.enroll`, `mfa.challenge`,
+  `mfa.verify`, `mfa.unenroll`, respecting `httpOnly` session cookies). When a
+  verified factor exists, `apps/web/src/proxy.ts` and `DashboardLayout` require
+  `claims.aal === "aal2"` (fail-closed on `getClaims()` errors): AAL1 sessions
+  are redirected to `/login` (which resumes the TOTP challenge) and rejected
+  with HTTP `401` on `/v1/export`. Completing a first Bridge bank link with MFA
+  disabled surfaces a dismissible 2FA prompt on `/dashboard`.
 
 ## Restore-from-snapshot drill (NFR-21, story 11-6)
 

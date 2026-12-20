@@ -14,6 +14,7 @@ import {
   type UnenrollTotpResult,
   type VerifyTotpResult,
 } from "../_actions/mfa-actions";
+import { clearPendingMfaPrompt } from "../_components/mfa-post-bank-prompt";
 
 export interface TotpEnrollmentPayload {
   factorId: string;
@@ -42,6 +43,7 @@ export function useTotpMfa() {
       try {
         const result = await verifyTotpEnrollment({ factorId, code });
         if (result.ok) {
+          clearPendingMfaPrompt();
           router.refresh();
         }
         return result;

@@ -13,6 +13,13 @@
     "iosHint": "Appuie sur Partager puis « Sur l'écran d'accueil ».",
     "dismiss": "Fermer"
   },
+  "mfaPrompt": {
+    "aria": "Protéger ton compte avec la 2FA",
+    "title": "Sécurise ton compte avec la 2FA",
+    "body": "Ta première banque est connectée. Active la double authentification pour protéger tes données financières.",
+    "cta": "Activer la 2FA",
+    "dismiss": "Fermer"
+  },
   "settings": {
     "security": {
       "title": "Sécurité",
