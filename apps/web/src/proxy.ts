@@ -5,12 +5,14 @@ import {
   buildSecurityHeaders,
   CSP_ENFORCED_HEADER,
 } from "@/lib/security/headers";
+import { buildNextDashboardUrl, parseOnboardingPrefill } from "@/lib/onboarding/prefill";
 
-// Story 10-7 (AC-1) + Story 14-2 (AC-1, AC-2, AC-4) — public marketing,
-// security, and legal pages. Exact path match only so sibling prefixes stay
-// auth-protected. Skipping getUser() here keeps TTFB/Lighthouse >= 90 (NFR-3).
+// Story 10-7 (AC-1) + Story 14-2 (AC-1, AC-2, AC-4) + Story 14-6 (AC-2) — public
+// marketing, demo, security, and legal pages. Exact path match only so sibling
+// prefixes stay auth-protected. Skipping getUser() here keeps TTFB/Lighthouse >= 90 (NFR-3).
 const PUBLIC_MARKETING_AND_LEGAL_PATHS = new Set([
   "/",
+  "/demo",
   "/securite",
   "/privacy",
   "/terms",
@@ -151,7 +153,11 @@ export async function proxy(request: NextRequest) {
     // password-recovery session legitimately lands there to set a new
     // password (AC-6). NOT `/callback` — it must run its code exchange first.
     if (user && (pathname === "/login" || pathname === "/signup")) {
-      return withSecurity(NextResponse.redirect(new URL("/dashboard", request.url)));
+      const targetPath =
+        pathname === "/signup"
+          ? buildNextDashboardUrl(parseOnboardingPrefill(request.nextUrl.searchParams))
+          : "/dashboard";
+      return withSecurity(NextResponse.redirect(new URL(targetPath, request.url)));
     }
   }
 

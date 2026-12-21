@@ -765,5 +765,93 @@
     "fallbackAria": "Avertissement taux de change approximatif",
     "fallbackBody": "Taux de change indisponibles — les actifs en devises étrangères sont affichés avec une conversion approximative 1:1 en EUR.",
     "fallbackBodyWithCurrencies": "Taux de change indisponibles pour {currencies} — conversion approximative 1:1 en EUR."
+  },
+  "onboarding": {
+    "ariaLabel": "Configuration guidée du cap",
+    "badge": "Démarrage guidé · moins de 3 minutes",
+    "skip": "Passer pour le moment",
+    "steps": {
+      "cap": "1. Ton cap",
+      "milestone": "2. Premier palier",
+      "account": "3. Compte ou CSV",
+      "verdict": "Verdict"
+    },
+    "step1": {
+      "title": "Fixe ton cap financier",
+      "subtitle": "Définis le capital que tu vises et ton horizon. Tu pourras les ajuster à tout moment.",
+      "prefillBanner": "Tes hypothèses ont été pré-remplies automatiquement. Vérifie-les avant de continuer.",
+      "helperTitle": "Calcule ton cap à partir de tes dépenses",
+      "helperSubtitle": "Règle des 25× tes dépenses annuelles (ajustable selon ta marge de sécurité).",
+      "monthlyExpensesLabel": "Dépenses mensuelles (€/mois)",
+      "multiplierLabel": "Multiple annuel",
+      "helperPreview": "Cap suggéré : {amount}",
+      "applyHelper": "Appliquer ce cap",
+      "objectifLabel": "Objectif de cap (€)",
+      "horizonLabel": "Horizon (années)",
+      "monthlyLabel": "Épargne mensuelle visée (€/mois)",
+      "rateLabel": "Rendement annuel supposé (%)",
+      "advancedToggle": "Hypothèses avancées (frais, inflation, scénarios)",
+      "feesLabel": "Frais annuels (%)",
+      "inflationLabel": "Inflation annuelle (%)",
+      "spreadLabel": "Écart scénarios (± pts)",
+      "submit": "Continuer vers mon premier palier",
+      "saving": "Enregistrement du cap…"
+    },
+    "step2": {
+      "title": "Ajoute ton premier palier",
+      "subtitle": "Un palier intermédiaire rend ta progression concrète dès aujourd'hui.",
+      "capitalLabel": "Capital du palier (€)",
+      "yearLabel": "Année cible ({min} – {max})",
+      "labelLabel": "Libellé (optionnel)",
+      "defaultLabel": "Premier palier",
+      "back": "Retour",
+      "submit": "Enregistrer ce palier",
+      "saving": "Enregistrement du palier…"
+    },
+    "step3": {
+      "title": "Ajoute ton premier compte ou importe un CSV",
+      "subtitle": "Renseigne un premier solde manuel ou importe un fichier CSV pour calculer ton premier verdict.",
+      "tabManual": "Compte manuel",
+      "tabCsv": "Importer un CSV",
+      "accountLabel": "Nom du compte",
+      "accountPlaceholder": "ex. PEA, Livret A, Compte courant",
+      "typeLabel": "Type de compte",
+      "balanceLabel": "Solde actuel (€)",
+      "currencyLabel": "Devise",
+      "submitManual": "Ajouter ce compte et voir mon verdict",
+      "savingAccount": "Ajout du compte…",
+      "csvHint": "Importe tes transactions depuis un CSV (format : date, montant, libellé, nom du compte). Si le compte n'existe pas encore, crée-le d'abord dans l'onglet Compte manuel.",
+      "openCsv": "Ouvrir l'import CSV",
+      "goVerdict": "Voir mon verdict",
+      "continueZero": "Continuer avec 0 €",
+      "types": {
+        "pea": "PEA",
+        "livret": "Livret",
+        "cto": "CTO",
+        "av": "Assurance-vie",
+        "banque": "Compte courant",
+        "autre": "Autre"
+      }
+    },
+    "verdict": {
+      "title": "Ton premier verdict en euros constants",
+      "subtitle": "Calculé à partir de ton cap, de ton premier palier et de ton patrimoine actuel.",
+      "wealthLabel": "Patrimoine actuel",
+      "progressLabel": "Progression du cap",
+      "milestoneLabel": "Premier palier",
+      "explainerSummary": "Comment c'est calculé",
+      "cta": "Accéder à mon tableau de bord"
+    },
+    "errors": {
+      "invalidObjectif": "Indique un objectif de cap supérieur à 0 €.",
+      "invalidHorizon": "L'horizon doit être compris entre {min} et {max} ans.",
+      "invalidMonthly": "L'épargne mensuelle doit être supérieure ou égale à 0 €.",
+      "invalidRate": "Le rendement annuel supposé doit être compris entre −49 % et 100 %.",
+      "invalidMilestoneCapital": "Indique un capital cible supérieur à 0 €.",
+      "invalidMilestoneYear": "L'année cible doit être comprise entre {min} et {max}.",
+      "invalidAccountLabel": "Indique un nom de compte.",
+      "invalidBalance": "Le solde doit être supérieur ou égal à 0 €.",
+      "generic": "Une erreur est survenue. Réessaie dans un instant."
+    }
   }
 }

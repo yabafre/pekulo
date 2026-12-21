@@ -25,6 +25,8 @@ describe("Public landing page / (story 14-2, AC-1)", () => {
 
     // Promise & Hero
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Fixe ton cap/i);
+    // Story 14-6 AC-2: direct "Essayer la démo" CTA to unauthenticated /demo
+    expect(screen.getByRole("link", { name: /Essayer la démo/i })).toHaveAttribute("href", "/demo");
     // Old vs New way
     expect(screen.getByText(/Avant Pekulo/i)).toBeInTheDocument();
     expect(screen.getByText(/Avec Pekulo/i)).toBeInTheDocument();

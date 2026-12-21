@@ -16,6 +16,10 @@ import {
 import { signIn, signUp } from "@/app/(auth)/_actions/auth-actions";
 import { trackFunnelEvent } from "@/lib/analytics/funnel";
 import {
+  resolveOnboardingNextPathFromSearch,
+  sanitizeOnboardingNextPath,
+} from "@/lib/onboarding/prefill";
+import {
   AuthField,
   AuthInput,
   AuthScreen,
@@ -23,7 +27,7 @@ import {
   authInputTextStyle,
 } from "@/components/auth/auth-shell";
 
-export function AuthForm({ mode }: { mode: "login" | "signup" }) {
+export function AuthForm({ mode, nextPath }: { mode: "login" | "signup"; nextPath?: string }) {
   const t = useTranslations("auth");
   const router = useRouter();
   const toast = useToast();
@@ -46,7 +50,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           toast.danger(t("signUp.rejected"), issue?.message ?? PASSWORD_POLICY_MESSAGE);
           return;
         }
-        const result = await signUp(email, password);
+        const resolvedNextPath =
+          sanitizeOnboardingNextPath(nextPath) ??
+          (typeof window !== "undefined"
+            ? resolveOnboardingNextPathFromSearch(window.location.search)
+            : undefined);
+        const result = resolvedNextPath
+          ? await signUp(email, password, resolvedNextPath)
+          : await signUp(email, password);
         if (!result.ok) {
           toast.danger(t("signUp.rejected"), result.message);
         } else {
