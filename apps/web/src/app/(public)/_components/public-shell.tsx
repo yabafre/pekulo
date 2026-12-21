@@ -18,6 +18,9 @@ export function PublicShell({ children }: PublicShellProps) {
             Pekulo
           </Link>
           <nav aria-label="Navigation principale" className={styles.nav}>
+            <Link href="/demo" className={styles.navLink}>
+              Démo
+            </Link>
             <Link href="/#tarifs" className={styles.navLink}>
               Tarifs
             </Link>

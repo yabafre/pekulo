@@ -295,3 +295,45 @@ describe("loadEnv — API_CORS_ORIGINS & TRUSTED_CLIENT_IP_HEADER (story 13-3)",
     ).toBeDefined();
   });
 });
+
+describe("loadEnv — Stripe billing config (story 14-4)", () => {
+  test("defaults Stripe credentials to undefined and sets safe defaults for API base, grace days, and sweep cadence", () => {
+    const env = loadEnv(BASE);
+    expect(env.STRIPE_SECRET_KEY).toBeUndefined();
+    expect(env.STRIPE_WEBHOOK_SECRET).toBeUndefined();
+    expect(env.STRIPE_WEBHOOK_SECRET_PREVIOUS).toBeUndefined();
+    expect(env.STRIPE_API_BASE).toBe("https://api.stripe.com");
+    expect(env.STRIPE_PRICE_FOUNDER_ANNUAL).toBeUndefined();
+    expect(env.STRIPE_PRICE_PLUS_ANNUAL).toBeUndefined();
+    expect(env.STRIPE_PRICE_PLUS_MONTHLY).toBeUndefined();
+    expect(env.STRIPE_APP_BASE_URL).toBeUndefined();
+    expect(env.STRIPE_PAST_DUE_GRACE_DAYS).toBe(10);
+    expect(env.FOUNDER_RESERVATION_SWEEP_MINUTES).toBe(5);
+  });
+
+  test("rejects STRIPE_PAST_DUE_GRACE_DAYS outside ADR-0021's 7–14 day window", () => {
+    expect(() => loadEnv({ ...BASE, STRIPE_PAST_DUE_GRACE_DAYS: "6" })).toThrow(ConfigError);
+    expect(() => loadEnv({ ...BASE, STRIPE_PAST_DUE_GRACE_DAYS: "15" })).toThrow(ConfigError);
+    expect(loadEnv({ ...BASE, STRIPE_PAST_DUE_GRACE_DAYS: "14" }).STRIPE_PAST_DUE_GRACE_DAYS).toBe(
+      14,
+    );
+  });
+
+  test("accepts valid Stripe billing configuration and rejects malformed URLs", () => {
+    const env = loadEnv({
+      ...BASE,
+      STRIPE_SECRET_KEY: "test_stripe_secret_value",
+      STRIPE_WEBHOOK_SECRET: "test_webhook_secret_value",
+      STRIPE_WEBHOOK_SECRET_PREVIOUS: "test_prev_webhook_secret",
+      STRIPE_PRICE_FOUNDER_ANNUAL: "price_founder_49",
+      STRIPE_PRICE_PLUS_ANNUAL: "price_plus_69",
+      STRIPE_PRICE_PLUS_MONTHLY: "price_plus_799",
+      STRIPE_APP_BASE_URL: "https://pekulo.app",
+      FOUNDER_RESERVATION_SWEEP_MINUTES: "10",
+    });
+    expect(env.STRIPE_SECRET_KEY).toBe("test_stripe_secret_value");
+    expect(env.STRIPE_APP_BASE_URL).toBe("https://pekulo.app");
+    expect(env.FOUNDER_RESERVATION_SWEEP_MINUTES).toBe(10);
+    expect(() => loadEnv({ ...BASE, STRIPE_APP_BASE_URL: "not-a-url" })).toThrow(ConfigError);
+  });
+});

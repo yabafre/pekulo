@@ -129,6 +129,7 @@ export function DeleteAccountConfirm({ email, open, onOpenChange }: DeleteAccoun
   };
 
   const errorMessage = (() => {
+    if (envelopeCode === "BILLING_PROVIDER_UNAVAILABLE") return t("deleteBillingError");
     if (envelopeCode === "BANK_PROVIDER_UNAVAILABLE") return t("deleteProviderError");
     if (envelopeCode === "ACCOUNT_PARTIALLY_ERASED") return t("deletePartialError");
     if (envelopeCode || error) return t("deleteGenericError");

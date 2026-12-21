@@ -94,6 +94,11 @@ export const ID_PREFIXES = {
 
   // FunnelEvent (story 14-3, #178) — anonymous cookieless funnel analytics.
   FunnelEvent: "fte",
+
+  // Billing (story 14-4, #179, ADR-0021) — multi-grant subscription
+  // entitlements and atomic Founder 100-spot reservations.
+  SubscriptionGrant: "subg",
+  FounderReservation: "fndr",
 } as const satisfies Record<string, string | null>;
 
 export type ModelName = keyof typeof ID_PREFIXES;

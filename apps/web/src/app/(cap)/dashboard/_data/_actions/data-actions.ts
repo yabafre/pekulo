@@ -45,11 +45,13 @@ import "@/lib/zapaction/context";
 /** Codes the dialog can name. Anything else is an unexpected failure. */
 export type DeleteUserAccountErrorCode =
   | "BANK_PROVIDER_UNAVAILABLE"
+  | "BILLING_PROVIDER_UNAVAILABLE"
   | "ACCOUNT_PARTIALLY_ERASED"
   | "FORBIDDEN";
 
 const DELETE_USER_ACCOUNT_ERROR_CODES: ReadonlySet<string> = new Set<DeleteUserAccountErrorCode>([
   "BANK_PROVIDER_UNAVAILABLE",
+  "BILLING_PROVIDER_UNAVAILABLE",
   "ACCOUNT_PARTIALLY_ERASED",
   "FORBIDDEN",
 ]);

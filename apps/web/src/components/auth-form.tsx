@@ -17,6 +17,10 @@ import {
 import { signIn, signOut, signUp, verifyMfaLogin } from "@/app/(auth)/_actions/auth-actions";
 import { trackFunnelEvent } from "@/lib/analytics/funnel";
 import {
+  resolveOnboardingNextPathFromSearch,
+  sanitizeOnboardingNextPath,
+} from "@/lib/onboarding/prefill";
+import {
   AuthField,
   AuthInput,
   AuthScreen,
@@ -28,9 +32,11 @@ export interface AuthFormProps {
   mode: "login" | "signup";
   /** Pre-populated by the /login RSC when an AAL1 session awaits TOTP verification. */
   initialMfaFactorId?: string | null;
+  /** Optional safe post-auth destination carried through onboarding prefill links. */
+  nextPath?: string;
 }
 
-export function AuthForm({ mode, initialMfaFactorId = null }: AuthFormProps) {
+export function AuthForm({ mode, initialMfaFactorId = null, nextPath }: AuthFormProps) {
   const t = useTranslations("auth");
   const router = useRouter();
   const toast = useToast();
@@ -75,7 +81,14 @@ export function AuthForm({ mode, initialMfaFactorId = null }: AuthFormProps) {
           toast.danger(t("signUp.rejected"), issue?.message ?? PASSWORD_POLICY_MESSAGE);
           return;
         }
-        const result = await signUp(email, password);
+        const resolvedNextPath =
+          sanitizeOnboardingNextPath(nextPath) ??
+          (typeof window !== "undefined"
+            ? resolveOnboardingNextPathFromSearch(window.location.search)
+            : undefined);
+        const result = resolvedNextPath
+          ? await signUp(email, password, resolvedNextPath)
+          : await signUp(email, password);
         if (!result.ok) {
           toast.danger(t("signUp.rejected"), result.message);
         } else {

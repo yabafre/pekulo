@@ -16,18 +16,22 @@ export interface SchedulerDeps {
   bankAggregatorModule: { scheduledTask: Scheduler };
   // Story 6-4 — hourly LLM-categorisation backfill sweep.
   suggestionBackfillTask: Scheduler;
-  // Story 13-4 (ADR-0022) — durable webhook_inbox drainer (Bridge + future Stripe/RC).
+  // Story 13-4 (ADR-0022) — durable webhook_inbox drainer (Bridge + Stripe + future RC).
   webhookInboxDrainer: Scheduler;
+  // Story 14-4 (ADR-0021) — periodic TTL sweep releasing abandoned Founder reservations.
+  billingModule: { founderSweepScheduler: Scheduler };
 }
 
 export function startSchedulers(deps: SchedulerDeps): void {
   deps.bankAggregatorModule.scheduledTask.start();
   deps.suggestionBackfillTask.start();
   deps.webhookInboxDrainer.start();
+  deps.billingModule.founderSweepScheduler.start();
 }
 
 export function stopSchedulers(deps: SchedulerDeps): void {
   deps.bankAggregatorModule.scheduledTask.stop();
   deps.suggestionBackfillTask.stop();
   deps.webhookInboxDrainer.stop();
+  deps.billingModule.founderSweepScheduler.stop();
 }

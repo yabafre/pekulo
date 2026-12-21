@@ -1,0 +1,54 @@
+// billing.prisma — Story 14-4 (ADR-0021).
+//
+// Multi-grant server-authoritative entitlements + atomic Founder 100-spot
+// reservation tables.
+//
+// Both tables hold user-scoped rows with FK `user_id -> auth.users(id) ON DELETE CASCADE`
+// (GDPR FR-50) and RLS ENABLED with server-authoritative policies (owner SELECT
+// only; client PostgREST INSERT/UPDATE/DELETE explicitly denied — apps/api
+// service-role bypasses RLS).
+//
+// Registered in:
+//   - apps/api/src/database/id-prefixes.config.ts (`subg`, `fndr`)
+//   - apps/api/src/modules/settings/settings.export.ts (`EXPORT_NODES`)
+//   - apps/api/src/modules/settings/settings.deletion.ts (`DELETION_NODES`)
+//   - apps/api/scripts/rls-audit.ts (`EXPECTED_POLICY_COUNTS`)
+
+model SubscriptionGrant {
+  id                     String    @id
+  userId                 String    @map("user_id") @db.Uuid
+  provider               String
+  externalSubscriptionId String    @map("external_subscription_id")
+  externalCustomerId     String?   @map("external_customer_id")
+  plan                   String
+  status                 String
+  isFounder              Boolean   @default(false) @map("is_founder")
+  cancelAtPeriodEnd      Boolean   @default(false) @map("cancel_at_period_end")
+  currentPeriodEnd       DateTime? @map("current_period_end") @db.Timestamptz(6)
+  graceUntil             DateTime? @map("grace_until") @db.Timestamptz(6)
+  withdrawalWaivedAt     DateTime? @map("withdrawal_waived_at") @db.Timestamptz(6)
+  providerEventAt        DateTime? @map("provider_event_at") @db.Timestamptz(6)
+  lastProviderEventId    String?   @map("last_provider_event_id")
+  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([provider, externalSubscriptionId], map: "subscription_grants_provider_ext_sub_uq")
+  @@index([userId, status], map: "subscription_grants_user_status_idx")
+  @@index([isFounder, status], map: "subscription_grants_founder_status_idx")
+  @@map("subscription_grants")
+}
+
+model FounderReservation {
+  id                 String   @id
+  userId             String   @map("user_id") @db.Uuid
+  stripeSessionId    String?  @unique(map: "founder_reservations_stripe_session_id_uq") @map("stripe_session_id")
+  status             String   @default("reserved")
+  withdrawalWaivedAt DateTime @map("withdrawal_waived_at") @db.Timestamptz(6)
+  expiresAt          DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([status, expiresAt], map: "founder_reservations_status_expires_idx")
+  @@index([userId, status], map: "founder_reservations_user_status_idx")
+  @@map("founder_reservations")
+}

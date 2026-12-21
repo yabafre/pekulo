@@ -215,6 +215,35 @@ describe("signUp (server action)", () => {
     expect(r).toEqual({ ok: false, message: "Inscription refusée. Réessaie." });
     if (!r.ok) expect(r.message).not.toMatch(/already registered/i);
   });
+
+  test("AC-3 (story 14-6) — carries sanitized onboarding prefill nextPath into emailRedirectTo without PII", async () => {
+    signUpWithPassword.mockResolvedValue({ error: null });
+    const r = await signUp(
+      "a@b.fr",
+      "twelvecharss",
+      "/dashboard?objectif=600000&horizon=20&monthly=1200&email=leak@pekulo.app",
+    );
+    expect(r).toEqual({ ok: true });
+    expect(signUpWithPassword).toHaveBeenCalledWith({
+      email: "a@b.fr",
+      password: "twelvecharss",
+      options: {
+        emailRedirectTo: expect.stringContaining(
+          "/callback?next=%2Fdashboard%3Fobjectif%3D600000%26horizon%3D20%26monthly%3D1200",
+        ),
+      },
+    });
+  });
+
+  test("AC-3 (story 14-6) — ignores open-redirect or non-dashboard nextPath on signUp", async () => {
+    signUpWithPassword.mockResolvedValue({ error: null });
+    await signUp("a@b.fr", "twelvecharss", "https://evil.example/steal");
+    expect(signUpWithPassword).toHaveBeenCalledWith({
+      email: "a@b.fr",
+      password: "twelvecharss",
+      options: { emailRedirectTo: "http://localhost:3002/callback" },
+    });
+  });
 });
 
 describe("signOut (server action)", () => {

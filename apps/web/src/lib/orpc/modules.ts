@@ -36,6 +36,7 @@ import {
   dashboardContract,
   settingsContract,
   advisoryContract,
+  billingContract,
 } from "@pekulo/contracts";
 
 import { orpcLink } from "./client";
@@ -96,4 +97,10 @@ export const settingsClient: ContractRouterClient<typeof settingsContract> = cre
 export const advisoryClient: ContractRouterClient<typeof advisoryContract> = createORPCClient(
   orpcLink,
   { path: ["advisory"] },
+);
+
+// Story 14-4 — Stripe billing & multi-grant entitlements. Mount path `/rpc/v1/billing`.
+export const billingClient: ContractRouterClient<typeof billingContract> = createORPCClient(
+  orpcLink,
+  { path: ["billing"] },
 );

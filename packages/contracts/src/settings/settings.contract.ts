@@ -34,6 +34,13 @@ const bankProviderUnavailableError = {
   status: 503 as const,
   message: "bank provider unavailable",
 };
+// Story 14-4 (FR-50 / ADR-0021): Stripe cancellation runs in Step 1 before
+// Bridge or local deletion; if Stripe is unreachable for a paying user,
+// fail closed so no account is deleted while billing stays active.
+const billingProviderUnavailableError = {
+  status: 503 as const,
+  message: "billing provider unavailable",
+};
 // The one state where the deletion is neither done nor untouched: every
 // user-scoped row is gone, the Supabase Auth user is not. Declared so the
 // web tier can name it instead of collapsing it into a generic failure.
@@ -52,6 +59,7 @@ export const settingsContractV1 = {
     .errors({
       FORBIDDEN: forbiddenError,
       BANK_PROVIDER_UNAVAILABLE: bankProviderUnavailableError,
+      BILLING_PROVIDER_UNAVAILABLE: billingProviderUnavailableError,
       ACCOUNT_PARTIALLY_ERASED: accountPartiallyErasedError,
     }),
 } as const;

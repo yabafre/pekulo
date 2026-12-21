@@ -74,7 +74,7 @@ describe("deleteUserData (story 11-2)", () => {
     const recorder = newRecorder();
     const result = await deleteUserData(fakeClient(recorder), USER_A);
 
-    expect(DELETION_NODES).toHaveLength(23);
+    expect(DELETION_NODES).toHaveLength(25);
     expect(Object.keys(result.rowsDeleted).sort()).toEqual(
       DELETION_NODES.map((node) => node.key).sort(),
     );
@@ -111,6 +111,8 @@ describe("deleteUserData (story 11-2)", () => {
       "dashboardLayout",
       "advisoryAccess",
       "advisorySession",
+      "subscriptionGrant",
+      "founderReservation",
     ]);
   });
 

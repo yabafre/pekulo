@@ -1,0 +1,438 @@
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--backgroundElevated);
+  margin-bottom: 24px;
+}
+
+.bannerText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bannerTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color);
+  margin: 0;
+}
+
+.bannerSub {
+  font-size: 13px;
+  color: var(--colorSecondary);
+  margin: 0;
+}
+
+.bannerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.heroHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.title {
+  font-size: clamp(26px, 4vw, 36px);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+  margin: 0;
+  color: var(--color);
+}
+
+.subtitle {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--colorSecondary);
+  margin: 0;
+  max-width: 640px;
+}
+
+.bento {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 900px) {
+  .bento {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .span7 {
+    grid-column: span 7;
+  }
+  .span5 {
+    grid-column: span 5;
+  }
+  .span12 {
+    grid-column: span 12;
+  }
+}
+
+.card {
+  background: var(--backgroundCard);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cardHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cardTitle {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--color);
+}
+
+.cardMeta {
+  font-size: 13px;
+  color: var(--colorTertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.wealthAmount {
+  font-size: clamp(32px, 5vw, 44px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+  color: var(--color);
+}
+
+.kpiRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-top: 8px;
+}
+
+.kpiItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kpiLabel {
+  font-size: 12px;
+  color: var(--colorTertiary);
+}
+
+.kpiValue {
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color);
+}
+
+.donutWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.milestoneList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.milestoneRow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--backgroundElevated);
+}
+
+.milestoneTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.milestoneLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color);
+}
+
+.milestoneBadge {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: var(--backgroundMuted);
+  color: var(--colorSecondary);
+}
+
+.milestoneBadgeReached {
+  color: var(--success);
+}
+
+.milestoneMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--colorTertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--backgroundMuted);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--color);
+}
+
+.progressFillReached {
+  background: var(--success);
+}
+
+.controlsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .controlsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .controlsGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.controlField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.controlLabelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.controlLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--colorSecondary);
+}
+
+.controlInput {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: var(--backgroundElevated);
+  color: var(--color);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.controlInput:focus-visible {
+  outline: 2px solid var(--borderFocus);
+  outline-offset: 2px;
+}
+
+.legendRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--colorTertiary);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendSwatchSolid {
+  width: 12px;
+  height: 2px;
+  background: var(--chartActual);
+}
+
+.legendSwatchBand {
+  width: 12px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--chartProjection);
+}
+
+.legendSwatchDashed {
+  width: 12px;
+  height: 0;
+  border-top: 1px dashed var(--chartPlan);
+}
+
+.accountList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.accountRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--backgroundElevated);
+}
+
+.accountName {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color);
+}
+
+.accountCategory {
+  font-size: 12px;
+  color: var(--colorTertiary);
+}
+
+.accountValue {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color);
+  text-align: right;
+}
+
+.digestGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.digestStat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--backgroundElevated);
+}
+
+.explainer {
+  border-radius: 12px;
+  background: var(--backgroundElevated);
+  padding: 12px 14px;
+}
+
+.explainerSummary {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--colorSecondary);
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.explainerSummary:focus-visible {
+  outline: 2px solid var(--borderFocus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.explainerBody {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--colorTertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--colorTertiary);
+}
+
+.gain {
+  color: var(--success);
+}
+
+.muted {
+  color: var(--colorTertiary);
+}
+
+.ctaSection {
+  margin-top: 24px;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--backgroundElevated);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}

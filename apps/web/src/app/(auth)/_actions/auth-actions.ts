@@ -11,6 +11,7 @@ import {
 } from "@pekulo/validators";
 import { createClient } from "@/lib/supabase/server";
 import { challengeAndVerifyTotp } from "@/lib/auth/mfa-aal";
+import { sanitizeOnboardingNextPath } from "@/lib/onboarding/prefill";
 import { RECOVERY_MARKER_COOKIE } from "../recovery-marker";
 
 export type AuthResult = { ok: true } | { ok: false; message: string };
@@ -74,7 +75,11 @@ export async function verifyMfaLogin(factorId: string, code: string): Promise<Au
   return { ok: true };
 }
 
-export async function signUp(email: string, password: string): Promise<AuthResult> {
+export async function signUp(
+  email: string,
+  password: string,
+  nextPath?: string,
+): Promise<AuthResult> {
   // Defense in depth: enforce the 12-char policy server-side too (FR-45 /
   // NFR-11 / AC-1). The client validates first for UX, but the action is the
   // trust boundary — a direct POST bypasses the form. The policy message is
@@ -87,13 +92,17 @@ export async function signUp(email: string, password: string): Promise<AuthResul
   }
   const supabase = await createClient();
   const origin = await resolveOrigin();
+  const safeNext = sanitizeOnboardingNextPath(nextPath);
+  const emailRedirectTo = safeNext
+    ? `${origin}/callback?next=${encodeURIComponent(safeNext)}`
+    : `${origin}/callback`;
   // The confirmation email must land on the callback so the one-time code
   // gets exchanged into a session — the bare Site URL never does (see
   // resolveOrigin for the origin trust rules).
   const { error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${origin}/callback` },
+    options: { emailRedirectTo },
   });
   if (error) {
     const t = await getTranslations("auth");

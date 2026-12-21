@@ -104,6 +104,12 @@ describe("DeleteAccountConfirm (story 11-2, AC-8)", () => {
       expect(await findByRole("alert")).toHaveTextContent(fr.settings.data.deleteProviderError);
     });
 
+    it("says billing could not be canceled and nothing was touched on BILLING_PROVIDER_UNAVAILABLE", async () => {
+      const { findByRole } = await openAndConfirm();
+      await act(async () => lastOnSuccess()({ ok: false, code: "BILLING_PROVIDER_UNAVAILABLE" }));
+      expect(await findByRole("alert")).toHaveTextContent(fr.settings.data.deleteBillingError);
+    });
+
     it("says the data is gone but the account is not on ACCOUNT_PARTIALLY_ERASED", async () => {
       const { findByRole } = await openAndConfirm();
       await act(async () => lastOnSuccess()({ ok: false, code: "ACCOUNT_PARTIALLY_ERASED" }));

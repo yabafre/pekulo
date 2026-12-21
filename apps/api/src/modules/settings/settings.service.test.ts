@@ -36,6 +36,7 @@ function stubRepo(initial: Record<string, UserPref> = {}): SettingsRepository {
 // The pref tests never reach deleteAccount; the three erasure ports are
 // required by the factory's shape, not by their behaviour here.
 const noopErasurePorts = {
+  billingErasure: { cancelAllActiveForUser: async () => undefined },
   providerErasure: { eraseUser: async () => undefined },
   localData: { erase: async () => ({ rowsDeleted: {}, vaultSecretsPurged: 0 }) },
   authAdmin: { deleteUser: async () => undefined },
@@ -94,6 +95,11 @@ describe("settings.service deleteAccount (story 11-2)", () => {
     const order: string[] = [];
     const service = createSettingsService({
       repository: stubRepo(),
+      billingErasure: {
+        cancelAllActiveForUser: async () => {
+          order.push("billing");
+        },
+      },
       providerErasure: {
         eraseUser: async () => {
           order.push("provider");
@@ -118,17 +124,31 @@ describe("settings.service deleteAccount (story 11-2)", () => {
   // AC-6 (verbatim from story 11-2-account-deletion:19):
   //   […] Then the Bridge user is deleted at the provider […] before any local
   //   row is removed.
-  test("AC-6 — erases at the provider, then locally, then the identity", async () => {
+  test("AC-6 — cancels billing, then erases at the bank provider, then locally, then the identity", async () => {
     const { service, order } = harness();
     const result = await service.deleteAccount(USER_A, EMAIL_A, {
       confirmationEmail: EMAIL_A,
     });
-    expect(order).toEqual(["provider", "local", "identity"]);
+    expect(order).toEqual(["billing", "provider", "local", "identity"]);
     expect(result).toEqual({
       ok: true,
       rowsDeleted: { accounts: 3 },
       vaultSecretsPurged: 0,
     });
+  });
+
+  test("AC-4 (14-4) — a Stripe billing cancellation failure aborts in Step 1 before Bridge or local rows are touched", async () => {
+    const { service, order } = harness({
+      billingErasure: {
+        cancelAllActiveForUser: async () => {
+          throw new Error("billing provider unavailable: stripe DELETE -> 503");
+        },
+      },
+    });
+    expect(service.deleteAccount(USER_A, EMAIL_A, { confirmationEmail: EMAIL_A })).rejects.toThrow(
+      "billing provider unavailable",
+    );
+    expect(order).toEqual([]);
   });
 
   test("AC-6 — a provider failure aborts before a single local row is touched", async () => {
@@ -142,7 +162,7 @@ describe("settings.service deleteAccount (story 11-2)", () => {
     expect(service.deleteAccount(USER_A, EMAIL_A, { confirmationEmail: EMAIL_A })).rejects.toThrow(
       "bank provider unavailable",
     );
-    expect(order).toEqual([]);
+    expect(order).toEqual(["billing"]);
   });
 
   // AC-7 (verbatim from story 11-2-account-deletion:20):
@@ -165,7 +185,7 @@ describe("settings.service deleteAccount (story 11-2)", () => {
     await service.deleteAccount(USER_A, EMAIL_A, {
       confirmationEmail: `  ${EMAIL_A.toUpperCase()}  `,
     });
-    expect(order).toEqual(["provider", "local", "identity"]);
+    expect(order).toEqual(["billing", "provider", "local", "identity"]);
   });
 
   test("AC-7 — a session with no email can never confirm", async () => {
@@ -194,7 +214,7 @@ describe("settings.service deleteAccount (story 11-2)", () => {
     });
     await service.deleteAccount(USER_A, EMAIL_A, { confirmationEmail: EMAIL_A });
     expect(attempts).toBe(2);
-    expect(order).toEqual(["provider", "local", "identity"]);
+    expect(order).toEqual(["billing", "provider", "local", "identity"]);
   });
 
   // aped-review 11-2: this is the one state where the deletion is neither done
