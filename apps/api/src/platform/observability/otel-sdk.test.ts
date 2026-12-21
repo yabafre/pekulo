@@ -61,6 +61,9 @@ function makeEnv(overrides: Partial<Env> = {}): Env {
     BRANDFETCH_SEARCH_BASE: "https://api.brandfetch.io/v2/search",
     BRANDFETCH_LOGO_BASE: "https://cdn.brandfetch.io",
     TRUSTED_CLIENT_IP_HEADER: "x-real-ip",
+    STRIPE_API_BASE: "https://api.stripe.com",
+    STRIPE_PAST_DUE_GRACE_DAYS: 10,
+    FOUNDER_RESERVATION_SWEEP_MINUTES: 5,
     ...overrides,
   };
 }

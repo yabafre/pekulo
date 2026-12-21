@@ -60,6 +60,12 @@ const ORPC_HTTP_STATUS_BY_CODE: Record<PekuloErrorCode, number> = {
   BANK_PROVIDER_UNAVAILABLE: 503,
   BANK_SCA_REQUIRED: 409,
   BANK_WEBHOOK_INVALID_SIGNATURE: 401,
+  // Stripe web billing domain (story 14-4, ADR-0021).
+  BILLING_NOT_CONFIGURED: 503,
+  BILLING_PROVIDER_UNAVAILABLE: 503,
+  FOUNDER_SOLD_OUT: 409,
+  SUBSCRIPTION_ALREADY_ACTIVE: 409,
+  SUBSCRIPTION_NOT_FOUND: 404,
   // Compass domain validation (story 1-1, FR-5): both surface as 400 — they
   // signal invalid client input to computeProgress (capitalTarget <= 0 /
   // currentWealth < 0). Keep distinct codes so clients can localise messages.

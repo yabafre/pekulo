@@ -217,6 +217,20 @@ const envSchema = z.object({
   // apps/api can key public IP rate limiters on the real visitor IP
   // (`x-pekulo-client-ip`) instead of Vercel's shared NAT egress IP.
   WAITLIST_PROXY_SECRET: optionalString(z.string().min(16)),
+  // Story 14-4 (#179, ADR-0021) — Stripe web billing. Optional at boot so
+  // local dev / preview environments without Stripe keys still start; billing
+  // checkout/portal/cancel endpoints fail closed with BILLING_NOT_CONFIGURED
+  // and webhook verification rejects with 401 when unset.
+  STRIPE_SECRET_KEY: optionalString(z.string().min(1)),
+  STRIPE_WEBHOOK_SECRET: optionalString(z.string().min(1)),
+  STRIPE_WEBHOOK_SECRET_PREVIOUS: optionalString(z.string().min(1)),
+  STRIPE_API_BASE: z.string().url().default("https://api.stripe.com"),
+  STRIPE_PRICE_FOUNDER_ANNUAL: optionalString(z.string().min(1)),
+  STRIPE_PRICE_PLUS_ANNUAL: optionalString(z.string().min(1)),
+  STRIPE_PRICE_PLUS_MONTHLY: optionalString(z.string().min(1)),
+  STRIPE_APP_BASE_URL: optionalString(z.string().url()),
+  STRIPE_PAST_DUE_GRACE_DAYS: z.coerce.number().int().min(7).max(14).default(10),
+  FOUNDER_RESERVATION_SWEEP_MINUTES: z.coerce.number().int().positive().max(60).default(5),
 });
 
 export type Env = z.infer<typeof envSchema>;

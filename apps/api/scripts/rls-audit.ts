@@ -92,6 +92,11 @@ export const EXPECTED_POLICY_COUNTS: Record<string, number> = {
   // advisory_sessions — private advisory session outputs (story 12-3, ADR-0016 §3/§4).
   // Encrypted at rest with full symmetric RLS quartet: SELECT/INSERT/UPDATE/DELETE.
   advisory_sessions: 4,
+  // subscription_grants & founder_reservations — billing entitlements & Founder
+  // 100-spot reservations (story 14-4, ADR-0021). Server-authoritative 4-policy
+  // RLS: owner SELECT + explicit deny on PostgREST client INSERT/UPDATE/DELETE.
+  subscription_grants: 4,
+  founder_reservations: 4,
 };
 
 export interface RlsAuditResult {

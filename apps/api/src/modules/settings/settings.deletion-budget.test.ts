@@ -17,6 +17,7 @@
 import { describe, expect, test } from "bun:test";
 import { ERASURE_REVOKE_BUDGET_MS } from "../bank-aggregator/bank-aggregator.service";
 import { BRIDGE_FETCH_TIMEOUT_MS } from "../bank-aggregator/services/bridge-client";
+import { BILLING_ERASURE_BUDGET_MS } from "../billing/billing.service";
 import { AUTH_ADMIN_TIMEOUT_MS } from "../../platform/auth/supabase-admin";
 import { DELETION_TX_MAX_WAIT_MS, DELETION_TX_TIMEOUT_MS } from "./settings.deletion";
 import { IDENTITY_ERASE_ATTEMPTS, IDENTITY_RETRY_DELAY_MS } from "./settings.service";
@@ -25,12 +26,14 @@ const NFR7_BUDGET_MS = 60_000;
 
 describe("account deletion time budget (NFR-7)", () => {
   test("the worst-case sum of every bounded phase stays under 60 s", () => {
+    const billingMs = BILLING_ERASURE_BUDGET_MS;
     const providerMs = ERASURE_REVOKE_BUDGET_MS + BRIDGE_FETCH_TIMEOUT_MS;
     const localMs = DELETION_TX_MAX_WAIT_MS + DELETION_TX_TIMEOUT_MS;
     const identityMs = IDENTITY_ERASE_ATTEMPTS * AUTH_ADMIN_TIMEOUT_MS + IDENTITY_RETRY_DELAY_MS;
-    const worstCaseMs = providerMs + localMs + identityMs;
+    const worstCaseMs = billingMs + providerMs + localMs + identityMs;
     // The object in the assertion makes a red run print every phase.
     expect({
+      billingMs,
       providerMs,
       localMs,
       identityMs,

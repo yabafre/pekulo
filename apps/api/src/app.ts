@@ -28,6 +28,7 @@ export interface CreateAppDeps {
   corsOrigins: ReadonlySet<string>;
   healthRouter: AnyElysia;
   webhookRouter: AnyElysia;
+  stripeWebhookRouter: AnyElysia;
   attestRouter: AnyElysia;
   logoRoutes: AnyElysia;
   exportRoutes: AnyElysia;
@@ -108,6 +109,7 @@ export function createApp(deps: CreateAppDeps) {
     })
     .use(deps.healthRouter)
     .use(deps.webhookRouter)
+    .use(deps.stripeWebhookRouter)
     .use(deps.attestRouter)
     .use(deps.logoRoutes)
     .use(deps.exportRoutes)
@@ -136,6 +138,7 @@ export async function startServer(): Promise<ServerHandle> {
     corsOrigins: deps.corsOrigins,
     healthRouter: healthModule.router,
     webhookRouter: deps.bankAggregatorModule.webhookRouter,
+    stripeWebhookRouter: deps.billingModule.webhookRouter,
     attestRouter: deps.llmModule.attestRouter,
     logoRoutes: deps.logosModule.routes,
     exportRoutes: deps.settingsModule.exportRoutes,

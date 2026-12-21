@@ -228,6 +228,16 @@ export const EXPORT_NODES: readonly ExportNode[] = [
       );
     },
   },
+  {
+    key: "subscription_grants",
+    model: "SubscriptionGrant",
+    read: (client, userId) => client.subscriptionGrant.findMany({ where: { userId } }),
+  },
+  {
+    key: "founder_reservations",
+    model: "FounderReservation",
+    read: (client, userId) => client.founderReservation.findMany({ where: { userId } }),
+  },
 ];
 
 // Decimal columns are exported as JSON STRINGS, deliberately.

@@ -41,6 +41,8 @@ import { createSettingsModule } from "../modules/settings/settings.module";
 import { createTransactionsModule } from "../modules/transactions/transactions.module";
 import { createWaitlistModule } from "../modules/waitlist/waitlist.module";
 import { createFunnelAnalyticsModule } from "../modules/funnel-analytics/funnel-analytics.module";
+import { createBillingModule } from "../modules/billing/billing.module";
+import type { StripeWebhookMinimalPayload } from "../modules/billing/services/stripe-webhook-envelope";
 import { parseAdvisoryOwnerUserIds } from "../config/advisory-owner-ids";
 import { createAdvisoryEncryptor } from "../modules/advisory/advisory-encryption";
 import { createAdvisoryModule } from "../modules/advisory/advisory.module";
@@ -70,6 +72,7 @@ export interface RuntimeDeps {
   advisoryModule: ReturnType<typeof createAdvisoryModule>;
   waitlistModule: ReturnType<typeof createWaitlistModule>;
   funnelAnalyticsModule: ReturnType<typeof createFunnelAnalyticsModule>;
+  billingModule: ReturnType<typeof createBillingModule>;
   suggestionBackfillTask: SuggestionBackfillScheduler;
   webhookInboxRepository: WebhookInboxRepository;
   webhookInboxDrainer: WebhookInboxDrainer;
@@ -319,6 +322,15 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
     onWebhookEnqueued: () => kickWebhookDrainer(),
   });
 
+  // Story 14-4 (ADR-0021, ADR-0022) — Stripe billing, multi-grant entitlements,
+  // Founder 100-spot lock, and durable Stripe webhook ingestion via webhook_inbox.
+  const billingModule = createBillingModule({
+    prismaService,
+    env: input.env,
+    webhookInbox: webhookInboxRepository,
+    onWebhookEnqueued: () => kickWebhookDrainer(),
+  });
+
   const webhookInboxDrainer = createWebhookInboxDrainer({
     repository: webhookInboxRepository,
     shutdownTimeoutMs: input.env.SHUTDOWN_TIMEOUT_MS,
@@ -337,6 +349,11 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
             status_code: payload.statusCode ?? undefined,
           },
         });
+      },
+      stripe: async (row) => {
+        await billingModule.service.handleStripeWebhookEvent(
+          row.payloadMinimal as unknown as StripeWebhookMinimalPayload,
+        );
       },
     },
   });
@@ -394,6 +411,9 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
     jwtVerifier,
     advisoryDecryptor: advisoryEncryptor,
     userRateLimiter,
+    billingErasure: {
+      cancelAllActiveForUser: (userId) => billingModule.service.cancelAllActiveForUser(userId),
+    },
     providerErasure: {
       eraseUser: (userId) => bankAggregatorModule.service.eraseUserAtProvider(userId),
     },
@@ -459,6 +479,7 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
     llm: llmModule.router,
     settings: settingsModule.router,
     advisory: advisoryModule.router,
+    billing: billingModule.router,
   };
 
   return {
@@ -476,6 +497,7 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
     advisoryModule,
     waitlistModule,
     funnelAnalyticsModule,
+    billingModule,
     suggestionBackfillTask,
     webhookInboxRepository,
     webhookInboxDrainer,

@@ -30,6 +30,7 @@ export {
   bankAggregatorContractMeta,
 } from "./bank-aggregator";
 export { advisoryContract, advisoryContractV1, advisoryContractMeta } from "./advisory";
+export { billingContract, billingContractV1, billingContractMeta } from "./billing";
 
 import { authContract } from "./auth";
 import { compassContract } from "./compass";
@@ -45,6 +46,7 @@ import { hypothesisContract } from "./hypothesis";
 import { llmContract } from "./llm";
 import { bankAggregatorContract } from "./bank-aggregator";
 import { advisoryContract } from "./advisory";
+import { billingContract } from "./billing";
 
 /**
  * Top-level Pekulo oRPC contract aggregator.
@@ -71,6 +73,7 @@ export const pekuloContract = {
   llm: llmContract,
   bankaggregator: bankAggregatorContract,
   advisory: advisoryContract,
+  billing: billingContract,
 } as const;
 
 /**
