@@ -13,7 +13,49 @@
     "iosHint": "Appuie sur Partager puis « Sur l'écran d'accueil ».",
     "dismiss": "Fermer"
   },
+  "mfaPrompt": {
+    "aria": "Protéger ton compte avec la 2FA",
+    "title": "Sécurise ton compte avec la 2FA",
+    "body": "Ta première banque est connectée. Active la double authentification pour protéger tes données financières.",
+    "cta": "Activer la 2FA",
+    "dismiss": "Fermer"
+  },
   "settings": {
+    "security": {
+      "title": "Sécurité",
+      "totpLabel": "Authentification à deux facteurs (2FA)",
+      "totpInactiveSub": "Protège ton compte avec une application d'authentification (TOTP)",
+      "totpActiveSub": "Active · Application d'authentification (TOTP)",
+      "enableAction": "Activer",
+      "disableAction": "Désactiver",
+      "enableAria": "Activer l'authentification à deux facteurs (2FA)",
+      "disableAria": "Désactiver l'authentification à deux facteurs (2FA)",
+      "enrollTitle": "Activer la double authentification",
+      "enrollDescription": "Scanne ce QR code avec ton application d'authentification (1Password, Apple Mots de passe, Google Authenticator, Authy) ou saisis la clé manuellement, puis confirme avec le code à 6 chiffres.",
+      "qrAlt": "QR code de configuration 2FA pour Pekulo",
+      "manualSecretLabel": "Clé de configuration manuelle",
+      "copy": "Copier",
+      "copied": "Copié",
+      "copySecretAria": "Copier la clé secrète 2FA",
+      "codeLabel": "Code à 6 chiffres",
+      "confirmEnable": "Confirmer et activer",
+      "verifying": "Vérification…",
+      "retry": "Réessayer",
+      "invalidFormat": "Le code doit contenir 6 chiffres.",
+      "invalidCode": "Code invalide ou expiré. Vérifie l'heure de ton appareil et réessaie.",
+      "enrollError": "Impossible de démarrer la configuration 2FA. Réessaie.",
+      "verifyError": "Impossible de vérifier le code 2FA. Réessaie.",
+      "alreadyEnrolled": "La double authentification est déjà active sur ce compte.",
+      "enabledToastTitle": "Double authentification activée",
+      "enabledToastBody": "Ton compte est désormais protégé par un code à 6 chiffres à chaque connexion.",
+      "disableTitle": "Désactiver la double authentification ?",
+      "disableDescription": "Ton compte ne sera plus protégé que par ton mot de passe. Tu pourras réactiver la 2FA à tout moment.",
+      "confirmDisable": "Désactiver la 2FA",
+      "disabling": "Désactivation…",
+      "disableError": "Impossible de désactiver la 2FA. Réessaie.",
+      "disabledToastTitle": "Double authentification désactivée",
+      "disabledToastBody": "La vérification en deux étapes n'est plus requise à la connexion."
+    },
     "appearance": {
       "title": "Apparence",
       "theme": "Thème",
@@ -143,6 +185,17 @@
     "signOut": {
       "title": "Déconnexion",
       "label": "Se déconnecter"
+    },
+    "mfa": {
+      "title": "Vérification en deux étapes",
+      "subtitle": "Saisis le code à 6 chiffres de ton application d'authentification",
+      "codeLabel": "Code d'authentification (6 chiffres)",
+      "submit": "Vérifier",
+      "rejected": "Vérification refusée",
+      "invalidFormat": "Le code doit contenir 6 chiffres.",
+      "invalidCode": "Code invalide ou expiré. Réessaie.",
+      "verifyError": "Impossible de vérifier le code. Réessaie.",
+      "switchAccount": "Changer de compte"
     }
   },
   "common": {

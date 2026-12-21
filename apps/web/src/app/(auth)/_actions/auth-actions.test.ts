@@ -9,6 +9,9 @@ const {
   signOut,
   resetPasswordForEmail,
   updateUser,
+  mfaListFactors,
+  mfaChallenge,
+  mfaVerify,
   cookieDelete,
 } = vi.hoisted(() => ({
   signInWithPassword: vi.fn(),
@@ -16,6 +19,9 @@ const {
   signOut: vi.fn(),
   resetPasswordForEmail: vi.fn(),
   updateUser: vi.fn(),
+  mfaListFactors: vi.fn(),
+  mfaChallenge: vi.fn(),
+  mfaVerify: vi.fn(),
   cookieDelete: vi.fn(),
 }));
 
@@ -27,6 +33,11 @@ vi.mock("@/lib/supabase/server", () => ({
       signOut,
       resetPasswordForEmail,
       updateUser,
+      mfa: {
+        listFactors: mfaListFactors,
+        challenge: mfaChallenge,
+        verify: mfaVerify,
+      },
     },
   })),
 }));
@@ -45,6 +56,7 @@ import {
   signOut as signOutAction,
   signUp,
   updatePassword,
+  verifyMfaLogin,
 } from "./auth-actions";
 
 beforeEach(() => {
@@ -53,6 +65,10 @@ beforeEach(() => {
   signOut.mockReset();
   resetPasswordForEmail.mockReset();
   updateUser.mockReset();
+  mfaListFactors.mockReset();
+  mfaListFactors.mockResolvedValue({ data: { totp: [], all: [] }, error: null });
+  mfaChallenge.mockReset();
+  mfaVerify.mockReset();
   cookieDelete.mockReset();
 });
 
@@ -94,6 +110,73 @@ describe("signIn (server action)", () => {
   test("AC-2 — successful sign-in returns ok:true", async () => {
     signInWithPassword.mockResolvedValue({ error: null });
     expect(await signIn("a@b.fr", "right")).toEqual({ ok: true });
+  });
+
+  test("14-13 AC-2 — sign-in with verified TOTP factor returns mfaRequired + factorId", async () => {
+    signInWithPassword.mockResolvedValue({ error: null });
+    mfaListFactors.mockResolvedValue({
+      data: {
+        totp: [{ id: "fac-totp-1", factor_type: "totp", status: "verified" }],
+        all: [{ id: "fac-totp-1", factor_type: "totp", status: "verified" }],
+      },
+      error: null,
+    });
+    expect(await signIn("a@b.fr", "right")).toEqual({
+      ok: true,
+      mfaRequired: true,
+      factorId: "fac-totp-1",
+    });
+  });
+
+  test("14-13 AC-2 — fails closed and clears AAL1 session when mfa.listFactors errors after password sign-in", async () => {
+    signInWithPassword.mockResolvedValue({ error: null });
+    signOut.mockResolvedValue({ error: null });
+    mfaListFactors.mockResolvedValue({
+      data: null,
+      error: { message: "mfa backend error" },
+    });
+    const res = await signIn("a@b.fr", "right");
+    expect(res).toEqual({ ok: false, message: "Connexion impossible. Réessaie plus tard." });
+    expect(signOut).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("verifyMfaLogin (server action — story 14-13 AC-2)", () => {
+  test("rejects malformed TOTP code without calling Supabase", async () => {
+    const res = await verifyMfaLogin("fac-totp-1", "123");
+    expect(res.ok).toBe(false);
+    expect(mfaChallenge).not.toHaveBeenCalled();
+    expect(mfaVerify).not.toHaveBeenCalled();
+  });
+
+  test("challenges and verifies a valid 6-digit TOTP code (normalizing spaces)", async () => {
+    mfaChallenge.mockResolvedValue({ data: { id: "chal-1" }, error: null });
+    mfaVerify.mockResolvedValue({ data: { access_token: "aal2-jwt" }, error: null });
+
+    const res = await verifyMfaLogin("fac-totp-1", "123 456");
+
+    expect(res).toEqual({ ok: true });
+    expect(mfaChallenge).toHaveBeenCalledWith({ factorId: "fac-totp-1" });
+    expect(mfaVerify).toHaveBeenCalledWith({
+      factorId: "fac-totp-1",
+      challengeId: "chal-1",
+      code: "123456",
+    });
+  });
+
+  test("sanitises Supabase verification error (never leaks raw GoTrue message)", async () => {
+    mfaChallenge.mockResolvedValue({ data: { id: "chal-1" }, error: null });
+    mfaVerify.mockResolvedValue({
+      data: null,
+      error: { message: "Invalid TOTP code supplied for factor", code: "mfa_invalid_code" },
+    });
+
+    const res = await verifyMfaLogin("fac-totp-1", "000000");
+
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.message).not.toMatch(/supplied for factor/i);
+    }
   });
 });
 

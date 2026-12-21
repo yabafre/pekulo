@@ -12,8 +12,9 @@ import {
   PASSWORD_MIN_LENGTH,
   PASSWORD_POLICY_MESSAGE,
   signupSchema,
+  totpCodeSchema,
 } from "@pekulo/validators";
-import { signIn, signUp } from "@/app/(auth)/_actions/auth-actions";
+import { signIn, signOut, signUp, verifyMfaLogin } from "@/app/(auth)/_actions/auth-actions";
 import { trackFunnelEvent } from "@/lib/analytics/funnel";
 import {
   resolveOnboardingNextPathFromSearch,
@@ -27,19 +28,49 @@ import {
   authInputTextStyle,
 } from "@/components/auth/auth-shell";
 
-export function AuthForm({ mode, nextPath }: { mode: "login" | "signup"; nextPath?: string }) {
+export interface AuthFormProps {
+  mode: "login" | "signup";
+  /** Pre-populated by the /login RSC when an AAL1 session awaits TOTP verification. */
+  initialMfaFactorId?: string | null;
+  /** Optional safe post-auth destination carried through onboarding prefill links. */
+  nextPath?: string;
+}
+
+export function AuthForm({ mode, initialMfaFactorId = null, nextPath }: AuthFormProps) {
   const t = useTranslations("auth");
   const router = useRouter();
   const toast = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [mfaFactorId, setMfaFactorId] = useState<string | null>(
+    mode === "login" ? initialMfaFactorId : null,
+  );
+  const [totpCode, setTotpCode] = useState("");
   const [loading, setLoading] = useState(false);
   const isLogin = mode === "login";
+  const isMfaStep = isLogin && mfaFactorId !== null;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     try {
+      if (isMfaStep && mfaFactorId) {
+        const parsed = totpCodeSchema.safeParse(totpCode);
+        if (!parsed.success) {
+          toast.danger(t("mfa.rejected"), t("mfa.invalidFormat"));
+          return;
+        }
+        const result = await verifyMfaLogin(mfaFactorId, parsed.data);
+        if (!result.ok) {
+          toast.danger(t("mfa.rejected"), result.message);
+        } else {
+          router.push("/dashboard");
+          router.refresh();
+          return;
+        }
+        return;
+      }
+
       if (mode === "signup") {
         // AC-1: reject a weak password client-side with the policy message
         // before any Supabase round-trip. The action re-checks server-side.
@@ -82,6 +113,10 @@ export function AuthForm({ mode, nextPath }: { mode: "login" | "signup"; nextPat
         const result = await signIn(email, password);
         if (!result.ok) {
           toast.danger(t("signIn.rejected"), result.message);
+        } else if (result.mfaRequired) {
+          setPassword("");
+          setTotpCode("");
+          setMfaFactorId(result.factorId);
         } else {
           router.push("/dashboard");
           router.refresh();
@@ -91,6 +126,87 @@ export function AuthForm({ mode, nextPath }: { mode: "login" | "signup"; nextPat
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handleCancelMfa() {
+    if (loading) return;
+    setLoading(true);
+    try {
+      const result = await signOut();
+      if (!result.ok) {
+        toast.danger(t("signOut.title"), result.message);
+        return;
+      }
+      setMfaFactorId(null);
+      setTotpCode("");
+      router.refresh();
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (isMfaStep) {
+    return (
+      <AuthScreen ariaLabel={t("mfa.title")} subtitle={t("mfa.subtitle")}>
+        <form onSubmit={handleSubmit}>
+          <View flexDirection="column" gap="$4">
+            <AuthField label={t("mfa.codeLabel")} htmlFor="totp-code">
+              <AuthInput
+                id="totp-code"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={7}
+                value={totpCode}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => setTotpCode(e.target.value)}
+                placeholder="000 000"
+                required
+                style={{
+                  ...authInputTextStyle,
+                  fontVariantNumeric: "tabular-nums",
+                  letterSpacing: "0.14em",
+                }}
+              />
+            </AuthField>
+            <AuthSubmitButton
+              type="submit"
+              disabled={loading}
+              opacity={loading ? 0.6 : 1}
+              marginTop="$1"
+            >
+              {loading && <Loader2 size={16} color="var(--colorOnAccent)" />}
+              <Text color="$colorOnAccent" fontSize="$bodySm" fontWeight="600">
+                {t("mfa.submit")}
+              </Text>
+            </AuthSubmitButton>
+            <View alignItems="center">
+              <View
+                render="button"
+                onPress={() => void handleCancelMfa()}
+                aria-label={t("mfa.switchAccount")}
+                disabled={loading}
+                cursor={loading ? "default" : "pointer"}
+                backgroundColor="transparent"
+                borderWidth={0}
+                paddingHorizontal="$2"
+                justifyContent="center"
+                style={{ minHeight: 36 }}
+                focusVisibleStyle={{
+                  outlineColor: "$borderFocus",
+                  outlineStyle: "solid",
+                  outlineWidth: 2,
+                  outlineOffset: 2,
+                }}
+              >
+                <Text color="$colorSecondary" fontSize="$caption" hoverStyle={{ color: "$color" }}>
+                  {t("mfa.switchAccount")}
+                </Text>
+              </View>
+            </View>
+          </View>
+        </form>
+      </AuthScreen>
+    );
   }
 
   return (

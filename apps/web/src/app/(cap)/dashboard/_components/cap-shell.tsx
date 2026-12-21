@@ -37,6 +37,7 @@ import {
 } from "@pekulo/ui";
 import { Text, View } from "@pekulo/ui/client";
 import { TransactionCreateForm } from "../transactions/_components/transaction-create-form";
+import { MfaPostBankPrompt } from "../_security/_components/mfa-post-bank-prompt";
 import { DashboardEditProvider, useDashboardEdit } from "./dashboard-edit-context";
 import styles from "./bento.module.css";
 
@@ -48,6 +49,7 @@ const dateFmt = new Intl.DateTimeFormat("fr-FR", {
 
 export interface CapShellProps {
   email: string | null;
+  hasMfaEnabled?: boolean;
   children: ReactNode;
 }
 
@@ -74,7 +76,7 @@ function DashboardEditToggle() {
   );
 }
 
-export function CapShell({ email, children }: CapShellProps) {
+export function CapShell({ email, hasMfaEnabled = false, children }: CapShellProps) {
   const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
@@ -203,7 +205,10 @@ export function CapShell({ email, children }: CapShellProps) {
             <PekuloUserDot initial={initial} onPress={() => router.push("/dashboard/parametres")} />
           </div>
         </header>
-        <main className={styles.main}>{children}</main>
+        <main className={styles.main}>
+          {isDashboardRoot && <MfaPostBankPrompt hasMfaEnabled={hasMfaEnabled} />}
+          {children}
+        </main>
         <PekuloMobileBottomNav activeKey={isAdvisory ? null : navActiveKey} onSelect={handleNav} />
 
         <PekuloDialog open={newTxOpen} onOpenChange={setNewTxOpen}>

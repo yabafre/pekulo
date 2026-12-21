@@ -3,16 +3,23 @@
 import { cookies, headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import {
+  mfaVerifyInputSchema,
   PASSWORD_POLICY_MESSAGE,
   passwordResetRequestSchema,
   passwordUpdateSchema,
   signupSchema,
 } from "@pekulo/validators";
 import { createClient } from "@/lib/supabase/server";
+import { challengeAndVerifyTotp } from "@/lib/auth/mfa-aal";
 import { sanitizeOnboardingNextPath } from "@/lib/onboarding/prefill";
 import { RECOVERY_MARKER_COOKIE } from "../recovery-marker";
 
 export type AuthResult = { ok: true } | { ok: false; message: string };
+
+export type SignInResult =
+  | { ok: true; mfaRequired?: false }
+  | { ok: true; mfaRequired: true; factorId: string }
+  | { ok: false; message: string };
 
 // Never echo raw Supabase error strings — they can leak rate-limit hints /
 // server details (story 11-7). Surface bad credentials (UX) and
@@ -28,10 +35,43 @@ async function friendlySignInError(error: { message: string; code?: string }): P
   return error.message === "Invalid login credentials" ? t("badCredentials") : t("generic");
 }
 
-export async function signIn(email: string, password: string): Promise<AuthResult> {
+export async function signIn(email: string, password: string): Promise<SignInResult> {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { ok: false, message: await friendlySignInError(error) };
+
+  // Story 14-13 (FR-46 / AC-2): inspect verified TOTP factors right after
+  // password authentication. Fail closed if factor lookup errors so an enrolled
+  // user is never silently routed past MFA, and clear the AAL1 session cookie.
+  const { data: factorsData, error: factorsError } = await supabase.auth.mfa.listFactors();
+  if (factorsError) {
+    await supabase.auth.signOut().catch(() => undefined);
+    const t = await getTranslations("auth.signInError");
+    return { ok: false, message: t("generic") };
+  }
+  const verifiedTotp = factorsData?.totp?.[0];
+  if (verifiedTotp) {
+    return { ok: true, mfaRequired: true, factorId: verifiedTotp.id };
+  }
+  return { ok: true };
+}
+
+export async function verifyMfaLogin(factorId: string, code: string): Promise<AuthResult> {
+  const parsed = mfaVerifyInputSchema.safeParse({ factorId, code });
+  if (!parsed.success) {
+    const t = await getTranslations("auth.mfa");
+    return { ok: false, message: t("invalidFormat") };
+  }
+
+  const supabase = await createClient();
+  const outcome = await challengeAndVerifyTotp(supabase, parsed.data.factorId, parsed.data.code);
+  if (!outcome.ok) {
+    const t = await getTranslations("auth.mfa");
+    return {
+      ok: false,
+      message: outcome.stage === "challenge" ? t("verifyError") : t("invalidCode"),
+    };
+  }
   return { ok: true };
 }
 

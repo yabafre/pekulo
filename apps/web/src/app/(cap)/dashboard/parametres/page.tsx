@@ -8,6 +8,7 @@
 
 import { pekuloSpacing } from "@pekulo/ui";
 import { AccountSection } from "../_account/_components/account-section";
+import { SecuritySection } from "../_security/_components/security-section";
 import { SessionSection } from "../_account/_components/session-section";
 import { BillingSection } from "../_billing/_components/billing-section";
 import { AppearanceSection } from "../_appearance/_components/appearance-section";
@@ -47,6 +48,7 @@ export default function ParametresPage() {
         }}
       >
         <AccountSection />
+        <SecuritySection />
         <BillingSection />
         <AppearanceSection />
         <LlmOptInToggle />

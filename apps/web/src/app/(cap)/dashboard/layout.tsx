@@ -8,6 +8,7 @@
 import { redirect } from "next/navigation";
 import type { LangPref, ThemePref } from "@pekulo/validators";
 import { createClient } from "@/lib/supabase/server";
+import { hasVerifiedMfaFactor, isMfaChallengeRequired } from "@/lib/auth/mfa-aal";
 import { settingsClient } from "@/lib/orpc/modules";
 import { ensureRequestContext } from "@/lib/orpc/request-context";
 import { CapShell } from "./_components/cap-shell";
@@ -19,6 +20,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  // Defense in depth (story 14-13, AC-2): block dashboard rendering if MFA is
+  // enrolled and the session has not yet been elevated to AAL2.
+  if (await isMfaChallengeRequired(supabase, user)) redirect("/login");
+  const hasMfaEnabled = hasVerifiedMfaFactor(user);
 
   // Story 8-2 AC-6 — read the server pref so the hydrator can apply it on the
   // first authenticated render of a fresh device. A failed read must NOT 500
@@ -33,7 +38,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   }
 
   return (
-    <CapShell email={user.email ?? null}>
+    <CapShell email={user.email ?? null} hasMfaEnabled={hasMfaEnabled}>
       <PreferenceHydrator pref={pref} />
       {children}
     </CapShell>
