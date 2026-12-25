@@ -47,10 +47,17 @@ const rateLimitedError = {
   status: 429 as const,
   message: "rate limit exceeded — retry in 60s",
 };
+const upgradeRequiredError = {
+  status: 403 as const,
+  message: "Pekulo Plus subscription required",
+};
 
 export const bankAggregatorContractV1 = {
   initiateConnection: oc
-    .errors({ BANK_PROVIDER_UNAVAILABLE: bankProviderUnavailableError })
+    .errors({
+      BANK_PROVIDER_UNAVAILABLE: bankProviderUnavailableError,
+      UPGRADE_REQUIRED: upgradeRequiredError,
+    })
     .input(initiateConnectionInputSchema)
     .output(initiateConnectionOutputSchema),
 
@@ -58,6 +65,7 @@ export const bankAggregatorContractV1 = {
     .errors({
       BANK_CONNECTION_ALREADY_EXISTS: bankConnectionAlreadyExistsError,
       BANK_PROVIDER_UNAVAILABLE: bankProviderUnavailableError,
+      UPGRADE_REQUIRED: upgradeRequiredError,
     })
     .input(completeConnectionInputSchema)
     .output(completeConnectionOutputSchema),
@@ -71,6 +79,7 @@ export const bankAggregatorContractV1 = {
       BANK_PROVIDER_UNAVAILABLE: bankProviderUnavailableError,
       BANK_SCA_REQUIRED: bankScaRequiredError,
       RATE_LIMITED: rateLimitedError,
+      UPGRADE_REQUIRED: upgradeRequiredError,
     })
     .input(refreshConnectionInputSchema)
     .output(refreshConnectionOutputSchema),
@@ -92,6 +101,7 @@ export const bankAggregatorContractV1 = {
     .errors({
       BANK_CONNECTION_NOT_FOUND: bankConnectionNotFoundError,
       BANK_PROVIDER_UNAVAILABLE: bankProviderUnavailableError,
+      UPGRADE_REQUIRED: upgradeRequiredError,
     })
     .input(reconnectConnectionInputSchema)
     .output(reconnectConnectionOutputSchema),

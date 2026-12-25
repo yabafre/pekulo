@@ -20,8 +20,23 @@ import {
   updateMilestoneInputSchema,
 } from "@pekulo/validators";
 
+const upgradeRequiredError = {
+  status: 403 as const,
+  message: "Pekulo Plus subscription required",
+};
+const milestoneLimitExceededError = {
+  status: 409 as const,
+  message: "milestones limit exceeded",
+};
+
 export const milestonesContractV1 = {
-  add: oc.input(addMilestoneInputSchema).output(milestoneSchema),
+  add: oc
+    .errors({
+      UPGRADE_REQUIRED: upgradeRequiredError,
+      MILESTONE_LIMIT_EXCEEDED: milestoneLimitExceededError,
+    })
+    .input(addMilestoneInputSchema)
+    .output(milestoneSchema),
   update: oc.input(updateMilestoneInputSchema).output(milestoneSchema),
   delete: oc.input(deleteMilestoneInputSchema).output(deleteMilestoneOutputSchema),
   list: oc.output(listMilestonesOutputSchema),

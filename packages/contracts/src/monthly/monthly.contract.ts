@@ -34,6 +34,10 @@ const monthlyNotFoundError = {
   status: 404 as const,
   message: "monthly not found",
 };
+const upgradeRequiredError = {
+  status: 403 as const,
+  message: "Pekulo Plus subscription required",
+};
 
 export const monthlyContractV1 = {
   getMonthly: oc.input(getMonthlyInputSchema).output(getMonthlyOutputSchema),
@@ -46,6 +50,7 @@ export const monthlyContractV1 = {
     .errors({
       MONTHLY_OUT_OF_WINDOW: monthlyOutOfWindowError,
       MONTHLY_SIGNED_OFF: monthlySignedOffError,
+      UPGRADE_REQUIRED: upgradeRequiredError,
     })
     .input(signOffMonthlyInputSchema)
     .output(monthlyRecordSchema),
