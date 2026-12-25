@@ -37,6 +37,7 @@ import type { StripeWebhookMinimalPayload } from "./services/stripe-webhook-enve
 export const BILLING_ERASURE_BUDGET_MS = 6_000;
 
 export interface BillingService {
+  hasPlus(userId: string): Promise<boolean>;
   getEntitlement(userId: string): Promise<BillingEntitlement>;
   createCheckoutSession(
     userId: string,
@@ -115,6 +116,12 @@ export function createBillingService(deps: {
   }
 
   return {
+    async hasPlus(userId) {
+      const now = clock();
+      const grants = await deps.repository.listGrantsForUser(userId);
+      return grants.some((g) => isGrantEffective(g, now));
+    },
+
     async getEntitlement(userId) {
       const now = clock();
       const [grants, occupiedSpots] = await Promise.all([

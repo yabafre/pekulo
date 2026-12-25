@@ -62,7 +62,8 @@ export type PekuloErrorCode =
   | "TRANSACTION_FAILED"
   | "TRANSACTION_NOT_FOUND"
   | "TRANSACTION_PAIR_RACE"
-  | "UNAUTHORIZED";
+  | "UNAUTHORIZED"
+  | "UPGRADE_REQUIRED";
 
 const PEKULO_ERROR_CODES: ReadonlySet<PekuloErrorCode> = new Set<PekuloErrorCode>([
   "ACCOUNT_NOT_FOUND",
@@ -114,6 +115,7 @@ const PEKULO_ERROR_CODES: ReadonlySet<PekuloErrorCode> = new Set<PekuloErrorCode
   "TRANSACTION_NOT_FOUND",
   "TRANSACTION_PAIR_RACE",
   "UNAUTHORIZED",
+  "UPGRADE_REQUIRED",
 ]);
 
 export class PekuloError extends Error {
