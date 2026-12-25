@@ -15,6 +15,8 @@ import type { HypothesisDisplayMode } from "@pekulo/validators";
 import { useHypothesisProjection } from "../_hooks/use-hypothesis-projection";
 import { useHypothesisGap } from "../_hooks/use-hypothesis-gap";
 import { buildChartModel } from "../_lib/build-chart-model";
+import { useBillingEntitlement } from "../../_billing/_hooks/use-billing";
+import { UpgradePrompt } from "../../_billing/_components/upgrade-prompt";
 
 function formatPct(fmt: Intl.NumberFormat, ratio: number): string {
   const pct = ratio * 100;
@@ -29,6 +31,8 @@ export function HypothesisCard({ currentWealth }: { currentWealth: number }) {
   const [displayMode, setDisplayMode] = useState<HypothesisDisplayMode | null>(null);
   const projection = useHypothesisProjection(currentWealth);
   const gap = useHypothesisGap(currentWealth);
+  const { data: entitlement } = useBillingEntitlement();
+  const showPostVerdictPaywall = entitlement !== undefined && !entitlement.hasPlus;
 
   const eur0 = useMemo(
     () =>
@@ -195,6 +199,13 @@ export function HypothesisCard({ currentWealth }: { currentWealth: number }) {
         <Text color="$colorTertiary" fontSize="$caption">
           {t("realBasis.disclaimer")}
         </Text>
+        {showPostVerdictPaywall && (
+          <UpgradePrompt
+            context="post_verdict"
+            founderSpotsRemaining={entitlement.founderSpotsRemaining}
+            compact
+          />
+        )}
       </View>
     </Section>
   );

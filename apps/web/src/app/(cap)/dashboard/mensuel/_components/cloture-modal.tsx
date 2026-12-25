@@ -27,6 +27,7 @@ import {
 } from "@pekulo/ui";
 import { View, Text } from "@pekulo/ui/client";
 import { useSignOffMonthly } from "../_hooks/use-sign-off-monthly";
+import { UpgradePrompt } from "../../_billing/_components/upgrade-prompt";
 
 const MONTH_LABELS_FR = [
   "janvier",
@@ -82,6 +83,7 @@ export function ClotureModal({
   const [netChangeStr, setNetChangeStr] = useState(fmt(derivedNetChangeEur));
   const [validationError, setValidationError] = useState<string | null>(null);
   const [envelopeError, setEnvelopeError] = useState<string | null>(null);
+  const [upgradeRequired, setUpgradeRequired] = useState(false);
 
   useEffect(() => {
     if (open) {
@@ -91,6 +93,7 @@ export function ClotureModal({
       setNetChangeStr(fmt(derivedNetChangeEur));
       setValidationError(null);
       setEnvelopeError(null);
+      setUpgradeRequired(false);
       reset();
     }
   }, [open, derivedIncomeEur, derivedSpendingEur, derivedTransfersEur, derivedNetChangeEur, reset]);
@@ -99,6 +102,7 @@ export function ClotureModal({
     e.preventDefault();
     setValidationError(null);
     setEnvelopeError(null);
+    setUpgradeRequired(false);
     // Review F6: FR-locale comma normalize. Alex pastes amounts from her
     // bank statement which uses "1234,56" (FR format) — without the swap
     // Number(",") returns NaN and the form rejects with a generic
@@ -139,6 +143,8 @@ export function ClotureModal({
           if (result.ok) {
             onOpenChange(false);
             onSuccess?.();
+          } else if (result.code === "UPGRADE_REQUIRED") {
+            setUpgradeRequired(true);
           } else {
             setEnvelopeError(result.message);
           }
@@ -216,6 +222,7 @@ export function ClotureModal({
                   {validationError}
                 </Text>
               )}
+              {upgradeRequired && <UpgradePrompt context="monthly_signoff" compact />}
               {envelopeError !== null && (
                 <Text role="alert" color="$danger" fontSize="$caption">
                   {envelopeError}

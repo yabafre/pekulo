@@ -17,6 +17,8 @@ import { Check } from "lucide-react";
 import { Section, PekuloSkeleton } from "@pekulo/ui";
 import { View, Text } from "@pekulo/ui/client";
 import { useMonthly } from "../_hooks/use-monthly";
+import { useBillingEntitlement } from "../../_billing/_hooks/use-billing";
+import { UpgradePrompt } from "../../_billing/_components/upgrade-prompt";
 import { SignOffButton } from "./sign-off-button";
 
 const MONTH_LABELS_FR = [
@@ -43,6 +45,8 @@ export function ClotureSection({ year, monthNum }: ClotureSectionProps) {
   const t = useTranslations("mensuel");
   const [isHydrated, setIsHydrated] = useState(false);
   const monthly = useMonthly(year, monthNum);
+  const { data: entitlement } = useBillingEntitlement();
+  const isFree = entitlement !== undefined && !entitlement.hasPlus;
 
   useEffect(() => setIsHydrated(true), []);
 
@@ -102,14 +106,24 @@ export function ClotureSection({ year, monthNum }: ClotureSectionProps) {
       <Text color="$color" fontSize="$bodySm" marginTop="$2">
         {t("cloture.freezeHint", { month: monthName })}
       </Text>
-      <SignOffButton
-        year={year}
-        monthNum={monthNum}
-        derivedIncomeEur={monthly.data.record.incomeEur}
-        derivedSpendingEur={monthly.data.record.spendingEur}
-        derivedTransfersEur={monthly.data.record.transfersEur}
-        derivedNetChangeEur={monthly.data.record.netChangeEur}
-      />
+      {isFree ? (
+        <View marginTop="$3">
+          <UpgradePrompt
+            context="monthly_signoff"
+            founderSpotsRemaining={entitlement.founderSpotsRemaining}
+            compact
+          />
+        </View>
+      ) : (
+        <SignOffButton
+          year={year}
+          monthNum={monthNum}
+          derivedIncomeEur={monthly.data.record.incomeEur}
+          derivedSpendingEur={monthly.data.record.spendingEur}
+          derivedTransfersEur={monthly.data.record.transfersEur}
+          derivedNetChangeEur={monthly.data.record.netChangeEur}
+        />
+      )}
     </Section>
   );
 }

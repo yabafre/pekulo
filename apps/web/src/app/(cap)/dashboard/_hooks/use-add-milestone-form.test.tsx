@@ -9,14 +9,17 @@ import { milestonesKeys, milestonesTags } from "@/lib/zapaction/keys";
 vi.mock("../_actions/milestones-actions", () => ({
   addMilestone: Object.assign(
     vi.fn(async (input: { targetCapital: number; targetYear: number; label?: string }) => ({
-      id: "mst_aaaaaaaaaaaaaaaaaaaaa",
-      userId: "user-A",
-      targetCapital: input.targetCapital,
-      targetYear: input.targetYear,
-      label: input.label ?? null,
-      position: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      ok: true as const,
+      milestone: {
+        id: "mst_aaaaaaaaaaaaaaaaaaaaa",
+        userId: "user-A",
+        targetCapital: input.targetCapital,
+        targetYear: input.targetYear,
+        label: input.label ?? null,
+        position: 0,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
     })),
     { tags: [milestonesTags.list()] },
   ),

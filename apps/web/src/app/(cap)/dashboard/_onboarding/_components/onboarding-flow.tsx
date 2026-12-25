@@ -16,6 +16,8 @@ import {
 } from "@pekulo/validators";
 import type { AccountType } from "@pekulo/types";
 import { buildChartModel } from "../../_hypothesis/_lib/build-chart-model";
+import { useBillingEntitlement } from "../../_billing/_hooks/use-billing";
+import { UpgradePrompt } from "../../_billing/_components/upgrade-prompt";
 import { CsvImportForm } from "../../transactions/_components/csv-import-form";
 import {
   ONBOARDING_DEFAULT_EXPENSES_MULTIPLIER,
@@ -75,6 +77,8 @@ export function OnboardingFlow({
   const t = useTranslations("onboarding");
   const tHyp = useTranslations("hypothesis");
   const locale = useLocale();
+  const { data: entitlement } = useBillingEntitlement();
+  const showPostVerdictPaywall = entitlement !== undefined && !entitlement.hasPlus;
   const currentYear = new Date().getUTCFullYear();
 
   const hasPrefill = initialPrefill != null && Object.keys(initialPrefill).length > 0;
@@ -979,6 +983,13 @@ export function OnboardingFlow({
           </details>
 
           <p className={styles.disclaimer}>{tHyp("realBasis.disclaimer")}</p>
+
+          {showPostVerdictPaywall && (
+            <UpgradePrompt
+              context="post_verdict"
+              founderSpotsRemaining={entitlement.founderSpotsRemaining}
+            />
+          )}
 
           <div className={styles.actionsRow} style={{ justifyContent: "flex-end" }}>
             <button type="button" className={styles.primaryButton} onClick={onComplete}>
