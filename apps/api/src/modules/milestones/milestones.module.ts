@@ -7,7 +7,7 @@
 // ReturnType<typeof createMilestonesRouter>; never annotate as `Elysia` or any
 // concrete oRPC implementation type.
 
-import type { CompassReader, MilestonePresenceProbe } from "@pekulo/types";
+import type { CompassReader, MilestonePresenceProbe, PlusEntitlementReader } from "@pekulo/types";
 import type { PrismaService } from "../../database";
 import { createMilestoneRepository } from "./milestones.repository";
 import { createMilestoneService, type MilestoneService } from "./milestones.service";
@@ -22,9 +22,14 @@ export interface MilestonesModule {
 export function createMilestonesModule(deps: {
   prismaService: PrismaService;
   compassReader: CompassReader;
+  entitlement?: PlusEntitlementReader;
 }): MilestonesModule {
   const repository = createMilestoneRepository({ client: deps.prismaService.client });
-  const service = createMilestoneService({ repository, compassReader: deps.compassReader });
+  const service = createMilestoneService({
+    repository,
+    compassReader: deps.compassReader,
+    entitlement: deps.entitlement,
+  });
   const router = createMilestonesRouter({ service });
   return { service, router, presenceProbe: service.presenceProbe() };
 }

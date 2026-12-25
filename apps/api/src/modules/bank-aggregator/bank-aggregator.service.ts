@@ -13,6 +13,7 @@
 // NFR-31: every method returns the DTO from the repository — token columns
 //         are dropped at the boundary.
 
+import type { PlusEntitlementReader } from "@pekulo/types";
 import type {
   BankConnection,
   BankProviderName,
@@ -38,7 +39,7 @@ import {
 import type { BankProvider, ProviderBankAccount, ProviderTransaction } from "./bank-provider";
 import type { BankAggregatorRepository } from "./bank-aggregator.repository";
 import { hashUserId } from "../../common/security-primitives/hash-user-id";
-import { isPekuloError } from "../../common/errors";
+import { isPekuloError, PekuloError } from "../../common/errors";
 
 export interface BankAggregatorService {
   initiateConnection(
@@ -122,6 +123,7 @@ const TERMINAL_WEBHOOK_REFRESH_ERROR_CODES = new Set([
   "BANK_SCA_REQUIRED",
   "BANK_CONNECTION_REVOKED",
   "BANK_CONNECTION_NOT_FOUND",
+  "UPGRADE_REQUIRED",
 ]);
 
 interface ItemWebhookQueueState {
@@ -142,8 +144,24 @@ export function createBankAggregatorService(deps: {
   // Story 6-10 (FR-65) — optional logo cache warm port (off the user hot path:
   // the cron/webhook refresh warm-up + the historical backfill). Best-effort.
   logos?: Pick<LogosService, "warmMany">;
+  // Story 14-5 (ADR-0021) — server-authoritative Plus entitlement port.
+  // Gates interactive Bridge connect/complete/refresh/reconnect with
+  // UPGRADE_REQUIRED and pauses automated cron/webhook sync without revoking
+  // user consent when a subscription expires.
+  entitlement?: PlusEntitlementReader;
 }): BankAggregatorService {
   const now = () => (deps.clock ? deps.clock() : new Date());
+
+  async function userHasPlus(userId: string): Promise<boolean> {
+    if (!deps.entitlement) return true;
+    return deps.entitlement.hasPlus(userId);
+  }
+
+  async function assertPlus(userId: string): Promise<void> {
+    if (!(await userHasPlus(userId))) {
+      throw new PekuloError("UPGRADE_REQUIRED", "Pekulo Plus required for bank synchronization");
+    }
+  }
 
   // Story 13-4 (ADR-0022): per-item ordered webhook queue. Identical
   // concurrent transitions (same providerItemId + statusCode) still coalesce,
@@ -277,6 +295,7 @@ export function createBankAggregatorService(deps: {
     userId: string,
     input: RefreshConnectionInput,
   ): Promise<RefreshConnectionOutput> {
+    await assertPlus(userId);
     const found = await deps.repository.findByIdForUser(userId, input.connectionId);
     if (!found) throw bankConnectionNotFound(input.connectionId);
     if (found.connection.status === "sca_required") throw bankScaRequired(input.connectionId);
@@ -472,6 +491,20 @@ export function createBankAggregatorService(deps: {
       const owners = await deps.repository.findOwnersByProviderItemId("bridge", providerItemId);
       let firstTransientError: unknown = null;
       for (const o of owners) {
+        // Story 14-5 (ADR-0021): downgraded former-Plus users have automated
+        // Bridge webhook sync PAUSED (never revoked) to stop variable provider
+        // costs while preserving bank consent and historical data. Return
+        // cleanly so webhook_inbox does not retry or dead-letter.
+        // oxlint-disable-next-line no-await-in-loop -- serial by design: per-owner entitlement check before refresh
+        if (!(await userHasPlus(o.userId))) {
+          console.info(
+            JSON.stringify({
+              event: "bank_aggregator.webhook_sync_paused_no_plus",
+              userIdHash: hashUserId(o.userId),
+            }),
+          );
+          continue;
+        }
         try {
           // oxlint-disable-next-line no-await-in-loop -- serial by design: per-owner refresh with error isolation
           await refreshConnectionImpl(o.userId, { connectionId: o.connectionId });
@@ -504,6 +537,7 @@ export function createBankAggregatorService(deps: {
 
   return {
     async initiateConnection(userId, userEmail, input) {
+      await assertPlus(userId);
       const userUuid = await resolveProviderUserUuid(userId);
       const session = await deps.provider.createConnectSession({
         userUuid,
@@ -514,6 +548,7 @@ export function createBankAggregatorService(deps: {
     },
 
     async completeConnection(userId, _userEmail, input) {
+      await assertPlus(userId);
       // Bridge v3 stateful-widget model: the widget handed us a ready-to-use
       // item_id + user_uuid via the callback. We:
       //   1. Verify the user_uuid in the callback matches the bridge_users
@@ -587,8 +622,24 @@ export function createBankAggregatorService(deps: {
 
     async refreshAll() {
       const all = await deps.listAllActiveConnections();
+      const plusByUser = new Map<string, boolean>();
       for (const c of all) {
         try {
+          let entitled = plusByUser.get(c.userId);
+          if (entitled === undefined) {
+            // oxlint-disable-next-line no-await-in-loop -- serial by design: cached once per userId per cron tick
+            entitled = await userHasPlus(c.userId);
+            plusByUser.set(c.userId, entitled);
+          }
+          if (!entitled) {
+            console.info(
+              JSON.stringify({
+                event: "bank_aggregator.cron_sync_paused_no_plus",
+                userIdHash: hashUserId(c.userId),
+              }),
+            );
+            continue;
+          }
           // oxlint-disable-next-line no-await-in-loop -- serial by design: per-user error isolation (AC-6 — one outage must not poison others)
           await refreshConnectionImpl(c.userId, { connectionId: c.connectionId });
         } catch (err) {
@@ -648,6 +699,7 @@ export function createBankAggregatorService(deps: {
     },
 
     async getReconnectUrl(userId, userEmail, connectionId) {
+      await assertPlus(userId);
       const found = await deps.repository.findByIdForUser(userId, connectionId);
       if (!found) throw bankConnectionNotFound(connectionId);
       const userUuid = await resolveProviderUserUuid(userId);

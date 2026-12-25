@@ -12,10 +12,12 @@ import type {
   Milestone,
   MilestonePresenceProbe,
   MilestoneStatusEntry,
+  PlusEntitlementReader,
 } from "@pekulo/types";
-import { MILESTONES_PER_USER_CAP } from "@pekulo/types";
+import { FREE_MILESTONES_CAP, MILESTONES_PER_USER_CAP } from "@pekulo/types";
 import type { AddMilestoneInput, UpdateMilestoneInput } from "@pekulo/validators";
 import { computeStatuses } from "../../common/derive/milestone-status";
+import { PekuloError } from "../../common/errors";
 import { MilestoneError } from "./milestones.errors";
 import type { MilestoneRepository } from "./milestones.repository";
 
@@ -48,6 +50,7 @@ function assertYearInRange(targetYear: number, currentYear: number, horizonYears
 export function createMilestoneService(deps: {
   repository: MilestoneRepository;
   compassReader: CompassReader;
+  entitlement?: PlusEntitlementReader;
   now?: () => Date;
 }): MilestoneService {
   const now = deps.now ?? (() => new Date());
@@ -68,11 +71,19 @@ export function createMilestoneService(deps: {
         );
       }
       assertYearInRange(input.targetYear, currentYear(), compass.horizonYears);
-      // Cap + insert atomically in a $transaction (TOCTOU fix). A bare
-      // count→add sequence can race past the cap when two requests arrive at
-      // count = cap-1 (no DB constraint on user_id row count).
-      const result = await deps.repository.addEnforcingCap(userId, input, MILESTONES_PER_USER_CAP);
+      // Story 14-5 (ADR-0021): Free users are capped at FREE_MILESTONES_CAP (2)
+      // on creation only; Plus users get MILESTONES_PER_USER_CAP (20).
+      // Cap + insert execute atomically in a $transaction (TOCTOU fix).
+      const hasPlus = deps.entitlement ? await deps.entitlement.hasPlus(userId) : true;
+      const effectiveCap = hasPlus ? MILESTONES_PER_USER_CAP : FREE_MILESTONES_CAP;
+      const result = await deps.repository.addEnforcingCap(userId, input, effectiveCap);
       if ("capExceeded" in result) {
+        if (!hasPlus) {
+          throw new PekuloError(
+            "UPGRADE_REQUIRED",
+            `Pekulo Plus required for more than ${FREE_MILESTONES_CAP} milestones`,
+          );
+        }
         throw new MilestoneError(
           "MILESTONE_LIMIT_EXCEEDED",
           `milestones cap is ${MILESTONES_PER_USER_CAP} per user`,

@@ -41,9 +41,16 @@ function requireUserId(userId: string | undefined): asserts userId is string {
 
 export function createRealestateRouter(deps: { service: RealestateService }) {
   return impl.router({
-    createProperty: impl.createProperty.handler(async ({ context, input }) => {
+    createProperty: impl.createProperty.handler(async ({ context, input, errors }) => {
       requireUserId(context.userId);
-      return deps.service.createProperty(context.userId, input);
+      try {
+        return await deps.service.createProperty(context.userId, input);
+      } catch (err) {
+        if (err instanceof PekuloError && err.code === "UPGRADE_REQUIRED") {
+          throw errors.UPGRADE_REQUIRED({ message: err.message });
+        }
+        throw err;
+      }
     }),
 
     getProperty: impl.getProperty.handler(async ({ context, input, errors }) => {

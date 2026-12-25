@@ -11,6 +11,7 @@
 //   - getProperty composes property + 1:1 mortgage + 1:1 rental into the
 //     PropertyWithChildren shape declared in @pekulo/validators (T13 contract).
 
+import type { PlusEntitlementReader } from "@pekulo/types";
 import type {
   AttachMortgageInput,
   AttachRentalInput,
@@ -34,6 +35,7 @@ import type {
 } from "@pekulo/validators";
 import { computePropertyEquity } from "../../common/derive/property-equity";
 import { computeRentalCashFlow } from "../../common/derive/rental-cashflow";
+import { PekuloError } from "../../common/errors";
 import {
   mortgageAlreadyAttached,
   mortgageNotFound,
@@ -64,6 +66,7 @@ export interface RealestateService {
 
 export function createRealestateService(deps: {
   repository: RealestateRepository;
+  entitlement?: PlusEntitlementReader;
 }): RealestateService {
   const { repository } = deps;
 
@@ -74,6 +77,14 @@ export function createRealestateService(deps: {
 
   return {
     async createProperty(userId, input) {
+      // Story 14-5 (ADR-0021): Free limits apply strictly on creation;
+      // existing properties stay readable, editable, deletable, and exportable.
+      if (deps.entitlement && !(await deps.entitlement.hasPlus(userId))) {
+        throw new PekuloError(
+          "UPGRADE_REQUIRED",
+          "Pekulo Plus required to add real-estate properties",
+        );
+      }
       return repository.createProperty(userId, input);
     },
 

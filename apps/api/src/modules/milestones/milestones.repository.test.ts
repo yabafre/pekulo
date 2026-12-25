@@ -123,6 +123,8 @@ function fakeClient() {
     return rows.filter((r) => r.userId === args.where.userId).length;
   });
 
+  const $executeRaw = mock(async () => 0);
+
   type FakeClient = {
     milestone: {
       create: typeof create;
@@ -132,18 +134,20 @@ function fakeClient() {
       findFirst: typeof findFirst;
       count: typeof count;
     };
+    $executeRaw: typeof $executeRaw;
     $transaction: <T>(callback: (tx: FakeClient) => Promise<T>) => Promise<T>;
   };
 
   const client: FakeClient = {
     milestone: { create, updateMany, deleteMany, findMany, findFirst, count },
+    $executeRaw,
     // Fake $transaction: same shape as compass.repository.test.ts — the
     // callback is invoked synchronously with the same client (no rollback
     // semantics modeled). Sufficient for testing addEnforcingCap's
-    // count→insert atomicity at the API surface level.
+    // advisory-lock + count→insert atomicity at the API surface level.
     $transaction: async (callback) => callback(client),
   };
-  return { client, rows };
+  return { client, rows, $executeRaw };
 }
 
 describe("milestones.repository", () => {
@@ -241,8 +245,8 @@ describe("milestones.repository", () => {
     expect(await repo.countByUser(USER_A)).toBe(1);
   });
 
-  test("addEnforcingCap returns capExceeded sentinel without inserting (AC-2 path)", async () => {
-    const { client } = fakeClient();
+  test("addEnforcingCap acquires per-user advisory lock and returns capExceeded sentinel without inserting (AC-2 / Story 14-5)", async () => {
+    const { client, $executeRaw } = fakeClient();
     const repo = createMilestoneRepository({
       client: client as unknown as Parameters<typeof createMilestoneRepository>[0]["client"],
     });
@@ -255,6 +259,7 @@ describe("milestones.repository", () => {
       { targetCapital: 999_000, targetYear: 2033 },
       3,
     );
+    expect($executeRaw).toHaveBeenCalledTimes(1);
     expect(result).toEqual({ capExceeded: true });
     expect(await repo.countByUser(USER_A)).toBe(3);
   });

@@ -65,6 +65,9 @@ export function createBankAggregatorRouter(deps: {
       try {
         return await deps.service.initiateConnection(context.userId, context.email, input);
       } catch (err) {
+        if (err instanceof PekuloError && err.code === "UPGRADE_REQUIRED") {
+          throw errors.UPGRADE_REQUIRED({ message: err.message });
+        }
         if (err instanceof BankAggregatorError && err.code === "BANK_PROVIDER_UNAVAILABLE") {
           throw errors.BANK_PROVIDER_UNAVAILABLE({ message: err.message });
         }
@@ -78,6 +81,9 @@ export function createBankAggregatorRouter(deps: {
       try {
         return await deps.service.completeConnection(context.userId, context.email, input);
       } catch (err) {
+        if (err instanceof PekuloError && err.code === "UPGRADE_REQUIRED") {
+          throw errors.UPGRADE_REQUIRED({ message: err.message });
+        }
         if (err instanceof BankAggregatorError) {
           if (err.code === "BANK_CONNECTION_ALREADY_EXISTS") {
             throw errors.BANK_CONNECTION_ALREADY_EXISTS({ message: err.message });
@@ -105,6 +111,9 @@ export function createBankAggregatorRouter(deps: {
       try {
         return await deps.service.refreshConnection(context.userId, input);
       } catch (err) {
+        if (err instanceof PekuloError && err.code === "UPGRADE_REQUIRED") {
+          throw errors.UPGRADE_REQUIRED({ message: err.message });
+        }
         if (err instanceof BankAggregatorError) {
           if (err.code === "BANK_CONNECTION_NOT_FOUND") {
             throw errors.BANK_CONNECTION_NOT_FOUND({ message: err.message });
@@ -167,6 +176,9 @@ export function createBankAggregatorRouter(deps: {
         );
         return { connectUrl };
       } catch (err) {
+        if (err instanceof PekuloError && err.code === "UPGRADE_REQUIRED") {
+          throw errors.UPGRADE_REQUIRED({ message: err.message });
+        }
         if (err instanceof BankAggregatorError) {
           if (err.code === "BANK_CONNECTION_NOT_FOUND") {
             throw errors.BANK_CONNECTION_NOT_FOUND({ message: err.message });

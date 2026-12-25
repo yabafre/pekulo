@@ -52,6 +52,9 @@ export function createMonthlyRouter(deps: { service: MonthlyService }) {
         return await deps.service.signOff(context.userId, input);
       } catch (err) {
         if (err instanceof PekuloError) {
+          if (err.code === "UPGRADE_REQUIRED") {
+            throw errors.UPGRADE_REQUIRED({ message: err.message });
+          }
           if (err.code === "MONTHLY_OUT_OF_WINDOW") {
             throw errors.MONTHLY_OUT_OF_WINDOW({ message: err.message });
           }

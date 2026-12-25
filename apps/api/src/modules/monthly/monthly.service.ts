@@ -11,6 +11,7 @@
 // signedOffAt is read-only here — 5-5 will own the freeze/reopen path on
 // the same column without re-touching this file.
 
+import type { PlusEntitlementReader } from "@pekulo/types";
 import type {
   GetMonthlyInput,
   GetMonthlyOutput,
@@ -65,6 +66,7 @@ export interface MonthlyService {
 
 export function createMonthlyService(deps: {
   repository: MonthlyRepository;
+  entitlement?: PlusEntitlementReader;
   /** Optional factory-level clock — used by integration tests to pin "now"
    *  for the whole HTTP boot so wall-clock-dependent scenarios don't bail
    *  silently (review F3). Production omits this and falls back to
@@ -115,6 +117,11 @@ export function createMonthlyService(deps: {
     },
 
     async signOff(userId, input, clock) {
+      // Story 14-5 (ADR-0021): monthly sign-off requires Pekulo Plus; existing
+      // signed-off rows stay readable and reopenable after downgrade.
+      if (deps.entitlement && !(await deps.entitlement.hasPlus(userId))) {
+        throw new PekuloError("UPGRADE_REQUIRED", "Pekulo Plus required for monthly sign-off");
+      }
       // Review F5: check already-signed BEFORE close-window. A user
       // re-clicking sign-off on an already-frozen month should see the
       // more actionable "already signed" error rather than the temporal

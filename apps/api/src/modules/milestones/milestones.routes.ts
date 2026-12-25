@@ -21,9 +21,21 @@ function requireUserId(userId: string | undefined): asserts userId is string {
 
 export function createMilestonesRouter(deps: { service: MilestoneService }) {
   return impl.router({
-    add: impl.add.handler(async ({ context, input }) => {
+    add: impl.add.handler(async ({ context, input, errors }) => {
       requireUserId(context.userId);
-      return deps.service.add(context.userId, input);
+      try {
+        return await deps.service.add(context.userId, input);
+      } catch (err) {
+        if (err instanceof PekuloError) {
+          if (err.code === "UPGRADE_REQUIRED") {
+            throw errors.UPGRADE_REQUIRED({ message: err.message });
+          }
+          if (err.code === "MILESTONE_LIMIT_EXCEEDED") {
+            throw errors.MILESTONE_LIMIT_EXCEEDED({ message: err.message });
+          }
+        }
+        throw err;
+      }
     }),
     update: impl.update.handler(async ({ context, input }) => {
       requireUserId(context.userId);
