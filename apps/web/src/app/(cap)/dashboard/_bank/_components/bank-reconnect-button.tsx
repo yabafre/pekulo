@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
+import { useTranslations } from "next-intl";
 import { Text, View } from "@pekulo/ui/client";
 import { pekuloFontSizes, pekuloRadius } from "@pekulo/ui";
 import { useReconnectBankConnection } from "../_hooks/use-reconnect-bank-connection";
@@ -28,6 +29,7 @@ export interface BankReconnectButtonProps {
 }
 
 export function BankReconnectButton({ connectionId }: BankReconnectButtonProps) {
+  const tPaywall = useTranslations("paywall");
   const { mutate, isPending } = useReconnectBankConnection();
   const [error, setError] = useState<string | null>(null);
 
@@ -39,6 +41,8 @@ export function BankReconnectButton({ connectionId }: BankReconnectButtonProps) 
         onSuccess: (result) => {
           if (result.ok) {
             window.location.href = result.connectUrl;
+          } else if (result.code === "UPGRADE_REQUIRED") {
+            setError(tPaywall("contexts.bank_sync.title"));
           } else {
             setError(result.message);
           }

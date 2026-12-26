@@ -16,6 +16,8 @@ import { Plus } from "lucide-react";
 import type { PropertyDerivesItem } from "@pekulo/types";
 import { useProperties } from "../_hooks/use-properties";
 import { useListPropertyDerives } from "../_hooks/use-list-property-derives";
+import { useBillingEntitlement } from "../../_billing/_hooks/use-billing";
+import { UpgradePrompt } from "../../_billing/_components/upgrade-prompt";
 import { PropertyCreateForm } from "./property-create-form";
 import { PropertyCard } from "./property-card";
 import styles from "./realestate.module.css";
@@ -45,7 +47,9 @@ export function RealestateSection() {
   const t = useTranslations("immobilier");
   const properties = useProperties();
   const derives = useListPropertyDerives();
+  const { data: entitlement } = useBillingEntitlement();
   const [createOpen, setCreateOpen] = useState(false);
+  const isFree = entitlement !== undefined && !entitlement.hasPlus;
 
   // Hydration guard — lessons.md 2026-05-24 (TanStack cache vs SSR).
   const [isHydrated, setIsHydrated] = useState(false);
@@ -178,14 +182,22 @@ export function RealestateSection() {
               {t("section.propertyCount", { count: rows.length })}
             </Text>
             <View paddingTop="$4">
-              <button
-                type="button"
-                onClick={() => setCreateOpen(true)}
-                style={addPill}
-                aria-label={t("section.addAria")}
-              >
-                <Plus size={14} strokeWidth={2.5} aria-hidden={true} /> {t("section.addProperty")}
-              </button>
+              {isFree ? (
+                <UpgradePrompt
+                  context="real_estate"
+                  founderSpotsRemaining={entitlement.founderSpotsRemaining}
+                  compact
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setCreateOpen(true)}
+                  style={addPill}
+                  aria-label={t("section.addAria")}
+                >
+                  <Plus size={14} strokeWidth={2.5} aria-hidden={true} /> {t("section.addProperty")}
+                </button>
+              )}
             </View>
           </Section>
         </View>

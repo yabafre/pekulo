@@ -739,6 +739,7 @@
       "neverSynced": "Jamais synchronisée",
       "syncedOn": "Synchronisée le {date}",
       "scaExpired": "SCA expirée",
+      "syncPaused": "Synchro en pause",
       "rename": "Renommer",
       "revoke": "Révoquer",
       "renameAriaLabel": "Renommer {name}",
@@ -761,6 +762,8 @@
       "errorTitle": "Connexion bancaire échouée",
       "errorDescription": "La connexion n'a pas pu aboutir côté Bridge. Réessaie dans un instant ; si le problème persiste, contacte ta banque.",
       "alreadyExists": "Cette banque est déjà connectée à Pekulo.",
+      "upgradeRequired": "La synchronisation bancaire automatique nécessite Pekulo Plus. Active Plus depuis tes paramètres pour finaliser la connexion.",
+      "goToBilling": "Voir Pekulo Plus",
       "notFinalized": "La connexion n'a pas pu être finalisée. Réessaie dans un instant."
     }
   },
@@ -947,6 +950,38 @@
       "invalidAccountLabel": "Indique un nom de compte.",
       "invalidBalance": "Le solde doit être supérieur ou égal à 0 €.",
       "generic": "Une erreur est survenue. Réessaie dans un instant."
+    }
+  },
+  "paywall": {
+    "eyebrow": "Pekulo Plus",
+    "cta": "Découvrir Pekulo Plus",
+    "founderRate": "Offre Fondateur : 49 €/an · {count} places restantes",
+    "standardRate": "69 €/an ou 7,99 €/mois · résiliable en 3 clics",
+    "contexts": {
+      "post_verdict": {
+        "title": "Automatise ton suivi avec Pekulo Plus",
+        "body": "Ton plan gratuit inclut ton cap, 2 paliers et l'import CSV. Passe à Plus pour la synchronisation bancaire automatique, les paliers illimités, l'immobilier et la clôture mensuelle."
+      },
+      "unlimited_milestones": {
+        "title": "Limite gratuite atteinte (2 paliers)",
+        "body": "Tes paliers existants restent consultables, modifiables et exportables. Passe à Pekulo Plus pour en ajouter davantage."
+      },
+      "real_estate": {
+        "title": "L'ajout de biens immobiliers nécessite Pekulo Plus",
+        "body": "Suis tes biens, crédits et revenus locatifs avec Pekulo Plus. Tes biens déjà enregistrés restent consultables, modifiables et exportables."
+      },
+      "bank_sync": {
+        "title": "Synchronisation bancaire réservée à Pekulo Plus",
+        "body": "Connecte tes banques automatiquement via Bridge avec Pekulo Plus, ou continue gratuitement par saisie manuelle et import CSV."
+      },
+      "bank_sync_paused": {
+        "title": "Synchronisation automatique en pause",
+        "body": "Ton consentement bancaire et ton historique sont conservés. Réactive Pekulo Plus pour reprendre la synchronisation automatique, ou révoque une connexion à tout moment."
+      },
+      "monthly_signoff": {
+        "title": "La clôture mensuelle nécessite Pekulo Plus",
+        "body": "Fige ton bilan mensuel en un clic avec Pekulo Plus. Tes mois déjà clôturés restent consultables et réouvrables."
+      }
     }
   }
 }

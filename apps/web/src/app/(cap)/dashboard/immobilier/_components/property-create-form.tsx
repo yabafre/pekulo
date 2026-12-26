@@ -16,6 +16,7 @@ import {
 import { PROPERTY_TYPES, type PropertyType } from "@pekulo/types";
 import { useAppForm } from "@/hooks/form-hook";
 import { useCreateProperty } from "../_hooks/use-create-property";
+import { UpgradePrompt } from "../../_billing/_components/upgrade-prompt";
 
 export interface PropertyCreateFormProps {
   onSuccess?: () => void;
@@ -30,6 +31,7 @@ export function PropertyCreateForm({ onSuccess }: PropertyCreateFormProps) {
   };
   const { mutate, isPending, error, isSuccess, reset } = useCreateProperty();
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [upgradeRequired, setUpgradeRequired] = useState(false);
 
   const form = useAppForm({
     defaultValues: {
@@ -51,6 +53,7 @@ export function PropertyCreateForm({ onSuccess }: PropertyCreateFormProps) {
     },
     onSubmit: async ({ value }) => {
       setSubmitError(null);
+      setUpgradeRequired(false);
       mutate(
         {
           label: value.label.trim(),
@@ -61,7 +64,11 @@ export function PropertyCreateForm({ onSuccess }: PropertyCreateFormProps) {
         {
           onSuccess: (result) => {
             if (!result.ok) {
-              setSubmitError(t("create.errors.generic"));
+              if (result.code === "UPGRADE_REQUIRED") {
+                setUpgradeRequired(true);
+              } else {
+                setSubmitError(t("create.errors.generic"));
+              }
               return;
             }
             form.reset();
@@ -157,9 +164,12 @@ export function PropertyCreateForm({ onSuccess }: PropertyCreateFormProps) {
             clientError ? <PekuloFieldError>{String(clientError)}</PekuloFieldError> : null
           }
         </form.Subscribe>
+        {upgradeRequired && <UpgradePrompt context="real_estate" compact />}
         {submitError && <PekuloFieldError>{submitError}</PekuloFieldError>}
-        {error && !submitError && <PekuloFieldError>{error.message}</PekuloFieldError>}
-        {isSuccess && !submitError && !error && (
+        {error && !submitError && !upgradeRequired && (
+          <PekuloFieldError>{error.message}</PekuloFieldError>
+        )}
+        {isSuccess && !submitError && !upgradeRequired && !error && (
           <PekuloFieldDescription color="$success">{t("create.success")}</PekuloFieldDescription>
         )}
       </PekuloFieldGroup>

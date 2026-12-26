@@ -6,6 +6,7 @@
 // are injected by the runtime composition layer (runtime-dependencies.ts in
 // T23) so the module stays test-friendly.
 
+import type { PlusEntitlementReader } from "@pekulo/types";
 import type { Env } from "../../config/env";
 import type { PrismaService } from "../../database";
 import { createWebhookInboxRepository, type WebhookInboxEnqueuer } from "../../platform/webhooks";
@@ -40,6 +41,8 @@ export function createBankAggregatorModule(deps: {
   // backwards-compatible while runtime-dependencies shares one instance.
   webhookInbox?: WebhookInboxEnqueuer;
   onWebhookEnqueued?: () => void;
+  // Story 14-5 (ADR-0021) — server-authoritative Plus entitlement check.
+  entitlement?: PlusEntitlementReader;
 }) {
   const repository = createBankAggregatorRepository({ prismaService: deps.prismaService });
   const provider = deps.provider ?? createBridgeProvider({ env: deps.env });
@@ -50,6 +53,7 @@ export function createBankAggregatorModule(deps: {
     accountsService: deps.accountsService,
     clock: deps.clock,
     logos: deps.logos,
+    entitlement: deps.entitlement,
     listAllActiveConnections: async () => {
       // Cross-user by design — the cron scheduler iterates ALL active
       // connections across users. RLS in the DB still applies (service-role

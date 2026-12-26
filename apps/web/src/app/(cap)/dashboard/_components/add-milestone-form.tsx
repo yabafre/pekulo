@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   PekuloField,
   PekuloFieldDescription,
@@ -13,6 +14,7 @@ import { View } from "@pekulo/ui/client";
 import { MAX_LABEL_LENGTH, MAX_TARGET_CAPITAL_EUR } from "@pekulo/validators";
 import { useAppForm } from "@/hooks/form-hook";
 import { useAddMilestoneForm } from "../_hooks/use-add-milestone-form";
+import { UpgradePrompt } from "../_billing/_components/upgrade-prompt";
 
 export interface AddMilestoneFormProps {
   milestoneCount: number;
@@ -27,7 +29,10 @@ export function AddMilestoneForm({
   horizonAbsoluteYearMax,
   onSuccess,
 }: AddMilestoneFormProps) {
-  const { submit, isPending, error, capReached } = useAddMilestoneForm({ milestoneCount });
+  const { submit, isPending, error, capReached, freeCapReached, founderSpotsRemaining } =
+    useAddMilestoneForm({ milestoneCount });
+  const [upgradeRequired, setUpgradeRequired] = useState(false);
+  const [envelopeError, setEnvelopeError] = useState<string | null>(null);
 
   const form = useAppForm({
     defaultValues: { targetCapital: "", targetYear: "", label: "" },
@@ -48,6 +53,8 @@ export function AddMilestoneForm({
       },
     },
     onSubmit: async ({ value }) => {
+      setUpgradeRequired(false);
+      setEnvelopeError(null);
       const trimmed = value.label.trim();
       submit(
         {
@@ -56,7 +63,15 @@ export function AddMilestoneForm({
           label: trimmed.length > 0 ? trimmed : undefined,
         },
         {
-          onSuccess: () => {
+          onSuccess: (result) => {
+            if (result && "ok" in result && !result.ok) {
+              if (result.code === "UPGRADE_REQUIRED") {
+                setUpgradeRequired(true);
+              } else {
+                setEnvelopeError(result.message);
+              }
+              return;
+            }
             form.reset();
             onSuccess?.();
           },
@@ -65,7 +80,8 @@ export function AddMilestoneForm({
     },
   });
 
-  const submitDisabled = isPending || capReached;
+  const showFreePaywall = freeCapReached || upgradeRequired;
+  const submitDisabled = isPending || capReached || upgradeRequired;
 
   return (
     <form
@@ -130,15 +146,24 @@ export function AddMilestoneForm({
               clientError ? <PekuloFieldError>{String(clientError)}</PekuloFieldError> : null
             }
           </form.Subscribe>
-          {error && (
+          {envelopeError && <PekuloFieldError>{envelopeError}</PekuloFieldError>}
+          {error && !envelopeError && !showFreePaywall && (
             <form.Subscribe selector={(state) => state.errorMap.onSubmit}>
               {(clientError) =>
                 clientError ? null : <PekuloFieldError>{error.message}</PekuloFieldError>
               }
             </form.Subscribe>
           )}
-          {capReached && (
-            <PekuloFieldDescription role="status">Limite atteinte (20/20)</PekuloFieldDescription>
+          {showFreePaywall ? (
+            <UpgradePrompt
+              context="unlimited_milestones"
+              founderSpotsRemaining={founderSpotsRemaining}
+              compact
+            />
+          ) : (
+            capReached && (
+              <PekuloFieldDescription role="status">Limite atteinte (20/20)</PekuloFieldDescription>
+            )
           )}
           <PekuloSubmitButton
             loading={isPending}

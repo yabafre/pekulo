@@ -11,42 +11,30 @@
 
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { type CSSProperties } from "react";
 import { getTranslations } from "next-intl/server";
 import { Text, View } from "@pekulo/ui/client";
-import { pekuloFontSizes, pekuloRadius } from "@pekulo/ui";
 import {
   completeBankConnection,
   listBankConnections,
 } from "../../_bank/_actions/bank-aggregator-actions";
 import { classifyBridgeCallback, type BridgeCallbackParams } from "./classify-callback";
+import styles from "./callback.module.css";
 
 // Connections live in the Patrimoine view since 5-7 (T13) — NOT /parametres,
 // which is compass-only now.
 const CONNECTIONS_HREF = "/dashboard?tab=patrimoine";
-
-const ctaPill: CSSProperties = {
-  display: "inline-flex",
-  alignItems: "center",
-  alignSelf: "flex-start",
-  height: 40,
-  padding: "0 16px",
-  borderRadius: pekuloRadius.full,
-  backgroundColor: "var(--backgroundMuted)",
-  color: "var(--color)",
-  textDecoration: "none",
-  fontSize: pekuloFontSizes.bodySm,
-  fontWeight: 500,
-};
+const BILLING_HREF = "/dashboard/parametres#abonnement";
 
 function CallbackState({
   title,
   description,
   ctaLabel,
+  ctaHref = CONNECTIONS_HREF,
 }: {
   title: string;
   description: string;
   ctaLabel: string;
+  ctaHref?: string;
 }) {
   return (
     <View render="section" aria-label={title} flexDirection="column" gap="$3" paddingVertical="$6">
@@ -56,7 +44,7 @@ function CallbackState({
       <Text color="$colorTertiary" fontSize="$bodySm">
         {description}
       </Text>
-      <Link href={CONNECTIONS_HREF} style={ctaPill}>
+      <Link href={ctaHref} className={`${styles.ctaPill} font_body`}>
         {ctaLabel}
       </Link>
     </View>
@@ -105,6 +93,17 @@ export default async function BridgeCallbackPage({
     const connections = await listBankConnections(undefined).catch(() => null);
     const isFirstBankLink = connections !== null && connections.length === 1;
     redirect(isFirstBankLink ? `${CONNECTIONS_HREF}&bankLinked=1` : CONNECTIONS_HREF);
+  }
+
+  if (result.code === "UPGRADE_REQUIRED") {
+    return (
+      <CallbackState
+        title={t("callback.errorTitle")}
+        description={t("callback.upgradeRequired")}
+        ctaLabel={t("callback.goToBilling")}
+        ctaHref={BILLING_HREF}
+      />
+    );
   }
 
   return (

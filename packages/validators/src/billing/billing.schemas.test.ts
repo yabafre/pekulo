@@ -5,7 +5,9 @@ import {
   BILLING_PROVIDERS,
   FOUNDER_RESERVATION_TTL_MINUTES,
   FOUNDER_SPOT_CAP,
+  FREE_MILESTONES_CAP,
   PAST_DUE_GRACE_DAYS,
+  PLUS_FEATURES,
   SUBSCRIPTION_GRANT_STATUSES,
   billingEntitlementSchema,
   cancelSubscriptionResultSchema,
@@ -14,13 +16,20 @@ import {
   createCheckoutSessionResultSchema,
 } from "./billing.schemas";
 
-describe("billing.schemas (story 14-4)", () => {
+describe("billing.schemas (story 14-4 & 14-5)", () => {
   it("pins domain constants per ADR-0021", () => {
     expect(BILLING_PROVIDERS).toEqual(["stripe", "apple", "google", "manual"]);
     expect(BILLING_PLANS).toEqual(["free", "founder", "plus_annual", "plus_monthly"]);
     expect(BILLING_CHECKOUT_PLANS).toEqual(["founder", "plus_annual", "plus_monthly"]);
     expect(SUBSCRIPTION_GRANT_STATUSES).toEqual(["active", "past_due", "canceled", "expired"]);
     expect(FOUNDER_SPOT_CAP).toBe(100);
+    expect(FREE_MILESTONES_CAP).toBe(2);
+    expect(PLUS_FEATURES).toEqual([
+      "unlimited_milestones",
+      "real_estate",
+      "bank_sync",
+      "monthly_signoff",
+    ]);
     expect(PAST_DUE_GRACE_DAYS).toBeGreaterThanOrEqual(7);
     expect(PAST_DUE_GRACE_DAYS).toBeLessThanOrEqual(14);
     expect(FOUNDER_RESERVATION_TTL_MINUTES).toBe(30);

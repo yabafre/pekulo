@@ -38,19 +38,19 @@ import { ensureRequestContext } from "@/lib/orpc/request-context";
 import type { ActionContext } from "@/lib/zapaction/context";
 import "@/lib/zapaction/context";
 
-/** Envelope for completeConnection — typed Bridge error codes survive the SA boundary. */
+/** Envelope for completeConnection — typed Bridge & billing error codes survive the SA boundary. */
 export type CompleteConnectionResult =
   | { ok: true; connection: BankConnection }
   | {
       ok: false;
-      code: "BANK_CONNECTION_ALREADY_EXISTS" | "BANK_PROVIDER_UNAVAILABLE";
+      code: "BANK_CONNECTION_ALREADY_EXISTS" | "BANK_PROVIDER_UNAVAILABLE" | "UPGRADE_REQUIRED";
       message: string;
     };
 
-/** Envelope for initiateConnection — only BANK_PROVIDER_UNAVAILABLE can surface. */
+/** Envelope for initiateConnection — preserves BANK_PROVIDER_UNAVAILABLE & UPGRADE_REQUIRED. */
 export type InitiateConnectionResult =
   | { ok: true; data: InitiateConnectionOutput }
-  | { ok: false; code: "BANK_PROVIDER_UNAVAILABLE"; message: string };
+  | { ok: false; code: "BANK_PROVIDER_UNAVAILABLE" | "UPGRADE_REQUIRED"; message: string };
 
 export const initiateBankConnection = defineAction<
   InitiateConnectionInput,
@@ -65,7 +65,10 @@ export const initiateBankConnection = defineAction<
       const data = await bankAggregatorClient.initiateConnection(input);
       return { ok: true as const, data };
     } catch (err) {
-      if (err instanceof ORPCError && err.code === "BANK_PROVIDER_UNAVAILABLE") {
+      if (
+        err instanceof ORPCError &&
+        (err.code === "BANK_PROVIDER_UNAVAILABLE" || err.code === "UPGRADE_REQUIRED")
+      ) {
         return { ok: false as const, code: err.code, message: err.message };
       }
       throw err;
@@ -88,7 +91,9 @@ export const completeBankConnection = defineAction<
     } catch (err) {
       if (
         err instanceof ORPCError &&
-        (err.code === "BANK_CONNECTION_ALREADY_EXISTS" || err.code === "BANK_PROVIDER_UNAVAILABLE")
+        (err.code === "BANK_CONNECTION_ALREADY_EXISTS" ||
+          err.code === "BANK_PROVIDER_UNAVAILABLE" ||
+          err.code === "UPGRADE_REQUIRED")
       ) {
         return { ok: false as const, code: err.code, message: err.message };
       }
@@ -167,12 +172,12 @@ export const revokeBankConnection = defineAction<
   },
 });
 
-/** Envelope for reconnectConnection (SCA re-auth) — same error surface as revoke. */
+/** Envelope for reconnectConnection (SCA re-auth) — preserves UPGRADE_REQUIRED too. */
 export type ReconnectBankConnectionResult =
   | { ok: true; connectUrl: string }
   | {
       ok: false;
-      code: "BANK_CONNECTION_NOT_FOUND" | "BANK_PROVIDER_UNAVAILABLE";
+      code: "BANK_CONNECTION_NOT_FOUND" | "BANK_PROVIDER_UNAVAILABLE" | "UPGRADE_REQUIRED";
       message: string;
     };
 
@@ -191,7 +196,9 @@ export const reconnectBankConnection = defineAction<
     } catch (err) {
       if (
         err instanceof ORPCError &&
-        (err.code === "BANK_CONNECTION_NOT_FOUND" || err.code === "BANK_PROVIDER_UNAVAILABLE")
+        (err.code === "BANK_CONNECTION_NOT_FOUND" ||
+          err.code === "BANK_PROVIDER_UNAVAILABLE" ||
+          err.code === "UPGRADE_REQUIRED")
       ) {
         return { ok: false as const, code: err.code, message: err.message };
       }

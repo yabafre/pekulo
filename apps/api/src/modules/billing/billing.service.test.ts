@@ -422,4 +422,97 @@ describe("billing.service (story 14-4)", () => {
     await expect(freeService.cancelAllActiveForUser(USER_B)).resolves.toBeUndefined();
     expect(unconfiguredCancel).not.toHaveBeenCalled();
   });
+
+  test("Story 14-5: hasPlus fast-path honors active + in-grace past_due grants without counting Founder spots", async () => {
+    const { repo } = createInMemoryBillingRepo();
+    let now = new Date("2026-12-25T10:00:00.000Z");
+    const countSpy = mock(async () => 0);
+    repo.countOccupiedFounderSpots = countSpy;
+
+    const service = createBillingService({
+      repository: repo,
+      stripeClient: makeStripeStub(),
+      pastDueGraceDays: 10,
+      clock: () => now,
+    });
+
+    // Free user with no grants -> false
+    expect(await service.hasPlus(USER_A)).toBe(false);
+    expect(countSpy).not.toHaveBeenCalled();
+
+    // Active grant -> true
+    await repo.upsertGrant({
+      userId: USER_A,
+      provider: "stripe",
+      externalSubscriptionId: "sub_fast_1",
+      externalCustomerId: "cus_fast_1",
+      plan: "plus_annual",
+      status: "active",
+      isFounder: false,
+      cancelAtPeriodEnd: false,
+      currentPeriodEnd: new Date("2027-12-25T10:00:00.000Z"),
+      graceUntil: null,
+      withdrawalWaivedAt: new Date("2026-12-25T10:00:00.000Z"),
+      providerEventAt: new Date("2026-12-25T10:00:00.000Z"),
+      lastProviderEventId: "evt_fast_1",
+    });
+    expect(await service.hasPlus(USER_A)).toBe(true);
+    expect(countSpy).not.toHaveBeenCalled();
+
+    // Past-due within grace window -> still true
+    await repo.upsertGrant({
+      userId: USER_A,
+      provider: "stripe",
+      externalSubscriptionId: "sub_fast_1",
+      externalCustomerId: "cus_fast_1",
+      plan: "plus_annual",
+      status: "past_due",
+      isFounder: false,
+      cancelAtPeriodEnd: false,
+      currentPeriodEnd: new Date("2027-12-25T10:00:00.000Z"),
+      graceUntil: new Date("2027-01-04T10:00:00.000Z"),
+      withdrawalWaivedAt: new Date("2026-12-25T10:00:00.000Z"),
+      providerEventAt: new Date("2026-12-25T12:00:00.000Z"),
+      lastProviderEventId: "evt_fast_2",
+    });
+    expect(await service.hasPlus(USER_A)).toBe(true);
+
+    // Past-due AFTER grace window elapses -> false
+    now = new Date("2027-01-05T10:00:00.000Z");
+    expect(await service.hasPlus(USER_A)).toBe(false);
+
+    // Canceled and expired grants -> false
+    await repo.upsertGrant({
+      userId: USER_B,
+      provider: "stripe",
+      externalSubscriptionId: "sub_canceled_1",
+      externalCustomerId: "cus_b_1",
+      plan: "plus_monthly",
+      status: "canceled",
+      isFounder: false,
+      cancelAtPeriodEnd: false,
+      currentPeriodEnd: null,
+      graceUntil: null,
+      withdrawalWaivedAt: null,
+      providerEventAt: new Date("2026-12-25T12:00:00.000Z"),
+      lastProviderEventId: "evt_b_canceled",
+    });
+    await repo.upsertGrant({
+      userId: USER_B,
+      provider: "stripe",
+      externalSubscriptionId: "sub_expired_1",
+      externalCustomerId: "cus_b_1",
+      plan: "plus_annual",
+      status: "expired",
+      isFounder: false,
+      cancelAtPeriodEnd: false,
+      currentPeriodEnd: null,
+      graceUntil: null,
+      withdrawalWaivedAt: null,
+      providerEventAt: new Date("2026-12-25T12:00:00.000Z"),
+      lastProviderEventId: "evt_b_expired",
+    });
+    expect(await service.hasPlus(USER_B)).toBe(false);
+    expect(countSpy).not.toHaveBeenCalled();
+  });
 });

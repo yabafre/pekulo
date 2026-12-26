@@ -1,0 +1,25 @@
+.ctaLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 9999px;
+  background-color: var(--color);
+  color: var(--background);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  align-self: flex-start;
+  transition: opacity 150ms ease;
+}
+
+.ctaLink:hover {
+  opacity: 0.9;
+}
+
+.ctaLink:focus-visible {
+  outline: 2px solid var(--color);
+  outline-offset: 2px;
+}

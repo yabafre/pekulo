@@ -170,7 +170,24 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
       };
     },
   };
-  const milestonesModule = createMilestonesModule({ prismaService, compassReader });
+  // Story 13-4 (ADR-0022) & Story 14-4/14-5 (ADR-0021) — shared durable webhook
+  // inbox + billing module. Built ahead of milestones, realestate, monthly, and
+  // bank-aggregator so `billingModule.service` is wired as the authoritative
+  // `PlusEntitlementReader` port across all Plus-gated modules.
+  const webhookInboxRepository = createWebhookInboxRepository({ prismaService });
+  let kickWebhookDrainer: () => void = () => {};
+  const billingModule = createBillingModule({
+    prismaService,
+    env: input.env,
+    webhookInbox: webhookInboxRepository,
+    onWebhookEnqueued: () => kickWebhookDrainer(),
+  });
+
+  const milestonesModule = createMilestonesModule({
+    prismaService,
+    compassReader,
+    entitlement: billingModule.service,
+  });
   const milestonePresenceProbe: MilestonePresenceProbe = milestonesModule.presenceProbe;
 
   // Story 1-3 T9 — Prisma-backed adapter over the brownfield monthly_tracking
@@ -216,7 +233,10 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
   // Story 4-1 — realestate domain. Greenfield aggregate (4 tables); no
   // brownfield port. The cross-aggregate guard lives inside the service via
   // findByIdForUser; module factory stays trivial.
-  const realestateModule = createRealestateModule({ prismaService });
+  const realestateModule = createRealestateModule({
+    prismaService,
+    entitlement: billingModule.service,
+  });
 
   // Story 6-1 — LLM routing + audit module. No oRPC router (the only HTTP
   // surface is the /internal/llm/attest listener mounted in app.ts). Built
@@ -302,13 +322,10 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
     accountLister: { list: (userId) => accountsModule.service.list(userId) },
   });
 
-  const monthlyModule = createMonthlyModule({ prismaService });
-
-  // Story 13-4 (ADR-0022) — shared durable webhook inbox repository. Created
-  // before bankAggregatorModule so Bridge (and future Stripe/RevenueCat)
-  // routers persist verified events before returning 204 and kick the drainer.
-  const webhookInboxRepository = createWebhookInboxRepository({ prismaService });
-  let kickWebhookDrainer: () => void = () => {};
+  const monthlyModule = createMonthlyModule({
+    prismaService,
+    entitlement: billingModule.service,
+  });
 
   const bankAggregatorModule = createBankAggregatorModule({
     prismaService,
@@ -320,15 +337,7 @@ export async function createRuntimeDependencies(input: { env: Env }): Promise<Ru
     rateLimitEnforcedUpstream: true,
     webhookInbox: webhookInboxRepository,
     onWebhookEnqueued: () => kickWebhookDrainer(),
-  });
-
-  // Story 14-4 (ADR-0021, ADR-0022) — Stripe billing, multi-grant entitlements,
-  // Founder 100-spot lock, and durable Stripe webhook ingestion via webhook_inbox.
-  const billingModule = createBillingModule({
-    prismaService,
-    env: input.env,
-    webhookInbox: webhookInboxRepository,
-    onWebhookEnqueued: () => kickWebhookDrainer(),
+    entitlement: billingModule.service,
   });
 
   const webhookInboxDrainer = createWebhookInboxDrainer({

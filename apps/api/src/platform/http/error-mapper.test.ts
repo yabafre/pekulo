@@ -90,6 +90,18 @@ describe("mapErrorToOrpcResponse", () => {
     expect(result.body.data.requestId).toBe(REQUEST_ID);
   });
 
+  test("PekuloError UPGRADE_REQUIRED → 403 with code+message preserved (story 14-5)", () => {
+    const result = mapErrorToOrpcResponse(
+      new PekuloError("UPGRADE_REQUIRED", "Pekulo Plus required"),
+      REQUEST_ID,
+    );
+    expect(result.status).toBe(403);
+    expect(result.body.code).toBe("UPGRADE_REQUIRED");
+    expect(result.body.status).toBe(403);
+    expect(result.body.message).toBe("Pekulo Plus required");
+    expect(result.body.data.requestId).toBe(REQUEST_ID);
+  });
+
   test("body conforms to oRPC isORPCErrorJson shape — no extra top-level keys", () => {
     // @orpc/client@1.14.x isORPCErrorJson allow-lists exactly these keys:
     // defined / code / status / message / data. Any extra (legacy `error:`

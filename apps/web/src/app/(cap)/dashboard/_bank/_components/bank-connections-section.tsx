@@ -7,6 +7,8 @@ import { Plus, RefreshCw } from "lucide-react";
 import type { BankConnection } from "@pekulo/validators";
 import { useBankConnections } from "../_hooks/use-bank-connections";
 import { useInitiateBankConnection } from "../_hooks/use-initiate-bank-connection";
+import { useBillingEntitlement } from "../../_billing/_hooks/use-billing";
+import { UpgradePrompt } from "../../_billing/_components/upgrade-prompt";
 import { BankConnectionRow } from "./bank-connection-row";
 import { BankConnectionRenameForm } from "./bank-connection-rename-form";
 import { BankConnectionRevokeConfirm } from "./bank-connection-revoke-confirm";
@@ -47,10 +49,13 @@ export function BankConnectionsSection() {
   // cron/webhook already updated server-side) without a full page reload —
   // story 5-7 follow-up. Live push (SSE) is deferred to a dedicated story.
   const { data, isLoading, error, isFetching, refetch } = useBankConnections();
+  const { data: entitlement } = useBillingEntitlement();
   const initiate = useInitiateBankConnection();
   const [openDialog, setOpenDialog] = useState<DialogKind>(null);
   const [active, setActive] = useState<BankConnection | null>(null);
   const [connectError, setConnectError] = useState<string | null>(null);
+  const [upgradeRequired, setUpgradeRequired] = useState(false);
+  const isFree = entitlement !== undefined && !entitlement.hasPlus;
 
   // R13 hydration guard — !isHydrated || isLoading (lesson 2026-05-26).
   const [isHydrated, setIsHydrated] = useState(false);
@@ -68,6 +73,11 @@ export function BankConnectionsSection() {
 
   const onConnect = () => {
     setConnectError(null);
+    setUpgradeRequired(false);
+    if (isFree) {
+      setUpgradeRequired(true);
+      return;
+    }
     const redirectUri =
       typeof window !== "undefined"
         ? `${window.location.origin}/dashboard/bank/callback`
@@ -78,6 +88,8 @@ export function BankConnectionsSection() {
         onSuccess: (result) => {
           if (result.ok) {
             window.location.href = result.data.connectUrl;
+          } else if (result.code === "UPGRADE_REQUIRED") {
+            setUpgradeRequired(true);
           } else {
             setConnectError(result.message);
           }
@@ -136,6 +148,28 @@ export function BankConnectionsSection() {
         </Text>
       )}
 
+      {!showLoading && isFree && connections.length > 0 && (
+        <View marginBottom="$3">
+          <UpgradePrompt
+            context="bank_sync_paused"
+            founderSpotsRemaining={entitlement.founderSpotsRemaining}
+            compact
+          />
+        </View>
+      )}
+
+      {!showLoading &&
+        !(isFree && connections.length > 0) &&
+        (upgradeRequired || (isFree && connections.length === 0)) && (
+          <View marginBottom="$3">
+            <UpgradePrompt
+              context="bank_sync"
+              founderSpotsRemaining={entitlement?.founderSpotsRemaining}
+              compact
+            />
+          </View>
+        )}
+
       {showLoading && (
         <View role="status" aria-live="polite">
           <Text
@@ -169,6 +203,7 @@ export function BankConnectionsSection() {
             <BankConnectionRow
               key={connection.id}
               connection={connection}
+              syncPaused={isFree && connection.status !== "revoked"}
               onRename={(c) => openFor("rename", c)}
               onRevoke={(c) => openFor("revoke", c)}
             />

@@ -197,98 +197,64 @@ export function BillingSection() {
   const graceUntilFormatted = formatDate(activeGrant?.graceUntil ?? null);
 
   return (
-    <Section ariaLabel={t("title")} title={t("title")}>
-      <View flexDirection="column" gap="$3">
-        {returnBanner === "success" && (
-          <Text role="status" color="$color" fontSize="$caption">
-            {t("checkoutSuccessNotice")}
-          </Text>
-        )}
-        {returnBanner === "cancel" && (
-          <Text role="status" color="$colorSecondary" fontSize="$caption">
-            {t("checkoutCancelNotice")}
-          </Text>
-        )}
-        {cancelConfirmed && (
-          <Text role="status" color="$color" fontSize="$caption">
-            {t("cancelConfirmedNotice")}
-          </Text>
-        )}
+    <View id="abonnement" width="100%" style={{ scrollMarginTop: 80 }}>
+      <Section ariaLabel={t("title")} title={t("title")}>
+        <View flexDirection="column" gap="$3">
+          {returnBanner === "success" && (
+            <Text role="status" color="$color" fontSize="$caption">
+              {t("checkoutSuccessNotice")}
+            </Text>
+          )}
+          {returnBanner === "cancel" && (
+            <Text role="status" color="$colorSecondary" fontSize="$caption">
+              {t("checkoutCancelNotice")}
+            </Text>
+          )}
+          {cancelConfirmed && (
+            <Text role="status" color="$color" fontSize="$caption">
+              {t("cancelConfirmedNotice")}
+            </Text>
+          )}
 
-        {isLoading && !entitlement ? (
-          <Text color="$colorSecondary" fontSize="$caption">
-            {t("loading")}
-          </Text>
-        ) : activeGrant ? (
-          <View flexDirection="column">
-            <View flexDirection="column" gap={2} paddingBottom="$3">
-              <Text color="$color" fontSize="$bodySm" fontWeight="500">
-                {planLabel(effectivePlan)}
-              </Text>
-              {activeGrant.status === "past_due" && graceUntilFormatted ? (
-                <Text color="$danger" fontSize="$caption">
-                  {t("statusPastDueGrace", { date: graceUntilFormatted })}
+          {isLoading && !entitlement ? (
+            <Text color="$colorSecondary" fontSize="$caption">
+              {t("loading")}
+            </Text>
+          ) : activeGrant ? (
+            <View flexDirection="column">
+              <View flexDirection="column" gap={2} paddingBottom="$3">
+                <Text color="$color" fontSize="$bodySm" fontWeight="500">
+                  {planLabel(effectivePlan)}
                 </Text>
-              ) : activeGrant.cancelAtPeriodEnd && periodEndFormatted ? (
-                <Text color="$colorSecondary" fontSize="$caption">
-                  {t("statusCancelScheduled", { date: periodEndFormatted })}
-                </Text>
-              ) : periodEndFormatted ? (
-                <Text color="$colorSecondary" fontSize="$caption">
-                  {t("statusActiveUntil", { date: periodEndFormatted })}
-                </Text>
-              ) : (
-                <Text color="$colorSecondary" fontSize="$caption">
-                  {t("statusActive")}
-                </Text>
-              )}
-            </View>
+                {activeGrant.status === "past_due" && graceUntilFormatted ? (
+                  <Text color="$danger" fontSize="$caption">
+                    {t("statusPastDueGrace", { date: graceUntilFormatted })}
+                  </Text>
+                ) : activeGrant.cancelAtPeriodEnd && periodEndFormatted ? (
+                  <Text color="$colorSecondary" fontSize="$caption">
+                    {t("statusCancelScheduled", { date: periodEndFormatted })}
+                  </Text>
+                ) : periodEndFormatted ? (
+                  <Text color="$colorSecondary" fontSize="$caption">
+                    {t("statusActiveUntil", { date: periodEndFormatted })}
+                  </Text>
+                ) : (
+                  <Text color="$colorSecondary" fontSize="$caption">
+                    {t("statusActive")}
+                  </Text>
+                )}
+              </View>
 
-            {isStripeSubscriber && (
-              <>
-                <PekuloSettingRow
-                  label={t("portalLabel")}
-                  sub={t("portalSub")}
-                  action={
-                    <View
-                      render="button"
-                      onPress={handleOpenPortal}
-                      aria-label={t("portalLabel")}
-                      cursor="pointer"
-                      backgroundColor="transparent"
-                      borderWidth={0}
-                      padding={0}
-                      style={{ minHeight: 24 }}
-                      hoverStyle={{ opacity: 0.8 }}
-                      pressStyle={{ opacity: 0.6 }}
-                      focusVisibleStyle={FOCUS_RING}
-                    >
-                      <Text
-                        display="flex"
-                        flexDirection="row"
-                        alignItems="center"
-                        gap="$2"
-                        color="$color"
-                        fontSize="$caption"
-                      >
-                        <ExternalLink size={14} strokeWidth={2} color="currentColor" aria-hidden />
-                        {portalMutation.isPending ? t("portalLoading") : t("portalAction")}
-                      </Text>
-                    </View>
-                  }
-                />
-
-                {!activeGrant.cancelAtPeriodEnd && (
+              {isStripeSubscriber && (
+                <>
                   <PekuloSettingRow
-                    label={t("cancelLabel")}
-                    sub={t("cancelSub")}
-                    destructive
+                    label={t("portalLabel")}
+                    sub={t("portalSub")}
                     action={
                       <View
-                        ref={cancelTriggerRef}
                         render="button"
-                        onPress={() => setCancelOpen(true)}
-                        aria-label={t("cancelLabel")}
+                        onPress={handleOpenPortal}
+                        aria-label={t("portalLabel")}
                         cursor="pointer"
                         backgroundColor="transparent"
                         borderWidth={0}
@@ -303,152 +269,193 @@ export function BillingSection() {
                           flexDirection="row"
                           alignItems="center"
                           gap="$2"
-                          color={"$danger" as never}
+                          color="$color"
                           fontSize="$caption"
                         >
-                          <XCircle size={14} strokeWidth={2} color="currentColor" aria-hidden />
-                          {t("cancelAction")}
+                          <ExternalLink
+                            size={14}
+                            strokeWidth={2}
+                            color="currentColor"
+                            aria-hidden
+                          />
+                          {portalMutation.isPending ? t("portalLoading") : t("portalAction")}
                         </Text>
                       </View>
                     }
                   />
-                )}
-              </>
-            )}
 
-            <CancelSubscriptionConfirm
-              open={cancelOpen}
-              currentPeriodEnd={activeGrant.currentPeriodEnd}
-              onOpenChange={handleCancelOpenChange}
-              onCanceled={() => setCancelConfirmed(true)}
-            />
-          </View>
-        ) : (
-          <View flexDirection="column" gap="$3">
-            <View flexDirection="column" gap={2}>
-              <Text color="$color" fontSize="$bodySm" fontWeight="500">
-                {t("planFree")}
-              </Text>
-              <Text color="$colorSecondary" fontSize="$caption">
-                {t("freeSubtitle")}
-              </Text>
-            </View>
-
-            <View flexDirection="row" flexWrap="wrap" gap="$2">
-              <button
-                type="button"
-                className={`${styles.focusRing} font_body`}
-                style={planOptionBtn(selectedPlan === "founder", founderSoldOut)}
-                disabled={founderSoldOut}
-                aria-pressed={selectedPlan === "founder"}
-                onClick={() => setSelectedPlan("founder")}
-              >
-                <Text color="$color" fontSize="$bodySm" fontWeight="500">
-                  {t("planFounder")}
-                </Text>
-                <Text color="$colorSecondary" fontSize="$caption">
-                  {founderSoldOut
-                    ? t("founderSoldOutBadge")
-                    : t("founderSpotsRemaining", {
-                        remaining: entitlement?.founderSpotsRemaining ?? 0,
-                        total: entitlement?.founderSpotsTotal ?? 100,
-                      })}
-                </Text>
-              </button>
-
-              <button
-                type="button"
-                className={`${styles.focusRing} font_body`}
-                style={planOptionBtn(selectedPlan === "plus_annual", false)}
-                aria-pressed={selectedPlan === "plus_annual"}
-                onClick={() => setSelectedPlan("plus_annual")}
-              >
-                <Text color="$color" fontSize="$bodySm" fontWeight="500">
-                  {t("planPlusAnnual")}
-                </Text>
-                <Text color="$colorSecondary" fontSize="$caption">
-                  {t("planPlusAnnualSub")}
-                </Text>
-              </button>
-
-              <button
-                type="button"
-                className={`${styles.focusRing} font_body`}
-                style={planOptionBtn(selectedPlan === "plus_monthly", false)}
-                aria-pressed={selectedPlan === "plus_monthly"}
-                onClick={() => setSelectedPlan("plus_monthly")}
-              >
-                <Text color="$color" fontSize="$bodySm" fontWeight="500">
-                  {t("planPlusMonthly")}
-                </Text>
-                <Text color="$colorSecondary" fontSize="$caption">
-                  {t("planPlusMonthlySub")}
-                </Text>
-              </button>
-            </View>
-
-            <label
-              htmlFor={WAIVER_CHECKBOX_ID}
-              className="font_body"
-              style={{
-                display: "flex",
-                alignItems: "flex-start",
-                gap: 10,
-                cursor: "pointer",
-                color: "var(--colorSecondary)",
-                fontSize: pekuloFontSizes.caption,
-                lineHeight: 1.5,
-              }}
-            >
-              <input
-                id={WAIVER_CHECKBOX_ID}
-                type="checkbox"
-                className={styles.checkbox}
-                checked={waiverAccepted}
-                onChange={(event) => setWaiverAccepted(event.target.checked)}
-              />
-              <span>
-                {t("waiverPrefix")}{" "}
-                <Link href="/cgv" className={styles.inlineLink}>
-                  {t("waiverCgvLink")}
-                </Link>
-                .
-              </span>
-            </label>
-
-            <button
-              type="button"
-              className={`${styles.focusRing} font_body`}
-              style={primaryBtn(
-                !waiverAccepted ||
-                  checkoutMutation.isPending ||
-                  entitlement?.stripeConfigured === false,
+                  {!activeGrant.cancelAtPeriodEnd && (
+                    <PekuloSettingRow
+                      label={t("cancelLabel")}
+                      sub={t("cancelSub")}
+                      destructive
+                      action={
+                        <View
+                          ref={cancelTriggerRef}
+                          render="button"
+                          onPress={() => setCancelOpen(true)}
+                          aria-label={t("cancelLabel")}
+                          cursor="pointer"
+                          backgroundColor="transparent"
+                          borderWidth={0}
+                          padding={0}
+                          style={{ minHeight: 24 }}
+                          hoverStyle={{ opacity: 0.8 }}
+                          pressStyle={{ opacity: 0.6 }}
+                          focusVisibleStyle={FOCUS_RING}
+                        >
+                          <Text
+                            display="flex"
+                            flexDirection="row"
+                            alignItems="center"
+                            gap="$2"
+                            color={"$danger" as never}
+                            fontSize="$caption"
+                          >
+                            <XCircle size={14} strokeWidth={2} color="currentColor" aria-hidden />
+                            {t("cancelAction")}
+                          </Text>
+                        </View>
+                      }
+                    />
+                  )}
+                </>
               )}
-              disabled={
-                !waiverAccepted ||
-                checkoutMutation.isPending ||
-                entitlement?.stripeConfigured === false
-              }
-              aria-busy={checkoutMutation.isPending}
-              onClick={handleCheckout}
-            >
-              {checkoutMutation.isPending ? t("checkoutLoading") : t("checkoutAction")}
-            </button>
 
-            {entitlement?.stripeConfigured === false && (
-              <Text color="$colorSecondary" fontSize="$caption">
-                {t("errorNotConfigured")}
-              </Text>
-            )}
-          </View>
-        )}
+              <CancelSubscriptionConfirm
+                open={cancelOpen}
+                currentPeriodEnd={activeGrant.currentPeriodEnd}
+                onOpenChange={handleCancelOpenChange}
+                onCanceled={() => setCancelConfirmed(true)}
+              />
+            </View>
+          ) : (
+            <View flexDirection="column" gap="$3">
+              <View flexDirection="column" gap={2}>
+                <Text color="$color" fontSize="$bodySm" fontWeight="500">
+                  {t("planFree")}
+                </Text>
+                <Text color="$colorSecondary" fontSize="$caption">
+                  {t("freeSubtitle")}
+                </Text>
+              </View>
 
-        {errorText && (
-          <Text role="alert" color="$danger" fontSize="$caption">
-            {errorText}
-          </Text>
-        )}
-      </View>
-    </Section>
+              <View flexDirection="row" flexWrap="wrap" gap="$2">
+                <button
+                  type="button"
+                  className={`${styles.focusRing} font_body`}
+                  style={planOptionBtn(selectedPlan === "founder", founderSoldOut)}
+                  disabled={founderSoldOut}
+                  aria-pressed={selectedPlan === "founder"}
+                  onClick={() => setSelectedPlan("founder")}
+                >
+                  <Text color="$color" fontSize="$bodySm" fontWeight="500">
+                    {t("planFounder")}
+                  </Text>
+                  <Text color="$colorSecondary" fontSize="$caption">
+                    {founderSoldOut
+                      ? t("founderSoldOutBadge")
+                      : t("founderSpotsRemaining", {
+                          remaining: entitlement?.founderSpotsRemaining ?? 0,
+                          total: entitlement?.founderSpotsTotal ?? 100,
+                        })}
+                  </Text>
+                </button>
+
+                <button
+                  type="button"
+                  className={`${styles.focusRing} font_body`}
+                  style={planOptionBtn(selectedPlan === "plus_annual", false)}
+                  aria-pressed={selectedPlan === "plus_annual"}
+                  onClick={() => setSelectedPlan("plus_annual")}
+                >
+                  <Text color="$color" fontSize="$bodySm" fontWeight="500">
+                    {t("planPlusAnnual")}
+                  </Text>
+                  <Text color="$colorSecondary" fontSize="$caption">
+                    {t("planPlusAnnualSub")}
+                  </Text>
+                </button>
+
+                <button
+                  type="button"
+                  className={`${styles.focusRing} font_body`}
+                  style={planOptionBtn(selectedPlan === "plus_monthly", false)}
+                  aria-pressed={selectedPlan === "plus_monthly"}
+                  onClick={() => setSelectedPlan("plus_monthly")}
+                >
+                  <Text color="$color" fontSize="$bodySm" fontWeight="500">
+                    {t("planPlusMonthly")}
+                  </Text>
+                  <Text color="$colorSecondary" fontSize="$caption">
+                    {t("planPlusMonthlySub")}
+                  </Text>
+                </button>
+              </View>
+
+              <label
+                htmlFor={WAIVER_CHECKBOX_ID}
+                className="font_body"
+                style={{
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: 10,
+                  cursor: "pointer",
+                  color: "var(--colorSecondary)",
+                  fontSize: pekuloFontSizes.caption,
+                  lineHeight: 1.5,
+                }}
+              >
+                <input
+                  id={WAIVER_CHECKBOX_ID}
+                  type="checkbox"
+                  className={styles.checkbox}
+                  checked={waiverAccepted}
+                  onChange={(event) => setWaiverAccepted(event.target.checked)}
+                />
+                <span>
+                  {t("waiverPrefix")}{" "}
+                  <Link href="/cgv" className={styles.inlineLink}>
+                    {t("waiverCgvLink")}
+                  </Link>
+                  .
+                </span>
+              </label>
+
+              <button
+                type="button"
+                className={`${styles.focusRing} font_body`}
+                style={primaryBtn(
+                  !waiverAccepted ||
+                    checkoutMutation.isPending ||
+                    entitlement?.stripeConfigured === false,
+                )}
+                disabled={
+                  !waiverAccepted ||
+                  checkoutMutation.isPending ||
+                  entitlement?.stripeConfigured === false
+                }
+                aria-busy={checkoutMutation.isPending}
+                onClick={handleCheckout}
+              >
+                {checkoutMutation.isPending ? t("checkoutLoading") : t("checkoutAction")}
+              </button>
+
+              {entitlement?.stripeConfigured === false && (
+                <Text color="$colorSecondary" fontSize="$caption">
+                  {t("errorNotConfigured")}
+                </Text>
+              )}
+            </View>
+          )}
+
+          {errorText && (
+            <Text role="alert" color="$danger" fontSize="$caption">
+              {errorText}
+            </Text>
+          )}
+        </View>
+      </Section>
+    </View>
   );
 }

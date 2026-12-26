@@ -88,11 +88,13 @@ export function createMilestoneRepository(deps: {
     },
 
     async addEnforcingCap(userId, input, cap) {
-      // Atomic cap enforcement: count + create within a single $transaction
-      // so two concurrent adds at count = cap-1 cannot both insert past the
-      // limit. Returns a `{ capExceeded: true }` sentinel so the service can
-      // raise the typed MilestoneError without leaking transaction concerns.
+      // Atomic cap enforcement: serialize per-user inserts with a
+      // transaction-scoped Postgres advisory lock (closing the READ COMMITTED
+      // SELECT COUNT(*) TOCTOU window for concurrent milestone creation on
+      // both Free cap = 2 and Plus cap = 20). Returns `{ capExceeded: true }`
+      // when count >= cap so the service raises the typed domain error.
       return deps.client.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(1405, hashtext(${userId}))`;
         const count = await tx.milestone.count({ where: { userId } });
         if (count >= cap) return { capExceeded: true } as const;
         const created = await tx.milestone.create({

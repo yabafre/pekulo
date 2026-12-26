@@ -1,6 +1,7 @@
 "use server";
 
 import { defineAction } from "@zapaction/core";
+import { ORPCError } from "@orpc/client";
 import { z } from "@pekulo/zod";
 import {
   addMilestoneInputSchema,
@@ -55,14 +56,37 @@ export const getMilestoneStatuses = defineAction<
   },
 });
 
-export const addMilestone = defineAction<AddMilestoneInput, Milestone, ActionContext>({
+/**
+ * Discriminated-union envelope for addMilestone (Story 14-5, lesson 2026-05-20).
+ * Omits `output:` so Next.js production Server Action error redaction never
+ * strips typed `UPGRADE_REQUIRED` / `MILESTONE_LIMIT_EXCEEDED` error codes.
+ */
+export type AddMilestoneResult =
+  | { ok: true; milestone: Milestone }
+  | {
+      ok: false;
+      code: "UPGRADE_REQUIRED" | "MILESTONE_LIMIT_EXCEEDED";
+      message: string;
+    };
+
+export const addMilestone = defineAction<AddMilestoneInput, AddMilestoneResult, ActionContext>({
   name: "addMilestone",
   input: addMilestoneInputSchema,
-  output: milestoneSchema,
   tags: [milestonesTags.list()],
   handler: async ({ input }) => {
     await ensureRequestContext();
-    return milestonesClient.add(input);
+    try {
+      const milestone = await milestonesClient.add(input);
+      return { ok: true as const, milestone };
+    } catch (err) {
+      if (
+        err instanceof ORPCError &&
+        (err.code === "UPGRADE_REQUIRED" || err.code === "MILESTONE_LIMIT_EXCEEDED")
+      ) {
+        return { ok: false as const, code: err.code, message: err.message };
+      }
+      throw err;
+    }
   },
 });
 

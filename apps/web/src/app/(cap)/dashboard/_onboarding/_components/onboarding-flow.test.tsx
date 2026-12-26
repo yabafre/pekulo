@@ -9,6 +9,19 @@ const mocks = vi.hoisted(() => ({
   saveCapStep: vi.fn(),
   saveMilestoneStep: vi.fn(),
   saveAccountStep: vi.fn(),
+  entitlement: {
+    hasPlus: false,
+    isFounder: false,
+    effectivePlan: "free" as const,
+    activeGrant: null,
+    founderSpotsTotal: 100,
+    founderSpotsRemaining: 55,
+    stripeConfigured: true,
+  },
+}));
+
+vi.mock("../../_billing/_hooks/use-billing", () => ({
+  useBillingEntitlement: () => ({ data: mocks.entitlement }),
 }));
 
 vi.mock("../_hooks/use-onboarding-mutations", () => ({
@@ -100,17 +113,19 @@ describe("Guided 3-step OnboardingFlow (story 14-6, AC-1, AC-3)", () => {
       );
     });
 
-    // Step 2 rendered with smart default milestone
+    // Step 2 rendered with smart default milestone — still ZERO paywall before verdict
     expect(screen.getByRole("heading", { name: /Ajoute ton premier palier/i })).toBeInTheDocument();
+    expect(screen.queryByText(/Découvrir Pekulo Plus/i)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Enregistrer ce palier/i }));
     await waitFor(() => {
       expect(mocks.saveMilestoneStep).toHaveBeenCalledTimes(1);
     });
 
-    // Step 3 rendered — add manual account
+    // Step 3 rendered — add manual account — still ZERO paywall before verdict
     expect(
       screen.getByRole("heading", { name: /Ajoute ton premier compte ou importe un CSV/i }),
     ).toBeInTheDocument();
+    expect(screen.queryByText(/Découvrir Pekulo Plus/i)).toBeNull();
     fireEvent.change(screen.getByLabelText(/Nom du compte/i), { target: { value: "Mon PEA" } });
     fireEvent.change(screen.getByLabelText(/Solde actuel/i), { target: { value: "50000" } });
     fireEvent.click(screen.getByRole("button", { name: /Ajouter ce compte et voir mon verdict/i }));
@@ -125,10 +140,14 @@ describe("Guided 3-step OnboardingFlow (story 14-6, AC-1, AC-3)", () => {
       );
     });
 
-    // Live real-euros verdict rendered with 3-scenario chart & AMF disclaimer
+    // Live real-euros verdict rendered with 3-scenario chart, AMF disclaimer, AND post-verdict Plus prompt (AC-3)
     expect(screen.getByRole("heading", { name: /Ton premier verdict/i })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /Projection sur 3 scénarios/i })).toBeInTheDocument();
     expect(screen.getByText(/pas un conseil en investissement/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Découvrir Pekulo Plus/i })).toHaveAttribute(
+      "href",
+      "/dashboard/parametres#abonnement",
+    );
 
     fireEvent.click(screen.getByRole("button", { name: /Accéder à mon tableau de bord/i }));
     expect(onComplete).toHaveBeenCalledTimes(1);

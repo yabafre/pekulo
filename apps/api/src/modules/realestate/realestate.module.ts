@@ -8,6 +8,7 @@
 // ReturnType<typeof createRealestateRouter>; never annotate as `Elysia` or
 // any concrete oRPC implementation type.
 
+import type { PlusEntitlementReader } from "@pekulo/types";
 import type { PrismaService } from "../../database";
 import { createRealestateRepository } from "./realestate.repository";
 import { createRealestateRouter } from "./realestate.routes";
@@ -18,9 +19,12 @@ export interface RealestateModule {
   router: ReturnType<typeof createRealestateRouter>;
 }
 
-export function createRealestateModule(deps: { prismaService: PrismaService }): RealestateModule {
+export function createRealestateModule(deps: {
+  prismaService: PrismaService;
+  entitlement?: PlusEntitlementReader;
+}): RealestateModule {
   const repository = createRealestateRepository({ client: deps.prismaService.client });
-  const service = createRealestateService({ repository });
+  const service = createRealestateService({ repository, entitlement: deps.entitlement });
   const router = createRealestateRouter({ service });
   return { service, router };
 }

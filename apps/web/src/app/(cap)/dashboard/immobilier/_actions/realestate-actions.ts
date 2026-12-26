@@ -64,8 +64,10 @@ import "@/lib/zapaction/context";
 // (AC-8 grep guard counts only `tags: [...]` declarations below — keep this
 //  comment free of the literal symbol-with-parens so the grep stays at 9.)
 
-/** Envelope for createProperty — no typed errors in 4-1's contract; envelope kept for API parity. */
-export type CreatePropertyResult = { ok: true; property: RealEstate };
+/** Envelope for createProperty — preserves typed UPGRADE_REQUIRED (story 14-5). */
+export type CreatePropertyResult =
+  | { ok: true; property: RealEstate }
+  | { ok: false; code: "UPGRADE_REQUIRED"; message: string };
 
 export type AttachMortgageResult =
   | { ok: true; mortgage: RealEstateMortgage }
@@ -167,8 +169,15 @@ export const createProperty = defineAction<
   tags: [realestateTags.list()],
   handler: async ({ input }) => {
     await ensureRequestContext();
-    const property = await realestateClient.createProperty(input);
-    return { ok: true, property };
+    try {
+      const property = await realestateClient.createProperty(input);
+      return { ok: true, property };
+    } catch (err) {
+      if (err instanceof ORPCError && err.code === "UPGRADE_REQUIRED") {
+        return { ok: false as const, code: err.code, message: err.message };
+      }
+      throw err;
+    }
   },
 });
 

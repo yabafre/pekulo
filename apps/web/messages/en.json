@@ -739,6 +739,7 @@
       "neverSynced": "Never synced",
       "syncedOn": "Synced on {date}",
       "scaExpired": "SCA expired",
+      "syncPaused": "Sync paused",
       "rename": "Rename",
       "revoke": "Revoke",
       "renameAriaLabel": "Rename {name}",
@@ -761,6 +762,8 @@
       "errorTitle": "Bank connection failed",
       "errorDescription": "The connection couldn't be completed on Bridge's side. Try again in a moment; if the problem persists, contact your bank.",
       "alreadyExists": "This bank is already connected to Pekulo.",
+      "upgradeRequired": "Automatic bank synchronization requires Pekulo Plus. Upgrade in Settings to complete this connection.",
+      "goToBilling": "View Pekulo Plus",
       "notFinalized": "The connection couldn't be finalized. Try again in a moment."
     }
   },
@@ -947,6 +950,38 @@
       "invalidAccountLabel": "Enter an account name.",
       "invalidBalance": "Balance must be €0 or more.",
       "generic": "Something went wrong. Please try again."
+    }
+  },
+  "paywall": {
+    "eyebrow": "Pekulo Plus",
+    "cta": "Explore Pekulo Plus",
+    "founderRate": "Founder offer: €49/yr · {count} spots left",
+    "standardRate": "€69/yr or €7.99/mo · 3-click cancellation",
+    "contexts": {
+      "post_verdict": {
+        "title": "Automate your tracking with Pekulo Plus",
+        "body": "Your Free plan includes your cap, 2 milestones, and CSV import. Upgrade to Plus for automatic bank sync, unlimited milestones, real estate tracking, and monthly sign-off."
+      },
+      "unlimited_milestones": {
+        "title": "Free plan limit reached (2 milestones)",
+        "body": "Your existing milestones remain readable, editable, and exportable. Upgrade to Pekulo Plus to add more."
+      },
+      "real_estate": {
+        "title": "Adding real-estate properties requires Pekulo Plus",
+        "body": "Track properties, mortgages, and rental income with Pekulo Plus. Any existing properties remain readable, editable, and exportable."
+      },
+      "bank_sync": {
+        "title": "Automatic bank sync requires Pekulo Plus",
+        "body": "Connect your banks automatically via Bridge with Pekulo Plus, or continue free with manual entry and CSV import."
+      },
+      "bank_sync_paused": {
+        "title": "Automatic bank sync paused",
+        "body": "Your bank consent and transaction history are preserved. Re-activate Pekulo Plus to resume automatic sync, or revoke a connection anytime."
+      },
+      "monthly_signoff": {
+        "title": "Monthly sign-off requires Pekulo Plus",
+        "body": "Freeze your monthly recap with Pekulo Plus. Previously signed-off months remain readable and reopenable."
+      }
     }
   }
 }

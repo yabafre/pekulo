@@ -56,7 +56,11 @@ export const listMonthly = defineAction<ListMonthlyInput, ListMonthlyOutput, Act
 
 export type SignOffMonthlyResult =
   | { ok: true; record: MonthlyRecord }
-  | { ok: false; code: "MONTHLY_OUT_OF_WINDOW" | "MONTHLY_SIGNED_OFF"; message: string };
+  | {
+      ok: false;
+      code: "MONTHLY_OUT_OF_WINDOW" | "MONTHLY_SIGNED_OFF" | "UPGRADE_REQUIRED";
+      message: string;
+    };
 
 export type ReopenMonthlyResult =
   | { ok: true; record: MonthlyRecord }
@@ -77,7 +81,9 @@ export const signOffMonthly = defineAction<
     } catch (err) {
       if (
         err instanceof ORPCError &&
-        (err.code === "MONTHLY_OUT_OF_WINDOW" || err.code === "MONTHLY_SIGNED_OFF")
+        (err.code === "MONTHLY_OUT_OF_WINDOW" ||
+          err.code === "MONTHLY_SIGNED_OFF" ||
+          err.code === "UPGRADE_REQUIRED")
       ) {
         return { ok: false as const, code: err.code, message: err.message };
       }

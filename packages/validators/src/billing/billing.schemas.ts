@@ -28,6 +28,18 @@ export type FounderReservationStatus = (typeof FOUNDER_RESERVATION_STATUSES)[num
 /** Maximum number of simultaneous active Founder grants + unexpired reservations (ADR-0021). */
 export const FOUNDER_SPOT_CAP = 100;
 
+/** Free-tier maximum number of milestones a user can create (Story 14-5, ADR-0021). */
+export const FREE_MILESTONES_CAP = 2;
+
+/** Server-enforced Plus-gated product capabilities (excludes Epic 12 advisory per ADR-0016 §2). */
+export const PLUS_FEATURES = [
+  "unlimited_milestones",
+  "real_estate",
+  "bank_sync",
+  "monthly_signoff",
+] as const;
+export type PlusFeature = (typeof PLUS_FEATURES)[number];
+
 /** Default EU PSD2/3DS renewal grace window in days (ADR-0021: 7–14 days). */
 export const PAST_DUE_GRACE_DAYS = 10;
 

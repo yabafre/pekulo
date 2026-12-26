@@ -6,6 +6,7 @@
 // reads transactions from the same Prisma client via the repository's
 // listTransactionsForMonth method. No cross-aggregate probe needed.
 
+import type { PlusEntitlementReader } from "@pekulo/types";
 import type { PrismaService } from "../../database";
 import { createMonthlyRepository } from "./monthly.repository";
 import { createMonthlyRouter } from "./monthly.routes";
@@ -16,9 +17,12 @@ export interface MonthlyModule {
   router: ReturnType<typeof createMonthlyRouter>;
 }
 
-export function createMonthlyModule(deps: { prismaService: PrismaService }): MonthlyModule {
+export function createMonthlyModule(deps: {
+  prismaService: PrismaService;
+  entitlement?: PlusEntitlementReader;
+}): MonthlyModule {
   const repository = createMonthlyRepository({ client: deps.prismaService.client });
-  const service = createMonthlyService({ repository });
+  const service = createMonthlyService({ repository, entitlement: deps.entitlement });
   const router = createMonthlyRouter({ service });
   return { service, router };
 }

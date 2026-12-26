@@ -52,9 +52,16 @@ const rentalNotFoundError = {
   status: 404 as const,
   message: "rental not found",
 };
+const upgradeRequiredError = {
+  status: 403 as const,
+  message: "Pekulo Plus subscription required",
+};
 
 export const realestateContractV1 = {
-  createProperty: oc.input(createPropertyInputSchema).output(realEstateSchema),
+  createProperty: oc
+    .errors({ UPGRADE_REQUIRED: upgradeRequiredError })
+    .input(createPropertyInputSchema)
+    .output(realEstateSchema),
   getProperty: oc
     .errors({ REALESTATE_NOT_FOUND: realestateNotFoundError })
     .input(getPropertyInputSchema)

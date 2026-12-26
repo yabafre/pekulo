@@ -77,7 +77,13 @@ export function useOnboardingMutations(args: { milestoneCount: number }) {
   function saveMilestoneStep(input: SaveMilestoneStepInput): Promise<OnboardingStepResult> {
     return new Promise((resolve) => {
       addMilestone.submit(input, {
-        onSuccess: () => resolve({ ok: true }),
+        onSuccess: (result) => {
+          if (result && "ok" in result && !result.ok) {
+            resolve({ ok: false, message: result.message });
+            return;
+          }
+          resolve({ ok: true });
+        },
         onError: (err) =>
           resolve({
             ok: false,

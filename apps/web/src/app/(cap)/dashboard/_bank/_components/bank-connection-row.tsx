@@ -54,11 +54,17 @@ const popoverActionBtnDanger: CSSProperties = { ...popoverActionBtnBase, color: 
 
 export interface BankConnectionRowProps {
   connection: BankConnection;
+  syncPaused?: boolean;
   onRename: (connection: BankConnection) => void;
   onRevoke: (connection: BankConnection) => void;
 }
 
-export function BankConnectionRow({ connection, onRename, onRevoke }: BankConnectionRowProps) {
+export function BankConnectionRow({
+  connection,
+  syncPaused = false,
+  onRename,
+  onRevoke,
+}: BankConnectionRowProps) {
   const t = useTranslations("bank");
   const label = connection.displayName ?? connection.providerItemId;
   const isSca = connection.status === "sca_required";
@@ -73,6 +79,18 @@ export function BankConnectionRow({ connection, onRename, onRevoke }: BankConnec
           <Text color="$color" fontSize="$bodySm" fontWeight="500">
             {label}
           </Text>
+          {syncPaused && (
+            <View
+              backgroundColor="$backgroundMuted"
+              borderRadius="$full"
+              paddingHorizontal="$2"
+              paddingVertical="$1"
+            >
+              <Text color="$colorSecondary" fontSize="$xs" fontWeight="600">
+                {t("connectionRow.syncPaused")}
+              </Text>
+            </View>
+          )}
           {isSca && (
             <View
               backgroundColor="$backgroundMuted"
@@ -91,7 +109,7 @@ export function BankConnectionRow({ connection, onRename, onRevoke }: BankConnec
         </Text>
       </View>
 
-      {isSca && (
+      {isSca && !syncPaused && (
         <View marginRight="$2">
           <BankReconnectButton connectionId={connection.id} />
         </View>

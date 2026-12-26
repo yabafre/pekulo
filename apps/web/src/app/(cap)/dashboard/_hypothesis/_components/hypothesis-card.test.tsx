@@ -5,12 +5,16 @@ import { renderWithTamagui } from "../../../../../../test/setup";
 
 const mockProjection = vi.fn();
 const mockGap = vi.fn();
+const mockEntitlement = vi.fn();
 
 vi.mock("../_hooks/use-hypothesis-projection", () => ({
   useHypothesisProjection: (wealth: number) => mockProjection(wealth),
 }));
 vi.mock("../_hooks/use-hypothesis-gap", () => ({
   useHypothesisGap: (wealth: number) => mockGap(wealth),
+}));
+vi.mock("../../_billing/_hooks/use-billing", () => ({
+  useBillingEntitlement: () => mockEntitlement(),
 }));
 
 import { HypothesisCard } from "./hypothesis-card";
@@ -91,6 +95,7 @@ beforeEach(() => {
   cleanup();
   mockProjection.mockReset();
   mockGap.mockReset();
+  mockEntitlement.mockReturnValue({ data: undefined });
 });
 
 describe("HypothesisCard (AC-3)", () => {
@@ -160,5 +165,47 @@ describe("HypothesisCard (AC-3)", () => {
     expect(queryByText(/Il manque/)).toBeNull();
     expect(getByText(/−1[\s\u00a0\u202f]€ vs cap requis/)).toBeInTheDocument();
     expect(queryByText(/-0,00/)).toBeNull();
+  });
+
+  test("Story 14-5 AC-3: shows post-verdict upgrade prompt for Free users only after verdict renders, never before or for Plus", () => {
+    mockEntitlement.mockReturnValue({
+      data: {
+        hasPlus: false,
+        isFounder: false,
+        effectivePlan: "free",
+        activeGrant: null,
+        founderSpotsTotal: 100,
+        founderSpotsRemaining: 50,
+        stripeConfigured: true,
+      },
+    });
+    // No verdict yet -> zero paywall
+    mockProjection.mockReturnValue({ isLoading: false, isError: false, data: null });
+    mockGap.mockReturnValue({ isLoading: false, isError: false, data: null });
+    const noVerdict = renderWithTamagui(<HypothesisCard currentWealth={60_000} />);
+    expect(noVerdict.queryByText(/Découvrir Pekulo Plus/)).toBeNull();
+    noVerdict.unmount();
+
+    // Verdict rendered for Free user -> post-verdict prompt appears
+    mockProjection.mockReturnValue({ isLoading: false, isError: false, data: projection });
+    mockGap.mockReturnValue({ isLoading: false, isError: false, data: gap });
+    const freeVerdict = renderWithTamagui(<HypothesisCard currentWealth={60_000} />);
+    expect(freeVerdict.getByText(/Découvrir Pekulo Plus/)).toBeInTheDocument();
+    freeVerdict.unmount();
+
+    // Verdict rendered for Plus user -> zero paywall
+    mockEntitlement.mockReturnValue({
+      data: {
+        hasPlus: true,
+        isFounder: true,
+        effectivePlan: "founder",
+        activeGrant: null,
+        founderSpotsTotal: 100,
+        founderSpotsRemaining: 50,
+        stripeConfigured: true,
+      },
+    });
+    const plusVerdict = renderWithTamagui(<HypothesisCard currentWealth={60_000} />);
+    expect(plusVerdict.queryByText(/Découvrir Pekulo Plus/)).toBeNull();
   });
 });
