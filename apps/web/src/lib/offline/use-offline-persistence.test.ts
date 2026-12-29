@@ -95,6 +95,18 @@ describe("resolveOfflineUserId (story 9-2)", () => {
 });
 
 describe("useOfflinePersistence (story 9-2)", () => {
+  test("story 14-7 AC-1 — public /calculateur skips the identity round-trip entirely", async () => {
+    usePathname.mockReturnValue("/calculateur");
+    getOfflineIdentity.mockResolvedValue({ userId: "user_alex" });
+    const client = new QueryClient();
+
+    renderHook(() => useOfflinePersistence(client));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(getOfflineIdentity).not.toHaveBeenCalled();
+    expect(persistQueryClient).not.toHaveBeenCalled();
+  });
+
   test("installs the persister when an identity is known at mount", async () => {
     getOfflineIdentity.mockResolvedValue({ userId: "user_alex" });
     const client = new QueryClient();

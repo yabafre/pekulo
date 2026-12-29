@@ -47,6 +47,9 @@ export default function LandingPage() {
           <Link href="/signup" className={styles.primaryPill}>
             Commencer gratuitement
           </Link>
+          <Link href="/calculateur" className={styles.secondaryPill}>
+            Calculer mon cap
+          </Link>
           <Link href="/demo" className={styles.secondaryPill}>
             Essayer la démo
           </Link>

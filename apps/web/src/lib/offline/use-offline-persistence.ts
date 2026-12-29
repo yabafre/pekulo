@@ -72,6 +72,13 @@ async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   }
 }
 
+// Story 14-7 AC-1 — the public client-side calculator must make zero backend
+// requests. The root layout mounts this hook on every route, so skip the
+// identity round-trip (and its signed-out purge) on /calculateur. Signing in
+// or out transitions through /login, /signup or /dashboard, where the effect
+// still reconciles identity as before.
+const ZERO_NETWORK_PUBLIC_PATHS = new Set(["/calculateur"]);
+
 export function useOfflinePersistence(queryClient: QueryClient): void {
   const pathname = usePathname();
   // The userId the live subscription is bound to — `undefined` while nothing
@@ -85,6 +92,7 @@ export function useOfflinePersistence(queryClient: QueryClient): void {
   const unsubscribeRef = useRef<(() => void) | undefined>(undefined);
 
   useEffect(() => {
+    if (ZERO_NETWORK_PUBLIC_PATHS.has(pathname)) return;
     let cancelled = false;
 
     void (async () => {

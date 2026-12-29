@@ -14,6 +14,7 @@ import { buildNextDashboardUrl, parseOnboardingPrefill } from "@/lib/onboarding/
 const PUBLIC_MARKETING_AND_LEGAL_PATHS = new Set([
   "/",
   "/demo",
+  "/calculateur",
   "/securite",
   "/privacy",
   "/terms",

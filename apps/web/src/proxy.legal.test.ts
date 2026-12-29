@@ -219,6 +219,59 @@ describe("proxy legal pages, security.txt, and funnel analytics (story 14-3, AC-
   );
 });
 
+// AC-1 (story 14-7): exact public `/calculateur` path served with full edge
+// security headers and zero Supabase round-trip; canonical 308 for trailing
+// slash; non-exact sibling prefixes stay auth-protected.
+describe("proxy public /calculateur route (story 14-7, AC-1)", () => {
+  it("allows anonymous GET access to /calculateur with security/CSP/HSTS headers and zero Supabase round-trip", async () => {
+    createServerClientMock.mockClear();
+    const request = new NextRequest("https://pekulo.app/calculateur");
+    const response = await proxy(request);
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("strict-transport-security")).toBe(
+      "max-age=63072000; includeSubDomains; preload",
+    );
+    expect(response.headers.get("x-frame-options")).toBe("DENY");
+    expect(response.headers.get("content-security-policy")).toContain("default-src");
+    expect(createServerClientMock).not.toHaveBeenCalled();
+  });
+
+  it("includes /calculateur in config.matcher", () => {
+    const matcherPattern = config.matcher[0]!;
+    const regex = new RegExp(`^${matcherPattern}$`);
+    expect(regex.test("/calculateur")).toBe(true);
+  });
+
+  it("canonically redirects /calculateur/ with 308 without calling Supabase", async () => {
+    createServerClientMock.mockClear();
+    const request = new NextRequest("https://pekulo.app/calculateur/");
+    const response = await proxy(request);
+
+    expect(response.status).toBe(308);
+    expect(response.headers.get("location")).toBe("https://pekulo.app/calculateur");
+    expect(response.headers.get("content-security-policy")).toContain("default-src");
+    expect(createServerClientMock).not.toHaveBeenCalled();
+  });
+
+  it.each(["/calculateur-internal", "/calculateur/extra"])(
+    "keeps non-exact sibling path %s auth-protected",
+    async (pathname) => {
+      createServerClientMock.mockReset();
+      createServerClientMock.mockReturnValue({
+        auth: { getUser: vi.fn().mockResolvedValue({ data: { user: null } }) },
+      });
+      const request = new NextRequest(`https://pekulo.app${pathname}`);
+      const response = await proxy(request);
+
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toBe("https://pekulo.app/login");
+      expect(createServerClientMock).toHaveBeenCalledTimes(1);
+    },
+  );
+});
+
 // AC-2 + AC-3 (story 14-6): exact public `/demo` path served with full edge
 // security headers and zero Supabase round-trip; authenticated `/signup?...`
 // redirect preserves only sanitized non-PII onboarding prefill parameters.
