@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Design Twice"
+  short_description: "Generates two competing designs before committing to one. Prevents premature lock-in."
+policy:
+  allow_implicit_invocation: false

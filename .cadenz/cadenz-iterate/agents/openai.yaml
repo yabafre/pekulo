@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Iterate"
+  short_description: "Routes a post-ship delta to the right downstream skill — does not implement the change itself."
+policy:
+  allow_implicit_invocation: false

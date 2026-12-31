@@ -219,4 +219,26 @@ if [[ "$schema_version" == "3" || "$schema_version" == "4" ]]; then
   fi
 fi
 
+# ── Story artifact cross-check (7.6.5, Fixes #102) ───────────────────────
+# When <outputDir>/stories/ exists, verify every story in status review,
+# review-done, or done actually has its <outputDir>/stories/<key>.md file.
+STORIES_DIR="$PROJECT_ROOT/$OUTPUT_PATH/stories"
+if [[ -d "$STORIES_DIR" ]] && command -v yq >/dev/null 2>&1; then
+  missing_artifacts=0
+  while IFS=$'\t' read -r s_key s_status; do
+    [[ -z "$s_key" ]] && continue
+    case "$s_status" in
+      review|review-done|done)
+        if [[ ! -f "$STORIES_DIR/$s_key.md" ]]; then
+          echo "ERROR: story '$s_key' has status '$s_status' in state.yaml but '$STORIES_DIR/$s_key.md' is missing. Run `node .cadenz/scripts/cadenz-rt.mjs story-backfill --story $s_key --write`." >&2
+          missing_artifacts=1
+        fi
+        ;;
+    esac
+  done < <(yq eval '.sprint.stories // {} | to_entries | .[] | .key + "\t" + (.value.status // .value)' "$STATE_FILE" 2>/dev/null || true)
+  if (( missing_artifacts )); then
+    exit 5
+  fi
+fi
+
 exit 0

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Ship"
+  short_description: "Only runs from the main project on the base branch — never from inside a worktree. HALTs before push."
+policy:
+  allow_implicit_invocation: false

@@ -15,7 +15,7 @@ Inspect ONLY the files touched in the current diff (`git diff --name-only`). Nev
 
 ## Checklist
 
-1. Remove dead helpers, unused parameters, and single-caller pass-through wrappers.
+1. Remove dead helpers, unused parameters, and single-caller pass-through wrappers (**Deletion Test**: if deleting a wrapper makes complexity vanish rather than reappear across callers, inline it to keep modules deep).
 2. Consolidate duplicated logic introduced in this diff when 2+ call sites share the same invariant.
 3. Prefer explicit, shallow control flow (early returns) over nested conditionals.
 4. Preserve all public exports, behavior, and acceptance-criteria traceability.

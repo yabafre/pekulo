@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz PRFAQ"
+  short_description: "Optional upstream tooling — can run before cadenz-analyze."
+policy:
+  allow_implicit_invocation: false

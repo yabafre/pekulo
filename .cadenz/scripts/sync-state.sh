@@ -232,6 +232,71 @@ set_story_field() {
   write_atomic "$tmp"
 }
 
+# 7.6.5 (Fixes #102) — Story artifact & transition guard.
+# Refuses direct pending/ready-for-dev -> done jumps, and when a stories/
+# directory exists (or CADENZ_STRICT_STORY_GUARD=1), refuses review/done
+# transitions when <outputDir>/stories/<key>.md is missing or lacks a
+# completed "## Review Record" section for done. Override with --force or
+# CADENZ_FORCE_STATE=1.
+check_story_artifact_guard() {
+  local key="$1" target_status="$2" force_flag="${3:-}"
+  if [[ "$force_flag" == "--force" || "${CADENZ_FORCE_STATE:-0}" == "1" ]]; then
+    return 0
+  fi
+
+  local clean_status="${target_status#\"}"
+  clean_status="${clean_status%\"}"
+
+  case "$clean_status" in
+    review|review-done|done) ;;
+    *) return 0 ;;
+  esac
+
+  if [[ "$clean_status" == "done" ]]; then
+    local cur_status=""
+    if command -v yq >/dev/null 2>&1; then
+      cur_status=$(yq eval ".sprint.stories.\"$key\".status // \"\"" "$STATE_FILE" 2>/dev/null || echo "")
+    fi
+    if [[ "$cur_status" == "pending" || "$cur_status" == "ready-for-dev" ]]; then
+      echo "ERROR: refused direct transition '$cur_status' -> 'done' for story '$key'. Stories must progress through in-progress/review before done (pass --force or CADENZ_FORCE_STATE=1 to override)." >&2
+      return 3
+    fi
+  fi
+
+  local stories_dir="$PROJECT_ROOT/$OUTPUT_PATH/stories"
+  if [[ -d "$stories_dir" || "${CADENZ_STRICT_STORY_GUARD:-0}" == "1" ]]; then
+    local story_file="$stories_dir/$key.md"
+    if [[ ! -f "$story_file" ]]; then
+      echo "ERROR: missing story file '$story_file' required before setting '$key' to '$clean_status'. Run cadenz-story or `node .cadenz/scripts/cadenz-rt.mjs story-backfill --story $key --write` (or pass --force to override)." >&2
+      return 3
+    fi
+    if [[ "$clean_status" == "done" ]]; then
+      local has_review=0
+      if command -v node >/dev/null 2>&1; then
+        if node -e '
+          const fs = require("node:fs");
+          const s = fs.readFileSync(process.argv[1], "utf8").replace(/\r\n/g, "\n");
+          const m = /^##\s+Review\s+Record\b[^\n]*$/im.exec(s);
+          if (!m) process.exit(1);
+          const rest = s.slice(m.index + m[0].length);
+          const next = rest.search(/\n##\s/);
+          const body = (next === -1 ? rest : rest.slice(0, next)).replace(/<!--[\s\S]*?-->/g, "").trim();
+          process.exit(body.length > 0 ? 0 : 1);
+        ' "$story_file" 2>/dev/null; then
+          has_review=1
+        fi
+      elif grep -qE '^##[[:space:]]+Review Record' "$story_file" 2>/dev/null; then
+        has_review=1
+      fi
+      if [[ "$has_review" -ne 1 ]]; then
+        echo "ERROR: story file '$story_file' is missing a completed '## Review Record' section required before marking '$key' done. Run cadenz-review first (or pass --force to override)." >&2
+        return 3
+      fi
+    fi
+  fi
+  return 0
+}
+
 # 4.1.0 — mark a story done in a single atomic write.
 # Sets status=done, completed_at=<ISO UTC>, and DELETES the runtime fields
 # (worktree, started_at, dispatched_at, ticket_sync_status). Permanent
@@ -239,7 +304,7 @@ set_story_field() {
 # field are preserved (blocklist approach — we only touch what we know is
 # transient). Validates that the story key exists before mutating.
 mark_story_done() {
-  local key="$1"
+  local key="$1" force_flag="${2:-}"
   [[ -n "$key" ]] || { echo "ERROR: mark-story-done requires a story key" >&2; return 3; }
   # 4.1.2 — yq is hard-required. The previous awk fallback claimed to set
   # status + completed_at, but `set_story_field`'s awk path can only REWRITE
@@ -262,6 +327,10 @@ mark_story_done() {
   if [[ -z "$exists" || "$exists" == "null" ]]; then
     rm -f "$tmp" 2>/dev/null || true
     echo "ERROR: story '$key' not found in sprint.stories" >&2
+    return 3
+  fi
+  if ! check_story_artifact_guard "$key" "done" "$force_flag"; then
+    rm -f "$tmp" 2>/dev/null || true
     return 3
   fi
   # Single yq invocation: set 2 fields, delete 4. Atomic via write_atomic.
@@ -406,7 +475,8 @@ apply_patch() {
       set_scope_change "${1:-false}"
       ;;
     set-story-status)
-      [[ $# -eq 2 ]] || { echo "Usage: set-story-status <key> <status>" >&2; return 3; }
+      [[ $# -ge 2 && $# -le 3 ]] || { echo "Usage: set-story-status <key> <status> [--force]" >&2; return 3; }
+      check_story_artifact_guard "$1" "$2" "${3:-}" || return 3
       set_story_field "$1" "status" "\"$2\""
       ;;
     set-story-worktree)
@@ -418,8 +488,8 @@ apply_patch() {
       set_story_field "$1" "worktree" "null"
       ;;
     mark-story-done)
-      [[ $# -eq 1 ]] || { echo "Usage: mark-story-done <key>" >&2; return 3; }
-      mark_story_done "$1"
+      [[ $# -ge 1 && $# -le 2 ]] || { echo "Usage: mark-story-done <key> [--force]" >&2; return 3; }
+      mark_story_done "$1" "${2:-}"
       ;;
     append-correction)
       # 4.1.2 — read_cmd hands the JSON blob in as a single verbatim

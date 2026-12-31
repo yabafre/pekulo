@@ -1,0 +1,3 @@
+interface:
+  display_name: "Cadenz Walkthrough"
+  short_description: "Concern-based guided human review of a commit, PR, branch, or directory ordered for human attention."

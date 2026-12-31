@@ -1,0 +1,3 @@
+interface:
+  display_name: "Cadenz PRD"
+  short_description: "Headless mode available via --headless."

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Context"
+  short_description: "Brownfield entry-point — use when user says \"document codebase\", \"project context\", \"existing project\", \"existing cod..."
+policy:
+  allow_implicit_invocation: false

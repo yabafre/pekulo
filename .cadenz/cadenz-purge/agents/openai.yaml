@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Purge"
+  short_description: "Walks docs/cadenz/ (or the configured output_path), classifies every entry as canonical / unknown / archived, regener..."
+policy:
+  allow_implicit_invocation: false

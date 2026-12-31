@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Pre Mortem"
+  short_description: "Structured pre-mortem before implementation starts. Not for post-incident (see cadenz-retro)."
+policy:
+  allow_implicit_invocation: false

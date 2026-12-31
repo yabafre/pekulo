@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Elicit"
+  short_description: "Horizontal — invokable at any phase."
+policy:
+  allow_implicit_invocation: false

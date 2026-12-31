@@ -34,11 +34,15 @@ Detect mode by checking `.cadenz/WORKTREE`:
 
 If no story key resolvable, HALT and ask the user which one.
 
-Verify the current branch matches the story's expected feature branch (`feature/{ticket}-{slug}`). If not, HALT and surface the mismatch.
+Verify the current branch matches the story's recorded branch (from `state` / `WORKTREE` marker) or follows the project's feature-branch convention (`feat/...`, `feature/...`, `<user>/<story-key>`, etc.). Do not hard-require the literal `feature/{ticket}-{slug}` prefix if the project uses another convention. If on a protected branch (`main`, `master`, `prod`, `develop`, `release/*`) without reviewing an already-merged commit/backfilled story, warn and confirm with the user before proceeding.
 
-## Required inputs (HALT on missing)
+## Required inputs (HALT on missing, with backfill recovery)
 
-- ✱ **Story file** — `docs/stories/{story-key}.md`. Missing → *"No story file. Run `cadenz-story` first."*
+- ✱ **Story file** — `docs/stories/{story-key}.md`.
+  - If missing and implementation code/commits already exist for `{story-key}`, offer recovery instead of a dead end:
+    > Missing `docs/stories/{story-key}.md`. Reconstruct it from `epics.md` + git history with:
+    > `node .cadenz/scripts/cadenz-rt.mjs story-backfill --story {story-key} --write` (or run `cadenz-story --backfill {story-key}`), then resume `cadenz-review`.
+  - If no implementation exists yet, HALT: *"No story file. Run `cadenz-story` first."*
 - ✱ **Epic-context cache** — `docs/epics-context/epic-{N}-context.md` (N = epic number from story key). Missing → *"No epic context cache. Run `cadenz-story` first — never work around with raw PRD/UX loads, that's the drift the cache exists to prevent."*
 
 ## Soft inputs (load if present)

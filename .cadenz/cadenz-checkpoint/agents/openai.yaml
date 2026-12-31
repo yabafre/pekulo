@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Checkpoint"
+  short_description: "Not for sprint progress dashboards — see cadenz-status for that."
+policy:
+  allow_implicit_invocation: false

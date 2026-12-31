@@ -1,0 +1,3 @@
+interface:
+  display_name: "Cadenz Ingest"
+  short_description: "Archives raw sources verbatim and distills cited notes audited by a blind second reader."

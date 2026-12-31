@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Zoom Out"
+  short_description: "Horizontal — invokable at any phase. Not for sprint progress dashboards (see cadenz-status) or for diff walks (see ca..."
+policy:
+  allow_implicit_invocation: false

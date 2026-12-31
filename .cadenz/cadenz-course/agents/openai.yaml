@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Course"
+  short_description: "Run cadenz-course workflow."
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Review"
+  short_description: "Run cadenz-review workflow."
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Arch"
+  short_description: "Runs between PRD and Epics."
+policy:
+  allow_implicit_invocation: false

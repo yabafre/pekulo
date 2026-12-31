@@ -1,0 +1,3 @@
+interface:
+  display_name: "Cadenz From Ticket"
+  short_description: "Run cadenz-from-ticket workflow."

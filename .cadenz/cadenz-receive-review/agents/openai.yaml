@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Receive Review"
+  short_description: "Use when receiving code review feedback or when cadenz-dev hands back review comments to address. Invoked from cadenz..."
+policy:
+  allow_implicit_invocation: false

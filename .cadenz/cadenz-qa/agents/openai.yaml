@@ -1,0 +1,3 @@
+interface:
+  display_name: "Cadenz QA"
+  short_description: "Not for unit tests written during TDD RED — those are owned by cadenz-dev."
