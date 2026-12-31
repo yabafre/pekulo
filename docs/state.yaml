@@ -333,7 +333,7 @@ sprint:
     14-4-stripe-billing-entitlements: {status: pending, depends_on: [13-4-durable-webhook-inbox], ticket: "#179", worktree: null}
     14-5-paywall-and-downgrade-safety: {status: pending, depends_on: [14-4-stripe-billing-entitlements], ticket: "#180", worktree: null}
     14-6-onboarding-and-demo-mode: {status: pending, depends_on: [14-1-shared-finance-real-projection, 14-2-landing-pricing-and-waitlist], ticket: "#181", worktree: null}
-    14-7-public-cap-calculator: {status: done, depends_on: [14-1-shared-finance-real-projection, 14-2-landing-pricing-and-waitlist, 14-6-onboarding-and-demo-mode], ticket: "#182", worktree: null, started_at: "2026-12-29T22:50:00Z", completed_at: "2026-12-29T22:54:00Z"}
+    14-7-public-cap-calculator: {status: review, depends_on: [14-1-shared-finance-real-projection, 14-2-landing-pricing-and-waitlist, 14-6-onboarding-and-demo-mode], ticket: "#182", worktree: null, started_at: "2026-12-29T22:50:00Z", completed_at: "2026-12-29T22:54:00Z"}
     14-8-monthly-cap-digest-email: {status: pending, depends_on: [14-1-shared-finance-real-projection, 14-5-paywall-and-downgrade-safety], ticket: "#183", worktree: null}
     14-9-discreet-mode-and-share-card: {status: pending, depends_on: [], ticket: "#184", worktree: null}
     14-10-referral-reward-loop: {status: pending, depends_on: [14-4-stripe-billing-entitlements], ticket: "#185", worktree: null}
