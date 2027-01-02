@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Coins, LineChart, RotateCcw } from "lucide-react";
+import { ChevronDown, Coins, LineChart, RotateCcw } from "lucide-react";
 import { PekuloHypothesisVerdict, PekuloProjectionChart, PekuloSegmentedControl } from "@pekulo/ui";
 import type { HypothesisDisplayMode } from "@pekulo/validators";
 import {
@@ -406,7 +406,10 @@ export function CapCalculator({ baseYear: baseYearProp }: { baseYear?: number } 
         </div>
 
         <details className={styles.explainer}>
-          <summary className={styles.explainerSummary}>Comment c&apos;est calculé</summary>
+          <summary className={styles.explainerSummary}>
+            Comment c&apos;est calculé
+            <ChevronDown size={16} aria-hidden="true" className={styles.explainerChevron} />
+          </summary>
           <p className={styles.explainerBody}>
             Rendement brut ({pct2.format(input.annualRate * 100)} %/an) − frais de gestion (
             {pct2.format(input.annualFeeDrag * 100)} %/an) = rendement net{" "}
