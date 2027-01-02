@@ -34,11 +34,11 @@ const Segment = styled(View, {
   flexDirection: "row",
   alignItems: "center",
   justifyContent: "center",
-  gap: 6,
+  gap: 4,
   flex: 1,
   minWidth: 0,
-  minHeight: 36,
-  paddingHorizontal: "$3",
+  minHeight: 44,
+  paddingHorizontal: 8,
   borderRadius: "$md",
   cursor: "pointer",
   backgroundColor: "transparent",
@@ -136,7 +136,7 @@ export function PekuloSegmentedControl<T extends string>({
               fontSize="$caption"
               fontWeight="500"
               whiteSpace="nowrap"
-              numberOfLines={1}
+              flexShrink={0}
             >
               {opt.label}
             </Text>
