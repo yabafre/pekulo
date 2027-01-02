@@ -17,7 +17,7 @@ One method = one auditor. Three cover the surface:
 - **Edge & hallucination auditor** — boundary conditions + production identifiers absent from the diff context.
 - **Aria** *(conditional)* — visual review via React Grab MCP, frontend stories with a preview app only. Validates dev's React Grab work, doesn't redo it.
 
-Dispatched in a SINGLE Agent message, all parallel. The Lead inlines `git-audit.sh`. No `TeamCreate` — plain subagents.
+Dispatched in a SINGLE Agent message, all parallel. Start every auditor subagent with a **fresh context window** (never inherit parent conversation context in harnesses that fork by default) and pass sparse context pointers (diff path, commit range, story path) rather than inline blobs. The Lead inlines `git-audit.sh`. No `TeamCreate` — plain subagents.
 
 ## Composable 2-Wave Lens Pipeline & Immutable Rules (v7.6)
 

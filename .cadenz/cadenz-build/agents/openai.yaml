@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Build"
+  short_description: "Adaptive end-to-end build harness with oneshot/full routing, token-budgeted Plan Contract, context-free implementatio..."
+policy:
+  allow_implicit_invocation: false

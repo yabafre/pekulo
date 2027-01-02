@@ -12,7 +12,7 @@ disable-model-invocation: true
 license: MIT
 metadata:
   author: yabafre
-  version: 7.6.2
+  version: 7.6.5
 superseded-by: cadenz-facilitate
 ---
 

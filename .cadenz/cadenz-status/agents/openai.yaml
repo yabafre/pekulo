@@ -1,0 +1,3 @@
+interface:
+  display_name: "Cadenz Status"
+  short_description: "Not for walking through a diff or summarising recent changes — see cadenz-checkpoint for that."

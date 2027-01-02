@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Analyze"
+  short_description: "Runs alongside cadenz-context — both can apply on hybrid projects (new feature in existing system)."
+policy:
+  allow_implicit_invocation: false

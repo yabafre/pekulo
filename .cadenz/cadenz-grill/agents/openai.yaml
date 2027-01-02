@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Grill"
+  short_description: "Relentless one-question-at-a-time alignment. Stops when (a) no new question for two turns, (b) token budget exceeds 2..."
+policy:
+  allow_implicit_invocation: false

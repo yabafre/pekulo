@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Sprint"
+  short_description: "Only runs inside the main project, not inside a worktree. Creates worktrees only — story-ready and state flips are ow..."
+policy:
+  allow_implicit_invocation: false

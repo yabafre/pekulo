@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Glossary"
+  short_description: "Builds and maintains a project-wide domain glossary at docs/cadenz/glossary.md so every Cadenz skill, persona, and do..."
+policy:
+  allow_implicit_invocation: false

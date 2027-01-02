@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Write Skill"
+  short_description: "Meta-skill: walks the user through writing a Claude Code skill that follows Cadenz conventions. Not for routing-time..."
+policy:
+  allow_implicit_invocation: false

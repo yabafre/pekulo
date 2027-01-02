@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Quick"
+  short_description: "Bypasses the full A→P→E→D→R pipeline — use only for isolated fixes."
+policy:
+  allow_implicit_invocation: false

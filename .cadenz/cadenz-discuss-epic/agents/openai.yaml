@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Discuss Epic"
+  short_description: "Locks per-epic implementation decisions BEFORE cadenz-story spawns story files — fills the gap between cadenz-arch (s..."
+policy:
+  allow_implicit_invocation: false

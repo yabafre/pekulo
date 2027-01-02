@@ -76,18 +76,17 @@ Main's `state.yaml` is the **authoritative** copy. `cadenz-lead` writes there wh
 
 **Do not "fix" perceived inconsistencies** between worktree state.yaml and main's — they are expected and resolved at ship.
 
-### 4. Verify story exists in state.yaml
+### 4. Verify story exists in state.yaml AND on disk
 
-In worktree mode, the story_key is pinned by the marker. Verify it exists in `state.yaml`'s `sprint.stories`. If not, HALT: the worktree doesn't map to a known story (likely a branch checked out without `cadenz-sprint`).
-
-In solo mode, defer to step 03 (story selection).
+- **Worktree mode**: the `story_key` is pinned by the marker. Verify both that it exists in `state.yaml`'s `sprint.stories` AND that `docs/stories/{story_key}.md` exists on disk. If either is missing, HALT immediately (do not proceed to step 02 — surface the exact missing path and suggest `cadenz-story` or `cadenz-rt.mjs story-backfill --story {story_key} --write`).
+- **Solo mode**: if a `<story-key>` argument was passed, verify `docs/stories/{story_key}.md` exists on disk right now (HALT if missing). If no argument was passed, select the story in step 03 and verify its story file on disk before any code edits.
 
 ## SUCCESS METRICS
 
 ✅ Mode detected (worktree marker / worktree heuristic / classic).
 ✅ Current branch verified to be a feature branch (not protected).
 ✅ State.yaml loaded from the correct checkout.
-✅ Worktree mode: marker's story exists in state.yaml.
+✅ Story file `docs/stories/{story_key}.md` verified on disk (worktree mode or explicit story-key arg; solo auto-select checked in step 03).
 
 ## FAILURE MODES
 

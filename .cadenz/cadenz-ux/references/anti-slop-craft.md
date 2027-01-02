@@ -2,7 +2,7 @@
 
 ## 1. Action Modes
 Pick the mode matching the request (never turn a small polish into a full workshop):
-- **`new-work`** — Greenfield screen or approved redesign: lock the 5-line Direction + `DESIGN.md` before coding.
+- **`new-work`** — Greenfield screen or approved redesign: lock the 5-line Direction + root `DESIGN.md` (hybrid YAML frontmatter tokens `colors`, `typography`, `rounded`, `spacing`, `components` + concise Markdown rationale; seed from `.cadenz/templates/design.md`) before coding.
 - **`operate`** — Dense SaaS app or dashboard: 240–280px sidebar, fluid content (capped ~1440–1600px), quiet neutral chrome, `tabular-nums`, asymmetric grid rhythm.
 - **`polish`** — Existing screen with light/heavy visual slop: audit first, fix only what fails (never change a good screen just to make it different).
 - **`distill`** — Strip clutter, badges, redundant borders, and decorative widgets.

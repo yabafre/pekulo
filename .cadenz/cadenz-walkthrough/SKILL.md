@@ -11,7 +11,7 @@ argument-hint: "[commit|branch|PR|path]"
 license: MIT
 metadata:
   author: yabafre
-  version: 7.6.2
+  version: 7.6.5
 ---
 <!-- AUTO-GENERATED from SKILL.md.tmpl. Edits will be overwritten. Run: npm run gen:skill-docs -->
 **Activation guard (6.2.0):** Before any other action, run `bash .cadenz/scripts/check-enabled.sh`. If it exits non-zero, print "Cadenz disabled — run cadenz enable" and HALT.
@@ -24,7 +24,7 @@ Guides a human engineer through a complex diff, PR, or commit without cognitive 
 1. **Intent (<= 300 tokens)** — Verbatim goal from the story/PR/intent file and what changed at a high level.
 2. **Broad Strokes (3–5 entry points)** — The exact `file:line` entry points that explain the entire mechanism on their own.
 3. **Concern Slices** — Group changed files by logical concern (not alphabetical path). Collapse repetitive mechanical edits into 1 worked example + file count.
-4. **Risk & Edge-Case Callouts** — Highlight subtle invariants, migrations, security boundaries, and verification evidence (test results + `ui-lint` / `spec-lint` counts).
+4. **Merge Danger & Risk Callouts** — Classify reversibility explicitly as **Two-way door** (easily reverted) or **One-way door** (schema migration, public API/CLI break, auth/infra cutover), state a one-word **Blast Radius**, and include concrete **Before / After** verification evidence (test output, `verify-diff`, `ui-lint` / `spec-lint` counts).
 5. **Periphery** — Lockfiles, generated docs, and test fixtures listed compactly at the end.
 
 ## Attention Hygiene

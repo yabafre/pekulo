@@ -1,0 +1,3 @@
+interface:
+  display_name: "Cadenz Debug"
+  short_description: "Also invoked from cadenz-dev on persistent test red (≥3 failed attempts) and from cadenz-review on findings that need..."

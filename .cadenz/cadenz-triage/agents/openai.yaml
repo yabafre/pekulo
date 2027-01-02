@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Triage"
+  short_description: "Issue triage state machine: intake → classify → route → close/defer. Maintains .out-of-scope/ knowledge base for defe..."
+policy:
+  allow_implicit_invocation: false

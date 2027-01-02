@@ -25,6 +25,7 @@ This skill uses **micro-file architecture** with an **incremental tracking contr
 - **Architecture is NOT implementation** — define WHAT and WHY, not the code.
 - **Decisions made here are LAW** for `cadenz-dev` and `cadenz-review`.
 - **For major decisions** (DB, auth, API style, frontend framework, infra) — dispatch the **Architecture Council** of specialist subagents to surface divergent perspectives. Single-brain reasoning converges to groupthink.
+- **Deep modules over shallow wrappers** — design modules with small, testable interfaces hiding complex implementation logic behind clean seams; introduce a seam only when two concrete adapters or test doubles actually vary across it.
 - **ADR sharding** (v6.0.0+) — for every decision passing the three ADR criteria (hard-to-reverse + surprising + real trade-off), write a separate ADR file at `docs/adr/000N-{slug}.md` using the template at `.cadenz/templates/adr.md`. ADRs persist beyond architecture.md's rolling structure and are the citable artefact for future readers asking "why did they pick X?". The directory ships from the scaffolder; the first ADR creates lazily.
 - **Schema-pinned headings stay verbatim in English** — keep every `##` / `###` heading from the step 01 skeleton verbatim in English (`architecture.schema.json`, `validate-architecture.sh`, and downstream skills match headings by exact name); write all section bodies in `{document_output_language}`.
 

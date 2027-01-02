@@ -1,0 +1,3 @@
+interface:
+  display_name: "Cadenz Epics"
+  short_description: "Does NOT create story files — that''s cadenz-story."

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Cadenz Story"
+  short_description: "Run cadenz-story workflow."

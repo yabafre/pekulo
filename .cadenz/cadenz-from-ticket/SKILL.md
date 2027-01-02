@@ -9,7 +9,7 @@ argument-hint: "<ticket-id-or-url>"
 license: MIT
 metadata:
   author: yabafre
-  version: 7.6.2
+  version: 7.6.5
 ---
 
 Follow the instructions in `.cadenz/cadenz-from-ticket/workflow.md`.

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Cadenz Recon"
+  short_description: "Decision-grade blinded codebase and domain reconnaissance with git-anchored citations and staleness verification."

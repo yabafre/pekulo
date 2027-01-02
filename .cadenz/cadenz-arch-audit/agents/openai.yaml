@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Arch Audit"
+  short_description: "Surfaces deepening candidates in an existing codebase — produces a report and HALTs; never auto-refactors."
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Orchestrate"
+  short_description: "Native worktree, subagent, and Agent Teams orchestrator backed by conflict-free JSONL event state without requiring t..."
+policy:
+  allow_implicit_invocation: false

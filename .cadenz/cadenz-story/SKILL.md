@@ -5,11 +5,11 @@ description: 'Use when user says "create story", "prepare next story", "cadenz s
 allowed-paths:
   write: ["docs/**", ".cadenz/**"]
   read-only: ["src/**", "tests/**", "package.json"]
-argument-hint: "[story-key]"
+argument-hint: "[story-key] [--backfill]"
 license: MIT
 metadata:
   author: yabafre
-  version: 7.6.2
+  version: 7.6.5
 ---
 
 Follow the instructions in `.cadenz/cadenz-story/workflow.md`.

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Retro"
+  short_description: "Runs after the last story of an epic ships."
+policy:
+  allow_implicit_invocation: false

@@ -48,6 +48,7 @@ Before loading the first step, read `.cadenz/config.yaml` and resolve:
 
 ## Execution
 
-Read fully and follow: `.cadenz/cadenz-story/steps/step-01-init.md` to begin the workflow.
+- **Backfill mode (`--backfill <story-key>`)**: if code was already implemented without a story file, run `node .cadenz/scripts/cadenz-rt.mjs story-backfill --story <story-key> --write` (optionally `--commit <sha>`) to reconstruct `docs/stories/<story-key>.md` with `backfilled: true`, `status: review`, ACs from `epics.md`, `### File List`, and a pending `## Review Record`, then hand off to `cadenz-review`.
+- **Standard mode**: read fully and follow: `.cadenz/cadenz-story/steps/step-01-init.md` to begin the workflow.
 
 **Note:** Mode detection (worktree vs solo), branch refusal-on-main, branch creation, and input discovery are handled in the first three steps.

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Cadenz Customize"
+  short_description: "Manages 5-layer .cadenz/custom/*.toml overrides and scaffolds custom project skills without mutating engine files."

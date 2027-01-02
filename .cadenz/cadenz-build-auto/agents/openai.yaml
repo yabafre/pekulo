@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Build Auto"
+  short_description: "Autonomous unattended story execution with fresh-context iteration loop, blocking subagent verification, and strict f..."
+policy:
+  allow_implicit_invocation: false

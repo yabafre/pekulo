@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Dev"
+  short_description: "Not for hotfixes or single-file isolated changes — see cadenz-quick for those. Not for E2E tests — see cadenz-qa for..."
+policy:
+  allow_implicit_invocation: false

@@ -55,9 +55,11 @@ Half of a retro is looking back (what did we learn). The other half is looking f
    ```bash
    node .cadenz/scripts/cadenz-rt.mjs git-evidence --range <epic-base-sha>..HEAD
    ```
-4. **Cross-Story Aggregate Checks & Compound Memory**:
+4. **Cross-Story Aggregate Checks & Agent Environment Audit**:
    - Inspect `hotspots` and `files` from `git-evidence` for cross-ticket duplication, architecture delta, and growing god-files no single story diff could see.
    - Reconcile `docs/epics-context/epic-{epic-number}-context.md` with what actually shipped.
+   - **Implementation vs Review pressure**: keep `CLAUDE.md`/`AGENTS.md` lean for implementation agents (highest context pressure); route mechanical rules to linters/hooks and judgment rules to `REVIEW.md` (lower review-time pressure).
+   - **Tool Economy & Information Access**: flag overly verbose tool/MCP calls that wasted context and note missing observability signals (such as dev-server log tees or read-only inspection commands) that forced blind debugging.
    - For every recurring pitfall logged in `docs/lessons.md`, ask first whether a deterministic hook, linter, or `.claude/rules/` entry can prevent it permanently; when mechanized, tag the lesson `[MECHANIZED]`.
    - Feed any unresolved runtime/product drift back into a new `docs/intent.md` (or invoke `cadenz-iterate`) so the lifecycle stays closed.
 

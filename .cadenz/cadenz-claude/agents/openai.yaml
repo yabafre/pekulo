@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cadenz Claude"
+  short_description: "md\", \"sync claude rules\", \"cadenz claude\", or invokes cadenz-claude. Merges — never overwrites user customizations."
+policy:
+  allow_implicit_invocation: false
