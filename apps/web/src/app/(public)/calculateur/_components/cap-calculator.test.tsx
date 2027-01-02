@@ -11,6 +11,7 @@ describe("Public /calculateur Cap calculator (story 14-7, AC-1, AC-2)", () => {
 
   it("renders the client-side calculator with zero API calls, chart, verdict, explainer, and disclaimer", () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const setItemSpy = vi.spyOn(Storage.prototype, "setItem");
     const { container } = renderWithTamagui(<CalculateurPage />);
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Calculateur/i);
@@ -33,6 +34,10 @@ describe("Public /calculateur Cap calculator (story 14-7, AC-1, AC-2)", () => {
 
     // Zero network calls or storage
     expect(fetchSpy).not.toHaveBeenCalled();
+    expect(setItemSpy).not.toHaveBeenCalled();
+    expect(localStorage.length).toBe(0);
+    expect(sessionStorage.length).toBe(0);
+    expect(document.cookie).toBe("");
 
     // Zero "IA"/"AI" buzzword
     expect(container.textContent).not.toMatch(/\b(IA|AI)\b/);
@@ -40,6 +45,7 @@ describe("Public /calculateur Cap calculator (story 14-7, AC-1, AC-2)", () => {
 
   it("updates the verdict and curve client-side from sliders, keeps real-anchored verdict on nominal toggle, and carries params to /signup", () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const setItemSpy = vi.spyOn(Storage.prototype, "setItem");
     renderWithTamagui(<CalculateurPage />);
 
     // Default assumptions miss the 600k cap over 15 years → monthly gap shown.
@@ -67,8 +73,29 @@ describe("Public /calculateur Cap calculator (story 14-7, AC-1, AC-2)", () => {
     expect(href).toContain("multiple=25");
     expect(href).not.toMatch(/email|wealth|name=/i);
 
-    // Zero network calls after interaction.
+    // Zero network calls or storage after interaction.
     expect(fetchSpy).not.toHaveBeenCalled();
+    expect(setItemSpy).not.toHaveBeenCalled();
+    expect(localStorage.length).toBe(0);
+    expect(sessionStorage.length).toBe(0);
+    expect(document.cookie).toBe("");
+  });
+
+  it("updates the rendered verdict and curve within the 16 ms client-side budget", () => {
+    renderWithTamagui(<CalculateurPage />);
+    const objectifInput = screen.getByLabelText(/Objectif de cap/i) as HTMLInputElement;
+
+    // Warm up React + chart formatting before measuring steady-state slider steps.
+    for (let i = 0; i < 5; i++) {
+      fireEvent.change(objectifInput, { target: { value: String(500_000 + i * 1_000) } });
+    }
+    const iterations = 10;
+    const start = performance.now();
+    for (let i = 0; i < iterations; i++) {
+      fireEvent.change(objectifInput, { target: { value: String(520_000 + i * 1_000) } });
+    }
+    const averageMs = (performance.now() - start) / iterations;
+    expect(averageMs).toBeLessThan(16);
   });
 
   it("derives the target cap from monthly expenses × multiplier (25× helper)", () => {
